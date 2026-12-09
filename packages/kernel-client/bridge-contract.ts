@@ -22,6 +22,7 @@ export interface WorkflowBridge {
   restoreBackup(ticket: string): Promise<unknown>
   maintenanceStatus(): Promise<unknown>
   snapshot(): Promise<unknown>
+  runPreview(id: string): Promise<unknown>
   inspectProject(input: { projectId: string }): Promise<unknown>
   copyProjectGitAddress(input: ProjectGitCopyInput): Promise<unknown>
   preflight(input: PreflightInput): Promise<unknown>

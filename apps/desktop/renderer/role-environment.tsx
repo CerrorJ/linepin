@@ -87,7 +87,9 @@ const CliCheckRow = ({
   )
 }
 
-const cliCheckLabels: Record<CliCheckResult['code'], string> = {
+export const cliCheckLabels: Record<CliCheckResult['code'], string> = {
+  CLI_USAGE_READ: '已读取额度',
+  CLI_USAGE_UNAVAILABLE: 'CLI 未提供额度',
   CLI_VERSION_READ: '已读取版本（未确认功能兼容性）',
   CLI_SIGNED_IN: 'CLI报告已登录（未验证服务调用）',
   CLI_SIGNED_OUT: 'CLI报告未登录',

@@ -124,7 +124,7 @@ export class KernelClient {
   }
 
   detail(
-    method: 'workspace.delivery' | 'workspace.run' | 'workspace.activity',
+    method: 'workspace.delivery' | 'workspace.run' | 'workspace.activity' | 'workspace.runPreview',
     id: string,
   ): Promise<unknown> {
     return this.sendRequest({ protocolVersion: 1, requestId: randomUUID(), method, id })
@@ -148,7 +148,7 @@ export class KernelClient {
   }
 
   private sendRequest(request: KernelRequest, timeoutMs = 30_000): Promise<unknown> {
-    if (this.disconnected) return Promise.reject(new Error('内核连接已中断，请重启纬舟后重新检测'))
+    if (this.disconnected) return Promise.reject(new Error('内核连接已中断，请重启拾线后重新检测'))
     if (this.pending.size >= 100) return Promise.reject(new Error('内核请求过多，请稍后重试'))
     const requestId = request.requestId
     return new Promise((resolve, reject) => {

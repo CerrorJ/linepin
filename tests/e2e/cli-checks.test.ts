@@ -99,6 +99,16 @@ test(
         assert.deepEqual(await snapshot(page), before)
       }
       await page.keyboard.press('Escape')
+      await page.getByRole('button', { name: 'Codex · 查看 CLI 状态', exact: true }).click()
+      const usage = page.getByRole('region', { name: '默认 CLI 账户额度', exact: true })
+      await usage.getByRole('button', { name: '刷新额度' }).click()
+      await usage
+        .getByText(/% 已用/)
+        .first()
+        .waitFor()
+      await usage.getByText(/数据时间/).waitFor()
+      assert.deepEqual(await snapshot(page), before)
+      await page.keyboard.press('Escape')
       await quit(application)
     } finally {
       await application.close().catch(() => undefined)

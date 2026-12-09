@@ -7,6 +7,7 @@ import type {
 } from '@weftpilot/agent-team-kernel/protocol'
 import { CliIdentity } from './cli-identity'
 import { useI18n } from './preferences'
+import { CliAccountUsage } from './cli-account-usage'
 import { CliCheckFields } from './role-environment'
 import type { useCliCheck } from './use-cli-check'
 import { runLabel } from './task-status'
@@ -67,6 +68,7 @@ export const CliRuntimeDetail = ({
           <p className="muted">{t('当前没有在途执行')}</p>
         ) : null}
       </section>
+      <CliAccountUsage cli={cli} checks={checks} />
       <section aria-label={t('CLI分项检查')}>
         <h4>{t('CLI分项检查')}</h4>
         <p className="muted">{t('登录检查使用此 CLI 的默认账户。')}</p>

@@ -59,3 +59,16 @@
   margin: 4px 0 0;
   color: var(--muted);
 }
+
+.cli-usage-heading,
+.cli-usage-windows li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.cli-usage-windows {
+  list-style: none;
+  padding: 0;
+}

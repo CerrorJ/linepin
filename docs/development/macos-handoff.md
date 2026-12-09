@@ -1,14 +1,18 @@
 # Mac 收尾验证交接
 
-## 获取代码
+## Linepin 桌面改版
 
-桌面代码位于 `CerrorJ/weftpilot` 的 `feat/approval-state-validation` 分支；该分支包含此前内核修复和本交接记录，不能以 `main` 或 `product-design` 的状态代替。Mac 上先获取该分支最新提交，检查工作区干净及 `build` 中的内核锁定信息，再以仓库构建脚本装配指定的 Agent-Team 内核提交。内核修复也保存在 `CerrorJ/Agent-Team` 的 `fix/retry-approval-context` 分支（`373cd2f`）。不要把 Windows 的构建目录、临时数据、认证文件或密钥复制进仓库。
+本次改版的桌面代码在本地分支 **feat/linepin-task-workspace**。仓库已更名为 **CerrorJ/linepin**。桌面同步到目标设备后，以该检出的 [内核锁](../../config/kernel-lock.json) 装配指定 Agent-Team 内核，再用 macOS 实际包验证会话回复、账户额度与任务交接。当前原生包验证在 Windows 完成，macOS 安装和升级仍待实机。
 
-额外保留的旧工作区提交：`CerrorJ/weftpilot` 的 `fix/windows-exit-evidence`（`21fad86`）保存 Windows 退出诊断原始改动，最新验收分支已有后续版本；`chore/preserve-cross-page-lockfile`（`3116e76`）保存重复锁文件增量，不能直接覆盖验收分支锁文件。`CerrorJ/Agent-Team` 的 `docs/daily-assistant-example`（`beeb0aa`）保存独立的日报助手示例配置，不属于桌面内核修复；其中目录需按运行设备自行配置。这些是独立分支，不表示已经合入各仓库的 `main`。
+## 早期审批状态验收分支
+
+桌面代码位于 `CerrorJ/linepin` 的 `feat/approval-state-validation` 分支；该分支包含此前内核修复和本交接记录，不能以 `main` 或 `product-design` 的状态代替。Mac 上先获取该分支最新提交，检查工作区干净及 `build` 中的内核锁定信息，再以仓库构建脚本装配指定的 Agent-Team 内核提交。内核修复也保存在 `CerrorJ/Agent-Team` 的 `fix/retry-approval-context` 分支（`373cd2f`）。不要把 Windows 的构建目录、临时数据、认证文件或密钥复制进仓库。
+
+额外保留的旧工作区提交：`CerrorJ/linepin` 的 `fix/windows-exit-evidence`（`21fad86`）保存 Windows 退出诊断原始改动，最新验收分支已有后续版本；`chore/preserve-cross-page-lockfile`（`3116e76`）保存重复锁文件增量，不能直接覆盖验收分支锁文件。`CerrorJ/Agent-Team` 的 `docs/daily-assistant-example`（`beeb0aa`）保存独立的日报助手示例配置，不属于桌面内核修复；其中目录需按运行设备自行配置。这些是独立分支，不表示已经合入各仓库的 `main`。
 
 ```sh
 git clone https://github.com/CerrorJ/linepin.git
-cd weftpilot
+cd linepin
 git fetch origin feat/approval-state-validation
 git switch --track origin/feat/approval-state-validation
 git status --short --branch

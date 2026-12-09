@@ -68,7 +68,7 @@ export class DiagnosticReports {
   private choose(language: 'zh-CN' | 'en') {
     const options = {
       title: language === 'en' ? 'Export previewed diagnostic report' : '导出已预览的诊断报告',
-      defaultPath: `WeftPilot-diagnostics-${new Date().toISOString().slice(0, 10)}.json`,
+      defaultPath: `Linepin-diagnostics-${new Date().toISOString().slice(0, 10)}.json`,
       filters: [{ name: 'JSON', extensions: ['json'] }],
     }
     const window = this.options.window()

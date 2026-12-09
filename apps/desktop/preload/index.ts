@@ -11,6 +11,7 @@ const workflow: WorkflowBridge = {
   restoreBackup: (ticket) => ipcRenderer.invoke('workflow:restoreBackup', ticket),
   maintenanceStatus: () => ipcRenderer.invoke('workflow:maintenanceStatus'),
   snapshot: () => ipcRenderer.invoke('workflow:snapshot'),
+  runPreview: (id) => ipcRenderer.invoke('workflow:runPreview', id),
   inspectProject: (input) => ipcRenderer.invoke('workflow:inspectProject', input),
   copyProjectGitAddress: (input) => ipcRenderer.invoke('workflow:copyProjectGitAddress', input),
   preflight: (input) => ipcRenderer.invoke('workflow:preflight', input),

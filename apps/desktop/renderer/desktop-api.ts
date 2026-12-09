@@ -21,6 +21,6 @@ declare global {
 }
 
 export const workflow = (): WorkflowBridge => {
-  if (!window.weftpilot) throw new Error('桌面桥接不可用，请从纬舟应用打开')
+  if (!window.weftpilot) throw new Error('桌面桥接不可用，请从拾线应用打开')
   return window.weftpilot.workflow
 }

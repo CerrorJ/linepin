@@ -72,7 +72,7 @@ const createBackup = async (options: {
       properties: ['openDirectory'],
     })
     if (selection.canceled || !selection.filePaths[0]) return { cancelled: true }
-    targetDirectory = join(selection.filePaths[0], `WeftPilot-backup-${options.input.key}`)
+    targetDirectory = join(selection.filePaths[0], `Linepin-backup-${options.input.key}`)
     if (options.targets.size >= 16) options.targets.delete(options.targets.keys().next().value!)
     options.targets.set(options.input.key, targetDirectory)
   }
@@ -91,7 +91,7 @@ const selectBackup = async (options: {
   controller: KernelController
 }) => {
   const selected = await dialog.showOpenDialog(options.window, {
-    title: options.language === 'en' ? 'Choose a WeftPilot backup folder' : '选择纬舟备份目录',
+    title: options.language === 'en' ? 'Choose a Linepin backup folder' : '选择拾线备份目录',
     properties: ['openDirectory'],
   })
   if (selected.canceled || !selected.filePaths[0]) return { cancelled: true }

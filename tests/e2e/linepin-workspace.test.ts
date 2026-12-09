@@ -29,6 +29,22 @@ test(
       await status.getByText('Codex', { exact: true }).waitFor()
       assert.equal(await status.locator('.cli-identity svg').count(), 2)
       assert.equal(await status.getByText('0 项执行中', { exact: true }).count(), 2)
+      await status.getByRole('button', { name: 'Claude Code · 查看 CLI 状态' }).click()
+      const cli = page.getByRole('dialog', { name: 'CLI 状态详情' })
+      const usage = cli.getByRole('region', { name: 'Claude 上次回传的额度' })
+      await usage.getByRole('button', { name: '读取上次额度' }).click()
+      await usage.getByRole('status').filter({ hasText: 'CLI 未提供额度' }).waitFor()
+      await page.keyboard.press('Escape')
+      await cli.waitFor({ state: 'hidden' })
+      const rejected = await page.evaluate(async () => {
+        try {
+          await window.weftpilot!.workflow.runPreview('not-a-run-id')
+          return ''
+        } catch (error) {
+          return String(error)
+        }
+      })
+      assert.match(rejected, /INPUT_INVALID/)
       const state = await snapshot(page)
       assert.equal(state.tasks.length, 1)
       assert.equal(state.tasks[0]?.title, title)

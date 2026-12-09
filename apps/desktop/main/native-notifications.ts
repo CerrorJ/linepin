@@ -7,15 +7,15 @@ import type { NotificationCandidate } from './notification-projection'
 
 const messages: Record<NotificationKind, [string, string]> = {
   human: [
-    '有新的澄清或审批请求。打开纬舟查看。',
-    'A clarification or approval needs you. Open WeftPilot to review it.',
+    '有新的澄清或审批请求。打开拾线查看。',
+    'A clarification or approval needs you. Open Linepin to review it.',
   ],
   review: [
-    '有新的交付等待验收。打开纬舟查看。',
-    'A new delivery is awaiting review. Open WeftPilot to inspect it.',
+    '有新的交付等待验收。打开拾线查看。',
+    'A new delivery is awaiting review. Open Linepin to inspect it.',
   ],
-  failure: ['有执行失败。打开纬舟查看原因。', 'An execution failed. Open WeftPilot to inspect it.'],
-  test: ['这是一条纬舟本机测试通知。', 'This is a WeftPilot local test notification.'],
+  failure: ['有执行失败。打开拾线查看原因。', 'An execution failed. Open Linepin to inspect it.'],
+  test: ['这是一条拾线本机测试通知。', 'This is a Linepin local test notification.'],
 }
 
 /** 通知只携带固定文案，不把任务正文、凭据或路径暴露到系统锁屏。 */
@@ -40,7 +40,7 @@ export class NativeNotifications {
       this.active.get(kind)?.close()
       this.last = { kind, state: 'requested', at: new Date().toISOString() }
       const notification = new Notification({
-        title: this.language === 'en' ? 'WeftPilot' : '纬舟 WeftPilot',
+        title: this.language === 'en' ? 'Linepin' : 'Linepin · 拾线',
         body: messages[kind][this.language === 'en' ? 1 : 0],
       })
       this.active.set(kind, notification)

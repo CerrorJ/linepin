@@ -12,7 +12,7 @@ const useDiagnostics = () => {
     setLoading(true)
     setError('')
     try {
-      if (!window.weftpilot) throw new Error('桌面桥接不可用，请从纬舟应用打开')
+      if (!window.weftpilot) throw new Error('桌面桥接不可用，请从拾线应用打开')
       setDiagnostics(diagnosticPreviewSchema.parse(await window.weftpilot.diagnostics()))
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : '连接失败')
@@ -59,7 +59,7 @@ export const DiagnosticsPanel = () => {
       <section className="next-step">
         <h2>{t('开始前')}</h2>
         <p>{t('项目、角色和任务由同一内核管理。这里展示实际运行的版本及产物摘要。')}</p>
-        <p>{t('关闭窗口后，纬舟保留在系统托盘。使用菜单中的“完全退出”结束内核。')}</p>
+        <p>{t('关闭窗口后，拾线保留在系统托盘。使用菜单中的“完全退出”结束内核。')}</p>
       </section>
     </>
   )

@@ -4,7 +4,7 @@
   !insertmacro nsProcess::Unload
   ${If} $R0 != 603
     ${IfNot} ${Silent}
-      MessageBox MB_OK|MB_ICONEXCLAMATION "请先在纬舟菜单选择“完全退出”，确认任务与内核已结束，再重新运行安装或卸载。$\r$\nQuit WeftPilot completely from its menu before installing or uninstalling."
+      MessageBox MB_OK|MB_ICONEXCLAMATION "请先在拾线菜单选择“完全退出”，确认任务与内核已结束，再重新运行安装或卸载。$\r$\nQuit Linepin completely from its menu before installing or uninstalling."
     ${EndIf}
     SetErrorLevel 32
     Quit

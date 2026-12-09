@@ -33,7 +33,7 @@ export const registerAppearance = (ui: NativeUi): void => {
 export const setNativeMenus = (ui: NativeUi, language: 'zh-CN' | 'en'): void => {
   const label = (zh: string, en: string) => (language === 'en' ? en : zh)
   const quit = {
-    label: label('完全退出', 'Quit WeftPilot'),
+    label: label('完全退出', 'Quit Linepin'),
     accelerator: 'CmdOrCtrl+Q',
     click: () => {
       void ui.quit()
@@ -41,13 +41,13 @@ export const setNativeMenus = (ui: NativeUi, language: 'zh-CN' | 'en'): void => 
   }
   ui.tray()?.setContextMenu(
     Menu.buildFromTemplate([
-      { label: label('打开纬舟', 'Open WeftPilot'), click: () => ui.window()?.show() },
+      { label: label('打开拾线', 'Open Linepin'), click: () => ui.window()?.show() },
       quit,
     ]),
   )
   Menu.setApplicationMenu(
     Menu.buildFromTemplate([
-      { label: label('纬舟', 'WeftPilot'), submenu: [quit] },
+      { label: label('拾线', 'Linepin'), submenu: [quit] },
       {
         label: label('编辑', 'Edit'),
         submenu: [

@@ -113,7 +113,7 @@ const registerQueries = (options: {
     options.assertSender(event)
     return options.client().checkCli(parseInput(cliCheckInputSchema, raw))
   })
-  for (const method of ['delivery', 'run', 'activity'] as const)
+  for (const method of ['delivery', 'run', 'activity', 'runPreview'] as const)
     ipcMain.handle(`workflow:${method}`, (event, raw: unknown) => {
       options.assertSender(event)
       return options.client().detail(`workspace.${method}`, parseInput(z.string().uuid(), raw))

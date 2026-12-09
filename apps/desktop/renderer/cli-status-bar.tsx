@@ -4,6 +4,7 @@ import { useI18n } from './preferences'
 import { CliIdentity, cliNames } from './cli-identity'
 import { CliRuntimeDetail, type CliRuntimeContext } from './cli-runtime-detail'
 import { CreateDialog } from './create-dialog'
+import { quotaWindowLabel } from './cli-account-usage'
 import { useCliCheck } from './use-cli-check'
 import './cli-runtime-detail.css'
 
@@ -52,13 +53,16 @@ const CliStatusItem = ({
   snapshotAvailable: boolean
   openTask: (id: string) => void
 }) => {
-  const { t } = useI18n()
+  const { t, language } = useI18n()
   const summaryId = useId()
   const [open, setOpen] = useState(false)
   const checks = useCliCheck(cli)
   const runs = state.runs.filter((run) => run.roleSnapshot.cli === cli)
   const active = runs.filter((run) => run.status === 'running' && run.processState === 'active')
   const runtime = { cli, runs, state, checks, openTask, snapshotAvailable }
+  const usage = checks.results.usage?.usage?.windows.find(
+    (window) => window.resetsAt !== undefined && window.resetsAt * 1000 > Date.now(),
+  )
   return (
     <div className="cli-status-item">
       <button
@@ -77,6 +81,9 @@ const CliStatusItem = ({
         </strong>
         <small id={summaryId}>
           {snapshotAvailable ? `${active.length} ${t('项执行中')}` : t('内核状态待刷新')}
+          {usage && cli === 'claude' && ` · ${t('上次回传')}`}
+          {usage &&
+            ` · ${quotaWindowLabel(usage.minutes, language)} ${Math.round(usage.usedPercent)}% ${t('已用')}`}
         </small>
       </button>
       {open && <CliStatusDialog runtime={runtime} onClosed={() => setOpen(false)} />}

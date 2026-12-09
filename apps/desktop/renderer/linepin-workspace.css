@@ -250,6 +250,18 @@
   font-size: 13px;
 }
 
+.task-run-preview h3 small {
+  margin-inline-start: 0.5rem;
+  font-weight: normal;
+  color: var(--muted);
+}
+.task-run-preview-title {
+  font-size: 0.75rem;
+  margin: 0;
+}
+.task-run-preview .preserve-text {
+  overflow-wrap: anywhere;
+}
 .task-agent-message {
   margin-block: 14px;
   overflow-wrap: anywhere;

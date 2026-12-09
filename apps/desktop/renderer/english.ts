@@ -39,7 +39,7 @@ export const english: Record<string, string> = {
   ...englishSkills,
   ...englishBackup,
   ...englishDiagnostics,
-  纬舟: 'WeftPilot',
+  拾线: 'Linepin',
   'AI 编程协作工作台': 'Workspace for coding agents',
   发起任务: 'Start a task',
   '名称与需求（可选）': 'Name and requirement (optional)',
@@ -90,7 +90,7 @@ export const english: Record<string, string> = {
   语言: 'Language',
   主导航: 'Main navigation',
   '内核连接已中断，状态待确认': 'Kernel disconnected. Execution state is uncertain.',
-  '内核连接已中断，请重启纬舟后重新检测': 'Kernel disconnected. Restart WeftPilot and check again.',
+  '内核连接已中断，请重启拾线后重新检测': 'Kernel disconnected. Restart Linepin and check again.',
   '内核响应超时，执行状态待确认': 'Kernel response timed out. Execution state is uncertain.',
   外观: 'Appearance',
   跟随系统: 'System',
@@ -199,8 +199,8 @@ export const english: Record<string, string> = {
   开始前: 'About this workspace',
   '项目、角色和任务由同一内核管理。这里展示实际运行的版本及产物摘要。':
     'Projects, roles and tasks share one kernel. These are the running version and artifact digest.',
-  '关闭窗口后，纬舟保留在系统托盘。使用菜单中的“完全退出”结束内核。':
-    'Closing the window keeps WeftPilot in the system tray. Use Quit in the app menu to stop the kernel.',
+  '关闭窗口后，拾线保留在系统托盘。使用菜单中的“完全退出”结束内核。':
+    'Closing the window keeps Linepin in the system tray. Use Quit in the app menu to stop the kernel.',
   内核运行信息: 'Kernel runtime',
   内核版本: 'Kernel version',
   '协议 / 数据版本': 'Protocol / data version',
@@ -211,7 +211,7 @@ export const english: Record<string, string> = {
   可用: 'Available',
   '不可用 · 凭据写入已阻止': 'Unavailable · credential writes blocked',
   '收到的诊断信息无效，请重新连接': 'Invalid diagnostics received. Reconnect to the app.',
-  '桌面桥接不可用，请从纬舟应用打开': 'Desktop bridge unavailable. Open WeftPilot.',
+  '桌面桥接不可用，请从拾线应用打开': 'Desktop bridge unavailable. Open Linepin.',
   连接失败: 'Connection failed',
   操作未完成: 'Operation did not complete',
 }
