@@ -358,7 +358,7 @@ h4 {
   border-top: 1px solid var(--line);
   margin-top: 26px;
 }
-.activity ol {
+.activity > ol {
   max-height: 220px;
   overflow: auto;
   padding-left: 24px;

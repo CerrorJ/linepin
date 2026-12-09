@@ -8,6 +8,7 @@ import {
   type KernelResponse,
   type BusinessCommand,
   type PreflightInput,
+  type TaskTimelineInput,
   type CliCheckInput,
 } from '@weftpilot/agent-team-kernel/protocol'
 
@@ -109,6 +110,15 @@ export class KernelClient {
       protocolVersion: 1,
       requestId: randomUUID(),
       method: 'kernel.cliCheck',
+      input,
+    })
+  }
+
+  taskTimeline(input: TaskTimelineInput): Promise<unknown> {
+    return this.sendRequest({
+      protocolVersion: 1,
+      requestId: randomUUID(),
+      method: 'workspace.taskTimeline',
       input,
     })
   }

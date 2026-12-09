@@ -41,7 +41,12 @@ export const TaskExecutionRail = ({ task, state, selectTask }: ExecutionRailProp
       </ul>
       {run && <RunActivity key={run.id} runId={run.id} cursor={state.cursor} />}
       {children.length > 0 && !task.parentTaskId && (
-        <TeamActivity state={state} runs={runs.filter((item) => item !== undefined)} />
+        <TeamActivity
+          state={state}
+          runs={runs.filter((item) => item !== undefined)}
+          taskId={task.id}
+          openTask={selectTask}
+        />
       )}
     </section>
   )

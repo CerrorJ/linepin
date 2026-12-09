@@ -4,6 +4,7 @@ import {
   businessCommandSchema,
   projectSettingsFields,
   preflightInputSchema,
+  taskTimelineInputSchema,
   cliCheckInputSchema,
   projectInspectionInputSchema,
   type BusinessCommand,
@@ -98,6 +99,10 @@ const registerQueries = (options: {
   ipcMain.handle('workflow:preflight', (event, raw: unknown) => {
     options.assertSender(event)
     return options.client().preflight(parseInput(preflightInputSchema, raw))
+  })
+  ipcMain.handle('workflow:taskTimeline', (event, raw: unknown) => {
+    options.assertSender(event)
+    return options.client().taskTimeline(parseInput(taskTimelineInputSchema, raw))
   })
   ipcMain.handle('workflow:inspectProject', (event, raw: unknown) => {
     options.assertSender(event)

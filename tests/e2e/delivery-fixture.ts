@@ -122,6 +122,7 @@ const createHistory = async (
 
 const prepareControlledFixture = async <Result>(
   seed: (kernel: EmbeddedKernel, projectId: string, roleId: string) => Promise<Result>,
+  execute = controlledAnswer,
 ) => {
   const fixture = await createFixture()
   const lock = JSON.parse(await readFile('config/kernel-lock.json', 'utf8')) as {
@@ -130,7 +131,7 @@ const prepareControlledFixture = async <Result>(
   const kernel = createKernel({
     dataDirectory: join(fixture.data, 'kernel'),
     sourceCommit: lock.sourceCommit,
-    execute: controlledAnswer,
+    execute,
   })
   let completed = false
   try {
@@ -217,4 +218,18 @@ export const prepareTeamHandoffFixture = () =>
       delivery.id,
     ])
     return { taskId }
-  })
+  }, controlledTeamAnswer)
+
+const controlledTeamAnswer: NonNullable<KernelOptions['execute']> = async (input) => {
+  if (input.prompt.includes('任务：读取上游交付')) {
+    for (let index = 0; index < 26; index++) {
+      input.onEvent?.({
+        type: 'tool_start',
+        toolUseId: `timeline-${index}`,
+        toolName: 'controlled_timeline_check',
+        label: '受控时间线夹具',
+      })
+    }
+  }
+  return controlledAnswer(input)
+}

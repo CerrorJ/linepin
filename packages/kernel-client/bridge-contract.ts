@@ -1,6 +1,7 @@
 import type {
   BusinessCommand,
   PreflightInput,
+  TaskTimelineInput,
   CliCheckInput,
 } from '@weftpilot/agent-team-kernel/protocol'
 import type { ProjectGitCopyInput } from './project-clipboard'
@@ -24,6 +25,7 @@ export interface WorkflowBridge {
   inspectProject(input: { projectId: string }): Promise<unknown>
   copyProjectGitAddress(input: ProjectGitCopyInput): Promise<unknown>
   preflight(input: PreflightInput): Promise<unknown>
+  taskTimeline(input: TaskTimelineInput): Promise<unknown>
   checkCli(input: CliCheckInput): Promise<unknown>
   createProject(
     input: Submission<Omit<Input<'project.create'>, 'repositoryPath'>>,

@@ -1,0 +1,61 @@
+.team-activity-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.team-activity-heading button,
+.team-timeline button {
+  padding: 4px 7px;
+  font-size: 12px;
+}
+
+.team-timeline {
+  max-height: min(60vh, 520px);
+  overflow: auto;
+  padding: 0 4px 12px;
+}
+
+.team-timeline-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  background: var(--input-background);
+  padding-block: 8px 6px;
+}
+
+.team-timeline > ol {
+  list-style: none;
+  padding: 0;
+}
+
+.team-timeline > ol > li {
+  border-block-start: 1px solid var(--line);
+  padding: 9px 0;
+  overflow-wrap: anywhere;
+}
+
+.team-timeline > ol > li:focus {
+  outline-offset: -2px;
+}
+
+.team-timeline-event {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 9px;
+}
+
+.team-timeline-event time,
+.team-timeline li > p,
+.team-timeline li ul {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.team-timeline li > p {
+  margin: 6px 0 0;
+}

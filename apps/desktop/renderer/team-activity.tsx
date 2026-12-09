@@ -1,8 +1,19 @@
 import type { Run, WorkspaceSnapshot } from '@weftpilot/agent-team-kernel/protocol'
 import { useI18n } from './preferences'
 import { CliIdentity } from './cli-identity'
+import { TeamTimeline } from './team-timeline'
 
-export const TeamActivity = ({ state, runs }: { state: WorkspaceSnapshot; runs: Run[] }) => {
+export const TeamActivity = ({
+  state,
+  runs,
+  taskId,
+  openTask,
+}: {
+  state: WorkspaceSnapshot
+  runs: Run[]
+  taskId: string
+  openTask: (id: string) => void
+}) => {
   const { t, language } = useI18n()
   const runById = new Map(runs.map((run) => [run.id, run]))
   const recent = state.logs
@@ -12,7 +23,10 @@ export const TeamActivity = ({ state, runs }: { state: WorkspaceSnapshot; runs: 
   return (
     <>
       <section className="activity">
-        <h3>{t('团队执行动态')}</h3>
+        <div className="team-activity-heading">
+          <h3>{t('团队执行动态')}</h3>
+          <TeamTimeline taskId={taskId} state={state} openTask={openTask} />
+        </div>
         {recent.length === 0 && <p className="muted">{t('最近记录中没有该团队的执行日志')}</p>}
         <ol className="team-activity">
           {recent.map((item) => {
@@ -41,13 +55,15 @@ export const TeamActivity = ({ state, runs }: { state: WorkspaceSnapshot; runs: 
 const PinnedHandoffs = ({ state, runs }: { state: WorkspaceSnapshot; runs: Run[] }) => {
   const { t } = useI18n()
   const deliveries = new Map(state.deliveries.map((delivery) => [delivery.id, delivery]))
-  const handoffs = runs.flatMap((run) =>
-    (run.inputDeliveryIds ?? []).flatMap((id) => {
-      const delivery = deliveries.get(id)
-      const upstream = state.runs.find((item) => item.id === delivery?.runId)
-      return delivery && upstream ? [{ delivery, upstream, downstream: run }] : []
-    }),
-  )
+  const handoffs = runs
+    .filter((run) => run.inputTree)
+    .flatMap((run) =>
+      (run.inputDeliveryIds ?? []).flatMap((id) => {
+        const delivery = deliveries.get(id)
+        const upstream = state.runs.find((item) => item.id === delivery?.runId)
+        return delivery && upstream ? [{ delivery, upstream, downstream: run }] : []
+      }),
+    )
   if (!handoffs.length) return null
   return (
     <section className="activity">

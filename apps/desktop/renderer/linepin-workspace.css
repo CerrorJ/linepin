@@ -302,7 +302,7 @@
   color: var(--muted);
 }
 
-.task-execution-rail .activity ol {
+.task-execution-rail .activity > ol {
   margin-bottom: 0;
   max-height: 350px;
   overflow: auto;
