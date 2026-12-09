@@ -101,6 +101,14 @@ test(
       await navigate(page, '任务管理')
       assert.equal(await filter.inputValue(), '')
       assert.equal(await rows.count(), 2)
+      await page.locator('.task-table .task-title').filter({ hasText: '仅项目乙任务' }).click()
+      await page.locator('.sidebar-workflow').getByRole('button', { name: '发起任务' }).click()
+      const quickTask = page.getByRole('dialog', { name: '创建任务', exact: true })
+      assert.equal(
+        await quickTask.getByLabel('所属项目', { exact: true }).inputValue(),
+        projectB.id,
+      )
+      await quickTask.getByRole('button', { name: '取消', exact: true }).click()
       await openProject(projectB.id)
       await mkdir('.tmp/evidence', { recursive: true })
       await page.getByText('工作区干净', { exact: true }).waitFor()

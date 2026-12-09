@@ -13,7 +13,7 @@ interface BrowserState {
 /** 只保存列表交互状态；创建选择来自已校验回执，不因其他渠道的新任务或轮询跳转详情。 */
 export const useTaskBrowser = (entry: TaskEntry) => {
   const [state, setState] = useState<BrowserState>({
-    view: 'all',
+    view: entry.view ?? 'all',
     project: entry.projectId,
     search: '',
     selected: entry.taskId,

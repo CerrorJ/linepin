@@ -125,16 +125,6 @@
   padding: 12px;
 }
 
-.runtime-note {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px;
-  background: var(--surface);
-  border-radius: 6px;
-  font-size: 11px;
-}
-
 .local-owner {
   display: flex;
   align-items: center;

@@ -51,7 +51,7 @@ test(
       assert.equal(await page.locator('html').getAttribute('lang'), 'en')
       assert.equal(
         await page.locator('body').evaluate((body) => getComputedStyle(body).color),
-        'rgb(227, 234, 221)',
+        'rgb(232, 232, 230)',
       )
       assert.equal(
         await application.evaluate(({ Menu }) => Menu.getApplicationMenu()?.items[1]?.label),
@@ -80,7 +80,7 @@ test(
       await restored.emulateMedia({ colorScheme: 'dark' })
       assert.equal(
         await restored.locator('body').evaluate((body) => getComputedStyle(body).color),
-        'rgb(227, 234, 221)',
+        'rgb(232, 232, 230)',
       )
       await restored.emulateMedia({ colorScheme: 'light' })
       assert.equal(

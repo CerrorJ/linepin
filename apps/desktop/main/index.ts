@@ -36,7 +36,7 @@ const createWindow = (): void => {
     height: 780,
     minWidth: 700,
     minHeight: 540,
-    title: '纬舟 WeftPilot',
+    title: 'Linepin · 拾线',
     autoHideMenuBar: true,
     backgroundColor: '#f7f7f5',
     webPreferences: {
@@ -179,7 +179,7 @@ if (ownsInstance)
       createWindow()
       const image = nativeImage.createFromPath(join(root, 'renderer/brand/tray.png'))
       tray = new Tray(image.resize({ width: 20, height: 20 }))
-      tray.setToolTip('纬舟 WeftPilot')
+      tray.setToolTip('Linepin · 拾线')
       tray.on('double-click', () => window?.show())
       setNativeMenus(nativeUi, 'zh-CN')
       notifications.start()

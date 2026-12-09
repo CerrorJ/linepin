@@ -15,4 +15,5 @@ export interface TaskEntry {
   taskId: string
   projectId: string
   visit: number
+  view?: 'pending'
 }

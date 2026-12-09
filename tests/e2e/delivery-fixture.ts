@@ -57,13 +57,17 @@ const waitForRun = async (kernel: EmbeddedKernel, id: string) => {
   throw new Error('CONTROLLED_FIXTURE_TIMEOUT')
 }
 
-const enableRole = async (kernel: EmbeddedKernel, projectId: string) => {
+const enableRole = async (
+  kernel: EmbeddedKernel,
+  projectId: string,
+  cli: 'codex' | 'claude' = 'codex',
+) => {
   const roleId = await command(kernel, {
     type: 'role.save',
     expectedVersion: 0,
-    name: '固定历史角色',
+    name: cli === 'codex' ? '固定历史角色' : '下游验收角色',
     responsibility: '只用于受控展示夹具',
-    cli: 'codex',
+    cli,
     model: '',
     permission: 'read-only',
   })
@@ -116,7 +120,9 @@ const createHistory = async (
   return { taskId, firstId, secondId, state }
 }
 
-export const prepareDeliveryFixture = async () => {
+const prepareControlledFixture = async <Result>(
+  seed: (kernel: EmbeddedKernel, projectId: string, roleId: string) => Promise<Result>,
+) => {
   const fixture = await createFixture()
   const lock = JSON.parse(await readFile('config/kernel-lock.json', 'utf8')) as {
     sourceCommit: string
@@ -135,11 +141,80 @@ export const prepareDeliveryFixture = async () => {
       defaultBranch: 'main',
     })
     const roleId = await enableRole(kernel, projectId)
-    const history = await createHistory(kernel, { projectId, roleId })
+    const result = await seed(kernel, projectId, roleId)
     completed = true
-    return { ...fixture, ...history, roleId }
+    return { ...fixture, ...result, roleId }
   } finally {
     await kernel.shutdown()
     if (!completed) await fixture.cleanup()
   }
 }
+
+export const prepareDeliveryFixture = () =>
+  prepareControlledFixture((kernel, projectId, roleId) =>
+    createHistory(kernel, { projectId, roleId }),
+  )
+
+export const prepareTeamHandoffFixture = () =>
+  prepareControlledFixture(async (kernel, projectId, roleId) => {
+    const reviewerId = await enableRole(kernel, projectId, 'claude')
+    const teamId = await command(kernel, {
+      type: 'team.save',
+      expectedVersion: 0,
+      name: '受控交接测试团队',
+      description: '',
+      roleIds: [roleId, reviewerId],
+      coordinatorRoleId: roleId,
+    })
+    const taskId = await command(kernel, {
+      type: 'team.createTask',
+      teamId,
+      expectedTeamVersion: 1,
+      projectId,
+      title: '受控双 CLI 交接',
+      goal: '核验已接收交付与成员日志投影',
+      acceptanceCriteria: '上游实际通过验收后再继续',
+      steps: [
+        {
+          key: 'draft',
+          roleId,
+          title: '形成交付',
+          goal: '生成证据',
+          acceptanceCriteria: '可验收',
+          dependsOn: [],
+        },
+        {
+          key: 'review',
+          roleId: reviewerId,
+          title: '核对交付',
+          goal: '读取上游交付',
+          acceptanceCriteria: '可核对',
+          dependsOn: ['draft'],
+        },
+      ],
+    })
+    await command(kernel, { type: 'team.start', taskId, expectedVersion: 1 })
+    const initial = await snapshot(kernel)
+    const sourceTask = initial.tasks.find(
+      (task) => task.parentTaskId === taskId && task.roleId === roleId,
+    )!
+    const sourceRun = initial.runs.find((run) => run.taskId === sourceTask.id)!
+    const downstreamTask = initial.tasks.find(
+      (task) => task.parentTaskId === taskId && task.roleId === reviewerId,
+    )!
+    const downstreamRun = initial.runs.find((run) => run.taskId === downstreamTask.id)!
+    const ready = await waitForRun(kernel, sourceRun.id)
+    const delivery = ready.deliveries.find((item) => item.runId === sourceRun.id)!
+    await command(kernel, {
+      type: 'delivery.accept',
+      deliveryId: delivery.id,
+      expectedTaskVersion: ready.tasks.find((item) => item.id === sourceTask.id)!.version,
+      decision: 'accepted',
+      reason: '已核对交接夹具',
+    })
+    const complete = await waitForRun(kernel, downstreamRun.id)
+    assert.deepEqual(complete.runs.find((item) => item.id === downstreamRun.id)?.inputDeliveryIds, [
+      delivery.id,
+    ])
+    return { taskId }
+  })

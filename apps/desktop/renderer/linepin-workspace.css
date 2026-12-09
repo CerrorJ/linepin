@@ -1,0 +1,367 @@
+/* 任务从抽屉移到页面内，原有焦点恢复与操作命令继续由工作区组件持有。 */
+:root {
+  --background: #f7f7f4;
+  --sidebar: #eeefec;
+  --nav-active: #2c3c31;
+}
+
+:root[data-theme='dark'] {
+  --nav-active: #343738;
+  --nav-active-text: #ececea;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='system'] {
+    --nav-active: #343738;
+    --nav-active-text: #ececea;
+  }
+}
+
+:root[data-theme='dark'] .brand img {
+  filter: brightness(1.55);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='system'] .brand img {
+    filter: brightness(1.55);
+  }
+}
+
+.sidebar {
+  overflow-y: auto;
+  padding-top: 22px;
+  height: calc(100vh - 34px);
+}
+
+.brand strong {
+  font-size: 17px;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.brand strong span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.primary-navigation {
+  margin-top: 9px;
+}
+
+.primary-navigation button {
+  min-height: 39px;
+  padding-block: 7px;
+}
+
+.sidebar-workflow {
+  display: grid;
+  gap: 7px;
+  margin: 20px 0 0;
+}
+
+.sidebar-workflow > button,
+.sidebar-recent button {
+  min-width: 0;
+  text-align: left;
+}
+
+.sidebar-workflow .sidebar-attention {
+  background: transparent;
+  border-color: transparent;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.sidebar-attention-count,
+.sidebar-recent {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.sidebar-attention-count {
+  margin-inline-start: auto;
+}
+
+.sidebar-recent {
+  padding: 5px 8px;
+}
+
+.sidebar-recent summary {
+  cursor: pointer;
+  min-height: 26px;
+}
+
+.sidebar-recent h3 {
+  font-size: 12px;
+  color: var(--text);
+  margin-bottom: 4px;
+  overflow-wrap: anywhere;
+}
+
+.sidebar-recent button {
+  display: block;
+  width: 100%;
+  margin-block: 2px;
+  padding: 5px 6px;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sidebar-recent button:hover {
+  background: var(--surface-hover);
+}
+
+.cli-status-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 6;
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  min-height: 34px;
+  gap: 10px;
+  padding: 4px 15px;
+  border-top: 1px solid var(--line);
+  background: var(--input-background);
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  overflow-x: auto;
+}
+
+.cli-status-item {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  gap: 6px;
+  border-left: 1px solid var(--line);
+  padding-inline: 9px 0;
+}
+
+.cli-status-item strong {
+  color: var(--text);
+}
+
+.cli-identity {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.cli-identity svg {
+  flex: none;
+  color: var(--cli-glyph-color);
+}
+
+.cli-identity[data-cli='claude'] {
+  --cli-glyph-color: light-dark(#9b563d, #dfa78e);
+}
+
+.cli-identity[data-cli='codex'] {
+  --cli-glyph-color: light-dark(#5a529d, #b1a9e6);
+}
+
+.cli-status-item i {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+}
+
+.cli-running-dot {
+  background: var(--forest);
+}
+
+.cli-idle-dot {
+  background: var(--muted);
+}
+
+.selected-task-workspace.task-drawer {
+  position: relative;
+  z-index: auto;
+  inset: auto;
+  width: auto;
+  overflow: visible;
+  margin-block: 16px;
+  background: var(--background);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+.page-content:has(.selected-task-workspace) .page-heading {
+  margin-bottom: 14px;
+}
+
+.page-content:has(.selected-task-workspace) .page-heading p {
+  display: none;
+}
+
+.selected-task-workspace > .drawer-header {
+  position: static;
+  background: transparent;
+  padding: 9px 16px;
+}
+
+.selected-task-workspace > .task-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(218px, 28%);
+  align-items: start;
+  background: transparent;
+}
+
+.selected-task-workspace .task-detail-content {
+  overflow: visible;
+  padding: 17px 19px;
+  min-width: 0;
+}
+
+.selected-task-workspace .task-primary-actions {
+  position: sticky;
+  bottom: 34px;
+  grid-column: 1 / -1;
+  z-index: 2;
+  align-items: center;
+  padding: 9px 16px;
+  background: var(--input-background);
+}
+
+.task-owner-message {
+  width: fit-content;
+  max-width: 88%;
+  margin-block: 16px;
+  margin-left: auto;
+  padding: 10px 13px;
+  border-radius: 7px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.task-owner-message h3,
+.task-agent-message h3 {
+  margin: 4px 0;
+  font-size: 13px;
+}
+
+.task-agent-message {
+  margin-block: 14px;
+  overflow-wrap: anywhere;
+}
+
+.task-execution-rail {
+  align-self: stretch;
+  min-width: 0;
+  padding: 16px 13px 16px 15px;
+  border-left: 1px solid var(--line);
+  background: var(--sidebar);
+}
+
+.task-execution-rail h3 {
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+
+.execution-members {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 15px;
+}
+
+.execution-members li {
+  border-bottom: 1px solid var(--line);
+  padding: 4px 0;
+  overflow-wrap: anywhere;
+}
+
+.execution-members button,
+.execution-members li > div {
+  display: grid;
+  width: 100%;
+  gap: 2px;
+  text-align: left;
+  padding: 5px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-size: 12px;
+}
+
+.execution-members button:hover {
+  background: var(--surface-hover);
+}
+
+.execution-members small,
+.execution-members span {
+  color: var(--muted);
+}
+
+.task-execution-rail .activity ol {
+  margin-bottom: 0;
+  max-height: 350px;
+  overflow: auto;
+  padding-left: 18px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.task-execution-rail .team-activity {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px;
+}
+
+.team-activity li {
+  display: grid;
+  gap: 3px;
+  padding-block: 6px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.team-activity time {
+  color: var(--muted);
+}
+
+@media (max-width: 840px) {
+  .selected-task-workspace > .task-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .task-execution-rail {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 760px) {
+  .sidebar-recent,
+  .sidebar-workflow .create-trigger-label,
+  .sidebar-workflow .sidebar-action-label {
+    display: none;
+  }
+
+  .sidebar-workflow > button {
+    justify-content: center;
+    padding-inline: 4px;
+  }
+
+  .sidebar-workflow .sidebar-attention {
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .sidebar-attention-count {
+    margin-inline-start: 0;
+  }
+
+  .sidebar-workflow + .primary-navigation {
+    margin-top: 9px;
+  }
+}

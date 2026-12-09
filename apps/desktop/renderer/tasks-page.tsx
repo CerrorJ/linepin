@@ -1,5 +1,6 @@
 ﻿import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
+import { useEffect } from 'react'
 import { PageHeading } from './page-heading'
 import { TaskCreate } from './task-create'
 import { TeamTaskCreate } from './team-task-create'
@@ -13,12 +14,19 @@ import type { TaskEntry } from './navigation'
 export const TasksPage = ({
   actions,
   taskEntry,
+  setTaskProjectId,
 }: {
   actions: WorkspaceActions
   taskEntry: TaskEntry
+  setTaskProjectId: (projectId: string) => void
 }) => {
   const { t } = useI18n()
   const browser = useTaskBrowser(taskEntry)
+  const selected = actions.state?.tasks.find((task) => task.id === browser.selected)
+  const projectId = selected?.projectId ?? browser.project
+  useEffect(() => {
+    setTaskProjectId(projectId)
+  }, [projectId, setTaskProjectId])
   return (
     <>
       <PageHeading
@@ -33,7 +41,7 @@ export const TasksPage = ({
           <TaskCreation actions={actions} created={browser.created} />
         </div>
       </PageHeading>
-      <TaskOverview state={actions.state} />
+      {!browser.selected && <TaskOverview state={actions.state} />}
       <TaskListContent actions={actions} browser={browser} />
     </>
   )

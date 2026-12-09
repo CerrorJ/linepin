@@ -4,11 +4,12 @@ import { useI18n } from './preferences'
 import { runLabel, taskLabels } from './task-status'
 import { DeliveryReview } from './delivery-review'
 import { RunControls } from './run-controls'
-import { RunActivity } from './run-activity'
+import { TaskExecutionRail } from './task-execution-rail'
 import { TaskRelations, RunInputs } from './task-relations'
 import { RunHumanRequests } from './human-request-card'
 import { RunHistory, RunFacts } from './run-snapshot'
-import { taskRuns } from './task-run-history'
+import { runDelivery, taskRuns } from './task-run-history'
+import { CliIdentity } from './cli-identity'
 import './task-review.css'
 
 interface TaskContext {
@@ -34,6 +35,7 @@ export const TaskDetail = ({ task, state, actions, selectTask }: TaskContext) =>
           <span className="badge">{t(taskLabels[task.status])}</span>
         </div>
         <TaskGoals task={task} />
+        {run && <TaskReply run={run} state={state} />}
         <TaskRelations task={task} state={state} selectTask={selectTask} />
         {run && (
           <>
@@ -43,8 +45,8 @@ export const TaskDetail = ({ task, state, actions, selectTask }: TaskContext) =>
           </>
         )}
         <RunHistory task={task} runs={runs} state={state} actions={actions} />
-        {run && <RunActivity key={run.id} runId={run.id} cursor={state.cursor} />}
       </div>
+      <TaskExecutionRail task={task} state={state} selectTask={selectTask} />
       <footer className="task-primary-actions">
         <RunControls task={task} run={run} actions={actions} project={project} />
         {run && (
@@ -79,11 +81,24 @@ const CurrentRun = ({ run }: { run: Run }) => {
 const TaskGoals = ({ task }: { task: Task }) => {
   const { t } = useI18n()
   return (
-    <section className="task-goals">
+    <section className="task-goals task-owner-message">
       <h3>{t('任务目标')}</h3>
       <p className="preserve-text">{task.goal}</p>
       <h3>{t('验收条件')}</h3>
       <p className="preserve-text">{task.acceptanceCriteria}</p>
+    </section>
+  )
+}
+
+const TaskReply = ({ run, state }: { run: Run; state: WorkspaceSnapshot }) => {
+  const answer = runDelivery(state, run.id)?.answer
+  if (!answer) return null
+  return (
+    <section className="task-agent-message">
+      <h3>
+        {run.roleSnapshot.name} · <CliIdentity cli={run.roleSnapshot.cli} />
+      </h3>
+      <p className="preserve-text">{answer}</p>
     </section>
   )
 }

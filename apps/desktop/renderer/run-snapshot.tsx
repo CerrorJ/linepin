@@ -6,6 +6,7 @@ import { runLabel } from './task-status'
 import { RunActivity } from './run-activity'
 import { RunInputs } from './task-relations'
 import { DeliveryReview } from './delivery-review'
+import { CliIdentity } from './cli-identity'
 
 interface HistoryContext {
   task: Task
@@ -132,7 +133,12 @@ export const RunFacts = ({ run }: { run: Run }) => {
   const profileLabel = profile ? `${profile.name} · v${profile.version}` : t('CLI 账户配置')
   const rows = [
     ['执行成员', `${run.roleSnapshot.name} · v${run.roleSnapshot.version}`],
-    ['执行引擎', `${run.roleSnapshot.cli} · ${run.roleSnapshot.model || t('CLI 默认模型')}`],
+    [
+      '执行引擎',
+      <>
+        <CliIdentity cli={run.roleSnapshot.cli} /> · {run.roleSnapshot.model || t('CLI 默认模型')}
+      </>,
+    ],
     ['模型配置快照', profileLabel],
     ['权限快照', t(run.roleSnapshot.permission === 'read-only' ? '只读' : '工作区写入')],
     ['角色并发上限', String(run.roleSnapshot.maxConcurrency ?? 1)],

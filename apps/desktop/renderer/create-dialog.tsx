@@ -32,6 +32,7 @@ export const CreateDialog = ({
 }: CreateDialogProps) => {
   const { t } = useI18n()
   const dialog = useCreateDialog()
+  const triggerLabel = t(trigger ?? title)
   const dismiss = () => {
     if (dialog.close()) onClosed?.()
   }
@@ -43,11 +44,13 @@ export const CreateDialog = ({
       {!hideTrigger && (
         <button
           className={primary ? 'primary' : undefined}
+          aria-label={triggerLabel}
+          title={triggerLabel}
           onClick={dialog.show}
           disabled={disabled}
         >
           {triggerIcon}
-          {t(trigger ?? title)}
+          <span className="create-trigger-label">{triggerLabel}</span>
         </button>
       )}
       {dialog.open && (

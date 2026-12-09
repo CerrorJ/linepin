@@ -51,7 +51,7 @@ test(
       await page.getByRole('button', { name: '全部项目', exact: true }).click()
       assert.equal(await page.locator('.project-detail').count(), 0)
       await navigate(page, '工作台')
-      await page.getByRole('button', { name: '发起任务', exact: true }).click()
+      await page.getByRole('main').getByRole('button', { name: '发起任务', exact: true }).click()
       const form = page.getByRole('dialog', { name: '创建任务', exact: true })
       await form.getByLabel('所属项目', { exact: true }).selectOption(project.id)
       await form.getByLabel('任务名称', { exact: true }).fill('工作台原文 Task')
@@ -114,7 +114,7 @@ test(
       const pending = page.getByRole('region', { name: '待我处理', exact: true })
       await pending.locator(`[data-home-task-id="${fixture.taskId}"]`).waitFor()
       assert.equal(await pending.locator('[data-home-task-id]').count(), 1)
-      assert.equal(await page.locator('.sidebar-bottom .runtime-note strong').innerText(), '1')
+      await page.getByRole('button', { name: '待我处理 1', exact: true }).waitFor()
       await pending.getByText('待验收', { exact: true }).waitFor()
       assert.equal(
         await page

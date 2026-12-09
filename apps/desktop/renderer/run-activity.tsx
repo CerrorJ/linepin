@@ -33,12 +33,15 @@ export const RunActivity = ({ runId, cursor }: { runId: string; cursor: number }
   return (
     <section className="activity">
       <h3>{t('执行日志')}</h3>
-      <p>{t('显示本次 Run 最近 100 条工具与事件类型；等待模型时不显示虚构进度。')}</p>
       {error && <p role="alert">{t(error)}</p>}
+      {!items.length && !error && <p className="muted">{t('执行日志尚未产生')}</p>}
       <ol>
         {items.map((item) => (
           <li key={item.sequence}>
-            <time>{new Date(item.occurredAt).toLocaleTimeString(language)}</time> {item.label}
+            <time dateTime={item.occurredAt}>
+              {new Date(item.occurredAt).toLocaleTimeString(language)}
+            </time>{' '}
+            {item.label}
           </li>
         ))}
       </ol>

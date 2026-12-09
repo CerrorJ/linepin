@@ -16,11 +16,14 @@ interface CreateContext {
   onCreated?: (id: string) => void
   trigger?: string
   requirement?: RequirementVersion
+  initialProjectId?: string
+  quick?: boolean
 }
 export const TaskCreate = (context: CreateContext) => {
   const { projects, actions, onCreated, trigger } = context
   const [project, setProject] = useState('')
-  const projectId = project || projects[0]?.id || ''
+  const initialProject = projects.find((item) => item.id === context.initialProjectId)
+  const projectId = project || initialProject?.id || projects[0]?.id || ''
   return (
     <CreateDialog
       title="创建任务"
@@ -55,15 +58,20 @@ const TaskCreateForm = ({
   saved: (id: string) => void
 }) => {
   const { t } = useI18n()
-  const { projects, roles, actions } = context
+  const { projects, roles, actions, quick } = context
   const [requirement] = useState(context.requirement)
   const fields = requirement ?? { title: '', body: '', acceptanceCriteria: '' }
   const projectId = requirement?.projectId ?? selection.projectId
   const availableProjects = requirement
     ? projects.filter((item) => item.id === projectId)
     : projects
+  const disabled = actions.busy || !availableProjects.length || !roles.length
+  const goalInput = <TextField label={t('任务目标')} name="goal" value={fields.body} multiline />
   return (
-    <form onSubmit={(event) => submitTask(event, { actions, projectId, requirement }, saved)}>
+    <form
+      onSubmit={(event) => submitTask(event, { actions, projectId, requirement, quick }, saved)}
+    >
+      {quick && goalInput}
       <TaskAssignments
         projects={availableProjects}
         roles={roles}
@@ -71,26 +79,60 @@ const TaskCreateForm = ({
         selectProject={selection.selectProject}
         lockedProject={Boolean(requirement)}
       />
-      {requirement ? (
-        <PinnedRequirement requirement={requirement} />
-      ) : (
-        <RequirementReference key={projectId} projectId={projectId} actions={actions} />
-      )}
-      <TextField label={t('任务名称')} name="title" value={fields.title} />
-      <TextField label={t('任务目标')} name="goal" value={fields.body} multiline />
+      <TaskCreationDetails
+        context={context}
+        projectId={projectId}
+        requirement={requirement}
+        title={fields.title}
+      />
+      {!quick && goalInput}
       <TextField
         label={t('验收条件')}
         name="criteria"
         value={fields.acceptanceCriteria}
         multiline
       />
-      <button
-        className="primary"
-        disabled={actions.busy || !availableProjects.length || !roles.length}
-      >
+      <button className="primary" disabled={disabled}>
         {t('创建待执行任务')}
       </button>
     </form>
+  )
+}
+
+const TaskCreationDetails = ({
+  context,
+  projectId,
+  requirement,
+  title,
+}: {
+  context: CreateContext
+  projectId: string
+  requirement: RequirementVersion | undefined
+  title: string
+}) => {
+  const { t } = useI18n()
+  const fields = (
+    <>
+      {requirement ? (
+        <PinnedRequirement requirement={requirement} />
+      ) : (
+        <RequirementReference key={projectId} projectId={projectId} actions={context.actions} />
+      )}
+      <TextField
+        label={t('任务名称')}
+        name="title"
+        value={title}
+        optional={context.quick === true}
+      />
+    </>
+  )
+  return context.quick ? (
+    <details>
+      <summary>{t('名称与需求（可选）')}</summary>
+      {fields}
+    </details>
+  ) : (
+    fields
   )
 }
 
@@ -179,12 +221,20 @@ const submitTask = (
     actions,
     projectId,
     requirement: pinned,
-  }: { actions: WorkspaceActions; projectId: string; requirement: RequirementVersion | undefined },
+    quick,
+  }: {
+    actions: WorkspaceActions
+    projectId: string
+    requirement: RequirementVersion | undefined
+    quick: boolean | undefined
+  },
   saved: (id: string) => void,
 ) => {
   event.preventDefault()
   const element = event.currentTarget
   const form = new FormData(element)
+  const goal = formText(form, 'goal')
+  const title = formText(form, 'title')
   const requirement =
     pinned ??
     actions.state?.requirements.find(
@@ -193,8 +243,8 @@ const submitTask = (
   void actions
     .execute({
       type: 'task.create',
-      title: formText(form, 'title'),
-      goal: formText(form, 'goal'),
+      title: quick && !title ? suggestedTitle(goal) : title,
+      goal,
       acceptanceCriteria: formText(form, 'criteria'),
       projectId,
       roleId: formText(form, 'role'),
@@ -207,3 +257,8 @@ const submitTask = (
       }
     })
 }
+
+const suggestedTitle = (goal: string) =>
+  Array.from(goal.split(/\r?\n/, 1)[0] ?? '')
+    .slice(0, 60)
+    .join('')

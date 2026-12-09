@@ -35,9 +35,8 @@ export const TaskWorkspace = ({
         setSearch={browser.setSearch}
         layoutToggle={<TaskLayoutToggle layout={browser.layout} change={browser.setLayout} />}
       />
-      <TaskResults empty={!groups.all.length} tasks={visible} state={state} browser={browser} />
       {task && (
-        <TaskDrawer
+        <SelectedTaskWorkspace
           task={task}
           state={state}
           actions={actions}
@@ -45,6 +44,7 @@ export const TaskWorkspace = ({
           close={() => browser.selectTask('')}
         />
       )}
+      <TaskResults empty={!groups.all.length} tasks={visible} state={state} browser={browser} />
     </section>
   )
 }
@@ -86,7 +86,7 @@ const matchesTask = (
   return text.includes(filters.search.toLocaleLowerCase())
 }
 
-const TaskDrawer = ({
+const SelectedTaskWorkspace = ({
   task,
   state,
   actions,
@@ -104,7 +104,7 @@ const TaskDrawer = ({
   return (
     <aside
       ref={focus.panel}
-      className="task-drawer"
+      className="task-drawer selected-task-workspace"
       aria-label={t('任务详情')}
       onKeyDown={(event) => {
         if (event.key === 'Escape') focus.dismiss()
