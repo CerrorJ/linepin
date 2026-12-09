@@ -36,6 +36,7 @@ const commandTypes = {
   createTeamTask: 'team.createTask',
   startTeam: 'team.start',
   createTask: 'task.create',
+  updateTaskRunInput: 'task.updateRunInput',
   startRun: 'run.start',
   stopRun: 'run.stop',
   retryRun: 'run.retry',

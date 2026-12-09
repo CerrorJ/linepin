@@ -7,6 +7,7 @@ import { RunActivity } from './run-activity'
 import { RunInputs } from './task-relations'
 import { DeliveryReview } from './delivery-review'
 import { CliIdentity } from './cli-identity'
+import { SupplementSnapshot } from './task-conversation'
 
 interface HistoryContext {
   task: Task
@@ -99,6 +100,7 @@ const SnapshotInstructions = ({ run }: { run: Run }) => {
       <p className="preserve-text">{run.goalSnapshot}</p>
       <h4>{t('验收标准快照')}</h4>
       <p className="preserve-text">{run.acceptanceSnapshot}</p>
+      <SupplementSnapshot notes={run.supplementSnapshot} />
       {run.feedbackSnapshot && (
         <>
           <h4>{t('本次修订依据')}</h4>

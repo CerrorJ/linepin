@@ -1,0 +1,82 @@
+.task-primary-actions:has(.task-run-composer) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+}
+
+.task-primary-actions .task-run-composer {
+  display: grid;
+  gap: 4px;
+  max-width: none;
+  margin: 0;
+}
+
+.task-run-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.task-run-actions:empty {
+  display: none;
+}
+
+.task-composer-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(132px, 28%) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.task-composer-fields textarea {
+  min-height: 36px;
+  max-height: 96px;
+  padding: 8px 10px;
+}
+
+.task-composer-fields select,
+.task-composer-fields button {
+  padding: 8px 10px;
+  font-size: 12px;
+}
+
+.task-composer-note {
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.task-supplement-message {
+  scroll-margin-bottom: 140px;
+}
+
+.task-supplement-message p {
+  margin: 4px 0 0;
+}
+
+.task-supplement-message h3 small {
+  margin-inline-start: 8px;
+  color: var(--muted);
+  font-weight: normal;
+}
+
+@media (max-width: 760px) {
+  .task-composer-fields {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .task-composer-fields textarea {
+    grid-column: 1 / -1;
+  }
+
+  .task-supplement-message {
+    scroll-margin-bottom: 180px;
+  }
+}
+
+@media (max-width: 600px) {
+  .task-primary-actions:has(.task-run-composer) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+}

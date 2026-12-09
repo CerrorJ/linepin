@@ -43,6 +43,14 @@ export const productErrors: Record<string, [string, string]> = {
     '此记录需要使用对应的试运行或团队入口',
     'Use the trial or team entry point for this record.',
   ],
+  TASK_INPUT_CLOSED: [
+    '已验收任务不能保存后续执行输入',
+    'Accepted tasks are closed to further run input.',
+  ],
+  TASK_SUPPLEMENT_LIMIT: [
+    '已达到单个任务的补充说明上限',
+    'This task has reached its follow-up limit.',
+  ],
   TEAM_PLAN_INVALID: [
     '团队计划包含重复或无效的子任务引用',
     'The plan contains duplicate or invalid subtask references.',

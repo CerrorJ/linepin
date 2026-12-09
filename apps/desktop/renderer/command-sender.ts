@@ -13,6 +13,7 @@ type ConfigurationOrDecisionCommand = Extract<
       | 'team.save'
       | 'project.create'
       | 'project.configure'
+      | 'task.updateRunInput'
       | 'human.resolve'
       | 'feishu.save'
       | 'skill.source.save'
@@ -32,6 +33,8 @@ export const sendCommand = (command: BusinessCommand, key: string): Promise<unkn
       return api.copyRole({ key, input: command })
     case 'human.resolve':
       return api.resolveHuman({ key, input: command })
+    case 'task.updateRunInput':
+      return api.updateTaskRunInput({ key, input: command })
     case 'feishu.save':
       return api.saveFeishu({ key, input: command })
     default:

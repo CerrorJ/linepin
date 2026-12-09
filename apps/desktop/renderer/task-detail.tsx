@@ -8,8 +8,9 @@ import { TaskExecutionRail } from './task-execution-rail'
 import { TaskRelations, RunInputs } from './task-relations'
 import { RunHumanRequests } from './human-request-card'
 import { RunHistory, RunFacts } from './run-snapshot'
-import { runDelivery, taskRuns } from './task-run-history'
-import { CliIdentity } from './cli-identity'
+import { taskRuns } from './task-run-history'
+import { TaskConversation } from './task-conversation'
+import { TaskRunComposer } from './task-run-composer'
 import './task-review.css'
 
 interface TaskContext {
@@ -35,7 +36,7 @@ export const TaskDetail = ({ task, state, actions, selectTask }: TaskContext) =>
           <span className="badge">{t(taskLabels[task.status])}</span>
         </div>
         <TaskGoals task={task} />
-        {run && <TaskReply run={run} state={state} />}
+        <TaskConversation task={task} run={run} state={state} />
         <TaskRelations task={task} state={state} selectTask={selectTask} />
         {run && (
           <>
@@ -48,10 +49,13 @@ export const TaskDetail = ({ task, state, actions, selectTask }: TaskContext) =>
       </div>
       <TaskExecutionRail task={task} state={state} selectTask={selectTask} />
       <footer className="task-primary-actions">
-        <RunControls task={task} run={run} actions={actions} project={project} />
-        {run && (
-          <DeliveryReview key={run.id} task={task} run={run} state={state} actions={actions} />
-        )}
+        <TaskRunComposer task={task} state={state} actions={actions} />
+        <div className="task-run-actions">
+          <RunControls task={task} run={run} actions={actions} project={project} />
+          {run && (
+            <DeliveryReview key={run.id} task={task} run={run} state={state} actions={actions} />
+          )}
+        </div>
       </footer>
     </article>
   )
@@ -86,19 +90,6 @@ const TaskGoals = ({ task }: { task: Task }) => {
       <p className="preserve-text">{task.goal}</p>
       <h3>{t('验收条件')}</h3>
       <p className="preserve-text">{task.acceptanceCriteria}</p>
-    </section>
-  )
-}
-
-const TaskReply = ({ run, state }: { run: Run; state: WorkspaceSnapshot }) => {
-  const answer = runDelivery(state, run.id)?.answer
-  if (!answer) return null
-  return (
-    <section className="task-agent-message">
-      <h3>
-        {run.roleSnapshot.name} · <CliIdentity cli={run.roleSnapshot.cli} />
-      </h3>
-      <p className="preserve-text">{answer}</p>
     </section>
   )
 }

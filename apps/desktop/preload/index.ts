@@ -31,6 +31,7 @@ const workflow: WorkflowBridge = {
   createTeamTask: (input) => ipcRenderer.invoke('workflow:createTeamTask', input),
   startTeam: (input) => ipcRenderer.invoke('workflow:startTeam', input),
   createTask: (input) => ipcRenderer.invoke('workflow:createTask', input),
+  updateTaskRunInput: (input) => ipcRenderer.invoke('workflow:updateTaskRunInput', input),
   startRun: (input) => ipcRenderer.invoke('workflow:startRun', input),
   stopRun: (input) => ipcRenderer.invoke('workflow:stopRun', input),
   retryRun: (input) => ipcRenderer.invoke('workflow:retryRun', input),

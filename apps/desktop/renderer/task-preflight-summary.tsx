@@ -1,5 +1,6 @@
 import type { Project, TaskPreflight, PreflightCheck } from '@weftpilot/agent-team-kernel/protocol'
 import { useI18n } from './preferences'
+import { SupplementSnapshot } from './task-conversation'
 
 export const PreflightSummary = ({
   result,
@@ -74,6 +75,7 @@ const PreflightMember = ({ task }: { task: TaskPreflight['tasks'][number] }) => 
         <p className="preserve-text">{task.goal}</p>
         <h5>{t('验收条件')}</h5>
         <p className="preserve-text">{task.acceptanceCriteria}</p>
+        <SupplementSnapshot notes={task.supplements} />
         {task.requirementRef && (
           <p>
             {t('需求版本')} · {task.requirementRef.id.slice(0, 8)} · v{task.requirementRef.version}
@@ -107,6 +109,7 @@ const PreflightModel = ({ role }: { role: TaskPreflight['tasks'][number]['role']
         </p>
       )}
       <p>{model}</p>
+      {profile?.baseUrl && <p className="code preserve-text">{profile.baseUrl}</p>}
     </div>
   )
 }

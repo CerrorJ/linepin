@@ -43,6 +43,7 @@ export interface WorkflowBridge {
   createTeamTask(input: Submission<Input<'team.createTask'>>): Promise<unknown>
   startTeam(input: Submission<Input<'team.start'>>): Promise<unknown>
   createTask(input: Submission<Input<'task.create'>>): Promise<unknown>
+  updateTaskRunInput(input: Submission<Input<'task.updateRunInput'>>): Promise<unknown>
   startRun(input: Submission<Input<'run.start'>>): Promise<unknown>
   stopRun(input: Submission<Input<'run.stop'>>): Promise<unknown>
   retryRun(input: Submission<Input<'run.retry'>>): Promise<unknown>
