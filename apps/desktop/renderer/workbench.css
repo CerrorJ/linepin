@@ -5,8 +5,8 @@
   gap: 28px;
   padding: 30px;
   border-radius: 10px;
-  background: #213d2b;
-  color: #f2f5ed;
+  background: var(--surface);
+  color: var(--text);
   margin-bottom: 26px;
 }
 .home-intro h2 {
@@ -17,7 +17,7 @@
 }
 .home-intro p,
 .home-intro dt {
-  color: #d3e1cb;
+  color: var(--muted);
   font-size: 12px;
 }
 .home-intro p {
@@ -25,15 +25,15 @@
 }
 .home-intro button {
   flex-shrink: 0;
-  color: #f2f5ed;
-  border-color: #8caa83;
+  color: var(--text);
+  border-color: var(--input-border);
   background: transparent;
 }
 .home-intro button:hover {
-  background: #2e5038;
+  background: var(--surface-hover);
 }
 .home-intro button:focus-visible {
-  outline-color: #f2f5ed;
+  outline-color: var(--focus);
 }
 .home-intro-metrics {
   display: flex;

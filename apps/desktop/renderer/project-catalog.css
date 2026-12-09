@@ -54,7 +54,7 @@
   height: 40px;
   border-radius: 10px;
   background: var(--surface);
-  color: var(--forest);
+  color: var(--emphasis);
 }
 .project-symbol svg {
   width: 20px;
@@ -95,7 +95,7 @@
 .project-card progress {
   width: 100%;
   height: 5px;
-  accent-color: var(--forest);
+  accent-color: var(--focus);
 }
 .project-card-empty {
   font-size: 11px;

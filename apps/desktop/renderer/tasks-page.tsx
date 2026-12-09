@@ -14,34 +14,37 @@ import type { TaskEntry } from './navigation'
 export const TasksPage = ({
   actions,
   taskEntry,
-  setTaskProjectId,
+  setTaskContext,
 }: {
   actions: WorkspaceActions
   taskEntry: TaskEntry
-  setTaskProjectId: (projectId: string) => void
+  setTaskContext: (context: { projectId: string; taskId: string }) => void
 }) => {
   const { t } = useI18n()
   const browser = useTaskBrowser(taskEntry)
   const selected = actions.state?.tasks.find((task) => task.id === browser.selected)
   const projectId = selected?.projectId ?? browser.project
+  const taskId = selected?.id ?? ''
   useEffect(() => {
-    setTaskProjectId(projectId)
-  }, [projectId, setTaskProjectId])
+    setTaskContext({ projectId, taskId })
+  }, [projectId, taskId, setTaskContext])
   return (
     <>
-      <PageHeading
-        title="任务管理"
-        description="每一项工作，都有清晰的归属与进展。"
-        eyebrow="TASKS / EXECUTION"
-      >
-        <div className="task-create-actions">
-          <button disabled={actions.busy} onClick={() => void actions.refresh()}>
-            {t('刷新状态')}
-          </button>
-          <TaskCreation actions={actions} created={browser.created} />
-        </div>
-      </PageHeading>
-      {!browser.selected && <TaskOverview state={actions.state} />}
+      <div hidden={Boolean(selected)} className="task-list-heading">
+        <PageHeading
+          title="任务管理"
+          description="每一项工作，都有清晰的归属与进展。"
+          eyebrow="TASKS / EXECUTION"
+        >
+          <div className="task-create-actions">
+            <button disabled={actions.busy} onClick={() => void actions.refresh()}>
+              {t('刷新状态')}
+            </button>
+            <TaskCreation actions={actions} created={browser.created} />
+          </div>
+        </PageHeading>
+        <TaskOverview state={actions.state} />
+      </div>
       <TaskListContent actions={actions} browser={browser} />
     </>
   )

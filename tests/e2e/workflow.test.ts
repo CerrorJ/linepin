@@ -131,7 +131,7 @@ test(
       assert.equal(state.acceptances[0]?.reason, '重试验证，保留此前交付')
       await checkAcceptanceCriteria(page.getByRole('dialog', { name: '交付与验收', exact: true }))
       await page.getByRole('button', { name: '验收通过', exact: true }).click()
-      await page.locator('.task-detail .badge').filter({ hasText: '已验收' }).waitFor()
+      await page.locator('.task-detail-stage').filter({ hasText: '已验收' }).waitFor()
       await page.screenshot({ path: '.tmp/evidence/m1-real-cli-accepted.png' })
       await quit(application)
     } finally {

@@ -1,32 +1,3 @@
-/* 任务从抽屉移到页面内，原有焦点恢复与操作命令继续由工作区组件持有。 */
-:root {
-  --background: #f7f7f4;
-  --sidebar: #eeefec;
-  --nav-active: #2c3c31;
-}
-
-:root[data-theme='dark'] {
-  --nav-active: #343738;
-  --nav-active-text: #ececea;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root[data-theme='system'] {
-    --nav-active: #343738;
-    --nav-active-text: #ececea;
-  }
-}
-
-:root[data-theme='dark'] .brand img {
-  filter: brightness(1.55);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root[data-theme='system'] .brand img {
-    filter: brightness(1.55);
-  }
-}
-
 .sidebar {
   overflow-y: auto;
   padding-top: 22px;
@@ -65,7 +36,8 @@
   text-align: left;
 }
 
-.sidebar-workflow .sidebar-attention {
+.sidebar-workflow .sidebar-attention,
+.sidebar-workflow .sidebar-all-tasks {
   background: transparent;
   border-color: transparent;
   display: flex;
@@ -87,20 +59,33 @@
   padding: 5px 8px;
 }
 
-.sidebar-recent summary {
-  cursor: pointer;
-  min-height: 26px;
+.sidebar-recent h2 {
+  margin: 5px 0 12px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.sidebar-recent h3 svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
 }
 
 .sidebar-recent h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 12px;
   color: var(--text);
-  margin-bottom: 4px;
+  margin: 10px 0 4px;
   overflow-wrap: anywhere;
 }
 
 .sidebar-recent button {
-  display: block;
+  display: flex;
+  gap: 6px;
+  align-items: center;
   width: 100%;
   margin-block: 2px;
   padding: 5px 6px;
@@ -111,7 +96,64 @@
   text-overflow: ellipsis;
 }
 
+.sidebar-recent button span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .sidebar-recent button:hover {
+  background: var(--surface-hover);
+}
+
+.sidebar-recent button[aria-current='page'] {
+  background: var(--selected);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.sidebar-recent i {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--status-ready);
+}
+
+.sidebar-recent i[data-status='in_progress'] {
+  background: var(--status-active);
+}
+.sidebar-recent i[data-status='in_review'] {
+  background: var(--status-review);
+}
+.sidebar-recent i[data-status='done'] {
+  background: var(--status-complete);
+}
+
+.sidebar-environment {
+  margin-block-start: auto;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+}
+
+.sidebar-environment summary {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.sidebar-launch {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.sidebar-workflow > .primary {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--line);
+}
+
+.sidebar-workflow > .primary:hover {
   background: var(--surface-hover);
 }
 
@@ -175,61 +217,11 @@
 }
 
 .cli-running-dot {
-  background: var(--forest);
+  background: var(--status-active);
 }
 
 .cli-idle-dot {
   background: var(--muted);
-}
-
-.selected-task-workspace.task-drawer {
-  position: relative;
-  z-index: auto;
-  inset: auto;
-  width: auto;
-  overflow: visible;
-  margin-block: 16px;
-  background: var(--background);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  box-shadow: none;
-}
-
-.page-content:has(.selected-task-workspace) .page-heading {
-  margin-bottom: 14px;
-}
-
-.page-content:has(.selected-task-workspace) .page-heading p {
-  display: none;
-}
-
-.selected-task-workspace > .drawer-header {
-  position: static;
-  background: transparent;
-  padding: 9px 16px;
-}
-
-.selected-task-workspace > .task-detail {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(218px, 28%);
-  align-items: start;
-  background: transparent;
-}
-
-.selected-task-workspace .task-detail-content {
-  overflow: visible;
-  padding: 17px 19px;
-  min-width: 0;
-}
-
-.selected-task-workspace .task-primary-actions {
-  position: sticky;
-  bottom: 34px;
-  grid-column: 1 / -1;
-  z-index: 2;
-  align-items: center;
-  padding: 9px 16px;
-  background: var(--input-background);
 }
 
 .task-owner-message {
@@ -342,16 +334,6 @@
   color: var(--muted);
 }
 
-@media (max-width: 840px) {
-  .selected-task-workspace > .task-detail {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .task-execution-rail {
-    border-left: 0;
-    border-top: 1px solid var(--line);
-  }
-}
-
 @media (max-width: 760px) {
   .sidebar-recent,
   .sidebar-workflow .create-trigger-label,
@@ -376,4 +358,23 @@
   .sidebar-workflow + .primary-navigation {
     margin-top: 9px;
   }
+}
+
+.quick-task-page {
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+.quick-task-page > .section-heading {
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.quick-task-page > .section-heading h1 {
+  margin: 0;
+}
+
+.quick-task-page textarea[name='goal'] {
+  min-height: 112px;
 }

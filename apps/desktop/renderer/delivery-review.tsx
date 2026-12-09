@@ -31,6 +31,24 @@ export const DeliveryReview = (context: ReviewContext) => {
   )
 }
 
+export const TaskDeliveryEvidence = ({
+  task,
+  run,
+  state,
+  actions,
+}: Omit<ReviewContext, 'run'> & { run: Run | undefined }) => {
+  const { t } = useI18n()
+  const view = run ? deliveryReviewView(state, run) : undefined
+  if (!run || !view?.delivery) return <p className="muted">{t('执行完成后会在这里显示交付。')}</p>
+  return (
+    <section className="task-delivery-evidence">
+      <DeliveryHeading task={task} run={run} delivery={view.delivery} view={view} />
+      <DeliveryArtifacts delivery={view.delivery} run={run} cursor={state.cursor} />
+      <DeliveryReview task={task} run={run} state={state} actions={actions} />
+    </section>
+  )
+}
+
 const DeliveryDialog = (context: ReviewContext & { close: () => void }) => {
   const { t } = useI18n()
   const view = deliveryReviewView(context.state, context.run)

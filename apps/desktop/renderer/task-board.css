@@ -10,7 +10,7 @@
 }
 .task-layout-toggle button[aria-pressed='true'] {
   background: var(--selected);
-  color: var(--forest);
+  color: var(--emphasis);
 }
 .task-board {
   display: grid;

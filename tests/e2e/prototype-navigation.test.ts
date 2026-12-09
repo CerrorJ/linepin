@@ -52,7 +52,10 @@ test('原型八页真实入口：筛选、键盘抽屉、工作台跳转与设�
     await page.locator('.task-drawer').waitFor({ state: 'detached' })
     assert.equal(await row.evaluate((element) => element === document.activeElement), true)
     await navigate(page, '工作台')
-    await page.getByRole('button', { name: /另一项任务/ }).click()
+    await page
+      .locator('.workbench')
+      .getByRole('button', { name: /另一项任务/ })
+      .click()
     await page.getByRole('heading', { name: '另一项任务', exact: true }).waitFor()
     await page.getByRole('button', { name: '关闭详情', exact: true }).click()
     await mkdir('.tmp/evidence', { recursive: true })

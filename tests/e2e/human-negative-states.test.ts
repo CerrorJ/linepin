@@ -68,7 +68,10 @@ test(
         'HUMAN_REQUEST_REJECTED',
       )
       await navigate(page, '任务管理')
-      await page.getByRole('button', { name: '全部任务', exact: true }).click()
+      await page
+        .getByRole('region', { name: '任务列表', exact: true })
+        .getByRole('button', { name: '全部任务', exact: true })
+        .click()
       await page.locator(`.task-table [data-task-id="${cancelling.taskId}"]`).click()
       await page.getByRole('button', { name: '结束等待并停止', exact: true }).click()
       const cancelled = await waitForSnapshot({

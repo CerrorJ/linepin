@@ -29,8 +29,9 @@ test(
           }),
         task,
       )
-      await page.locator('.task-title').filter({ hasText: '另一渠道新增' }).waitFor()
-      assert.equal(await page.locator('.task-drawer h2').first().innerText(), '正在查看的任务')
+      await page.locator('.sidebar-project button').filter({ hasText: '另一渠道新增' }).waitFor()
+      assert.equal(await page.locator('.task-detail-head h1').first().innerText(), '正在查看的任务')
+      await page.getByRole('button', { name: '关闭详情', exact: true }).click()
       const running = page.getByRole('button', { name: '执行中', exact: true })
       await running.click()
       await page.locator('.task-drawer').waitFor({ state: 'detached' })
@@ -42,10 +43,24 @@ test(
       await page.getByRole('button', { name: '已完成', exact: true }).click()
       assert.equal(await page.locator('.task-table tbody tr').count(), 0)
       await page.getByRole('searchbox', { name: '搜索任务', exact: true }).fill('不存在')
+      const quick = page.locator('.sidebar-launch')
+      await quick.click()
+      const draft = page.getByRole('region', { name: '发起任务', exact: true })
+      await draft.getByLabel('任务目标', { exact: true }).fill('继续保留草稿')
+      await quick.click()
+      assert.equal(await draft.getByLabel('任务目标', { exact: true }).inputValue(), '继续保留草稿')
+      await draft.getByRole('button', { name: '取消', exact: true }).click()
+      assert.equal(
+        await page.getByRole('searchbox', { name: '搜索任务', exact: true }).inputValue(),
+        '不存在',
+      )
+
       await createTask(page, '创建回执决定选择，不推断快照最后一条。', '筛选后创建')
       await page.getByRole('heading', { name: '筛选后创建', exact: true }).waitFor()
+      await page.getByRole('button', { name: '关闭详情', exact: true }).click()
       assert.equal(
         await page
+          .getByRole('region', { name: '任务列表', exact: true })
           .getByRole('button', { name: '全部任务', exact: true })
           .getAttribute('aria-pressed'),
         'true',
@@ -56,7 +71,6 @@ test(
       )
       assert.equal(await page.locator('.task-table tbody tr').count(), 3)
       assert.equal((await snapshot(page)).runs.length, 0)
-      await page.keyboard.press('Escape')
       await navigate(page, '工作台')
       await quit(application)
     } finally {

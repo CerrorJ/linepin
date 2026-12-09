@@ -25,16 +25,22 @@ export const TaskWorkspace = ({
   const task = groups.all.find((item) => item.id === browser.selected)
   const visible = groups[browser.view].filter((item) => matchesTask(item, state, browser))
   return (
-    <section aria-label={t(browser.layout === 'board' ? '任务看板' : '任务列表')}>
-      <TaskToolbar
-        projects={state.projects}
-        tabs={<TaskTabs view={browser.view} groups={groups} select={browser.setView} />}
-        project={browser.project}
-        search={browser.search}
-        setProject={browser.setProject}
-        setSearch={browser.setSearch}
-        layoutToggle={<TaskLayoutToggle layout={browser.layout} change={browser.setLayout} />}
-      />
+    <>
+      <section
+        hidden={Boolean(task)}
+        aria-label={t(browser.layout === 'board' ? '任务看板' : '任务列表')}
+      >
+        <TaskToolbar
+          projects={state.projects}
+          tabs={<TaskTabs view={browser.view} groups={groups} select={browser.setView} />}
+          project={browser.project}
+          search={browser.search}
+          setProject={browser.setProject}
+          setSearch={browser.setSearch}
+          layoutToggle={<TaskLayoutToggle layout={browser.layout} change={browser.setLayout} />}
+        />
+        <TaskResults empty={!groups.all.length} tasks={visible} state={state} browser={browser} />
+      </section>
       {task && (
         <SelectedTaskWorkspace
           task={task}
@@ -44,8 +50,7 @@ export const TaskWorkspace = ({
           close={() => browser.selectTask('')}
         />
       )}
-      <TaskResults empty={!groups.all.length} tasks={visible} state={state} browser={browser} />
-    </section>
+    </>
   )
 }
 
@@ -110,18 +115,26 @@ const SelectedTaskWorkspace = ({
         if (event.key === 'Escape') focus.dismiss()
       }}
     >
-      <div className="drawer-header">
-        <strong>{t('任务详情')}</strong>
-        <button ref={focus.button} onClick={focus.dismiss}>
-          {t('关闭详情')}
-        </button>
-      </div>
       <TaskDetail
         key={task.id}
         task={task}
         state={state}
         actions={actions}
         selectTask={selectTask}
+        back={
+          <button
+            type="button"
+            className="task-back"
+            ref={focus.button}
+            onClick={focus.dismiss}
+            aria-label={t('关闭详情')}
+          >
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+              <path d="M10 3.5 5.5 8l4.5 4.5" stroke="currentColor" strokeWidth="1.5" />
+            </svg>
+            {t('返回任务列表')}
+          </button>
+        }
       />
     </aside>
   )

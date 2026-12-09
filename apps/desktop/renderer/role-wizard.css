@@ -66,7 +66,7 @@
 }
 
 .role-steps li[aria-current] {
-  color: var(--forest);
+  color: var(--emphasis);
   font-weight: 600;
 }
 
@@ -80,7 +80,7 @@
 }
 
 .role-steps li[aria-current] span {
-  background: var(--forest);
+  background: var(--emphasis);
   color: var(--input-background);
 }
 
@@ -165,14 +165,14 @@
 }
 
 .role-channel-choice:has(input:checked) {
-  border-color: var(--forest);
+  border-color: var(--emphasis);
   background: var(--surface);
 }
 
 .role-channel-choice input {
   width: auto;
   margin: 3px 0 0;
-  accent-color: var(--forest);
+  accent-color: var(--focus);
 }
 
 .role-channel-choice small {
@@ -187,7 +187,7 @@
 }
 
 .role-channel-fields input[type='checkbox'] {
-  accent-color: var(--forest);
+  accent-color: var(--focus);
 }
 
 .role-channel-status {

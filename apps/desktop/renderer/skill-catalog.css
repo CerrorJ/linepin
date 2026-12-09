@@ -30,7 +30,7 @@
 }
 .skill-catalog-tabs button[aria-pressed='true'] {
   background: var(--selected);
-  color: var(--forest);
+  color: var(--emphasis);
 }
 .skill-catalog-search {
   flex: 0 1 220px;
@@ -66,7 +66,7 @@
   color: var(--muted);
 }
 .skill-catalog-icon {
-  color: var(--forest);
+  color: var(--emphasis);
   background: var(--selected);
   padding: 10px;
   border-radius: 7px;

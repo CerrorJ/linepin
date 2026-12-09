@@ -69,6 +69,7 @@ test(
       )
       assert.equal(
         await page
+          .getByRole('region', { name: '任务列表', exact: true })
           .getByRole('button', { name: '全部任务', exact: true })
           .getAttribute('aria-pressed'),
         'true',
@@ -85,6 +86,7 @@ test(
       )
       assert.equal(
         await page
+          .getByRole('region', { name: '任务列表', exact: true })
           .getByRole('button', { name: '全部任务', exact: true })
           .getAttribute('aria-pressed'),
         'true',
@@ -103,7 +105,7 @@ test(
       assert.equal(await rows.count(), 2)
       await page.locator('.task-table .task-title').filter({ hasText: '仅项目乙任务' }).click()
       await page.locator('.sidebar-workflow').getByRole('button', { name: '发起任务' }).click()
-      const quickTask = page.getByRole('dialog', { name: '创建任务', exact: true })
+      const quickTask = page.getByRole('region', { name: '发起任务', exact: true })
       assert.equal(
         await quickTask.getByLabel('所属项目', { exact: true }).inputValue(),
         projectB.id,
@@ -133,6 +135,11 @@ test(
       )
       await page.locator('.task-title').filter({ hasText: '仅项目乙任务' }).click()
       await page.getByRole('heading', { name: '仅项目乙任务', exact: true }).waitFor()
+      assert.equal(
+        await page.getByRole('combobox', { name: 'Filter by project', exact: true }).count(),
+        0,
+      )
+      await page.getByRole('button', { name: 'Close details', exact: true }).click()
       assert.equal(
         await page.getByRole('combobox', { name: 'Filter by project', exact: true }).inputValue(),
         '',

@@ -107,7 +107,7 @@ test(
       const sourceFile = await readFile(join(firstRun.workDirectory, 'a.txt'))
       assert.deepEqual(sourceFile, Buffer.from(`${tag}\n`))
       const sourceDelivery = upstream.deliveries.find((item) => item.runId === firstRun.id)!
-      await page.locator('.task-table button').filter({ hasText: '上游文件' }).click()
+      await page.locator('.sidebar-project button').filter({ hasText: '上游文件' }).click()
       await checkAcceptanceCriteria(await openDeliveryReview(page))
       await page.getByRole('button', { name: '验收通过', exact: true }).click()
       const downstream = await waitForSnapshot({
@@ -129,7 +129,7 @@ test(
       await rail.getByRole('heading', { name: '已接收的交付' }).waitFor()
       await rail.getByText('测试开发者 → Claude 文件开发者', { exact: true }).waitFor()
       assert.equal(await rail.locator('.execution-members .cli-identity svg').count(), 2)
-      await page.locator('.task-table button').filter({ hasText: '下游文件' }).click()
+      await page.locator('.sidebar-project button').filter({ hasText: '下游文件' }).click()
       await checkAcceptanceCriteria(await openDeliveryReview(page))
       await page.getByRole('button', { name: '验收通过', exact: true }).click()
       await waitForSnapshot({

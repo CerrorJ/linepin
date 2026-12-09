@@ -16,7 +16,7 @@
 
 .task-view-tabs button[aria-pressed='true'] {
   background: var(--selected);
-  color: var(--forest);
+  color: var(--emphasis);
 }
 
 .task-create-actions {
@@ -44,11 +44,11 @@
   padding: 28px;
   color: var(--text);
   background: var(--input-background);
-  box-shadow: 0 20px 70px #10231930;
+  box-shadow: 0 20px 70px var(--shadow);
 }
 
 .create-dialog::backdrop {
-  background: #12271d55;
+  background: var(--scrim);
 }
 
 .dialog-heading {
@@ -170,7 +170,7 @@
 }
 
 .task-status.done {
-  color: var(--forest);
+  color: var(--emphasis);
 }
 .task-status[data-attention='true'] {
   color: var(--error);
@@ -187,7 +187,7 @@
 .known-steps progress {
   width: 62px;
   height: 5px;
-  accent-color: #89a66b;
+  accent-color: var(--focus);
 }
 
 .unknown-steps {
@@ -201,7 +201,7 @@
   width: min(480px, calc(100vw - 64px));
   overflow: auto;
   background: var(--input-background);
-  box-shadow: -10px 0 36px #1a3c2b12;
+  box-shadow: -10px 0 36px var(--shadow);
   border-left: 1px solid var(--line);
 }
 

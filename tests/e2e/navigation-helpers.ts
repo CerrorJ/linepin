@@ -2,6 +2,16 @@ import type { Page } from 'playwright'
 
 /** 所有测试走正式八页导航；设置子页不能伪装成另一套主导航。 */
 export const navigate = async (page: Page, name: string | RegExp): Promise<void> => {
+  const taskList =
+    typeof name === 'string' ? ['任务管理', 'Tasks'].includes(name) : name.test('任务管理')
+  if (taskList) {
+    await page.locator('.sidebar-all-tasks').click()
+    return
+  }
+
+  const environment = page.locator('.sidebar-environment')
+  if ((await environment.count()) && (await environment.getAttribute('open')) === null)
+    await environment.locator('summary').click()
   await page
     .getByRole('navigation', { name: /^(主导航|Main navigation)$/ })
     .getByRole('button', { name, exact: true })

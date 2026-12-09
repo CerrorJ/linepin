@@ -4,9 +4,6 @@
   color: var(--text);
   background: var(--background);
   font-synthesis: none;
-  --forest: #1a3c2b;
-  --muted: #58665c;
-  --line: #dce1d9;
 }
 * {
   box-sizing: border-box;
@@ -15,13 +12,13 @@ body {
   margin: 0;
 }
 ::selection {
-  background: #cfe4ad;
-  color: var(--forest);
+  background: var(--text-selection);
+  color: var(--emphasis);
 }
 button {
   font: inherit;
   cursor: pointer;
-  color: var(--forest);
+  color: var(--emphasis);
   background: var(--input-background);
   border: 1px solid var(--input-border);
   border-radius: 7px;
@@ -35,7 +32,7 @@ button:disabled {
   color: var(--muted);
 }
 :focus-visible {
-  outline: 3px solid #62834a;
+  outline: 2px solid var(--focus);
   outline-offset: 4px;
 }
 .workspace {
@@ -71,7 +68,7 @@ nav span {
   padding: 12px 14px;
   border-radius: 7px;
   background: var(--selected);
-  color: var(--forest);
+  color: var(--emphasis);
   font-weight: 600;
   font-size: 14px;
 }
@@ -119,7 +116,7 @@ p {
 .status-dot {
   width: 8px;
   height: 8px;
-  background: #49723d;
+  background: var(--status-complete);
   border-radius: 50%;
   flex-shrink: 0;
 }
@@ -244,12 +241,12 @@ form > button {
   justify-self: start;
 }
 .primary {
-  color: var(--primary-text);
-  background: var(--forest);
-  border-color: var(--forest);
+  color: var(--action-text);
+  background: var(--action);
+  border-color: var(--action);
 }
 .primary:hover {
-  background: var(--primary-hover);
+  background: var(--action-hover);
 }
 .primary:disabled {
   background: var(--disabled);
@@ -312,7 +309,7 @@ summary {
   background: transparent;
 }
 .task-list button[aria-pressed='true'] {
-  border-color: #89a66b;
+  border-color: var(--focus);
   background: var(--surface-hover);
 }
 .task-list span {
@@ -420,7 +417,7 @@ fieldset {
 .check-label input {
   width: auto;
   min-height: 20px;
-  accent-color: var(--forest);
+  accent-color: var(--focus);
 }
 .plan-step {
   min-width: 0;

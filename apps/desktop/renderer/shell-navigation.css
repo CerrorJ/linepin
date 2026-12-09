@@ -1,15 +1,4 @@
 /* 布局继承product-design的工作台外壳；业务状态仍只读内核快照。 */
-:root {
-  --background: #f7f8f5;
-  --sidebar: #eff1eb;
-  --text: #293329;
-  --muted: #65715f;
-  --line: #e0e5dc;
-  --input-border: #cbd3c5;
-  --nav-active: #213e2c;
-  --nav-active-text: #fff;
-}
-
 .workspace {
   grid-template-columns: 234px minmax(0, 1fr);
 }
@@ -68,7 +57,7 @@
   width: 30px;
   height: 32px;
   background: var(--surface);
-  color: var(--forest);
+  color: var(--emphasis);
   border-radius: 5px;
   font-size: 12px;
   flex-shrink: 0;
@@ -177,18 +166,6 @@ main.main-shell {
   color: var(--muted);
 }
 
-:root[data-theme='dark'] {
-  --nav-active: #c6dfb3;
-  --nav-active-text: #17221c;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root[data-theme='system'] {
-    --nav-active: #c6dfb3;
-    --nav-active-text: #17221c;
-  }
-}
-
 .topbar-actions {
   display: flex;
   align-items: center;
@@ -227,5 +204,5 @@ main.main-shell {
 .topbar .appearance-settings[open] > label:last-child {
   top: 111px;
   border-top: 0;
-  box-shadow: 0 12px 22px #1a3c2b12;
+  box-shadow: 0 12px 22px var(--shadow);
 }

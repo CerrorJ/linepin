@@ -12,7 +12,7 @@
   margin-top: 0;
 }
 .connection-state strong {
-  color: var(--forest);
+  color: var(--emphasis);
 }
 .connection-steps {
   padding-left: 24px;

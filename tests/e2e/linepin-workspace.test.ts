@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
 import { test } from 'node:test'
 import { configure, createFixture, launch, quit, snapshot } from './workflow-helpers'
+import type { Page } from 'playwright'
 import { prepareTeamHandoffFixture } from './delivery-fixture'
 
 test(
@@ -10,9 +12,9 @@ test(
     const fixture = await createFixture()
     const application = await launch(fixture.data)
     try {
-      const page = await configure(application, fixture.repository)
+      const page = await configure(application, fixture.repository, { projectName: '报表服务' })
       await page.locator('.sidebar-workflow').getByRole('button', { name: '发起任务' }).click()
-      const form = page.getByRole('dialog', { name: '创建任务' })
+      const form = page.getByRole('region', { name: '发起任务', exact: true })
       const title = '增加 CSV 导出'
       const goal = `${title}\n保留当前数据权限`
       await form.getByLabel('任务目标').fill(goal)
@@ -24,6 +26,44 @@ test(
       await detail.getByRole('heading', { name: '执行成员' }).waitFor()
       await detail.locator('.execution-members').getByText('测试开发者', { exact: true }).waitFor()
       assert.equal(await detail.evaluate((node) => getComputedStyle(node).position), 'relative')
+      assert.equal(await page.getByRole('heading', { name: '任务管理', exact: true }).count(), 0)
+      assert.equal(await page.getByRole('searchbox', { name: '搜索任务' }).count(), 0)
+      await page.locator('.sidebar-project button[aria-current="page"]').getByText(title).waitFor()
+      await page.locator('.topbar .breadcrumbs').getByText('报表服务', { exact: true }).waitFor()
+      const chat = detail.getByRole('tab', { name: '对话', exact: true })
+      const composer = detail.getByRole('form', { name: '下次执行输入' })
+      await composer.getByRole('textbox').fill('未保存的补充要求')
+      await chat.focus()
+      await page.keyboard.press('ArrowRight')
+      await detail
+        .getByRole('tabpanel', { name: '交付与验收' })
+        .getByText('执行完成后会在这里显示交付。')
+        .waitFor()
+      assert.equal(await composer.isVisible(), false)
+      await page.keyboard.press('End')
+      await detail.getByRole('tabpanel', { name: '执行记录' }).getByText('尚无执行记录').waitFor()
+      await page.keyboard.press('Home')
+      assert.equal(await composer.getByRole('textbox').inputValue(), '未保存的补充要求')
+      await composer.getByRole('textbox').fill('')
+      const capture = await assertNeutralAppearance(page)
+      assert.ok(capture.darkContrast >= 4.5)
+      assert.ok(capture.lightContrast >= 4.5)
+      await mkdir('.tmp/evidence', { recursive: true })
+      await page.screenshot({ path: '.tmp/evidence/linepin-aligned-light.png' })
+      await setTheme(page, '深色')
+      await page.screenshot({ path: '.tmp/evidence/linepin-aligned-dark.png' })
+      await page.setViewportSize({ width: 700, height: 760 })
+      const railButton = detail.getByRole('button', { name: '任务现场', exact: true })
+      await railButton.click()
+      await detail.getByRole('region', { name: '任务现场', exact: true }).waitFor()
+      assert.equal(await composer.isVisible(), false)
+      await page.keyboard.press('Escape')
+      await composer.waitFor()
+      assert.equal(await railButton.getAttribute('aria-expanded'), 'false')
+      assert.equal(await railButton.evaluate((button) => document.activeElement === button), true)
+      assert.equal(await page.evaluate(() => document.body.scrollWidth <= innerWidth), true)
+      await page.setViewportSize({ width: 1120, height: 820 })
+
       const status = page.locator('.cli-status-bar')
       await status.getByText('Claude Code', { exact: true }).waitFor()
       await status.getByText('Codex', { exact: true }).waitFor()
@@ -86,3 +126,44 @@ test('受控交接数据在真实父任务页显示两种 CLI 图标和固定上
     await fixture.cleanup()
   }
 })
+
+const setTheme = async (page: Page, choice: '深色' | '浅色') => {
+  const menu = page.locator('.topbar .appearance-settings')
+  await menu.locator('summary').click()
+  await menu.getByRole('combobox', { name: '外观', exact: true }).selectOption({ label: choice })
+  await menu.locator('summary').click()
+}
+
+const assertNeutralAppearance = async (page: Page) => {
+  const measure = async () => {
+    const [backgroundColor, color] = await page.evaluate(() => {
+      const button = document.querySelector('.task-run-actions .primary')
+      if (!button) throw new Error('TASK_PRIMARY_ACTION_MISSING')
+      const css = getComputedStyle(button)
+      return [css.backgroundColor, css.color] as const
+    })
+    const background = rgb(backgroundColor)
+    const luminances = [luminance(background), luminance(rgb(color))].sort((a, b) => b - a)
+    return { background, contrast: (luminances[0]! + 0.05) / (luminances[1]! + 0.05) }
+  }
+  await setTheme(page, '深色')
+  const dark = await measure()
+  assert.ok(
+    dark.background[2]! >= dark.background[1]! && dark.background[1]! >= dark.background[0]!,
+  )
+  await setTheme(page, '浅色')
+  const light = await measure()
+  assert.ok(
+    light.background[2]! >= light.background[1]! && light.background[1]! >= light.background[0]!,
+  )
+  return { darkContrast: dark.contrast, lightContrast: light.contrast }
+}
+
+const rgb = (value: string) =>
+  [...value.matchAll(/\d+/g)].slice(0, 3).map(([channel]) => Number(channel))
+
+const luminance = (channels: number[]) =>
+  channels
+    .map((channel) => channel / 255)
+    .map((channel) => (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4))
+    .reduce((sum, channel, index) => sum + channel * [0.2126, 0.7152, 0.0722][index]!, 0)

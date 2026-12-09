@@ -1,4 +1,11 @@
 export const englishTaskBoard: Record<string, string> = {
+  对话: 'Conversation',
+  打开全部任务: 'Open all tasks',
+  交付证据: 'Delivery evidence',
+  执行环境: 'Execution environment',
+  返回任务列表: 'Back to task list',
+  待准备: 'Pending setup',
+  '执行完成后会在这里显示交付。': 'Delivery appears here after the run finishes.',
   任务视图: 'Task views',
   列表视图: 'List view',
   看板视图: 'Board view',

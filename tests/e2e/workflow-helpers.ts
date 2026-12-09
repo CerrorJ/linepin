@@ -1,4 +1,5 @@
-﻿import assert from 'node:assert/strict'
+import { navigate } from './navigation-helpers'
+import assert from 'node:assert/strict'
 import { mkdtemp, mkdir, rm, realpath } from 'node:fs/promises'
 import { execFileSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
@@ -186,7 +187,7 @@ export const createTask = async (
   title = '验证真实闭环',
   criteria = 'hello.txt 内容恰好为 WEFTPILOT_M1_OK 和换行，不提交、不推送。',
 ) => {
-  await page.getByRole('button', { name: '任务管理', exact: true }).click()
+  await navigate(page, '任务管理')
   await page.getByRole('button', { name: '创建任务', exact: true }).click()
   await page.getByLabel('任务名称', { exact: true }).fill(title)
   await page.getByLabel('任务目标', { exact: true }).fill(goal)

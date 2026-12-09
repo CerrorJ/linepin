@@ -204,7 +204,7 @@ form.delivery-dialog {
 .criteria-checklist input {
   width: auto;
   flex-shrink: 0;
-  accent-color: var(--forest);
+  accent-color: var(--focus);
 }
 
 .snapshot-note,

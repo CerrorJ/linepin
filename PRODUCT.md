@@ -27,7 +27,7 @@ Electron 承载的桌面界面，首版 Windows、macOS，沿用设计分支的 
 
 ## Brand Commitments
 
-原创 assets/brand SVG、森林绿、纸白；中文系统无衬线字体。产品文案优先中文。
+原创 assets/brand SVG、石墨灰、纸白与克制的冷色状态提示；中文系统无衬线字体。产品文案优先中文。
 用户已要求常规实现自行决定，不重新发起视觉方向选择，不调用付费设计生成。
 
 ## Evidence on Hand

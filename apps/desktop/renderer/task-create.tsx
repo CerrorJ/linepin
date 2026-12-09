@@ -9,7 +9,7 @@ import { useI18n } from './preferences'
 import { TextField, formText } from './form-fields'
 import { CreateDialog } from './create-dialog'
 import { CreationMark } from './creation-mark'
-interface CreateContext {
+export interface CreateContext {
   projects: Project[]
   roles: RoleVersion[]
   actions: WorkspaceActions
@@ -48,7 +48,7 @@ export const TaskCreate = (context: CreateContext) => {
 type ProjectSelection = { projectId: string; selectProject: (id: string) => void }
 
 /** 打开时固定来源版本；需求后台变更不能把正在填写的任务悄悄转绑新版本。 */
-const TaskCreateForm = ({
+export const TaskCreateForm = ({
   context,
   selection,
   saved,

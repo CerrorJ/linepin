@@ -143,7 +143,7 @@ form.task-preflight {
 }
 
 .preflight-check.passed .preflight-check-state {
-  color: var(--forest);
+  color: var(--emphasis);
 }
 
 .preflight-check.blocked .preflight-check-state {

@@ -43,31 +43,15 @@ test(
       assert.equal(await card.evaluate((element) => element === document.activeElement), true)
       await card.click()
       await drawer.getByRole('button', { name: '关闭详情', exact: true }).focus()
-      // 实际键盘回工具栏切换，详情身份保持；关闭时按确切ID寻找新列表按钮。
-      for (let step = 0; step < 10; step++) {
-        await page.keyboard.press('Shift+Tab')
-        if (
-          await page
-            .getByRole('button', { name: '列表视图', exact: true })
-            .evaluate((element) => element === document.activeElement)
-        )
-          break
-      }
-      assert.equal(
-        await page
-          .getByRole('button', { name: '列表视图', exact: true })
-          .evaluate((element) => element === document.activeElement),
-        true,
-      )
-      await page.keyboard.press('Space')
-      await page.locator(`.task-table [data-task-id="${first.id}"]`).waitFor()
-      assert.equal(await drawer.isVisible(), true)
+      assert.equal(await page.getByRole('button', { name: '列表视图', exact: true }).count(), 0)
       await drawer.getByRole('button', { name: '关闭详情', exact: true }).click()
-      assert.equal(
-        await page
-          .locator(`.task-table [data-task-id="${first.id}"]`)
-          .evaluate((element) => element === document.activeElement),
-        true,
+      await page.getByRole('button', { name: '列表视图', exact: true }).click()
+      const row = page.locator(`.task-table [data-task-id="${first.id}"]`)
+      await row.click()
+      await drawer.getByRole('button', { name: '关闭详情', exact: true }).click()
+      await page.waitForFunction(
+        (id) => document.activeElement?.getAttribute('data-task-id') === id,
+        first.id,
       )
       await page.getByRole('button', { name: '看板视图', exact: true }).click()
       await page.getByRole('button', { name: '创建任务', exact: true }).click()
@@ -76,13 +60,13 @@ test(
       await page.getByLabel('验收条件', { exact: true }).fill('状态和历史不因视图变化。')
       await page.getByRole('button', { name: '创建待执行任务', exact: true }).click()
       await drawer.getByRole('button', { name: '开始真实执行', exact: true }).waitFor()
+      await drawer.getByRole('button', { name: '关闭详情', exact: true }).click()
       assert.equal(
         await page
           .getByRole('button', { name: '看板视图', exact: true })
           .getAttribute('aria-pressed'),
         'true',
       )
-      await drawer.getByRole('button', { name: '关闭详情', exact: true }).click()
       state = await waitForSnapshot({
         page,
         timeout: 10000,

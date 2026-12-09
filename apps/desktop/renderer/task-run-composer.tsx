@@ -35,6 +35,7 @@ const TaskRunInputForm = ({
   return (
     <form className="task-run-composer" aria-label={t('下次执行输入')} onSubmit={input.submit}>
       <div className="task-composer-fields">
+        <ModelSelection input={input} busy={actions.busy} />
         <textarea
           aria-label={t('补充给下次执行')}
           placeholder={t(input.full ? '已达补充上限' : '补充给下次执行')}
@@ -44,9 +45,21 @@ const TaskRunInputForm = ({
           disabled={input.full || actions.busy}
           onChange={(event) => input.setText(event.target.value)}
         />
-        <ModelSelection input={input} busy={actions.busy} />
-        <button type="submit" disabled={actions.busy || !input.canSave}>
-          {t('保存给下次')}
+        <button
+          type="submit"
+          aria-label={t('保存给下次')}
+          title={t('保存给下次')}
+          disabled={actions.busy || !input.canSave}
+        >
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true">
+            <path
+              d="M8 13V3m-4 4 4-4 4 4"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
         </button>
       </div>
       <p className="task-composer-note" role="status" hidden={!input.status}>

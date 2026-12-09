@@ -15,7 +15,7 @@
   flex-shrink: 0;
 }
 .check-passed {
-  color: var(--forest);
+  color: var(--emphasis);
 }
 .check-attention,
 .check-failed {

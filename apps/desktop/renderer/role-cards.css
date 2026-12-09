@@ -78,7 +78,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 8px;
-  color: var(--forest);
+  color: var(--emphasis);
   background: var(--selected);
   font-size: 18px;
 }

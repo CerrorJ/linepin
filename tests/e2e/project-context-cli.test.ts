@@ -90,6 +90,7 @@ test(
         JSON.stringify((await snapshot(page)).runs.find((item) => item.id === run.id)),
         oldRun,
       )
+      await page.getByRole('tab', { name: '执行记录', exact: true }).click()
       await page.locator(`[data-run-id="${run.id}"] button`).first().click()
       const history = page.getByRole('dialog', { name: '执行记录快照', exact: true })
       const context = history.locator('.run-project-context')

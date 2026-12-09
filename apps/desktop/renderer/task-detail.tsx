@@ -1,8 +1,10 @@
+import { useId, useRef, useState, type ReactNode, type KeyboardEvent } from 'react'
 import type { Run, Task, WorkspaceSnapshot } from '@weftpilot/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
-import { runLabel, taskLabels } from './task-status'
-import { DeliveryReview } from './delivery-review'
+import { runLabel } from './task-status'
+import { taskStatusText } from './task-display'
+import { DeliveryReview, TaskDeliveryEvidence } from './delivery-review'
 import { RunControls } from './run-controls'
 import { TaskExecutionRail } from './task-execution-rail'
 import { TaskRelations, RunInputs } from './task-relations'
@@ -11,7 +13,9 @@ import { RunHistory, RunFacts } from './run-snapshot'
 import { taskRuns } from './task-run-history'
 import { TaskConversation } from './task-conversation'
 import { TaskRunComposer } from './task-run-composer'
+import { TaskDetailPanel, TaskDetailTabs, useTaskDetailTabs } from './task-detail-tabs'
 import './task-review.css'
+import './task-workspace-detail.css'
 
 interface TaskContext {
   task: Task
@@ -20,44 +24,131 @@ interface TaskContext {
   selectTask: (id: string) => void
 }
 
-export const TaskDetail = ({ task, state, actions, selectTask }: TaskContext) => {
-  const { t } = useI18n()
+export const TaskDetail = (context: TaskContext & { back: ReactNode }) => {
+  const { task, state, actions, selectTask, back } = context
+  const tabs = useTaskDetailTabs()
+  const rail = useTaskRail()
   const runs = taskRuns(state, task.id)
   const run = runs.at(-1)
+  return (
+    <article className="task-detail" data-rail-open={rail.open} onKeyDown={rail.escape}>
+      <div className="task-detail-main">
+        <TaskDetailHead task={task} run={run} tabs={tabs} back={back} rail={rail} />
+        <TaskDetailPanel tab="conversation" state={tabs}>
+          <TaskConversationBody {...context} run={run} />
+        </TaskDetailPanel>
+        <TaskDetailPanel tab="delivery" state={tabs}>
+          {tabs.selected === 'delivery' && (
+            <TaskDeliveryEvidence task={task} run={run} state={state} actions={actions} />
+          )}
+        </TaskDetailPanel>
+        <TaskDetailPanel tab="runs" state={tabs}>
+          {run && <CurrentRun run={run} />}
+          {run && <RunInputs run={run} state={state} />}
+          <RunHistory task={task} runs={runs} state={state} actions={actions} />
+        </TaskDetailPanel>
+        <footer className="task-compose-dock" hidden={tabs.selected !== 'conversation'}>
+          <TaskRunComposer task={task} state={state} actions={actions} />
+        </footer>
+      </div>
+      <TaskExecutionRail
+        task={task}
+        state={state}
+        selectTask={selectTask}
+        id={rail.id}
+        openDelivery={() => {
+          rail.dismiss()
+          tabs.select('delivery')
+          requestAnimationFrame(() => document.getElementById(tabs.tabId('delivery'))?.focus())
+        }}
+      />
+    </article>
+  )
+}
+
+const useTaskRail = () => {
+  const id = useId()
+  const button = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(false)
+  const dismiss = () => setOpen(false)
+  return {
+    id,
+    button,
+    open,
+    dismiss,
+    toggle: () => setOpen((value) => !value),
+    escape: (event: KeyboardEvent<HTMLElement>) => {
+      if (event.key !== 'Escape' || !open || !button.current?.getClientRects().length) return
+      event.stopPropagation()
+      event.preventDefault()
+      dismiss()
+      button.current.focus()
+    },
+  }
+}
+
+const TaskDetailHead = ({
+  task,
+  run,
+  tabs,
+  back,
+  rail,
+}: {
+  task: Task
+  run: Run | undefined
+  tabs: ReturnType<typeof useTaskDetailTabs>
+  back: ReactNode
+  rail: ReturnType<typeof useTaskRail>
+}) => {
+  const { t } = useI18n()
+  return (
+    <div className="task-detail-head">
+      <div className="task-detail-meta">
+        <span className="code">{task.id.slice(0, 8)}</span>
+        <span className="task-detail-stage" data-status={task.status} data-run-status={run?.status}>
+          {t(taskStatusText(task, run))}
+        </span>
+        <div className="task-detail-tools">
+          <button
+            type="button"
+            className="task-rail-shortcut"
+            ref={rail.button}
+            aria-expanded={rail.open}
+            aria-controls={rail.id}
+            onClick={rail.toggle}
+          >
+            {t('任务现场')}
+          </button>
+          {back}
+        </div>
+      </div>
+      <h1>{task.title}</h1>
+      <TaskDetailTabs state={tabs} />
+    </div>
+  )
+}
+
+const TaskConversationBody = ({
+  task,
+  run,
+  state,
+  actions,
+  selectTask,
+}: TaskContext & { run: Run | undefined }) => {
   const project = state.projects.find((item) => item.id === task.projectId)
   return (
-    <article className="task-detail">
-      <div className="task-detail-content">
-        <p className="muted code">
-          {task.id.slice(0, 8)} · {project?.name}
-        </p>
-        <div className="section-heading">
-          <h2>{task.title}</h2>
-          <span className="badge">{t(taskLabels[task.status])}</span>
-        </div>
-        <TaskGoals task={task} />
-        <TaskConversation task={task} run={run} state={state} />
-        <TaskRelations task={task} state={state} selectTask={selectTask} />
+    <>
+      <TaskGoals task={task} />
+      <TaskConversation task={task} run={run} state={state} />
+      <TaskRelations task={task} state={state} selectTask={selectTask} />
+      {run && <RunHumanRequests key={run.id} runId={run.id} actions={actions} />}
+      <div className="task-run-actions">
+        <RunControls task={task} run={run} actions={actions} project={project} />
         {run && (
-          <>
-            <CurrentRun run={run} />
-            <RunInputs run={run} state={state} />
-            <RunHumanRequests key={run.id} runId={run.id} actions={actions} />
-          </>
+          <DeliveryReview key={run.id} task={task} run={run} state={state} actions={actions} />
         )}
-        <RunHistory task={task} runs={runs} state={state} actions={actions} />
       </div>
-      <TaskExecutionRail task={task} state={state} selectTask={selectTask} />
-      <footer className="task-primary-actions">
-        <TaskRunComposer task={task} state={state} actions={actions} />
-        <div className="task-run-actions">
-          <RunControls task={task} run={run} actions={actions} project={project} />
-          {run && (
-            <DeliveryReview key={run.id} task={task} run={run} state={state} actions={actions} />
-          )}
-        </div>
-      </footer>
-    </article>
+    </>
   )
 }
 

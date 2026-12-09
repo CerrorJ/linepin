@@ -56,7 +56,7 @@
   display: grid;
   place-items: center;
   border-radius: 8px;
-  color: var(--forest);
+  color: var(--emphasis);
   background: var(--surface);
   flex-shrink: 0;
 }

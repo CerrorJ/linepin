@@ -1,63 +1,46 @@
+/* 所有界面共享同一组深浅色，组件只引用实际用途。 */
 :root {
-  --text: #23382b;
-  --background: #f7f7f5;
-  --sidebar: #edf0e9;
-  --selected: #dde6d5;
-  --surface-hover: #e8eee2;
-  --surface: #eef0e9;
-  --input-background: #fff;
-  --input-border: #9cae9f;
-  --primary-text: #fff;
-  --primary-hover: #2f5636;
-  --disabled: #dce1d9;
-  --error: #923829;
-  --status-active: #386a84;
-  --status-review: #8a6c28;
+  color-scheme: light dark;
+  --text: light-dark(#24272d, #ecedef);
+  --muted: light-dark(#5c626d, #a9adb6);
+  --emphasis: light-dark(#343b47, #d1d5dd);
+  --background: light-dark(#f7f8fa, #17181b);
+  --sidebar: light-dark(#eff0f3, #202124);
+  --surface: light-dark(#eceef2, #26282d);
+  --surface-hover: light-dark(#e6e9ef, #2c2e34);
+  --selected: light-dark(#e1e5ec, #30333a);
+  --line: light-dark(#d9dce3, #34363d);
+  --input-background: light-dark(#fff, #1d1e22);
+  --input-border: light-dark(#868e9b, #6b707c);
+  --action: light-dark(#303641, #d7dbe3);
+  --action-text: light-dark(#fff, #20232a);
+  --action-hover: light-dark(#444d5c, #edf0f5);
+  --disabled: light-dark(#e9ebef, #30323a);
+  --focus: light-dark(#315d9a, #9ebbed);
+  --text-selection: light-dark(#d8e5fa, #354969);
+  --nav-active: var(--selected);
+  --nav-active-text: var(--text);
+  --status-ready: light-dark(#647286, #a4afbf);
+  --status-active: light-dark(#356499, #9cbcee);
+  --status-review: light-dark(#795811, #eac58a);
+  --status-complete: light-dark(#625490, #baaee3);
+  --error: light-dark(#923829, #ffac96);
+  --scrim: light-dark(#1b20295c, #0b0d12aa);
+  --shadow: light-dark(#19213023, #090b1080);
+
+  accent-color: var(--focus);
+  caret-color: var(--focus);
+  scrollbar-color: var(--input-border) var(--background);
+}
+
+:root[data-theme='light'] {
   color-scheme: light;
 }
 
 :root[data-theme='dark'] {
-  --text: #e8e8e6;
-  --background: #171719;
-  --sidebar: #212123;
-  --selected: #333336;
-  --surface-hover: #2b2b2e;
-  --surface: #272729;
-  --input-background: #1e1e20;
-  --input-border: #55565a;
-  --primary-text: #1a2318;
-  --primary-hover: #d1dec5;
-  --disabled: #333336;
-  --error: #ffac96;
-  --status-active: #9cc8df;
-  --status-review: #e5c98b;
-  --forest: #bdd0ac;
-  --muted: #a6a6a9;
-  --line: #343437;
   color-scheme: dark;
 }
-@media (prefers-color-scheme: dark) {
-  :root[data-theme='system'] {
-    --text: #e8e8e6;
-    --background: #171719;
-    --sidebar: #212123;
-    --selected: #333336;
-    --surface-hover: #2b2b2e;
-    --surface: #272729;
-    --input-background: #1e1e20;
-    --input-border: #55565a;
-    --primary-text: #1a2318;
-    --primary-hover: #d1dec5;
-    --disabled: #333336;
-    --error: #ffac96;
-    --status-active: #9cc8df;
-    --status-review: #e5c98b;
-    --forest: #bdd0ac;
-    --muted: #a6a6a9;
-    --line: #343437;
-    color-scheme: dark;
-  }
-}
+
 .appearance-settings {
   margin-top: 28px;
 }
