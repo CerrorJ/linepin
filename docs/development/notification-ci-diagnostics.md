@@ -4,7 +4,7 @@
 
 ## 本轮确切失败
 
-前一78449的常规CI已经独立限定通过，Mac开发应用目录strict及两份test.shown；它不能代替新[02f614f/41191641941](https://github.com/CerrorJ/weftpilot/actions/runs/41191641941) attempt1。新Mac job124509460313在内核179P10平台跳过、单元69P、装配8P1平台跳过及应用级ad-hoc/strict通过之后，原生probe实际test.failed，NATIVE_NOTIFICATION_NOT_SHOWN令步骤exit1。后续开发/打包80项与技能来源未运行，Mac没有新GUI图片，不能继承旧图或数字。Win job124509460549最终成功，各开发/实际80项62P18S，整轮仍FAIL；四ZIP/32Win PNG/两JSON经独立Tester与Reviewer核验，限定APPROVE_VERIFIED_FAILURE_ONLY，不是应用Mac通过。
+前一78449的常规CI已经独立限定通过，Mac开发应用目录strict及两份test.shown；它不能代替新[02f614f/41191641941](https://github.com/CerrorJ/linepin/actions/runs/41191641941) attempt1。新Mac job124509460313在内核179P10平台跳过、单元69P、装配8P1平台跳过及应用级ad-hoc/strict通过之后，原生probe实际test.failed，NATIVE_NOTIFICATION_NOT_SHOWN令步骤exit1。后续开发/打包80项与技能来源未运行，Mac没有新GUI图片，不能继承旧图或数字。Win job124509460549最终成功，各开发/实际80项62P18S，整轮仍FAIL；四ZIP/32Win PNG/两JSON经独立Tester与Reviewer核验，限定APPROVE_VERIFIED_FAILURE_ONLY，不是应用Mac通过。
 
 Root官方Mac日志98730字节，SHA-256 `2b471ef2f3db50db362b99c67eba21824c77122b2b58bc2b1824dc85c266871f`；唯一官方artifact13039540354为579字节，SHA-256 `d40627066c4a7fa3aab94887f67d2d3335e15fb761f940152ac4db0cd46d4904`。独立Tester另核官方大小/摘要/CRC/安全成员与有限JSON：确切02f/73/d9、packaged/supported/watching、test.failed，七类业务计数全0。它没有签名sidecar，因为旧step在断言失败后才复制；不能沿用784的157项aggregate来补造本轮材料。
 
@@ -26,7 +26,7 @@ Root严格TS/lint、两新增诊断parser隐私/长度单测及完整71单元通
 
 ## e9f确切原生结果
 
-源码`e9f042722432df4887c74670070b6312a5ba929a`的[Desktop41192789086](https://github.com/CerrorJ/weftpilot/actions/runs/41192789086) attempt1整轮仍**FAIL**：Win job124512818274成功；Mac job124512818099仅在公共技能来源返回SKILL_DOWNLOAD_RATE_LIMITED，3项0P1F2真实CLI跳过。不是通知失败，也不能把限流忽略后称整轮绿色。Win公共来源3项1P2CLI跳过，不能替代Mac失败；实际网络限流原因未独立定位，不注入Git凭据或盲目重跑换绿。
+源码`e9f042722432df4887c74670070b6312a5ba929a`的[Desktop41192789086](https://github.com/CerrorJ/linepin/actions/runs/41192789086) attempt1整轮仍**FAIL**：Win job124512818274成功；Mac job124512818099仅在公共技能来源返回SKILL_DOWNLOAD_RATE_LIMITED，3项0P1F2真实CLI跳过。不是通知失败，也不能把限流忽略后称整轮绿色。Win公共来源3项1P2CLI跳过，不能替代Mac失败；实际网络限流原因未独立定位，不注入Git凭据或盲目重跑换绿。
 
 两平台严格TS/lint/格式、单元71P、应用目录与验证安装器装配通过；Win核心189P/装配9P，Mac核心179P10平台跳过/装配8P1平台跳过。开发及实际包均80项62P18明确跳过、0失败0取消。Mac首次probe和默认设置最后均test.shown，末gate使用原始outcome=success并通过；Win默认同样shown。Mac没有额外PID日志，仅按原MenuQuit/实际child exit0守卫记录，不编造逐PID证明；Win80组生命周期对应launcher exit0/null。
 

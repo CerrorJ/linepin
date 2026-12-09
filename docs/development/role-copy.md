@@ -1,6 +1,6 @@
 # 复制角色接入与验证
 
-桌面已提交推送`4fdd9fe607e2943fd9360f110e0bef9e050ae1b5`。其[双平台CI 40171628155](https://github.com/CerrorJ/weftpilot/actions/runs/40171628155)全部成功：Windows/macOS各36单元、6装配，开发及实际打包Electron均34通过16明确跳过、0失败/取消；未签名原生安装包装配通过。本次Keychain失败未复现，不代表历史根因关闭；未执行真实Mac CLI或用户设备安装升级。后续未提交草稿入口不继承此结果。
+桌面已提交推送`4fdd9fe607e2943fd9360f110e0bef9e050ae1b5`。其[双平台CI 40171628155](https://github.com/CerrorJ/linepin/actions/runs/40171628155)全部成功：Windows/macOS各36单元、6装配，开发及实际打包Electron均34通过16明确跳过、0失败/取消；未签名原生安装包装配通过。本次Keychain失败未复现，不代表历史根因关闭；未执行真实Mac CLI或用户设备安装升级。后续未提交草稿入口不继承此结果。
 
 内核交接文档已另提交推送`d86d0c6b23675b1cfe03e0f4cd2a356c2e4d0a09`，记录桌面4fdd/c303及各自CI；它仅更新文档，客户端继续固定源码产物fb313df与原摘要，不跟随该分支HEAD或生成新版产物。
 
@@ -18,6 +18,6 @@
 
 长名P2已在修复包独立定向关闭：700px源名跨3行、dialog scrollWidth=clientWidth=629、字段/按钮可达，Esc回确切来源且权威快照不变。最终独立Tester PASS，13项证据断言通过；正常菜单退出0、kernel.stopped、无页面异常且自有树为空。修复后的完整实际包50项为34通过、16明确跳过、0失败/取消、退出0；36单元/6装配再次通过。49项是修复前归属，新增显式真实CLI用例使默认总数增加1个跳过，没有减少已通过场景。
 
-独立Reviewer最终APPROVE，无新增P0—P3。此前7420的[CI 40104044202](https://github.com/CerrorJ/weftpilot/actions/runs/40104044202)双平台成功，各36单元/6装配、开发与实际包32通过15跳过和未签名安装包装配通过；它仍是080来源，不继承到本未提交090客户端。Keychain历史与b2隔离失败、真实Mac CLI/用户设备/正式旧密文升级等仍未关闭。
+独立Reviewer最终APPROVE，无新增P0—P3。此前7420的[CI 40104044202](https://github.com/CerrorJ/linepin/actions/runs/40104044202)双平台成功，各36单元/6装配、开发与实际包32通过15跳过和未签名安装包装配通过；它仍是080来源，不继承到本未提交090客户端。Keychain历史与b2隔离失败、真实Mac CLI/用户设备/正式旧密文升级等仍未关闭。
 
 复现：`pnpm kernel:assemble`、`pnpm typecheck`、`pnpm lint`、`pnpm format:check`、`pnpm test`、`pnpm test:packaging`、`pnpm build`；`node build/package-desktop.mjs <新目录>`后指定`WEFTPILOT_PACKAGED_EXE`运行`pnpm test:e2e`。定向`pnpm exec tsx --tsconfig tsconfig.runtime.json --test tests/e2e/role-copy.test.ts`默认两项不调用模型、真实CLI项明确跳过；显式设置`WEFTPILOT_REAL_ROLE_COPY=1`才执行上述两次真实Codex trial，使用本机已授权CLI，不复制登录或凭据。

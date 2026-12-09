@@ -2,7 +2,7 @@
 
 2026-10-27。按`product-design/c29c2f5`需求页及`openReq`接入低/中/高优先级和待澄清、待确认、方案已确认、实现中四个阶段，沿用现有列表/详情/版本编辑与中英文、明暗主题。
 
-桌面实现`21401f24b4d3b631a95b7a7b96e10dd3c3ee149f`及修复`6a7340b8adc08414113ebcfaae0f780acfcbcacf`已分别提交推送。独立Tester已完成214原界面/升级/归档及6a空白边界补验，Reviewer保留214 REQUEST_CHANGES并在6a定向复核关闭P2、APPROVE，无新增P0—P3。修复[CI40435856697](https://github.com/CerrorJ/weftpilot/actions/runs/40435856697)双平台SUCCESS：内核Win164/164、Mac154通过10平台跳过；各51单元，装配Win8/Mac7通过1平台跳过；开发及实际应用各61项45通过16明确跳过、0失败/取消；未签名NSIS/ARM64 DMG/ZIP及blockmap装配通过。元数据容器在两系统/两运行方式共4次实际执行，源码包含四个空白负值循环，未跳过该能力。
+桌面实现`21401f24b4d3b631a95b7a7b96e10dd3c3ee149f`及修复`6a7340b8adc08414113ebcfaae0f780acfcbcacf`已分别提交推送。独立Tester已完成214原界面/升级/归档及6a空白边界补验，Reviewer保留214 REQUEST_CHANGES并在6a定向复核关闭P2、APPROVE，无新增P0—P3。修复[CI40435856697](https://github.com/CerrorJ/linepin/actions/runs/40435856697)双平台SUCCESS：内核Win164/164、Mac154通过10平台跳过；各51单元，装配Win8/Mac7通过1平台跳过；开发及实际应用各61项45通过16明确跳过、0失败/取消；未签名NSIS/ARM64 DMG/ZIP及blockmap装配通过。元数据容器在两系统/两运行方式共4次实际执行，源码包含四个空白负值循环，未跳过该能力。
 
 独立Tester和Reviewer各自核对确切6a/head、完整日志、两官方artifact元数据、两ZIP官方size/SHA及12PNG逐字节，12张图均实际查看，无新增视觉阻塞，限定本增量及原生CI PASS/APPROVE。长表单使用内部竖滚，页脚可通过键盘滚入，未冒称全部首屏可见。当前docs分支只保存确切提交证据，不改变应用或内核身份，不能替代用户设备安装/升级/真实Mac CLI或签名验证。
 

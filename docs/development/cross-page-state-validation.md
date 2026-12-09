@@ -32,7 +32,7 @@ Node24.18/pnpm12.3.4，`pnpm install --frozen-lockfile`、`pnpm kernel:assemble`
 
 ## 02f确切原生CI结果
 
-[Desktop41191641941](https://github.com/CerrorJ/weftpilot/actions/runs/41191641941) attempt1、head02f614fa2db91884b6455a61bb0262391d2157c4，整轮**FAIL**。Windows job124509460549成功：核心189P、单元69P、装配9P，开发及实际包各80项62P18明确跳过0失败0取消，公共来源3项1P2真实CLI跳过。新增外观/原项目归焦/备份/identity均在两组日志实际成功，80份launcher记录exit0/null。CI没有执行真实模型，前述Root真实双CLI单独归属。
+[Desktop41191641941](https://github.com/CerrorJ/linepin/actions/runs/41191641941) attempt1、head02f614fa2db91884b6455a61bb0262391d2157c4，整轮**FAIL**。Windows job124509460549成功：核心189P、单元69P、装配9P，开发及实际包各80项62P18明确跳过0失败0取消，公共来源3项1P2真实CLI跳过。新增外观/原项目归焦/备份/identity均在两组日志实际成功，80份launcher记录exit0/null。CI没有执行真实模型，前述Root真实双CLI单独归属。
 
 Mac job124509460313在核心179P10平台跳过、单元69P、装配8P1平台跳过及ad-hoc strict通过后，must-shown实际failed，后续80项、来源及新MacGUI均未执行；无默认native JSON或签名sidecar，不继承784的图/157aggregate，也不将此CI当Mac界面通过。原因未定，后续有限诊断为[e9f独立增量](notification-ci-diagnostics.md)，不能倒填02f结果。
 

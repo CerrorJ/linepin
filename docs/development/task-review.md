@@ -1,6 +1,6 @@
 # Run历史与交付验收界面
 
-提交后核对：桌面`18465bdeb7d29c92caeed6d014613a0e2e5c7e63`关联内核`e6c33e97e18859453b441fccaff63442cda07333`/0.7.0/p1/schema8。[CI 40096365165](https://github.com/CerrorJ/weftpilot/actions/runs/40096365165)双平台通过，各31单元/6装配、开发与实际包41项28通过13跳过、NSIS及ARM64未签名DMG/ZIP装配成功。正文末尾尚无CI结论为提交前时点；本结果不等于用户设备安装升级、真实Mac CLI或签名验收。
+提交后核对：桌面`18465bdeb7d29c92caeed6d014613a0e2e5c7e63`关联内核`e6c33e97e18859453b441fccaff63442cda07333`/0.7.0/p1/schema8。[CI 40096365165](https://github.com/CerrorJ/linepin/actions/runs/40096365165)双平台通过，各31单元/6装配、开发与实际包41项28通过13跳过、NSIS及ARM64未签名DMG/ZIP装配成功。正文末尾尚无CI结论为提交前时点；本结果不等于用户设备安装升级、真实Mac CLI或签名验收。
 
 2026-10-24，基于已提交推送的纬舟`9b53992762e29bfab5842bef39ccd51afaa51112`继续对齐`product-design`的任务抽屉、执行记录快照和交付验收弹窗。内核继续锁定`e6c33e97e18859453b441fccaff63442cda07333`/0.7.0/协议1/schema8，没有复制执行或验收逻辑。
 

@@ -4,7 +4,7 @@
 
 ## 固定版本的实际 CI
 
-[CI 40256239326](https://github.com/CerrorJ/weftpilot/actions/runs/40256239326) 对应桌面 `8076500dda4833b04309cf302c839846e7bf78d2`、内核 `0.9.4 / 51f0b18d40cfb97371ae90178ca66762507aea6d / p1 / schema8`。两平台原生路径回归不再失败：
+[CI 40256239326](https://github.com/CerrorJ/linepin/actions/runs/40256239326) 对应桌面 `8076500dda4833b04309cf302c839846e7bf78d2`、内核 `0.9.4 / 51f0b18d40cfb97371ae90178ca66762507aea6d / p1 / schema8`。两平台原生路径回归不再失败：
 
 | 检查             | Windows                     | macOS ARM64              |
 | ---------------- | --------------------------- | ------------------------ |

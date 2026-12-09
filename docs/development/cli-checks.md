@@ -1,6 +1,6 @@
 # CLI分项检查接入（开发中）
 
-提交后核对：桌面`fa30eb8f43514b80eb289acd30d7a20d895469ed`关联内核080/`3b1c8b65fb93cb20e14a2b290f485ae91fecd3a2`。[CI 40102151584](https://github.com/CerrorJ/weftpilot/actions/runs/40102151584)Windows/macOS全部通过，各36单元/6装配，开发及实际包46项31通过15跳过，NSIS与ARM64未签名DMG/ZIP装配成功。本次Keychain未复现，但隔离分支b2d的Mac失败仍保留，不宣称根因修复、正式旧密文升级、真实Mac CLI或用户设备验收完成。本文后续尚无CI是提交前时点记录，当前角色入口未提交改动不继承本CI。
+提交后核对：桌面`fa30eb8f43514b80eb289acd30d7a20d895469ed`关联内核080/`3b1c8b65fb93cb20e14a2b290f485ae91fecd3a2`。[CI 40102151584](https://github.com/CerrorJ/linepin/actions/runs/40102151584)Windows/macOS全部通过，各36单元/6装配，开发及实际包46项31通过15跳过，NSIS与ARM64未签名DMG/ZIP装配成功。本次Keychain未复现，但隔离分支b2d的Mac失败仍保留，不宣称根因修复、正式旧密文升级、真实Mac CLI或用户设备验收完成。本文后续尚无CI是提交前时点记录，当前角色入口未提交改动不继承本CI。
 
 从角色卡片提交`2cb75c12326ba740b50d943372e2b3c38500b487`继续，内核先独立Tester/Reviewer通过、提交推送`3b1c8b65fb93cb20e14a2b290f485ae91fecd3a2`，版本0.8.0/p1/schema8。来自干净内核开发检出及桌面独立固定检出，两次重建126文件和tar摘要一致；SHA-256为`12aa27705a8c114ceda7cd4e346711ce537c73fa6d50a3275ec64aec438b6d61`。桌面未使用相邻未提交源码。
 
@@ -18,4 +18,4 @@ CLI切换卸载旧检查视图，迟到响应不能覆盖新引擎；检查不�
 
 复现：`pnpm kernel:assemble`、`pnpm typecheck`、`pnpm lint`、`pnpm format:check`、`pnpm test`、`pnpm test:packaging`、`pnpm build`，用`node build/package-desktop.mjs <新目录>`装配后指定`WEFTPILOT_PACKAGED_EXE`运行`pnpm test:e2e`。可用本机CLI环境显式设置`WEFTPILOT_REAL_CLI_CHECKS=1`，运行`pnpm exec tsx --tsconfig tsconfig.runtime.json --test tests/e2e/cli-checks.test.ts`；版本/账户检查本身不发起模型请求。
 
-角色卡片`2cb75c1`的[CI 40099809043](https://github.com/CerrorJ/weftpilot/actions/runs/40099809043)：Windows成功，35单元/6装配、开发与实际包各29通过14跳过；macOS开发29通过14跳过、DMG/ZIP装配成功，但实际包备份保存合成密钥再现`CREDENTIAL_STORAGE_UNAVAILABLE`，28通过1失败14跳过。历史Keychain根因仍未定位，不跳过失败、回退明文或使用签名凭据；此增量未继承18465的全绿结果。
+角色卡片`2cb75c1`的[CI 40099809043](https://github.com/CerrorJ/linepin/actions/runs/40099809043)：Windows成功，35单元/6装配、开发与实际包各29通过14跳过；macOS开发29通过14跳过、DMG/ZIP装配成功，但实际包备份保存合成密钥再现`CREDENTIAL_STORAGE_UNAVAILABLE`，28通过1失败14跳过。历史Keychain根因仍未定位，不跳过失败、回退明文或使用签名凭据；此增量未继承18465的全绿结果。

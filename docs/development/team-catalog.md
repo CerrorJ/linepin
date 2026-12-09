@@ -32,7 +32,7 @@
 
 ## aae首轮原生CI与关闭边界补验
 
-桌面候选`aae35a47cd464aaf2a43a45c4df9a09cb47c1078`已正常推送；[CI40449807913](https://github.com/CerrorJ/weftpilot/actions/runs/40449807913)整体FAIL。Windows job122009618262通过：核心175、51单元、8装配，开发/实际包各66项49通过17跳过0失败0取消，未签名NSIS/blockmap完成。Mac job122009618127：核心165通过10平台跳过、51单元、7装配1平台跳过，开发66为48通过1失败17跳过0取消，打包应用/安装包未执行，不能说Mac通过。
+桌面候选`aae35a47cd464aaf2a43a45c4df9a09cb47c1078`已正常推送；[CI40449807913](https://github.com/CerrorJ/linepin/actions/runs/40449807913)整体FAIL。Windows job122009618262通过：核心175、51单元、8装配，开发/实际包各66项49通过17跳过0失败0取消，未签名NSIS/blockmap完成。Mac job122009618127：核心165通过10平台跳过、51单元、7装配1平台跳过，开发66为48通过1失败17跳过0取消，打包应用/安装包未执行，不能说Mac通过。
 
 唯一失败为project-settings解除默认团队后Esc返回区域焦点断言。新增团队两个用例在Win两模式/Mac开发共6个结果实际通过，不继承为整轮通过。独立Tester/Reviewer核两官方全日志及20PNG/逐条字节后保留失败结论，无新视觉P级：Win artifact12710212665，495690字节，SHA `4fe2ccfae4aad184a322f99f67203927a54dbd86ae49ad813b55f758941c241d`；Mac12709444666，724956字节，SHA `11ee0c06d4b80582a81e70e8e01a5a2a73391a5723f48d4755c871abbae285f1`，各10图均对应aae。
 
@@ -40,7 +40,7 @@
 
 ## 2f修正后的原生完整验证
 
-桌面`2f448700f03706cef77deabd20ecc259a1c8cda4`仅修改上述测试关闭等待和记录，不改变应用或内核。[CI40452246829](https://github.com/CerrorJ/weftpilot/actions/runs/40452246829)两平台SUCCESS：Windows job122017422680核心175/175、51单元、8装配；macOS job122017422854核心165通过10平台跳过、51单元、7装配1平台跳过。两平台开发版和实际包各66项49通过17明确跳过、0失败0取消；原焦点断言与两个团队用例均真实通过。NSIS/blockmap及ARM64 DMG/ZIP未签名装配通过，不等于用户安装升级、签名发行、真实飞书或macOS真实CLI验收。
+桌面`2f448700f03706cef77deabd20ecc259a1c8cda4`仅修改上述测试关闭等待和记录，不改变应用或内核。[CI40452246829](https://github.com/CerrorJ/linepin/actions/runs/40452246829)两平台SUCCESS：Windows job122017422680核心175/175、51单元、8装配；macOS job122017422854核心165通过10平台跳过、51单元、7装配1平台跳过。两平台开发版和实际包各66项49通过17明确跳过、0失败0取消；原焦点断言与两个团队用例均真实通过。NSIS/blockmap及ARM64 DMG/ZIP未签名装配通过，不等于用户安装升级、签名发行、真实飞书或macOS真实CLI验收。
 
 本轮官方图独立保存，不覆盖aae首轮：Windows artifact12710789387，494375字节，SHA-256 `5761f93f8a6bfa567bbae39ff216e0f6a1b71462cc68e2c56493b7d0325a66b0`；macOS12711700516，727719字节，SHA-256 `14b1b0079263aa146b3f04f17b56a3ae85cd5eee0fbdcbf33b564525fb7e5fac`。每平台10张团队/项目/需求图，独立Tester与Reviewer均核官方完整日志、ZIP大小/SHA、逐PNG字节/摘要并逐张实看20图，最终限定PASS/APPROVE，无新P级。13 GUI源码与2f一致，测试等待改动已审。
 

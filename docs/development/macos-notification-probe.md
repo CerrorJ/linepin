@@ -26,7 +26,7 @@ pnpm exec tsx --tsconfig tsconfig.runtime.json tests/native/notification-platfor
 
 ## 原生对照实际结论
 
-[专用CI41184747174](https://github.com/CerrorJ/weftpilot/actions/runs/41184747174) attempt1 exact83006e SUCCESS，job124489272917。baseline阶段名unsigned仅表示未进行本次应用级重签，原始检查实际为Identifier=Electron、Signature=adhoc/linker-signed、Info.plist未绑定、无Sealed Resources，strict退出1。不能将它描述为完全没有任何签名。重签后Identifier=io.weftpilot.desktop、有效adhoc、Info.plist 30条与Sealed Resources version2/167文件、TeamIdentifier未设置，strict验证通过；实际原生回执failed→shown。
+[专用CI41184747174](https://github.com/CerrorJ/linepin/actions/runs/41184747174) attempt1 exact83006e SUCCESS，job124489272917。baseline阶段名unsigned仅表示未进行本次应用级重签，原始检查实际为Identifier=Electron、Signature=adhoc/linker-signed、Info.plist未绑定、无Sealed Resources，strict退出1。不能将它描述为完全没有任何签名。重签后Identifier=io.weftpilot.desktop、有效adhoc、Info.plist 30条与Sealed Resources version2/167文件、TeamIdentifier未设置，strict验证通过；实际原生回执failed→shown。
 
 同一路径的157份dist载荷摘要清单前后逐字节相同，143锁定内核与四份桌面JS/CSS资源摘要一致，业务对象全0；代码内容未被重签替换。此结果验证该runner的开发重签对照有效，不能推出只有正式证书才能通知、签名是所有环境的唯一原因、已经完成默认包修复或用户横幅/点击验收。Mac对照未开启逐PID身份登记，仅按原正常退出守卫和两个探针步骤完成记录退出，不冒认逐PID证据。
 
@@ -34,7 +34,7 @@ pnpm exec tsx --tsconfig tsconfig.runtime.json tests/native/notification-platfor
 
 ## 常规CI失败与其余验证
 
-[常规Desktop41184747138](https://github.com/CerrorJ/weftpilot/actions/runs/41184747138) attempt1 exact83006e整轮FAIL，不能继承6b35绿色或专用对照SUCCESS。Windows成功；Mac开发默认79项61通过18跳过，实际包59通过2失败18跳过：备份保存合成密钥时CREDENTIAL_STORAGE_UNAVAILABLE，及工作台返回项目后焦点即时断言false。后者日志无实际activeElement明细，不能凭日志猜测唯一原因。Mac真实公共技能来源因前步失败未执行。
+[常规Desktop41184747138](https://github.com/CerrorJ/linepin/actions/runs/41184747138) attempt1 exact83006e整轮FAIL，不能继承6b35绿色或专用对照SUCCESS。Windows成功；Mac开发默认79项61通过18跳过，实际包59通过2失败18跳过：备份保存合成密钥时CREDENTIAL_STORAGE_UNAVAILABLE，及工作台返回项目后焦点即时断言false。后者日志无实际activeElement明细，不能凭日志猜测唯一原因。Mac真实公共技能来源因前步失败未执行。
 
 当前源码返回列表使用requestAnimationFrame归焦，而测试立即检查activeElement；后续将核对挂载与焦点时序，不能通过删除断言、强制测试聚焦或重跑换绿解决。Keychain失败后的有限元数据为appReady=true、name=weftpilot、ARM64、encryptionAvailable=false，不等同根因；签名对照空fixture未保存模型或调用safeStorage，不能据此宣称Keychain已修复。
 

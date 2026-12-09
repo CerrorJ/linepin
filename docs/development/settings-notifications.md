@@ -4,7 +4,7 @@
 
 ## 实际功能
 
-当前桌面实现提交`6b35cbb3a48d8defdf4d343cc912b2fceda179e1`已推送，Agent-Team仅关联文档`09bb77516c9fa804e7d2cb8e3aa85415aa5a3543`已推送，运行内核仍为下文73固定产物。[CI40994207392](https://github.com/CerrorJ/weftpilot/actions/runs/40994207392) attempt1两平台SUCCESS，独立官方证据核验及Reviewer补审APPROVE。**Mac原生测试通知实际failed，CI成功不等于显示成功**；下文过程时点与最终结果分开。
+当前桌面实现提交`6b35cbb3a48d8defdf4d343cc912b2fceda179e1`已推送，Agent-Team仅关联文档`09bb77516c9fa804e7d2cb8e3aa85415aa5a3543`已推送，运行内核仍为下文73固定产物。[CI40994207392](https://github.com/CerrorJ/linepin/actions/runs/40994207392) attempt1两平台SUCCESS，独立官方证据核验及Reviewer补审APPROVE。**Mac原生测试通知实际failed，CI成功不等于显示成功**；下文过程时点与最终结果分开。
 
 飞书分类按角色最新配置版本展示；“未接入”“继承工作空间”“已保存配置”与真实连接状态分开。用户展开一个角色后才查询原角色渠道状态，连接/断开仍调用Agent-Team同一用例，不自动授权或连接。配置入口携带确切角色UUID进入原六步表单；旧工作空间飞书表单保留在折叠区。真实租户成功联调仍待独立测试应用，不把未连接角色的界面验收当飞书成功。
 

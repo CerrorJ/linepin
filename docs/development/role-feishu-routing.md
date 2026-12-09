@@ -2,7 +2,7 @@
 
 更新：2026-10-29，开发中。按固定product-design/c29c2f5的角色第5步接入新建、关联已有和暂不接入三种入口，复用原创Logo、六步布局、中文/英文与系统/明暗主题。新建目前走官方控制台辅助；扫码注册尚未接入，不显示虚构授权成功。工作空间旧连接继续兼容，但不代表所有角色已独立授权。
 
-当前实现为桌面`feat/role-feishu-routing/3afbbe15ebe09893a460d88a467b2a7289989e3f`（功能f3、许可修复c5ab、失败诊断3af），固定内核2750不变。独立Windows GUI限定PASS、源码Reviewer补审APPROVE，第二许可P2关闭，原REQUEST_CHANGES保留。[修正CI40854594227](https://github.com/CerrorJ/weftpilot/actions/runs/40854594227)双平台SUCCESS：Windows核心185、单元54、装配8；macOS核心175通过10平台跳过、单元54、装配7通过1平台跳过；各开发及实际包70项53通过17明确跳过0失败0取消，未签名NSIS/ARM64 DMG/ZIP装配通过。独立CI Tester正在收口官方24图/摘要；新诊断未产生失败元数据，本轮未复现不等于f3加密失败根因已修复。本文其余“进行中”保留各轮历史时点，真实租户、模型和整体验收仍另列。
+当前实现为桌面`feat/role-feishu-routing/3afbbe15ebe09893a460d88a467b2a7289989e3f`（功能f3、许可修复c5ab、失败诊断3af），固定内核2750不变。独立Windows GUI限定PASS、源码Reviewer补审APPROVE，第二许可P2关闭，原REQUEST_CHANGES保留。[修正CI40854594227](https://github.com/CerrorJ/linepin/actions/runs/40854594227)双平台SUCCESS：Windows核心185、单元54、装配8；macOS核心175通过10平台跳过、单元54、装配7通过1平台跳过；各开发及实际包70项53通过17明确跳过0失败0取消，未签名NSIS/ARM64 DMG/ZIP装配通过。独立CI Tester正在收口官方24图/摘要；新诊断未产生失败元数据，本轮未复现不等于f3加密失败根因已修复。本文其余“进行中”保留各轮历史时点，真实租户、模型和整体验收仍另列。
 
 ## 唯一内核与固定产物
 
@@ -38,7 +38,7 @@ saveRole由宿主专用处理器剥离feishuSecret，系统加密后只向内核
 
 ## 复现与未验事项
 
-2026-10-29补充：候选`f3ab1c6`的[原生CI40850060710](https://github.com/CerrorJ/weftpilot/actions/runs/40850060710)总体失败。Windows核心185、单元53、装配8、开发及实际包各52通过17跳过，未签名NSIS装配通过；macOS核心175通过10平台跳过、单元53、装配7通过1平台跳过、开发52通过17跳过、未签名ARM64 DMG/ZIP装配通过，但实际包51通过1失败17跳过。唯一失败是备份用例saveModel返回CREDENTIAL_STORAGE_UNAVAILABLE；角色渠道三个新增容器在两系统两模式均通过。独立Tester核官方完整日志、两份官方ZIP摘要与24张逐文件截图后仍给出FAIL，不用截图或Windows成功覆盖macOS失败。
+2026-10-29补充：候选`f3ab1c6`的[原生CI40850060710](https://github.com/CerrorJ/linepin/actions/runs/40850060710)总体失败。Windows核心185、单元53、装配8、开发及实际包各52通过17跳过，未签名NSIS装配通过；macOS核心175通过10平台跳过、单元53、装配7通过1平台跳过、开发52通过17跳过、未签名ARM64 DMG/ZIP装配通过，但实际包51通过1失败17跳过。唯一失败是备份用例saveModel返回CREDENTIAL_STORAGE_UNAVAILABLE；角色渠道三个新增容器在两系统两模式均通过。独立Tester核官方完整日志、两份官方ZIP摘要与24张逐文件截图后仍给出FAIL，不用截图或Windows成功覆盖macOS失败。
 
 桌面Reviewer另发现第二项P2：普通角色编辑会把未启用绑定固定提交成enabled=true。现增加明确连接许可复选框，初始值、公开草稿、预览和提交均保留该值；旧格式草稿缺少新字段时从自身baseVersion补值，不能借最新角色配置重新放行。保存仅修改版本化配置，不发起渠道连接、不启用执行角色。新增54单元通过，新Windows实际包13个角色/渠道/备份相关容器通过；独立GUI补验和最终审查尚待报告，不关闭P2或整个增量。
 

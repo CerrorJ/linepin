@@ -1,6 +1,6 @@
 # 真实人工处理与显式交付验收补验
 
-测试维护已提交推送`26f2f309bbc11eed74b45e18db7b99a561c08d5c`，[双平台CI 40174133079](https://github.com/CerrorJ/weftpilot/actions/runs/40174133079)成功：各43单元/6装配、开发及实际包36通过16跳过，未签名原生安装包装配通过。CI仍跳过真实模型项；下方真实Codex/Claude为本机/独立Tester证据，不继承成CI付费调用或真实Mac CLI。
+测试维护已提交推送`26f2f309bbc11eed74b45e18db7b99a561c08d5c`，[双平台CI 40174133079](https://github.com/CerrorJ/linepin/actions/runs/40174133079)成功：各43单元/6装配、开发及实际包36通过16跳过，未签名原生安装包装配通过。CI仍跳过真实模型项；下方真实Codex/Claude为本机/独立Tester证据，不继承成CI付费调用或真实Mac CLI。
 
 基于桌面`c3030fb98ab40f5719f26fc06e0988845bb0f7b9`，产物为固定090/fb313df/p1/schema8/127文件；本次只维护验收测试，不改产品、内核状态机或协议。人工处理的真实门控用例仍直接点击旧版Accept入口，在当前交付弹窗与逐项确认后已经不能作为正确验收路径。
 

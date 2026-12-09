@@ -34,7 +34,7 @@ Tester最终限定PASS，14项检查。早期13f78 renderer包只做受控失败
 
 ## ded64确切原生CI
 
-上述“CI待执行”为源码提交前时点。[Desktop41200634442](https://github.com/CerrorJ/weftpilot/actions/runs/41200634442) attempt1、head `ded64b677604ee4f2b30520b286c71c66455b874`，最终整轮SUCCESS；Mac job124535565306与Win job124535565537均成功。两平台严格TS/lint/格式、71单元通过；固定内核Win189P，Mac179P10平台跳过；装配Win9P、Mac8P1平台跳过。
+上述“CI待执行”为源码提交前时点。[Desktop41200634442](https://github.com/CerrorJ/linepin/actions/runs/41200634442) attempt1、head `ded64b677604ee4f2b30520b286c71c66455b874`，最终整轮SUCCESS；Mac job124535565306与Win job124535565537均成功。两平台严格TS/lint/格式、71单元通过；固定内核Win189P，Mac179P10平台跳过；装配Win9P、Mac8P1平台跳过。
 
 两平台开发态及实际包各82项，**63P19明确跳过0F0取消**；新增默认恢复浏览成功。公共技能各5项**3P2真实CLI跳过0F0取消**：原真实来源闭环及新恢复的默认/真实场景均按原断言成功。CI不调用模型；不能把2CLI跳过计入真实执行通过。Mac首通知probe实际shown，末尾gate按原始NATIVE_NOTIFICATION_OUTCOME success通过；不是仅读取continue-on-error后的step conclusion。
 

@@ -1,6 +1,6 @@
 # 继续角色草稿与空白新建
 
-已提交推送`c3030fb98ab40f5719f26fc06e0988845bb0f7b9`。[CI 40172942235](https://github.com/CerrorJ/weftpilot/actions/runs/40172942235)Windows成功：37单元/6装配、开发及实际包36通过16跳过，未签名NSIS装配通过。macOS开发35通过1失败16跳过，失败在备份恢复退出的evaluate上下文销毁，实际包/安装器未执行；当前不是双平台通过，修正与待验证边界见[退出测试记录](native-quit-response.md)。下方未提交语句为当时验收归属。
+已提交推送`c3030fb98ab40f5719f26fc06e0988845bb0f7b9`。[CI 40172942235](https://github.com/CerrorJ/linepin/actions/runs/40172942235)Windows成功：37单元/6装配、开发及实际包36通过16跳过，未签名NSIS装配通过。macOS开发35通过1失败16跳过，失败在备份恢复退出的evaluate上下文销毁，实际包/安装器未执行；当前不是双平台通过，修正与待验证边界见[退出测试记录](native-quit-response.md)。下方未提交语句为当时验收归属。
 
 以桌面`4fdd9fe607e2943fd9360f110e0bef9e050ae1b5`及原型`c29c2f5`角色页为基线，补回页头“继续角色草稿”。创建角色始终打开独立空白六步表单，不再默默恢复或删除旧new草稿。只有一份有效表单时直接继续，多份时通过原生弹窗明确选择，显示用户名称和新建/编辑起始版本；这是为保护多份未提交内容补充的必要选择，不迁入原型模拟业务数据。
 
@@ -16,4 +16,4 @@ Windows首包完整52项为36通过、16明确跳过、0失败/取消、退出0�
 
 独立Tester最终PASS，17项证据断言通过；首批两图、一批修正及最终确认已结束，归焦P2和动作分组均已关闭。两实例均经菜单正常退出0、kernel.stopped、无页面异常/Run且自有树为空。修复新包完整52项仍36通过16跳过、0失败/取消、退出0；前包来源专项与修复包焦点结果保留各自归属。独立Reviewer最终APPROVE，无新增P0—P3；独立37单元/6装配、类型/lint/规模及127文件包锁完整性通过。不把未覆盖迟到/unmount竞态写成真实窗口通过。
 
-当前未提交，不继承090复制的[CI 40171628155](https://github.com/CerrorJ/weftpilot/actions/runs/40171628155)双平台34通过16跳过。复现按README装配固定090/fb313df/p1/schema8/127文件；`pnpm typecheck`、`pnpm lint`、`pnpm format:check`、`pnpm test`、`pnpm test:packaging`、`pnpm build`，定向`pnpm exec tsx --tsconfig tsconfig.runtime.json --test tests/e2e/role-draft-entries.test.ts`。使用全新目录打包后指定`WEFTPILOT_PACKAGED_EXE`运行`pnpm test:e2e`。
+当前未提交，不继承090复制的[CI 40171628155](https://github.com/CerrorJ/linepin/actions/runs/40171628155)双平台34通过16跳过。复现按README装配固定090/fb313df/p1/schema8/127文件；`pnpm typecheck`、`pnpm lint`、`pnpm format:check`、`pnpm test`、`pnpm test:packaging`、`pnpm build`，定向`pnpm exec tsx --tsconfig tsconfig.runtime.json --test tests/e2e/role-draft-entries.test.ts`。使用全新目录打包后指定`WEFTPILOT_PACKAGED_EXE`运行`pnpm test:e2e`。

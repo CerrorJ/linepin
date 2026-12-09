@@ -1,6 +1,6 @@
 # 角色卡片与运行设置
 
-提交后核对：纬舟`2cb75c12326ba740b50d943372e2b3c38500b487`仍锁070/e6c；[CI 40099809043](https://github.com/CerrorJ/weftpilot/actions/runs/40099809043)Windows成功（35单元/6装配、开发与实际包29通过14跳过），macOS开发29通过14跳过、DMG/ZIP装配成功，但实际包备份密钥保存`CREDENTIAL_STORAGE_UNAVAILABLE`（28通过1失败14跳过）。当前CI不全绿，后文尚无CI为提交前时点记录；不把该失败改写成角色卡片或内核迁移问题已定位。
+提交后核对：纬舟`2cb75c12326ba740b50d943372e2b3c38500b487`仍锁070/e6c；[CI 40099809043](https://github.com/CerrorJ/linepin/actions/runs/40099809043)Windows成功（35单元/6装配、开发与实际包29通过14跳过），macOS开发29通过14跳过、DMG/ZIP装配成功，但实际包备份密钥保存`CREDENTIAL_STORAGE_UNAVAILABLE`（28通过1失败14跳过）。当前CI不全绿，后文尚无CI为提交前时点记录；不把该失败改写成角色卡片或内核迁移问题已定位。
 
 2026-10-24，从纬舟已提交推送的`18465bdeb7d29c92caeed6d014613a0e2e5c7e63`继续对齐原型`renderRoles`卡片。内核仍锁定`e6c33e97e18859453b441fccaff63442cda07333`/0.7.0/协议1/schema8，没有新建角色状态库或修改现有内核提交。
 

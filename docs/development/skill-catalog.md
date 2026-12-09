@@ -24,7 +24,7 @@
 
 独立一次修正包确认已完成：三处来源选项均含不同短ID/仓库，完整UUID值及筛选隔离不变；英文View details实际可点、Esc回原按钮、700px无文档横溢出，重启与两次正常菜单退出/PID取证通过，限定GUI PASS，两P2关闭。修正包APP JS SHA-256 `8c83fe8dc9c0107d5f362de87ec640cbd7b18dd0fdf12228906a9aac43050467`，CSS `2773ae61b8f7819af997319a1a30cebac8dbc13ebdcce279407c8672112b40aa`；正规142内核及固定锁不变。最终strict/lint/格式、58单元、8装配通过；独立代码审查与新候选原生CI按确切提交继续。没有再做网络下载或把PENDING安装链写成通过。
 
-已推候选`a629996d79fe881255a9c513e666462ba7e3e413`的[首CI40858103506](https://github.com/CerrorJ/weftpilot/actions/runs/40858103506)总体FAIL。两平台核心185（Mac175通过10平台跳过）、58单元、装配Win8/Mac7通过1平台跳过、开发71项54通过17跳过、未签名安装装配均通过；Win实际默认71同为54P17S，但实际公共来源专项0通过1失败2CLI跳过，在切已安装后立即要求2张卡片而实际1张。两次真实下载/许可确认/安装的前置断言已过，此失败不是下载限流；官方图显示v1已安装，当前界面快照可能尚未轮询到v2。测试现补等待实际卡片“已安装”才切换视图，原2张计数及后续升级/卸载断言不放宽，修后新CI须另验。
+已推候选`a629996d79fe881255a9c513e666462ba7e3e413`的[首CI40858103506](https://github.com/CerrorJ/linepin/actions/runs/40858103506)总体FAIL。两平台核心185（Mac175通过10平台跳过）、58单元、装配Win8/Mac7通过1平台跳过、开发71项54通过17跳过、未签名安装装配均通过；Win实际默认71同为54P17S，但实际公共来源专项0通过1失败2CLI跳过，在切已安装后立即要求2张卡片而实际1张。两次真实下载/许可确认/安装的前置断言已过，此失败不是下载限流；官方图显示v1已安装，当前界面快照可能尚未轮询到v2。测试现补等待实际卡片“已安装”才切换视图，原2张计数及后续升级/卸载断言不放宽，修后新CI须另验。
 
 Mac首CI实际默认71项53通过1失败17跳过，备份saveModel再次CREDENTIAL_STORAGE_UNAVAILABLE，后续来源专项未执行。官方430字节诊断仅公开元数据：失败后ready=true、darwin/arm64、Electron42.0.0、Node24.15.0、encryptionAvailable=false；无Secret或目录，不据此确定唯一根因。独立Tester核官方两日志/两ZIP/29图（Win15、Mac14）及诊断摘要后仍FAIL，不以来源部分通过或截图核验关闭失败。
 
@@ -32,9 +32,9 @@ Reviewer另发现第三P2：已安装视图卸载后原卡片消失，关闭详�
 
 第三P2独立窗口补验已限定PASS：新自有受控历史仅准备展示状态，后续卸载/Esc/Close全部由agent-browser操作；中文卸载A后回已安装标签，B仍在时回原详情按钮，英文深色700px同样正常。只读核A已卸载、B完整对象原样、0Run/0import、quick_check=ok，原生菜单exit0及登记PID缺席。未下载、未模型调用，不把该结果改写为安装全链通过；源码补审及新CI仍单独收口。
 
-焦点修复已推939f491，独立Reviewer在GUI之后补审APPROVE，保留初REQUEST_CHANGES。[修后CI40860718489](https://github.com/CerrorJ/weftpilot/actions/runs/40860718489)Windows开发72项55通过17跳过，但实际包72项54通过1失败17跳过：第一次卸载/Esc/归焦断言已过，第二张仍存在卡片打开后立即Esc，原生详情未关闭。其后安装器和公共来源专项未执行，不能借首轮安装包装配补齐。检查发现测试helper点击后直接返回locator，未等React effect调用showModal；现补实际dialog visible等待才允许后续键盘操作，不删除任何Esc/卡片/焦点断言。此修正不改产品资源或内核，修后新CI须再验证，不仅凭解释关闭939失败。
+焦点修复已推939f491，独立Reviewer在GUI之后补审APPROVE，保留初REQUEST_CHANGES。[修后CI40860718489](https://github.com/CerrorJ/linepin/actions/runs/40860718489)Windows开发72项55通过17跳过，但实际包72项54通过1失败17跳过：第一次卸载/Esc/归焦断言已过，第二张仍存在卡片打开后立即Esc，原生详情未关闭。其后安装器和公共来源专项未执行，不能借首轮安装包装配补齐。检查发现测试helper点击后直接返回locator，未等React effect调用showModal；现补实际dialog visible等待才允许后续键盘操作，不删除任何Esc/卡片/焦点断言。此修正不改产品资源或内核，修后新CI须再验证，不仅凭解释关闭939失败。
 
-测试等待提交6370de6的[CI40862406624](https://github.com/CerrorJ/weftpilot/actions/runs/40862406624)两平台开发/实际默认72项均55通过17跳过，两个Esc及备份通过，未签名原生包装配成功；但真实来源专项各0通过1失败2CLI跳过，总体仍FAIL。Mac首下载SKILL_DOWNLOAD_FAILED，无HTTP根因证据。Win已到卸载后焦点断言：官方图明确是重新进入页面后的默认市场视图，已卸载卡片仍保留且原“查看详情”有有效focus ring，要求回已安装标签的测试前提不成立。现从角色返回后明确点已安装，等实际卡片移除再Esc，原卸载/两版本/焦点/重启断言保持。同一4ee实际包完整公共来源专项现1通过2CLI明确跳过、exit0（10729ms），不改应用来强抢已存在的有效焦点。独立Tester核该轮30图/官方摘要及日志后仍保留FAIL。
+测试等待提交6370de6的[CI40862406624](https://github.com/CerrorJ/linepin/actions/runs/40862406624)两平台开发/实际默认72项均55通过17跳过，两个Esc及备份通过，未签名原生包装配成功；但真实来源专项各0通过1失败2CLI跳过，总体仍FAIL。Mac首下载SKILL_DOWNLOAD_FAILED，无HTTP根因证据。Win已到卸载后焦点断言：官方图明确是重新进入页面后的默认市场视图，已卸载卡片仍保留且原“查看详情”有有效focus ring，要求回已安装标签的测试前提不成立。现从角色返回后明确点已安装，等实际卡片移除再Esc，原卸载/两版本/焦点/重启断言保持。同一4ee实际包完整公共来源专项现1通过2CLI明确跳过、exit0（10729ms），不改应用来强抢已存在的有效焦点。独立Tester核该轮30图/官方摘要及日志后仍保留FAIL。
 
 11时后条件改变，独立Tester只读一次相同固定tree请求200/remaining45，随后新DATA通过产品实际发起两次下载、零重试/Token/替身：完整说明、MIT许可证、3文件大小/SHA及落盘字节核对通过；两次未勾确认均不安装，显式批准后已安装2及两张卡；第二比较基准精确first.id、first为null，真实展开proof.txt变化；角色草稿保存旧版摘要但未启用/0Run。卸载first后已安装1仅second，市场保留历史，旧角色JSON不变，新角色仅可选second；重启保持，3次原生菜单exit0、登记PID缺席、quick_check=ok。该完整来源链现独立真PASS，不再PENDING；晚到导入回执故障注入、模型/CLI和平台CI失败仍未关闭。源码和142内核与已批准4ee包一致，后续新测试提交CI继续。
 

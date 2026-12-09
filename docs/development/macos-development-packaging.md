@@ -26,7 +26,7 @@ Root另在明确观察同一Git tree URL由403/remaining0变为200/remaining41�
 
 ## 确切提交与新原生CI
 
-源码`fix/macos-validation/78449e45c2ff8fe653dd0baeb5ec6b7b06867ed5`通过上述独立Tester与Reviewer限定审查后已推送。[Desktop41190049143](https://github.com/CerrorJ/weftpilot/actions/runs/41190049143) attempt1确切head78449双平台SUCCESS：Windows job124504784928、macOS job124504785096。Win内核189P、单元69P、装配9P；Mac内核179P10平台跳过、单元69P、装配8P1平台跳过；两平台开发与实际包默认79项均61P18明确跳过、0失败0取消；公共技能各3项1P2真实CLI跳过。CI没有执行真实模型或真实租户联调。
+源码`fix/macos-validation/78449e45c2ff8fe653dd0baeb5ec6b7b06867ed5`通过上述独立Tester与Reviewer限定审查后已推送。[Desktop41190049143](https://github.com/CerrorJ/linepin/actions/runs/41190049143) attempt1确切head78449双平台SUCCESS：Windows job124504784928、macOS job124504785096。Win内核189P、单元69P、装配9P；Mac内核179P10平台跳过、单元69P、装配8P1平台跳过；两平台开发与实际包默认79项均61P18明确跳过、0失败0取消；公共技能各3项1P2真实CLI跳过。CI没有执行真实模型或真实租户联调。
 
 本次新Mac应用目录实际codesign覆盖旧局部签名后strict通过，有限旁证为development-adhoc、io.weftpilot.desktop、157份dist载荷不变，内核仍73/143/d9；probe中sourceCommit确切78449。新强制探针和默认设置用例两份Mac回执均为test.shown，Win默认同样shown。原项目归焦与备份断言未改，开发及实际包各真实通过；本轮未复现Keychain错误，不等于确认历史根因或旧密文升级已解决。
 

@@ -14,7 +14,7 @@ schema7迁移前生成一致备份，便携v7备份可只读预览并恢复到�
 
 首次060新包默认27项为15通过/1失败/11跳过：诊断用例在退出后的自有临时目录清理遇到词典文件EBUSY，保留原结果，不推定杀毒软件或内核故障。测试清理增加实际Temp范围/名称核对和有限文件删除重试；仍先检查未知/活动Run并保留现场，不杀进程、不吞失败。诊断3项定向复验通过，随后完整包27项为16通过/11跳过/0失败，外层退出0。独立桌面接入验收继续执行，结论待补。
 
-`520130b`对应[CI 40081253452](https://github.com/CerrorJ/weftpilot/actions/runs/40081253452)为Windows通过、macOS失败。macOS开发E2E15通过/11跳过，未签名安装包装配成功；实际包备份测试保存合成密钥时Keychain返回`CREDENTIAL_STORAGE_UNAVAILABLE`，该套件14通过/1失败/11跳过。它发生于059包，不归咎于060迁移。macOS中其他密文测试通过，当前没有证据确认唯一根因。
+`520130b`对应[CI 40081253452](https://github.com/CerrorJ/linepin/actions/runs/40081253452)为Windows通过、macOS失败。macOS开发E2E15通过/11跳过，未签名安装包装配成功；实际包备份测试保存合成密钥时Keychain返回`CREDENTIAL_STORAGE_UNAVAILABLE`，该套件14通过/1失败/11跳过。它发生于059包，不归咎于060迁移。macOS中其他密文测试通过，当前没有证据确认唯一根因。
 
 依据[锁定Electron42官方接口](https://github.com/electron/electron/blob/v42.0.0/docs/api/safe-storage.md)，macOS依赖实际系统Keychain；临时userData不是独立系统账户。CI实际包改为单实例串行测试，以排除同名应用的并发系统资源竞争。这是待CI验证的隔离措施，不宣称已经修复根因，不增加业务重试，不启用mock-keychain、不降级明文、不使用签名凭据。下一次CI结果需单独记录。
 
@@ -53,6 +53,6 @@ strict、lint/行数、格式、构建与27项单元通过。默认真实Electro
 
 ## 后续CI结果
 
-`9f63b66`的[CI 40082231339](https://github.com/CerrorJ/weftpilot/actions/runs/40082231339)两平台在TEMP别名回归清理时失败：清理范围误读了测试已经恢复的TEMP变量。修复分支`fix/fixture-cleanup-scope`提交`2b98e9cc3637d8d93fc5b55a9f5e7a1809444bf0`已通过独立测试/审查并推送；同样源码修复保留于本六步工作区，没有自动合并分支，见[清理范围记录](fixture-cleanup.md)。
+`9f63b66`的[CI 40082231339](https://github.com/CerrorJ/linepin/actions/runs/40082231339)两平台在TEMP别名回归清理时失败：清理范围误读了测试已经恢复的TEMP变量。修复分支`fix/fixture-cleanup-scope`提交`2b98e9cc3637d8d93fc5b55a9f5e7a1809444bf0`已通过独立测试/审查并推送；同样源码修复保留于本六步工作区，没有自动合并分支，见[清理范围记录](fixture-cleanup.md)。
 
-修复后的[CI 40084065742](https://github.com/CerrorJ/weftpilot/actions/runs/40084065742)Windows全部通过；macOS26单元、6装配、开发程序16通过/11跳过及未签名DMG/ZIP装配通过，但实际060包备份密钥保存仍为Keychain不可用，15通过/1失败/11跳过。串行没有消除该失败，不能将其记为修复；其他密文检查通过仍不能代替这一失败路径。该原生发行阻塞继续记录，不使用mock、明文回退或签名凭据，不等待其解决而停止其他开发。
+修复后的[CI 40084065742](https://github.com/CerrorJ/linepin/actions/runs/40084065742)Windows全部通过；macOS26单元、6装配、开发程序16通过/11跳过及未签名DMG/ZIP装配通过，但实际060包备份密钥保存仍为Keychain不可用，15通过/1失败/11跳过。串行没有消除该失败，不能将其记为修复；其他密文检查通过仍不能代替这一失败路径。该原生发行阻塞继续记录，不使用mock、明文回退或签名凭据，不等待其解决而停止其他开发。

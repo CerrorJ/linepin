@@ -7,7 +7,7 @@
 额外保留的旧工作区提交：`CerrorJ/weftpilot` 的 `fix/windows-exit-evidence`（`21fad86`）保存 Windows 退出诊断原始改动，最新验收分支已有后续版本；`chore/preserve-cross-page-lockfile`（`3116e76`）保存重复锁文件增量，不能直接覆盖验收分支锁文件。`CerrorJ/Agent-Team` 的 `docs/daily-assistant-example`（`beeb0aa`）保存独立的日报助手示例配置，不属于桌面内核修复；其中目录需按运行设备自行配置。这些是独立分支，不表示已经合入各仓库的 `main`。
 
 ```sh
-git clone https://github.com/CerrorJ/weftpilot.git
+git clone https://github.com/CerrorJ/linepin.git
 cd weftpilot
 git fetch origin feat/approval-state-validation
 git switch --track origin/feat/approval-state-validation

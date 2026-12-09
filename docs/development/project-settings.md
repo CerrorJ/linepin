@@ -31,7 +31,7 @@ Windows实际包真实CLI专项首次1/1通过：项目goal/description中的两
 
 ## 确切提交的原生CI
 
-桌面`7b2954b52d2d0ad219e8575cdee26e93a40a73ac`、固定内核c960的[CI40442209173](https://github.com/CerrorJ/weftpilot/actions/runs/40442209173)双平台SUCCESS。Windows job121984943648：内核170/170、51单元、8装配、开发与实际包各64项47通过17条件跳过0失败0取消，未签名NSIS/blockmap装配通过。macOS job121984943394：内核160通过10平台跳过、51单元、7装配1平台跳过、开发及实际包各64项47通过17条件跳过0失败0取消，未签名ARM64 DMG/ZIP/blockmap通过。两个项目设置/默认团队容器在四种原生模式均实际运行通过；模型专项17跳过中的一项不被算真实CLI成功，真实模型依据上面两轮本机实际包证据。
+桌面`7b2954b52d2d0ad219e8575cdee26e93a40a73ac`、固定内核c960的[CI40442209173](https://github.com/CerrorJ/linepin/actions/runs/40442209173)双平台SUCCESS。Windows job121984943648：内核170/170、51单元、8装配、开发与实际包各64项47通过17条件跳过0失败0取消，未签名NSIS/blockmap装配通过。macOS job121984943394：内核160通过10平台跳过、51单元、7装配1平台跳过、开发及实际包各64项47通过17条件跳过0失败0取消，未签名ARM64 DMG/ZIP/blockmap通过。两个项目设置/默认团队容器在四种原生模式均实际运行通过；模型专项17跳过中的一项不被算真实CLI成功，真实模型依据上面两轮本机实际包证据。
 
 界面证据各8PNG（项目设置2+需求6），下载ZIP后按官方大小和摘要核验，限制文件名集合再解压：Windows artifact12706274911，381302字节，SHA-256 `b9fa6d2ecc57be1162bf070b28a3af73e13cfc91abea66b77ad9489c13a76287`；macOS artifact12707491195，551663字节，SHA-256 `cd1b34e06fa863dc34cab6ead754c1b484f20cd7147fe3df3ce361c4c564b66d`。图片均对应7b；Mac项目中文图显示真实Git检查中，只作为布局/团队/原文证明，不冒称该图仓库已verified。
 

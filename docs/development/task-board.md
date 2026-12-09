@@ -4,7 +4,7 @@
 
 ## 最终源码与CI限定结论
 
-源码`e4a64bc666cf17e0e18177c8721159f0b8e8262a`已推送，独立Tester实际窗口限定PASS、Reviewer APPROVE，无本轮阻塞产品项。[CI40868460148](https://github.com/CerrorJ/weftpilot/actions/runs/40868460148) attempt1整轮FAIL：Win成功，核心185/单元60/装配8，开发和实际包各73项56通过17跳过，实际公共来源专项1通过2CLI跳过、未签名NSIS装配通过。Mac核心175通过10平台跳过/单元60/装配7通过1跳过，开发同为56通过17跳过；实际包55通过1失败17跳过，唯一失败为backup-workflow保存模型密钥`CREDENTIAL_STORAGE_UNAVAILABLE`，公共来源步骤未执行，ARM64 DMG/ZIP此前已装配。
+源码`e4a64bc666cf17e0e18177c8721159f0b8e8262a`已推送，独立Tester实际窗口限定PASS、Reviewer APPROVE，无本轮阻塞产品项。[CI40868460148](https://github.com/CerrorJ/linepin/actions/runs/40868460148) attempt1整轮FAIL：Win成功，核心185/单元60/装配8，开发和实际包各73项56通过17跳过，实际公共来源专项1通过2CLI跳过、未签名NSIS装配通过。Mac核心175通过10平台跳过/单元60/装配7通过1跳过，开发同为56通过17跳过；实际包55通过1失败17跳过，唯一失败为backup-workflow保存模型密钥`CREDENTIAL_STORAGE_UNAVAILABLE`，公共来源步骤未执行，ARM64 DMG/ZIP此前已装配。
 
 新增看板用例在两平台开发与实际包四处均通过，不能扩写为整轮CI绿色或密钥存储根因已修。独立CI Tester核对完整日志及官方34张图片/归档摘要；Reviewer另独立核官方run/jobs和日志后批准上述限定事实，未重复下载/查看34图。Mac英文700px图片只覆盖工具栏及指标，卡片位于图片下方；看板DOM用例通过与卡片完整视觉证据分别记录。
 
