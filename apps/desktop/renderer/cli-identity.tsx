@@ -1,7 +1,7 @@
 import type { RoleVersion } from '@weftpilot/agent-team-kernel/protocol'
 
 type Cli = RoleVersion['cli']
-const cliNames: Record<Cli, string> = { claude: 'Claude Code', codex: 'Codex' }
+export const cliNames: Record<Cli, string> = { claude: 'Claude Code', codex: 'Codex' }
 
 export const CliIdentity = ({ cli }: { cli: Cli }) => (
   <span className="cli-identity" data-cli={cli}>

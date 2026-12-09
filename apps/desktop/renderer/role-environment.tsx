@@ -1,17 +1,43 @@
 import type { CliCheckInput, CliCheckResult } from '@weftpilot/agent-team-kernel/protocol'
+import type { ReactNode } from 'react'
 import { useI18n } from './preferences'
 import { useCliCheck } from './use-cli-check'
 import './cli-checks.css'
 
 export const RoleEnvironment = ({ cli }: { cli: CliCheckInput['cli'] }) => {
   const { t } = useI18n()
-  const { results, busy, error, check } = useCliCheck(cli)
-  const uncertain = Object.values(results).some((result) => result?.processState === 'uncertain')
+  const checks = useCliCheck(cli)
   return (
     <section className="role-environment" aria-label={t('CLI分项检查')}>
       <h4>
         {cli} · {t('CLI分项检查')}
       </h4>
+      <CliCheckFields checks={checks}>
+        <div className="cli-check-row">
+          <strong>{t('模型连接')}</strong>
+          <span>{t('尚未验证；保存后在最后一步真实试运行')}</span>
+        </div>
+      </CliCheckFields>
+      <p>{t('登录状态仅针对CLI默认环境，不证明凭据仍有效，也不代表当前模型配置已连通。')}</p>
+      <p className="field-note">
+        {t('检查不会保存角色或创建Run；关闭表单不等于停止检查，完全退出由内核确认进程结束。')}
+      </p>
+    </section>
+  )
+}
+
+export const CliCheckFields = ({
+  checks,
+  children,
+}: {
+  checks: ReturnType<typeof useCliCheck>
+  children?: ReactNode
+}) => {
+  const { t } = useI18n()
+  const { results, busy, error, check } = checks
+  const uncertain = Object.values(results).some((result) => result?.processState === 'uncertain')
+  return (
+    <>
       {busy && <p role="status">{t('检查中，正在等待CLI返回。')}</p>}
       <div className="cli-check-list">
         {(['version', 'sign-in'] as const).map((kind) => (
@@ -23,17 +49,10 @@ export const RoleEnvironment = ({ cli }: { cli: CliCheckInput['cli'] }) => {
             check={() => void check(kind)}
           />
         ))}
-        <div className="cli-check-row">
-          <strong>{t('模型连接')}</strong>
-          <span>{t('尚未验证；保存后在最后一步真实试运行')}</span>
-        </div>
+        {children}
       </div>
-      <p>{t('登录状态仅针对CLI默认环境，不证明凭据仍有效，也不代表当前模型配置已连通。')}</p>
-      <p className="field-note">
-        {t('检查不会保存角色或创建Run；关闭表单不等于停止检查，完全退出由内核确认进程结束。')}
-      </p>
       {error && <p role="alert">{t(error)}</p>}
-    </section>
+    </>
   )
 }
 
@@ -48,7 +67,7 @@ const CliCheckRow = ({
   busy: boolean
   check: () => void
 }) => {
-  const { t } = useI18n()
+  const { t, language } = useI18n()
   return (
     <div className="cli-check-row">
       <strong>{t(kind === 'version' ? 'CLI版本' : 'CLI登录状态')}</strong>
@@ -57,7 +76,9 @@ const CliCheckRow = ({
         {result?.version && ` · ${result.version}`}
       </span>
       {result && (
-        <time dateTime={result.checkedAt}>{new Date(result.checkedAt).toLocaleTimeString()}</time>
+        <time dateTime={result.checkedAt}>
+          {new Date(result.checkedAt).toLocaleTimeString(language)}
+        </time>
       )}
       <button type="button" onClick={check} disabled={busy}>
         {t(kind === 'version' ? '读取版本' : '检查登录状态')}

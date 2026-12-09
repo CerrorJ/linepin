@@ -1,5 +1,11 @@
 export const englishCliChecks: Record<string, string> = {
   CLI分项检查: 'Separate CLI checks',
+  '查看 CLI 状态': 'View CLI status',
+  'CLI 状态详情': 'CLI status details',
+  在途执行: 'In-flight runs',
+  当前没有在途执行: 'No in-flight runs',
+  打开任务: 'Open task',
+  '登录检查使用此 CLI 的默认账户。': 'Sign-in checks use the default account for this CLI.',
   CLI版本: 'CLI version',
   CLI登录状态: 'CLI sign-in status',
   模型连接: 'Model connection',

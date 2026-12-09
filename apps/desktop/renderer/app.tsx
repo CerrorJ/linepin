@@ -55,7 +55,11 @@ const AppShell = () => {
           />
         </div>
       </main>
-      <CliStatusBar state={actions.snapshotAvailable ? actions.state : undefined} />
+      <CliStatusBar
+        state={actions.state}
+        snapshotAvailable={actions.snapshotAvailable}
+        openTask={openTask}
+      />
     </div>
   )
 }
