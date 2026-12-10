@@ -1,3 +1,5 @@
+import { openTaskComposer } from './workflow-helpers'
+import { setDisplayPreferences } from './navigation-helpers'
 import { confirmPreflight } from './preflight-helpers'
 import { openDeliveryReview, checkAcceptanceCriteria } from './delivery-helpers'
 import assert from 'node:assert/strict'
@@ -118,9 +120,7 @@ test(
         .waitFor()
       await mkdir('.tmp/evidence', { recursive: true })
       await page.screenshot({ path: '.tmp/evidence/skill-catalog-installed-zh-light.png' })
-      await page.locator('.appearance-settings summary').click()
-      await page.getByRole('combobox', { name: '语言', exact: true }).selectOption('en')
-      await page.getByRole('combobox', { name: 'Appearance', exact: true }).selectOption('dark')
+      await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
       await page.getByRole('heading', { name: 'Skills', exact: true }).waitFor()
       await quit(application)
       application = await launch(fixture.data)
@@ -216,8 +216,8 @@ for (const cli of ['codex', 'claude'] as const)
   )
 
 const createSkillTask = async (page: Page): Promise<string> => {
-  await page.getByRole('button', { name: '任务管理', exact: true }).click()
-  await page.getByRole('button', { name: '创建任务', exact: true }).click()
+  await page.getByRole('button', { name: '任务', exact: true }).click()
+  await openTaskComposer(page)
   await page.getByLabel('任务名称', { exact: true }).fill('真实技能资源验证')
   await page
     .getByLabel('任务目标', { exact: true })

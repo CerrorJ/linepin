@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { randomUUID } from 'node:crypto'
 import type { Task, Run } from '@weftpilot/agent-team-kernel/protocol'
-import { homeAttentionTasks } from '../apps/desktop/renderer/home-attention'
+import { taskGroups } from '../apps/desktop/renderer/task-views'
 
 const task = (status: Task['status'] = 'in_progress'): Task => ({
   id: randomUUID(),
@@ -22,7 +22,7 @@ const run = (
   processState: Run['processState'] = 'confirmed_ended',
 ) => ({ taskId: task.id, status, attempt, processState })
 
-test('工作台待我处理：决定/验收/未知与最新失败，排除已验收/试运行/旧失败，不改快照', () => {
+test('任务待处理：决定/验收/未知与最新失败，排除已验收/试运行/旧失败，不改快照', () => {
   const waiting = task(),
     review = task('in_review'),
     failed = task(),
@@ -46,7 +46,7 @@ test('工作台待我处理：决定/验收/未知与最新失败，排除已验
     humanRequests: [{ taskId: waiting.id, status: 'pending' as const }],
   }
   const before = structuredClone(state)
-  assert.deepEqual(homeAttentionTasks(state), [waiting, review, failed, unknown])
+  assert.deepEqual(taskGroups(state).pending, [waiting, review, failed, unknown])
   assert.deepEqual(state, before)
-  assert.deepEqual(homeAttentionTasks({ tasks: [], runs: [], humanRequests: [] }), [])
+  assert.deepEqual(taskGroups({ tasks: [], runs: [], humanRequests: [] }).pending, [])
 })

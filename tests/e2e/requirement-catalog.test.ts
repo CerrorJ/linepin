@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { test } from 'node:test'
 import { createFixture, launch, configure, snapshot, quit } from './workflow-helpers'
-import { navigate } from './navigation-helpers'
+import { setDisplayPreferences, navigate } from './navigation-helpers'
 
 test(
   '需求目录真实闭环：新增/历史、旧版任务、编辑冲突保留输入及中英文深色',
@@ -106,10 +106,7 @@ test(
       assert.equal(await page.locator('.requirement-row').count(), 1)
       await mkdir('.tmp/evidence', { recursive: true })
       await page.screenshot({ path: '.tmp/evidence/requirement-catalog-zh-light.png' })
-      await page.locator('.appearance-settings summary').click()
-      await page.getByRole('combobox', { name: '语言', exact: true }).selectOption('en')
-      await page.getByRole('combobox', { name: 'Appearance', exact: true }).selectOption('dark')
-      await page.locator('.appearance-settings summary').click()
+      await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
       await page.setViewportSize({ width: 700, height: 860 })
       const row = page.getByRole('button', {
         name: 'View requirement · 原型需求 <原文>',

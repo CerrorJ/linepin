@@ -9,18 +9,31 @@ import { DiagnosticsPanel } from './diagnostics'
 import './settings-runtime.css'
 
 const sections = ['通用设置', '模型配置', '飞书连接', '通知与后台', '内核信息'] as const
+const closeAndRestoreFocus = (close: () => void) => {
+  close()
+  requestAnimationFrame(() =>
+    document.querySelector<HTMLButtonElement>('[data-page="settings"]')?.focus(),
+  )
+}
+
 export const SettingsPage = ({
   actions,
   configureRole,
+  close,
 }: {
   actions: WorkspaceActions
   configureRole: (id: string) => void
+  close: () => void
 }) => {
   const { t } = useI18n()
   const [section, setSection] = useState<(typeof sections)[number]>('通用设置')
   return (
-    <>
-      <PageHeading title="设置" description="管理工作空间、执行工具与本机偏好。" />
+    <section className="settings-page" aria-label={t('设置')}>
+      <PageHeading title="设置">
+        <button type="button" onClick={() => closeAndRestoreFocus(close)}>
+          {t('返回工作区')}
+        </button>
+      </PageHeading>
       <div className="settings-layout">
         <nav className="settings-nav" aria-label={t('设置分类')}>
           {sections.map((item) => (
@@ -37,7 +50,7 @@ export const SettingsPage = ({
           {section === '通用设置' && (
             <section>
               <h2>{t('语言与外观')}</h2>
-              <AppearanceSettings expanded />
+              <AppearanceSettings />
             </section>
           )}
           {section === '模型配置' && <ModelSetup actions={actions} />}
@@ -48,6 +61,6 @@ export const SettingsPage = ({
           {section === '内核信息' && <DiagnosticsPanel />}
         </div>
       </div>
-    </>
+    </section>
   )
 }

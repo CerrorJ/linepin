@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { createFixture, launch, configure, snapshot, quit } from './workflow-helpers'
 import { openTeamEditor, waitTeamCard } from './team-helpers'
 import { waitRoleCard } from './role-helpers'
-import { navigate } from './navigation-helpers'
+import { setDisplayPreferences, navigate } from './navigation-helpers'
 
 test(
   '成员连续选择保留每次勾选：12人上限、负责人强制加入后超限、明确移除与真实保存集合',
@@ -294,10 +294,7 @@ test(
       await page.setViewportSize({ width: 1440, height: 1000 })
       await mkdir('.tmp/evidence', { recursive: true })
       await page.screenshot({ path: '.tmp/evidence/team-catalog-zh-light.png' })
-      await page.locator('.appearance-settings summary').click()
-      await page.getByRole('combobox', { name: '语言', exact: true }).selectOption('en')
-      await page.getByRole('combobox', { name: 'Appearance', exact: true }).selectOption('dark')
-      await page.locator('.appearance-settings summary').click()
+      await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
       await page.setViewportSize({ width: 700, height: 860 })
       await page
         .locator(`[data-team-id="${original.id}"]`)

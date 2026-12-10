@@ -3,6 +3,10 @@ import type { Task, Run, HumanRequest } from '@weftpilot/agent-team-kernel/proto
 export type TaskView = 'all' | 'running' | 'pending' | 'done'
 type Activity = Pick<Run, 'taskId' | 'attempt' | 'status' | 'processState'>
 const active = new Set<Run['status']>(['queued', 'preparing', 'running', 'stopping'])
+const recovery = new Set<Run['status']>(['failed', 'interrupted'])
+
+export const runNeedsRecovery = (run: Pick<Run, 'status' | 'processState'> | undefined) =>
+  !!run && (run.processState === 'uncertain' || recovery.has(run.status))
 
 /** 只将权威快照投影为筛选分组；等待决定或进程不确定不冒充正在执行。 */
 export const taskGroups = (state: {
@@ -40,8 +44,7 @@ const teamView = (id: string, tasks: Task[], views: Map<string, TaskView>): Task
 
 const taskView = (task: Task, run: Activity | undefined, pending: Set<string>): TaskView => {
   if (task.status === 'done') return 'done'
-  if (task.status === 'in_review' || pending.has(task.id) || run?.processState === 'uncertain')
-    return 'pending'
+  if (task.status === 'in_review' || pending.has(task.id) || runNeedsRecovery(run)) return 'pending'
   if (task.status === 'in_progress' && run && active.has(run.status)) return 'running'
   return 'all'
 }

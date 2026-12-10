@@ -1,3 +1,5 @@
+import { openTaskComposer } from './workflow-helpers'
+import { setDisplayPreferences } from './navigation-helpers'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { mkdir } from 'node:fs/promises'
@@ -54,7 +56,7 @@ test(
         first.id,
       )
       await page.getByRole('button', { name: '看板视图', exact: true }).click()
-      await page.getByRole('button', { name: '创建任务', exact: true }).click()
+      await openTaskComposer(page)
       await page.getByLabel('任务名称', { exact: true }).fill('原文 Task Beta')
       await page.getByLabel('任务目标', { exact: true }).fill('只创建，不执行。')
       await page.getByLabel('验收条件', { exact: true }).fill('状态和历史不因视图变化。')
@@ -99,10 +101,7 @@ test(
         .then((window) => window.evaluate((native) => native.setContentSize(1124, 820)))
       await mkdir('.tmp/evidence', { recursive: true })
       await page.screenshot({ path: '.tmp/evidence/task-board-zh-light.png' })
-      await page.locator('.appearance-settings summary').click()
-      await page.getByRole('combobox', { name: '语言', exact: true }).selectOption('en')
-      await page.getByRole('combobox', { name: 'Appearance', exact: true }).selectOption('dark')
-      await page.locator('.appearance-settings summary').click()
+      await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
       await application
         .browserWindow(page)
         .then((window) => window.evaluate((native) => native.setContentSize(700, 820)))

@@ -1,3 +1,4 @@
+import { navigate, setDisplayPreferences } from './navigation-helpers'
 import { confirmPreflight } from './preflight-helpers'
 import { openDeliveryReview, checkAcceptanceCriteria } from './delivery-helpers'
 import assert from 'node:assert/strict'
@@ -43,15 +44,14 @@ test(
         await readFile(join(fixture.repository, 'user-uncommitted.txt'), 'utf8'),
         '必须保留',
       )
-      await page.locator('.appearance-settings summary').click()
-      await page.getByRole('combobox', { name: '语言', exact: true }).selectOption('en')
+      await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
+      await navigate(page, 'Tasks')
       await page.getByRole('heading', { name: 'Tasks', exact: true }).waitFor()
-      await page.getByRole('combobox', { name: 'Appearance', exact: true }).selectOption('dark')
       assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark')
       assert.equal(await page.locator('html').getAttribute('lang'), 'en')
       assert.equal(
         await page.locator('body').evaluate((body) => getComputedStyle(body).color),
-        'rgb(232, 232, 230)',
+        'rgb(236, 237, 239)',
       )
       assert.equal(
         await application.evaluate(({ Menu }) => Menu.getApplicationMenu()?.items[1]?.label),
@@ -70,22 +70,17 @@ test(
       await restored.getByRole('heading', { name: 'Tasks', exact: true }).waitFor()
       assert.equal((await snapshot(restored)).tasks.length, 1)
       assert.equal(await restored.locator('html').getAttribute('data-theme'), 'dark')
-      await restored.locator('.appearance-settings summary').click()
-      await restored
-        .getByRole('combobox', { name: 'Appearance', exact: true })
-        .selectOption('light')
-      await restored.getByRole('combobox', { name: 'Language', exact: true }).selectOption('zh-CN')
-      await restored.getByRole('heading', { name: '任务管理', exact: true }).waitFor()
-      await restored.getByRole('combobox', { name: '外观', exact: true }).selectOption('system')
+      await setDisplayPreferences(restored, { language: 'zh-CN', theme: 'system' })
+      await restored.getByRole('heading', { name: '任务', exact: true }).waitFor()
       await restored.emulateMedia({ colorScheme: 'dark' })
       assert.equal(
         await restored.locator('body').evaluate((body) => getComputedStyle(body).color),
-        'rgb(232, 232, 230)',
+        'rgb(236, 237, 239)',
       )
       await restored.emulateMedia({ colorScheme: 'light' })
       assert.equal(
         await restored.locator('body').evaluate((body) => getComputedStyle(body).color),
-        'rgb(41, 51, 41)',
+        'rgb(36, 39, 45)',
       )
       await quit(application)
     } finally {

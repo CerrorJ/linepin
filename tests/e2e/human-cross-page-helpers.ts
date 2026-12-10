@@ -23,20 +23,20 @@ export const assertHumanCrossPagePhase = async (options: PhaseOptions): Promise<
   const before = await snapshot(page)
   const task = before.tasks.find((item) => item.id === taskId)!
   const attention = phase !== 'accepted'
-  await navigate(page, /^(工作台|Overview)$/)
-  const panel = page.getByRole('region', { name: /^(待我处理|Needs my attention)$/ })
-  const homeCard = panel.locator(`[data-home-task-id="${taskId}"]`)
+  await openHumanPage(page)
+  const pendingRow = page.locator('.task-table tr').filter({
+    has: page.locator(`[data-task-id="${taskId}"]`),
+  })
   if (attention) {
-    await homeCard.waitFor()
-    await homeCard.locator('.task-status').filter({ hasText: statusLabels[phase] }).waitFor()
-    await homeCard.getByRole('button').click()
+    await pendingRow.waitFor()
+    await pendingRow.locator('.task-status').filter({ hasText: statusLabels[phase] }).waitFor()
+    await pendingRow.locator('[data-task-id]').click()
     const drawer = page.getByRole('complementary', { name: /^(任务详情|Task details)$/ })
     await drawer.getByRole('heading', { name: task.title, exact: true }).waitFor()
     await drawer.getByRole('button', { name: /^(关闭详情|Close details)$/, exact: true }).click()
-    await navigate(page, /^(工作台|Overview)$/)
-  } else assert.equal(await homeCard.count(), 0)
-  await capture(page, `${cli}-${phase}-home`)
-  await navigate(page, /^(任务管理|Tasks)$/)
+  } else assert.equal(await pendingRow.count(), 0)
+  await capture(page, `${cli}-${phase}-pending`)
+  await navigate(page, /^(任务|Tasks)$/)
   await page.getByRole('button', { name: /^(全部任务|All tasks)$/, exact: true }).click()
   await page.getByRole('button', { name: /^(看板视图|Board view)$/, exact: true }).click()
   const column = page.getByRole('region', { name: columnLabels[phase], exact: true })

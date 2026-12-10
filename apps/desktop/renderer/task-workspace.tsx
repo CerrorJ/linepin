@@ -66,11 +66,17 @@ const TaskResults = ({
   browser: TaskBrowser
 }) => {
   const { t } = useI18n()
+  if (browser.view === 'pending' && !tasks.length && !browser.search && !browser.project)
+    return (
+      <div className="workspace-empty">
+        <p>{t('没有待处理的任务')}</p>
+      </div>
+    )
   if (empty)
     return (
-      <section className="empty-state">
+      <section className="workspace-empty">
         <h2>{t('还没有任务')}</h2>
-        <p>{t('先添加项目和角色，再开始第一项真实任务。')}</p>
+        <p>{t('添加项目和角色后，即可发起任务。')}</p>
       </section>
     )
   return browser.layout === 'board' ? (

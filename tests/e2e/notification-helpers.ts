@@ -1,3 +1,4 @@
+import { setDisplayPreferences } from './navigation-helpers'
 import assert from 'node:assert/strict'
 import { fileURLToPath } from 'node:url'
 import type { ElectronApplication, Page } from 'playwright'
@@ -40,8 +41,5 @@ export const assertForeignNotificationSenderRejected = async (
 }
 
 export const configureEnglishDark = async (page: Page) => {
-  await page.locator('.topbar .appearance-settings summary').click()
-  await page.getByRole('combobox', { name: '语言', exact: true }).selectOption('en')
-  await page.getByRole('combobox', { name: 'Appearance', exact: true }).selectOption('dark')
-  await page.locator('.topbar .appearance-settings summary').click()
+  await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
 }

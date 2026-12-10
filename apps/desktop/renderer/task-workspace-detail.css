@@ -1,5 +1,5 @@
 /* 任务详情独占工作区。对话、执行现场和项目导航分别滚动。 */
-.workspace:has(.page-content:not([hidden]) .selected-task-workspace) {
+.workspace:has(.workspace-primary:not([hidden]) .selected-task-workspace) {
   height: 100dvh;
   min-height: 0;
   grid-template-columns: 239px minmax(0, 1fr);
@@ -7,31 +7,35 @@
   overflow: hidden;
 }
 
-.workspace:has(.page-content:not([hidden]) .selected-task-workspace) .main-shell {
+.workspace:has(.workspace-primary:not([hidden]) .selected-task-workspace)
+  .workspace-primary:not([hidden]) {
+  height: 100%;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   min-height: 0;
 }
 
-.workspace:has(.page-content:not([hidden]) .selected-task-workspace) .page-content {
+.workspace:has(.workspace-primary:not([hidden]) .selected-task-workspace)
+  .workspace-primary
+  > .page-content {
   display: flex;
   flex-direction: column;
   min-height: 0;
   padding: 0;
 }
 
-.workspace:has(.page-content:not([hidden]) .selected-task-workspace) .topbar {
+.workspace:has(.workspace-primary:not([hidden]) .selected-task-workspace) .topbar {
   margin: 0;
   min-height: 61px;
   padding-inline: 23px;
   background: var(--input-background);
 }
 
-.workspace:has(.page-content:not([hidden]) .selected-task-workspace) .sidebar {
+.workspace:has(.workspace-primary:not([hidden]) .selected-task-workspace) .sidebar {
   height: calc(100dvh - 44px);
 }
 
-.workspace:has(.page-content:not([hidden]) .selected-task-workspace) .cli-status-bar {
+.workspace:has(.workspace-primary:not([hidden]) .selected-task-workspace) .cli-status-bar {
   min-height: 44px;
 }
 
@@ -270,7 +274,7 @@
 }
 
 @media (max-width: 1100px) {
-  .workspace:has(.page-content:not([hidden]) .selected-task-workspace) {
+  .workspace:has(.workspace-primary:not([hidden]) .selected-task-workspace) {
     grid-template-columns: 190px minmax(0, 1fr);
   }
 
@@ -317,34 +321,35 @@
 }
 
 @media (581px <= width <= 760px) {
-  .workspace:has(.page-content:not([hidden]) .selected-task-workspace) .sidebar {
+  .workspace:has(.workspace-primary:not([hidden]) .selected-task-workspace) .sidebar {
     padding-inline: 12px;
   }
 
-  .workspace:has(.page-content:not([hidden]) .selected-task-workspace) .brand > div,
-  .workspace:has(.page-content:not([hidden]) .selected-task-workspace) .sidebar-recent,
-  .workspace:has(.page-content:not([hidden]) .selected-task-workspace) .sidebar-action-label,
-  .workspace:has(.page-content:not([hidden]) .selected-task-workspace) .create-trigger-label {
+  .workspace:has(.workspace-primary:not([hidden]) .selected-task-workspace) .brand > strong {
+    display: flex;
+  }
+
+  .workspace:has(.workspace-primary:not([hidden]) .selected-task-workspace) .sidebar-recent,
+  .workspace:has(.workspace-primary:not([hidden]) .selected-task-workspace) .sidebar-action-label,
+  .workspace:has(.workspace-primary:not([hidden]) .selected-task-workspace) .create-trigger-label {
     display: block;
   }
 
-  .workspace:has(.page-content:not([hidden]) .selected-task-workspace) .sidebar-workflow > button {
+  .workspace:has(.workspace-primary:not([hidden]) .selected-task-workspace)
+    .sidebar-workflow
+    > button {
     justify-content: flex-start;
     padding-inline: 8px;
   }
 }
 
 @media (max-width: 580px) {
-  .workspace:has(.page-content:not([hidden]) .selected-task-workspace) {
+  .workspace:has(.workspace-primary:not([hidden]) .selected-task-workspace) {
     grid-template-columns: 64px minmax(0, 1fr);
   }
 
-  .workspace:has(.page-content:not([hidden]) .selected-task-workspace) .topbar {
+  .workspace:has(.workspace-primary:not([hidden]) .selected-task-workspace) .topbar {
     min-height: 52px;
     padding-inline: 12px;
-  }
-
-  .workspace:has(.page-content:not([hidden]) .selected-task-workspace) .topbar .local-mode {
-    display: none;
   }
 }

@@ -5,14 +5,12 @@ export const PageHeading = ({
   title,
   description,
   children,
-  eyebrow,
   literalTitle = false,
   literalDescription = false,
 }: {
   title: string
-  description: string
+  description?: string
   children?: ReactNode
-  eyebrow?: string
   literalTitle?: boolean
   literalDescription?: boolean
 }) => {
@@ -20,9 +18,8 @@ export const PageHeading = ({
   return (
     <header className="page-heading">
       <div>
-        {eyebrow && <p className="eyebrow">{eyebrow}</p>}
         <h1>{literalTitle ? title : t(title)}</h1>
-        <p>{literalDescription ? description : t(description)}</p>
+        {description && <p>{literalDescription ? description : t(description)}</p>}
       </div>
       {children}
     </header>

@@ -1,4 +1,4 @@
-import { openSettingsPage } from './navigation-helpers'
+import { setDisplayPreferences, openSettingsPage } from './navigation-helpers'
 import { prepareElectronTest } from './electron-test-session'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
@@ -98,9 +98,7 @@ test(
         ),
         false,
       )
-      await page.locator('.appearance-settings summary').click()
-      await page.getByRole('combobox', { name: '语言', exact: true }).selectOption('en')
-      await page.getByRole('combobox', { name: 'Appearance', exact: true }).selectOption('dark')
+      await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
       await page.getByRole('heading', { name: 'Environment checks', exact: true }).waitFor()
       await application.evaluate(({ BrowserWindow }) => {
         BrowserWindow.getAllWindows()[0]?.setSize(700, 780)

@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { createFixture, launch, configure, createTask, snapshot, quit } from './workflow-helpers'
 import { navigate } from './navigation-helpers'
 
-test('原型八页真实入口：筛选、键盘抽屉、工作台跳转与设置双语明暗', { timeout: 60000 }, async () => {
+test('桌面主导航：任务筛选、键盘归焦、侧栏跳转与设置双语明暗', { timeout: 60000 }, async () => {
   const fixture = await createFixture()
   const application = await launch(fixture.data)
   try {
@@ -12,9 +12,8 @@ test('原型八页真实入口：筛选、键盘抽屉、工作台跳转与设�
     const errors: string[] = []
     page.on('pageerror', (error) => errors.push(error.message))
     for (const name of [
-      '工作台',
       '项目管理',
-      '任务管理',
+      '任务',
       '需求管理',
       '角色管理',
       '团队管理',
@@ -24,7 +23,7 @@ test('原型八页真实入口：筛选、键盘抽屉、工作台跳转与设�
       await navigate(page, name)
       await page
         .getByRole('heading', {
-          name: name === '工作台' ? '让团队，开始推进。' : name,
+          name,
           exact: true,
         })
         .waitFor()
@@ -51,9 +50,8 @@ test('原型八页真实入口：筛选、键盘抽屉、工作台跳转与设�
     await page.keyboard.press('Escape')
     await page.locator('.task-drawer').waitFor({ state: 'detached' })
     assert.equal(await row.evaluate((element) => element === document.activeElement), true)
-    await navigate(page, '工作台')
     await page
-      .locator('.workbench')
+      .locator('.sidebar-project')
       .getByRole('button', { name: /另一项任务/ })
       .click()
     await page.getByRole('heading', { name: '另一项任务', exact: true }).waitFor()

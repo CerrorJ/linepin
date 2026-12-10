@@ -86,11 +86,7 @@ const RoleCatalogHeading = ({
 }) => {
   const { t } = useI18n()
   return (
-    <PageHeading
-      title="角色管理"
-      description={roleCatalogDescription}
-      eyebrow="ROLES / CAPABILITIES"
-    >
+    <PageHeading title="角色管理" description={roleCatalogDescription}>
       <div className="role-catalog-actions">
         <RoleDraftPicker entries={drafts} busy={busy} select={select} />
         <button className="primary role-create-action" onClick={create} disabled={busy}>

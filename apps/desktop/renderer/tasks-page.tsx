@@ -2,12 +2,9 @@
 import { useI18n } from './preferences'
 import { useEffect } from 'react'
 import { PageHeading } from './page-heading'
-import { TaskCreate } from './task-create'
 import { TeamTaskCreate } from './team-task-create'
 import { TaskWorkspace } from './task-workspace'
 import { HumanPage } from './human-page'
-import { latestVersions } from './object-versions'
-import { TaskOverview } from './task-overview'
 import { useTaskBrowser, type TaskBrowser } from './use-task-browser'
 import type { TaskEntry } from './navigation'
 
@@ -31,43 +28,18 @@ export const TasksPage = ({
   return (
     <>
       <div hidden={Boolean(selected)} className="task-list-heading">
-        <PageHeading
-          title="任务管理"
-          description="每一项工作，都有清晰的归属与进展。"
-          eyebrow="TASKS / EXECUTION"
-        >
-          <div className="task-create-actions">
+        <PageHeading title="任务">
+          {actions.state && actions.state.teams.length > 0 && (
+            <TeamTaskCreate state={actions.state} actions={actions} onCreated={browser.created} />
+          )}
+          {!actions.snapshotAvailable && (
             <button disabled={actions.busy} onClick={() => void actions.refresh()}>
               {t('刷新状态')}
             </button>
-            <TaskCreation actions={actions} created={browser.created} />
-          </div>
+          )}
         </PageHeading>
-        <TaskOverview state={actions.state} />
       </div>
       <TaskListContent actions={actions} browser={browser} />
-    </>
-  )
-}
-
-const TaskCreation = ({
-  actions,
-  created,
-}: {
-  actions: WorkspaceActions
-  created: (id: string) => void
-}) => {
-  const state = actions.state
-  if (!state) return null
-  return (
-    <>
-      <TeamTaskCreate state={state} actions={actions} onCreated={created} />
-      <TaskCreate
-        projects={state.projects}
-        roles={latestVersions(state.roles)}
-        actions={actions}
-        onCreated={created}
-      />
     </>
   )
 }
@@ -89,9 +61,9 @@ const TaskListContent = ({
       ) : (
         <>
           <TaskWorkspace state={state} actions={actions} browser={browser} />
-          {browser.view === 'pending' && (
+          {browser.view === 'pending' && state.humanRequests.length > 0 && (
             <section className="human-panel" hidden={!!browser.selected}>
-              <HumanPage actions={actions} embedded />
+              <HumanPage actions={actions} />
             </section>
           )}
         </>

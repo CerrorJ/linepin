@@ -74,7 +74,6 @@ const ProjectHeading = ({
         literalTitle
         description={project.description || t('每次执行使用独立分支与工作目录。')}
         literalDescription
-        eyebrow="PROJECT / OVERVIEW"
       >
         <div className="project-heading-actions">
           <ProjectSettings
@@ -112,7 +111,7 @@ const ProjectTasks = ({
           {t('项目任务')} <span className="badge">{tasks.length}</span>
         </h2>
         <button onClick={() => openProjectTasks(project.id)}>
-          {t('在任务管理中查看')} <span aria-hidden="true">→</span>
+          {t('查看项目任务')} <span aria-hidden="true">→</span>
         </button>
       </div>
       <TaskTable tasks={tasks} state={state} selectTask={openTask} />

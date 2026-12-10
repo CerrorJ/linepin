@@ -1,4 +1,3 @@
-import { navigate } from './navigation-helpers'
 import assert from 'node:assert/strict'
 import { mkdtemp, mkdir, rm, realpath } from 'node:fs/promises'
 import { execFileSync } from 'node:child_process'
@@ -187,11 +186,17 @@ export const createTask = async (
   title = '验证真实闭环',
   criteria = 'hello.txt 内容恰好为 WEFTPILOT_M1_OK 和换行，不提交、不推送。',
 ) => {
-  await navigate(page, '任务管理')
-  await page.getByRole('button', { name: '创建任务', exact: true }).click()
-  await page.getByLabel('任务名称', { exact: true }).fill(title)
+  const form = await openTaskComposer(page)
+  await form.getByLabel('任务名称', { exact: true }).fill(title)
   await page.getByLabel('任务目标', { exact: true }).fill(goal)
   await page.getByLabel('验收条件', { exact: true }).fill(criteria)
   await page.getByRole('button', { name: '创建待执行任务' }).click()
   await page.getByRole('button', { name: '开始真实执行' }).waitFor()
+}
+
+export const openTaskComposer = async (page: Page) => {
+  await page.locator('.sidebar-launch').click()
+  const form = page.getByRole('region', { name: /^(发起任务|Start a task)$/, exact: true })
+  await form.locator('details summary').click()
+  return form
 }

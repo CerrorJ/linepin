@@ -6,10 +6,11 @@ import { snapshot } from './workflow-helpers'
 /** 拒绝/过期仍提醒失败，停止不再提醒；所有入口只读投影同一UUID。 */
 export const assertNegativeViews = async (page: Page, taskIds: string[]) => {
   const before = await snapshot(page)
-  await navigate(page, /^(工作台|Overview)$/)
-  const attention = page.getByRole('region', { name: /^(待我处理|Needs my attention)$/ })
+  await navigate(page, /^(任务|Tasks)$/)
+  await page.getByRole('button', { name: /^(待处理|Needs your input)$/, exact: true }).click()
+  const attention = page.locator('.task-table')
   for (const [index, taskId] of taskIds.entries()) {
-    const card = attention.locator(`[data-home-task-id="${taskId}"]`)
+    const card = attention.locator('tr').filter({ has: page.locator(`[data-task-id="${taskId}"]`) })
     if (index === 2) assert.equal(await card.count(), 0)
     else {
       await card.waitFor()
@@ -19,7 +20,7 @@ export const assertNegativeViews = async (page: Page, taskIds: string[]) => {
         .waitFor()
     }
   }
-  await navigate(page, /^(任务管理|Tasks)$/)
+  await navigate(page, /^(任务|Tasks)$/)
   await page.getByRole('button', { name: /^(全部任务|All tasks)$/, exact: true }).click()
   await page.getByRole('button', { name: /^(看板视图|Board view)$/, exact: true }).click()
   const ended = page.getByRole('region', { name: /^(已结束|Ended)$/, exact: true })

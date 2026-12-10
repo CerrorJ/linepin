@@ -1,3 +1,4 @@
+import { setDisplayPreferences } from './navigation-helpers'
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { test } from 'node:test'
@@ -14,9 +15,7 @@ test(
     try {
       let page = await application.firstWindow()
       await page.getByRole('button', { name: '技能中心', exact: true }).click()
-      await page.locator('.appearance-settings summary').click()
-      await page.getByRole('combobox', { name: '外观', exact: true }).selectOption('light')
-      await page.locator('.appearance-settings summary').click()
+      await setDisplayPreferences(page, { theme: 'light' })
       const before = await snapshot(page)
       const rate = before.skillImports.find((item) => item.source.name === 'rate-source')!
       const tls = before.skillImports.find((item) => item.source.name === 'tls-source')!
@@ -38,10 +37,7 @@ test(
       await page.screenshot({ path: '.tmp/evidence/skill-download-errors-zh-light.png' })
       await page.keyboard.press('Escape')
       await detail.waitFor({ state: 'detached' })
-      await page.locator('.appearance-settings summary').click()
-      await page.getByRole('combobox', { name: '语言', exact: true }).selectOption('en')
-      await page.getByRole('combobox', { name: 'Appearance', exact: true }).selectOption('dark')
-      await page.locator('.appearance-settings summary').click()
+      await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
       await page
         .locator(`[data-catalog-id="${tls.id}"]`)
         .getByRole('button', { name: 'View details', exact: true })

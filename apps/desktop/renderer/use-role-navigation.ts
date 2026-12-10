@@ -9,6 +9,7 @@ export const useRoleNavigation = (enter: (id: NavigationId) => void) => {
   const [initialRoleId, setInitialRoleId] = useState<string>()
   const navigate = (id: NavigationId) => {
     enter(id)
+    if (id === 'settings') return
     setResume(false)
     setInitialRoleId(undefined)
   }

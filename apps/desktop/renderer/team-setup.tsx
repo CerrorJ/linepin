@@ -20,11 +20,7 @@ export const TeamSetup = ({
   const selection = useTeamCatalogFocus(teams)
   return (
     <div className="team-page" ref={selection.root}>
-      <PageHeading
-        title="团队管理"
-        description="选好成员，定义由谁负责、如何协作。"
-        eyebrow="TEAMS / COLLABORATION"
-      >
+      <PageHeading title="团队管理" description="选好成员，定义由谁负责、如何协作。">
         <TeamEditor
           roles={latestVersions(state.roles)}
           actions={actions}

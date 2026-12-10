@@ -1,3 +1,4 @@
+import { setDisplayPreferences } from './navigation-helpers'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { execFileSync } from 'node:child_process'
@@ -23,7 +24,7 @@ test(
     const application = await launch(fixture.data)
     try {
       const page = await application.firstWindow()
-      await page.getByRole('button', { name: '任务管理', exact: true }).click()
+      await page.getByRole('button', { name: '任务', exact: true }).click()
       await page.locator(`[data-task-id="${fixture.taskId}"]`).click()
       const before = await snapshot(page)
       const rail = page.getByRole('region', { name: '任务现场', exact: true })
@@ -98,9 +99,7 @@ test(
     let application = await launch(fixture.data)
     try {
       let page = await application.firstWindow()
-      await page.locator('.appearance-settings summary').click()
-      await page.getByRole('combobox', { name: '语言', exact: true }).selectOption('en')
-      await page.getByRole('combobox', { name: 'Appearance', exact: true }).selectOption('dark')
+      await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
       await page.getByRole('button', { name: 'Tasks', exact: true }).click()
       await page.locator(`[data-task-id="${fixture.taskId}"]`).click()
       const dialog = await openDeliveryReview(page)

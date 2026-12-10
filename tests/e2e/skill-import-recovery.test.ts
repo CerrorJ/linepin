@@ -1,3 +1,4 @@
+import { setDisplayPreferences } from './navigation-helpers'
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { test } from 'node:test'
@@ -14,9 +15,7 @@ test(
     try {
       const page = await application.firstWindow()
       await page.getByRole('button', { name: '技能中心', exact: true }).click()
-      await page.locator('.topbar .appearance-settings summary').click()
-      await page.getByRole('combobox', { name: '外观', exact: true }).selectOption('light')
-      await page.locator('.topbar .appearance-settings summary').click()
+      await setDisplayPreferences(page, { theme: 'light' })
       const before = await snapshot(page)
       const failed = before.skillImports.find(
         (item) => item.failureCode === 'SKILL_DOWNLOAD_RATE_LIMITED',
@@ -47,10 +46,7 @@ test(
       )
       await page.keyboard.press('Escape')
       await detail.waitFor({ state: 'detached' })
-      await page.locator('.topbar .appearance-settings summary').click()
-      await page.getByRole('combobox', { name: '语言', exact: true }).selectOption('en')
-      await page.getByRole('combobox', { name: 'Appearance', exact: true }).selectOption('dark')
-      await page.locator('.topbar .appearance-settings summary').click()
+      await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
       await application
         .browserWindow(page)
         .then((window) => window.evaluate((native) => native.setContentSize(700, 820)))

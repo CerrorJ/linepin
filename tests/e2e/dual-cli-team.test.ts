@@ -61,7 +61,7 @@ test(
         .getByRole('button', { name: '创建团队', exact: true })
         .click()
       await waitTeamCard(page, '双 CLI 文件团队', 1)
-      await page.getByRole('button', { name: '任务管理', exact: true }).click()
+      await page.getByRole('button', { name: '任务', exact: true }).click()
       await page.getByRole('button', { name: '创建团队任务', exact: true }).click()
       await page.getByRole('textbox', { name: '团队任务名称', exact: true }).fill('跨 CLI 文件交接')
       await page

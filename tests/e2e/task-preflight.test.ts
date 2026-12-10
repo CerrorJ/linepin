@@ -1,3 +1,4 @@
+import { setDisplayPreferences } from './navigation-helpers'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
@@ -26,9 +27,7 @@ for (const language of ['zh-CN', 'en'] as const)
         const page = await configure(application, fixture.repository)
         await createTask(page, '只测试预检，不启动CLI。', '执行前检查测试')
         if (language === 'en') {
-          await page.locator('.appearance-settings summary').click()
-          await page.getByRole('combobox', { name: '语言', exact: true }).selectOption('en')
-          await page.getByRole('combobox', { name: 'Appearance', exact: true }).selectOption('dark')
+          await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
         }
         const before = await snapshot(page)
         const title = language === 'en' ? 'Preflight check' : '执行前检查'

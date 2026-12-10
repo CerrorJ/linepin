@@ -4,7 +4,7 @@ import { useI18n } from './preferences'
 import { CliIdentity, cliNames } from './cli-identity'
 import { CliRuntimeDetail, type CliRuntimeContext } from './cli-runtime-detail'
 import { CreateDialog } from './create-dialog'
-import { quotaWindowLabel } from './cli-account-usage'
+import { formatUsedQuota, quotaWindowLabel } from './cli-account-usage'
 import { useCliCheck } from './use-cli-check'
 import './cli-runtime-detail.css'
 
@@ -83,7 +83,7 @@ const CliStatusItem = ({
           {snapshotAvailable ? `${active.length} ${t('项执行中')}` : t('内核状态待刷新')}
           {usage && cli === 'claude' && ` · ${t('上次回传')}`}
           {usage &&
-            ` · ${quotaWindowLabel(usage.minutes, language)} ${Math.round(usage.usedPercent)}% ${t('已用')}`}
+            ` · ${quotaWindowLabel(usage.minutes, language)} ${formatUsedQuota(usage.usedPercent, language)}`}
         </small>
       </button>
       {open && <CliStatusDialog runtime={runtime} onClosed={() => setOpen(false)} />}

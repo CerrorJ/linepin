@@ -55,11 +55,7 @@ const ProjectCatalog = ({
   const { t } = useI18n()
   return (
     <>
-      <PageHeading
-        title="项目管理"
-        description="连接代码仓库，为团队提供共同的工作上下文。"
-        eyebrow="PROJECTS / CONTEXT"
-      >
+      <PageHeading title="项目管理">
         <ProjectCreate actions={actions} created={selection.created} teams={state.teams} />
       </PageHeading>
       {actions.error && <p role="alert">{t(actions.error)}</p>}
@@ -74,14 +70,11 @@ const ProjectCatalog = ({
         ))}
       </section>
       {!state.projects.length && (
-        <section className="empty-state">
+        <section className="workspace-empty">
           <h2>{t('还没有项目')}</h2>
           <p>{t('关联本机Git仓库，开始第一项真实工作。')}</p>
         </section>
       )}
-      <p className="field-note">
-        {t('项目绑定主仓库；默认分支、当前分支和各次执行分支分别记录。')}
-      </p>
     </>
   )
 }

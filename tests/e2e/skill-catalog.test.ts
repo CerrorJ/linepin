@@ -1,3 +1,4 @@
+import { setDisplayPreferences } from './navigation-helpers'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { mkdir } from 'node:fs/promises'
@@ -113,9 +114,7 @@ test(
       assert.equal(await filter.inputValue(), duplicate.id)
       await mkdir('.tmp/evidence', { recursive: true })
       await page.screenshot({ path: '.tmp/evidence/skill-catalog-zh-light.png' })
-      await page.locator('.appearance-settings summary').click()
-      await page.getByRole('combobox', { name: '语言', exact: true }).selectOption('en')
-      await page.getByRole('combobox', { name: 'Appearance', exact: true }).selectOption('dark')
+      await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
       await application
         .browserWindow(page)
         .then((window) => window.evaluate((native) => native.setSize(700, 820)))

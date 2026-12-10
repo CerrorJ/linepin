@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createFixture, launch, configure, snapshot, createTask, quit } from './workflow-helpers'
-import { navigate, openSettingsPage } from './navigation-helpers'
+import { setDisplayPreferences, navigate, openSettingsPage } from './navigation-helpers'
 import { openRoleEditor, saveRoleEditor, waitRoleCard } from './role-helpers'
 
 test(
@@ -54,8 +54,7 @@ test(
         'http://127.0.0.1:10/v1',
       )
       assert.deepEqual((await snapshot(page)).models, [original])
-      await page.locator('.topbar .appearance-settings summary').click()
-      await page.getByRole('combobox', { name: '语言', exact: true }).selectOption('en')
+      await setDisplayPreferences(page, { language: 'en' })
       assert.doesNotMatch(await alert.innerText(), /Error invoking|workflow:|too_small/)
       assert.match(await alert.innerText(), /secure credentials/i)
       assert.equal((await snapshot(page)).runs.length, 0)
@@ -83,7 +82,7 @@ test('真实待执行任务负责人读取最新角色名称，旧版本配置�
     await page.getByRole('textbox', { name: '角色名称', exact: true }).fill('新名称开发者')
     await saveRoleEditor(page)
     await waitRoleCard(page, '新名称开发者', 2)
-    await navigate(page, '任务管理')
+    await navigate(page, '任务')
     await row.locator('td').last().getByText('新名称开发者', { exact: true }).waitFor()
     const after = await snapshot(page)
     assert.deepEqual(

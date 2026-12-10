@@ -1,3 +1,4 @@
+import { setDisplayPreferences } from './navigation-helpers'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { mkdir, readFile } from 'node:fs/promises'
@@ -116,10 +117,7 @@ test(
         .locator(`[data-role-id="${role.id}"]`)
         .getByText('飞书绑定已配置', { exact: true })
         .waitFor()
-      await page.locator('.appearance-settings summary').click()
-      await page.getByRole('combobox', { name: '语言', exact: true }).selectOption('en')
-      await page.getByRole('combobox', { name: 'Appearance', exact: true }).selectOption('dark')
-      await page.locator('.appearance-settings summary').click()
+      await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
       await page
         .locator(`[data-role-id="${role.id}"]`)
         .getByText('Feishu binding configured', { exact: true })

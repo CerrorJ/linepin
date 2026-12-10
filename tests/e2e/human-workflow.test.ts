@@ -1,6 +1,7 @@
+import { openTaskComposer } from './workflow-helpers'
 import { confirmPreflight } from './preflight-helpers'
 import { openDeliveryReview, checkAcceptanceCriteria } from './delivery-helpers'
-import { openHumanPage } from './navigation-helpers'
+import { setDisplayPreferences, openHumanPage } from './navigation-helpers'
 import { assertHumanCrossPagePhase } from './human-cross-page-helpers'
 import {
   openRoleEditor,
@@ -72,8 +73,7 @@ for (const cli of ['codex', 'claude'] as const)
           (await snapshot(page)).humanRequests.find((item) => item.id === request.id)?.status,
           'pending',
         )
-        await page.locator('.appearance-settings summary').click()
-        await page.getByRole('combobox', { name: '语言', exact: true }).selectOption('en')
+        await setDisplayPreferences(page, { language: 'en' })
         const answer = `OWNER_${randomUUID()}`
         await page
           .getByRole('textbox', { name: 'Your own answer (takes priority)', exact: true })
@@ -146,8 +146,8 @@ const configureClaude = async (page: Page) => {
 }
 
 const createHumanTask = async (page: Page, cli: 'codex' | 'claude'): Promise<string> => {
-  await page.getByRole('button', { name: '任务管理', exact: true }).click()
-  await page.getByRole('button', { name: '创建任务', exact: true }).click()
+  await page.getByRole('button', { name: '任务', exact: true }).click()
+  await openTaskComposer(page)
   await page.getByRole('textbox', { name: '任务名称', exact: true }).fill('真实人工澄清')
   const first =
     cli === 'codex'

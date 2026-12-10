@@ -1,3 +1,4 @@
+import { setDisplayPreferences } from './navigation-helpers'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createFixture, launch, configure, snapshot, quit } from './workflow-helpers'
@@ -38,9 +39,7 @@ for (const words of variants)
         const page = await configure(application, fixture.repository)
         const original = (await snapshot(page)).roles[0]!
         if (words.english) {
-          await page.locator('.topbar .appearance-settings summary').click()
-          await page.getByRole('combobox', { name: '语言', exact: true }).selectOption('en')
-          await page.locator('.topbar .appearance-settings summary').click()
+          await setDisplayPreferences(page, { language: 'en' })
         }
         await openRoleEditor(page)
         await page.getByLabel(words.role, { exact: true }).fill('保留的冲突角色')

@@ -51,10 +51,16 @@ const QuotaWindows = ({ usage }: { usage: CliUsage }) => {
     <ul className="cli-usage-windows">
       {usage.windows.map((window, index) => (
         <li key={index}>
-          <span>{quotaWindowLabel(window.minutes, language)}</span>
-          <strong>
-            {Math.round(window.usedPercent)}% {t('已用')}
-          </strong>
+          <div className="cli-usage-row">
+            <span>{quotaWindowLabel(window.minutes, language)}</span>
+            <strong>{formatUsedQuota(window.usedPercent, language)}</strong>
+          </div>
+          <meter
+            min={0}
+            max={100}
+            value={window.usedPercent}
+            aria-label={formatUsedQuota(window.usedPercent, language)}
+          />
           {window.resetsAt && (
             <small>
               {t(window.resetsAt * 1000 <= Date.now() ? '重置时间已过' : '重置')}{' '}
@@ -77,4 +83,12 @@ export const quotaWindowLabel = (minutes: number, language: 'zh-CN' | 'en') => {
   return new Intl.NumberFormat(language, { style: 'unit', unit: period.unit }).format(
     minutes / period.size,
   )
+}
+
+export const formatUsedQuota = (usedPercent: number, language: 'zh-CN' | 'en') => {
+  const display = new Intl.NumberFormat(language, {
+    style: 'percent',
+    maximumFractionDigits: 1,
+  }).format(usedPercent / 100)
+  return language === 'zh-CN' ? '已用 ' + display : display + ' used'
 }

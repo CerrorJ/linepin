@@ -3,7 +3,7 @@ import { mkdir } from 'node:fs/promises'
 import { test } from 'node:test'
 import type { Page } from 'playwright'
 import { createFixture, launch, configure, snapshot, quit } from './workflow-helpers'
-import { navigate } from './navigation-helpers'
+import { setDisplayPreferences, navigate } from './navigation-helpers'
 import { waitTeamCard } from './team-helpers'
 
 test(
@@ -89,10 +89,7 @@ test(
       const saved = (await snapshot(page)).projects.find((item) => item.id === project.id)!
       assert.equal(saved.version, 3)
       assert.equal(saved.repositoryPath, second.repository)
-      await page.locator('.appearance-settings summary').click()
-      await page.getByRole('combobox', { name: '语言', exact: true }).selectOption('en')
-      await page.getByRole('combobox', { name: 'Appearance', exact: true }).selectOption('dark')
-      await page.locator('.appearance-settings summary').click()
+      await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
       await page.setViewportSize({ width: 700, height: 860 })
       await page.getByRole('button', { name: 'Project settings', exact: true }).click()
       const english = page.getByRole('dialog', { name: 'Project settings', exact: true })

@@ -1,3 +1,4 @@
+import { setDisplayPreferences } from './navigation-helpers'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { prepareDeliveryFixture } from './delivery-fixture'
@@ -170,10 +171,7 @@ test(
     try {
       const page = await configure(application, fixture.repository)
       const source = (await snapshot(page)).roles[0]!
-      await page.locator('.appearance-settings summary').click()
-      await page.getByRole('combobox', { name: '语言', exact: true }).selectOption('en')
-      await page.getByRole('combobox', { name: 'Appearance', exact: true }).selectOption('dark')
-      await page.locator('.appearance-settings summary').click()
+      await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
       const card = page.locator(`[data-role-id="${source.id}"]`)
       await card.getByRole('button', { name: 'Copy configuration', exact: true }).click()
       const dialog = page.getByRole('dialog', { name: 'Copy role configuration', exact: true })

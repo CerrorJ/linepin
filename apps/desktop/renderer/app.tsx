@@ -1,11 +1,10 @@
-import { useI18n, PreferencesProvider, AppearanceSettings } from './preferences'
+import { useI18n, PreferencesProvider } from './preferences'
 import './desktop-api'
 import { useWorkspace, type WorkspaceActions } from './use-workspace'
 import { navigation, type NavigationId, type TaskEntry } from './navigation'
 import { useWorkspaceNavigation } from './use-workspace-navigation'
 import { NavigationIcon } from './navigation-icon'
 import { CatalogPage, isCatalog, type RoleNavigation } from './catalog-pages'
-import { WorkspaceHome } from './workspace-home'
 import { SettingsPage } from './settings-page'
 import { SkillPage } from './skill-page'
 import { TasksPage } from './tasks-page'
@@ -34,11 +33,15 @@ const AppShell = () => {
   return (
     <div className="workspace">
       <Sidebar
-        page={page}
+        page={routing.settingsOpen ? 'settings' : page}
         navigate={navigate}
-        actions={actions}
-        taskOpen={Boolean(task) || routing.creationProject !== null}
-        workflow={<SidebarWorkflow actions={actions} routing={routing} />}
+        workflow={
+          <SidebarWorkflow
+            actions={actions}
+            routing={routing}
+            openTasks={() => navigate('tasks')}
+          />
+        }
       />
       <PageFrame
         page={page}
@@ -46,13 +49,14 @@ const AppShell = () => {
         setTaskContext={routing.setTaskContext}
         projectEntry={routing.projectEntry}
         actions={actions}
-        navigate={navigate}
         openTask={openTask}
         closeTaskCreate={routing.closeTaskCreate}
+        finishTaskCreate={routing.finishTaskCreate}
         creationProject={routing.creationProject}
+        settingsOpen={routing.settingsOpen}
+        closeSettings={routing.closeSettings}
         projectName={project?.name}
         openProjectTasks={openProjectTasks}
-        openProject={routing.openProject}
         roleReturn={roles.roleReturn}
         returnRole={roles.returnRole}
         roleNavigation={roles.roleNavigation}
@@ -67,138 +71,116 @@ const AppShell = () => {
   )
 }
 
-const PageFrame = (
-  props: PageContentProps & {
-    creationProject: string | null
-    closeTaskCreate: () => void
-    projectName: string | undefined
-  },
-) => {
-  const { page, projectName, creationProject, closeTaskCreate, actions, openTask } = props
-  const { t } = useI18n()
-  const creating = creationProject !== null
+interface PageFrameProps extends PageContentProps {
+  creationProject: string | null
+  closeTaskCreate: () => void
+  finishTaskCreate: (id: string) => void
+  settingsOpen: boolean
+  closeSettings: () => void
+  projectName: string | undefined
+}
+
+const PageFrame = (props: PageFrameProps) => {
+  const { projectName, creationProject, settingsOpen, actions, configureRole, closeSettings } =
+    props
   return (
     <main className="main-shell">
-      <WorkspaceHeader page={page} projectName={creating ? t('发起任务') : projectName} />
-      <div className="page-content" hidden={creating}>
-        <PageContent {...props} />
-      </div>
-      {creating && actions.state && (
+      <div className="workspace-primary" hidden={creationProject !== null || settingsOpen}>
+        {projectName && <WorkspaceHeader projectName={projectName} />}
         <div className="page-content">
-          <QuickTaskCreate
-            context={{
-              projects: actions.state.projects,
-              roles: latestVersions(actions.state.roles),
-              actions,
-              initialProjectId: creationProject,
-              onCreated: openTask,
-            }}
-            cancel={closeTaskCreate}
-          />
+          <PageContent {...props} />
+        </div>
+      </div>
+      {creationProject !== null && (
+        <CreatePage {...props} projectId={creationProject} hidden={settingsOpen} />
+      )}
+      {settingsOpen && (
+        <div className="page-content">
+          <SettingsPage actions={actions} configureRole={configureRole} close={closeSettings} />
         </div>
       )}
     </main>
   )
 }
 
-const WorkspaceHeader = ({
-  page,
-  projectName,
-}: {
-  page: NavigationId
-  projectName: string | undefined
-}) => {
+const CreatePage = ({
+  actions,
+  finishTaskCreate,
+  closeTaskCreate,
+  projectId,
+  hidden,
+}: Pick<PageFrameProps, 'actions' | 'finishTaskCreate' | 'closeTaskCreate'> & {
+  projectId: string
+  hidden: boolean
+}) => (
+  <div className="page-content" hidden={hidden}>
+    {actions.state && (
+      <QuickTaskCreate
+        context={{
+          projects: actions.state.projects,
+          roles: latestVersions(actions.state.roles),
+          actions,
+          initialProjectId: projectId,
+          onCreated: finishTaskCreate,
+        }}
+        cancel={closeTaskCreate}
+      />
+    )}
+  </div>
+)
+
+const WorkspaceHeader = ({ projectName }: { projectName: string }) => {
   const { t } = useI18n()
   return (
     <div className="topbar">
       <div className="breadcrumbs">
         <span>{t('工作空间')}</span>
         <span>/</span>
-        <strong>{projectName ?? t(navigation.find((item) => item.id === page)!.label)}</strong>
-      </div>
-      <div className="topbar-actions">
-        <span className="local-mode">{t('本机执行')}</span>
-        <AppearanceSettings />
+        <strong>{projectName}</strong>
       </div>
     </div>
   )
 }
 
-interface SidebarProps {
+const Sidebar = ({
+  page,
+  navigate,
+  workflow,
+}: {
   page: NavigationId
   navigate: (page: NavigationId) => void
-  actions: WorkspaceActions
   workflow: React.ReactNode
-  taskOpen: boolean
-}
-const Sidebar = ({ page, navigate, actions, workflow, taskOpen }: SidebarProps) => {
+}) => {
   const { t } = useI18n()
-  const tasks = actions.state?.tasks.filter((item) => item.purpose !== 'role_trial')
   return (
     <aside className="sidebar">
       <div className="brand">
-        <img src="./brand/mark.svg" alt="" width="34" />
-        <div>
-          <strong>
-            Linepin <span>· 拾线</span>
-          </strong>
-          <span>{t('AI 编程协作工作台')}</span>
-        </div>
+        <img src="./brand/mark.svg" alt="" width="30" />
+        <strong>
+          Linepin <span>拾线</span>
+        </strong>
       </div>
-      {workflow}
-      {taskOpen ? (
-        <details className="sidebar-environment">
-          <summary>{t('执行环境')}</summary>
-          <SidebarNavigation page={page} navigate={navigate} taskCount={tasks?.length} />
-        </details>
-      ) : (
-        <>
-          <SidebarNavigation page={page} navigate={navigate} taskCount={tasks?.length} />
-          <SidebarFooter />
-        </>
-      )}
+      <nav className="sidebar-navigation" aria-label={t('主导航')}>
+        {workflow}
+        <div className="primary-navigation">
+          {navigation
+            .filter((item) => item.id !== 'tasks')
+            .map((item) => (
+              <button
+                type="button"
+                key={item.id}
+                aria-label={t(item.label)}
+                data-page={item.id}
+                aria-current={page === item.id ? 'page' : undefined}
+                onClick={() => navigate(item.id)}
+              >
+                <NavigationIcon name={item.id} />
+                <span>{t(item.label)}</span>
+              </button>
+            ))}
+        </div>
+      </nav>
     </aside>
-  )
-}
-
-const SidebarNavigation = ({
-  page,
-  navigate,
-  taskCount,
-}: Pick<SidebarProps, 'page' | 'navigate'> & { taskCount: number | undefined }) => {
-  const { t } = useI18n()
-  return (
-    <nav className="primary-navigation" aria-label={t('主导航')}>
-      {navigation.map((item) => (
-        <button
-          key={item.id}
-          aria-label={t(item.label)}
-          aria-current={page === item.id ? 'page' : undefined}
-          onClick={() => navigate(item.id)}
-        >
-          <NavigationIcon name={item.id} />
-          <span>{t(item.label)}</span>
-          {item.id === 'tasks' && taskCount ? (
-            <small className="navigation-count">{taskCount}</small>
-          ) : null}
-        </button>
-      ))}
-    </nav>
-  )
-}
-const SidebarFooter = () => {
-  const { t } = useI18n()
-  return (
-    <div className="sidebar-bottom">
-      <p>{t('关闭窗口后继续运行；从托盘或系统菜单完全退出。')}</p>
-      <div className="local-owner">
-        <span className="owner-avatar">L</span>
-        <div>
-          {t('本机所有者')}
-          <small>{t('个人工作空间')}</small>
-        </div>
-      </div>
-    </div>
   )
 }
 
@@ -209,37 +191,23 @@ interface PageContentProps {
   setTaskContext: (context: { projectId: string; taskId: string }) => void
   projectEntry: { projectId: string; visit: number }
   actions: WorkspaceActions
-  navigate: (page: NavigationId) => void
   openTask: (id: string) => void
   openProjectTasks: (id: string) => void
-  openProject: (id: string) => void
   roleReturn: boolean
   returnRole: () => void
   roleNavigation: RoleNavigation
 }
 const PageContent = (props: PageContentProps) => {
   const {
-    configureRole,
     page,
     projectEntry,
     actions,
-    navigate,
     openTask,
     openProjectTasks,
-    openProject,
     roleReturn,
     returnRole,
     roleNavigation,
   } = props
-  if (page === 'home')
-    return (
-      <WorkspaceHome
-        actions={actions}
-        navigate={navigate}
-        openTask={openTask}
-        openProject={openProject}
-      />
-    )
   if (isCatalog(page))
     return (
       <CatalogPage
@@ -251,7 +219,6 @@ const PageContent = (props: PageContentProps) => {
         projectEntry={projectEntry}
       />
     )
-  if (page === 'settings') return <SettingsPage actions={actions} configureRole={configureRole} />
   if (page === 'skills')
     return <SkillsWithReturn actions={actions} onReturn={roleReturn ? returnRole : undefined} />
   return <TaskPageEntry {...props} />

@@ -39,12 +39,22 @@ export const QuickTaskCreate = ({
           {t('取消')}
         </button>
       </div>
-      {attempted && context.actions.error && <p role="alert">{t(context.actions.error)}</p>}
+      {attempted && context.actions.error && <QuickTaskError message={t(context.actions.error)} />}
       <TaskCreateForm
         context={{ ...context, quick: true }}
         selection={{ projectId, selectProject: setProject }}
         saved={(id) => context.onCreated?.(id)}
       />
     </section>
+  )
+}
+
+const QuickTaskError = ({ message }: { message: string }) => {
+  const error = useRef<HTMLParagraphElement>(null)
+  useEffect(() => error.current?.focus(), [message])
+  return (
+    <p ref={error} role="alert" tabIndex={-1}>
+      {message}
+    </p>
   )
 }

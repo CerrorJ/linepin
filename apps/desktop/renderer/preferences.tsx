@@ -1,7 +1,6 @@
 ﻿import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { english } from './english'
 import { translateError } from './error-messages'
-import { useAppearanceDismissal } from './use-appearance-dismissal'
 
 export type Language = 'zh-CN' | 'en'
 export type Theme = 'system' | 'light' | 'dark'
@@ -67,12 +66,10 @@ export const useI18n = () => {
   return context
 }
 
-export const AppearanceSettings = ({ expanded = false }: { expanded?: boolean }) => {
+export const AppearanceSettings = () => {
   const { language, theme, setLanguage, setTheme, t } = useI18n()
-  const root = useAppearanceDismissal(expanded)
   return (
-    <details ref={root} className="appearance-settings" open={expanded || undefined}>
-      <summary>{t('设置')}</summary>
+    <div className="appearance-settings">
       <label>
         {t('语言')}
         <select
@@ -97,6 +94,6 @@ export const AppearanceSettings = ({ expanded = false }: { expanded?: boolean })
           <option value="dark">{t('深色')}</option>
         </select>
       </label>
-    </details>
+    </div>
   )
 }

@@ -12,67 +12,75 @@ type Routing = ReturnType<typeof useWorkspaceNavigation>
 export const SidebarWorkflow = ({
   actions,
   routing,
+  openTasks,
 }: {
   actions: WorkspaceActions
   routing: Routing
+  openTasks: () => void
 }) => {
   const { t } = useI18n()
   const state = actions.state
-  if (!state) return null
   const projectId =
     routing.page === 'tasks' ? routing.taskContext.projectId : routing.projectEntry.projectId
-  const pending = taskGroups(state).pending.length
+  const pending = state ? taskGroups(state).pending.length : 0
+  const changingPage = routing.creationProject !== null || routing.settingsOpen
   return (
     <div className="sidebar-workflow">
       <button
         type="button"
         className="primary sidebar-launch"
         aria-label={t('发起任务')}
-        aria-current={routing.creationProject !== null ? 'page' : undefined}
+        aria-current={
+          routing.creationProject !== null && !routing.settingsOpen ? 'page' : undefined
+        }
+        disabled={!state}
         onClick={() => routing.openTaskCreate(projectId)}
       >
         <CreationMark />
         <span className="create-trigger-label">{t('发起任务')}</span>
       </button>
-      <PendingTaskButton pending={pending} open={routing.openPendingTasks} />
-      <button
-        type="button"
-        className="sidebar-all-tasks"
-        aria-label={t('打开全部任务')}
-        onClick={() => routing.navigate('tasks')}
-      >
-        <NavigationIcon name="tasks" />
-        <span className="sidebar-action-label">{t('全部任务')}</span>
-      </button>
-      <ProjectTasks
-        state={state}
-        activeTask={routing.creationProject !== null ? '' : routing.taskContext.taskId}
-        openTask={routing.openTask}
+      <TasksLink
+        open={openTasks}
+        current={routing.page === 'tasks' && !changingPage}
+        pending={pending}
       />
+      {state && (
+        <ProjectTasks
+          state={state}
+          activeTask={changingPage ? '' : routing.taskContext.taskId}
+          openTask={routing.openTask}
+        />
+      )}
     </div>
   )
 }
 
-const PendingTaskButton = ({ pending, open }: { pending: number; open: () => void }) => {
+const TasksLink = ({
+  open,
+  current,
+  pending,
+}: {
+  open: () => void
+  current: boolean
+  pending: number
+}) => {
   const { t } = useI18n()
   return (
     <button
       type="button"
-      className="sidebar-attention"
-      aria-label={`${t('待我处理')} ${pending}`}
-      title={t('待我处理')}
+      className="sidebar-tasks"
+      aria-label={t('任务')}
+      aria-description={pending ? t('待处理') + ' ' + pending : undefined}
+      aria-current={current ? 'page' : undefined}
       onClick={open}
     >
-      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none">
-        <path
-          d="M2 8.5 4 3h8l2 5.5V13H2z M2 8.5h4l1 2h2l1-2h4"
-          stroke="currentColor"
-          strokeWidth="1.25"
-          strokeLinejoin="round"
-        />
-      </svg>
-      <span className="sidebar-action-label">{t('待我处理')}</span>
-      <span className="sidebar-attention-count">{pending}</span>
+      <NavigationIcon name="tasks" />
+      <span className="sidebar-action-label">{t('任务')}</span>
+      {pending > 0 && (
+        <small className="navigation-count" aria-hidden="true">
+          {pending}
+        </small>
+      )}
     </button>
   )
 }

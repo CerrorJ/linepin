@@ -1,4 +1,4 @@
-import { openSettingsPage } from './navigation-helpers'
+import { setDisplayPreferences, openSettingsPage } from './navigation-helpers'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { readFile, writeFile, mkdir, readdir, cp } from 'node:fs/promises'
@@ -113,9 +113,7 @@ test(
       } finally {
         old.close()
       }
-      await page.locator('.appearance-settings summary').click()
-      await page.getByRole('combobox', { name: '语言', exact: true }).selectOption('en')
-      await page.getByRole('combobox', { name: 'Appearance', exact: true }).selectOption('dark')
+      await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
       // 偏好由React effect应用并保存，需观察生效后再退出，不能把选择事件当成持久化确认。
       await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark')
       await quit(application)

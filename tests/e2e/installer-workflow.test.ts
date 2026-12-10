@@ -1,3 +1,4 @@
+import { setDisplayPreferences } from './navigation-helpers'
 import assert from 'node:assert/strict'
 import { prepareElectronTest } from './electron-test-session'
 import { test } from 'node:test'
@@ -84,9 +85,7 @@ test(
         }),
       )
       const before = await snapshot(page)
-      await page.locator('.appearance-settings summary').click()
-      await page.getByRole('combobox', { name: '语言', exact: true }).selectOption('en')
-      await page.getByRole('combobox', { name: 'Appearance', exact: true }).selectOption('dark')
+      await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
       assert.equal(await setup(second.path, 'install'), 32)
       assert.equal(
         await setup(join(directory, 'Uninstall WeftPilotValidation.exe'), 'uninstall'),

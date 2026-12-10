@@ -22,7 +22,8 @@ export const TaskTabs = ({
           aria-pressed={view === key}
           onClick={() => select(key)}
         >
-          {t(labels[key])} <span>{groups[key].length}</span>
+          {t(labels[key])}
+          {groups[key].length > 0 && <span>{groups[key].length}</span>}
         </button>
       ))}
     </div>

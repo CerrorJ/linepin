@@ -1,3 +1,4 @@
+import { setDisplayPreferences } from './navigation-helpers'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createFixture, launch, configure, snapshot, quit } from './workflow-helpers'
@@ -14,10 +15,7 @@ for (const english of [false, true])
         const page = await configure(application, fixture.repository)
         const before = await snapshot(page)
         if (english) {
-          await page.locator('.appearance-settings summary').click()
-          await page.getByRole('combobox', { name: '语言', exact: true }).selectOption('en')
-          await page.getByRole('combobox', { name: 'Appearance', exact: true }).selectOption('dark')
-          await page.locator('.appearance-settings summary').click()
+          await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
         }
         await openRoleEditor(page, before.roles[0]!.id)
         await goRoleStep(page, 1)
@@ -103,10 +101,23 @@ test(
       const usage = page.getByRole('region', { name: '默认 CLI 账户额度', exact: true })
       await usage.getByRole('button', { name: '刷新额度' }).click()
       await usage
-        .getByText(/% 已用/)
+        .getByText(/已用 .*%/)
         .first()
         .waitFor()
       await usage.getByText(/数据时间/).waitFor()
+      const reported = await page.evaluate(async () => {
+        const result = await window.weftpilot!.workflow.checkCli({ cli: 'codex', check: 'usage' })
+        return (result as { usage?: { windows: { usedPercent: number }[] } }).usage?.windows
+      })
+      assert.ok(reported?.length)
+      const displayed = await usage
+        .locator('meter')
+        .evaluateAll((items) => items.map((item) => (item as HTMLMeterElement).value))
+      assert.deepEqual(
+        displayed,
+        reported.map((window) => window.usedPercent),
+      )
+
       assert.deepEqual(await snapshot(page), before)
       await page.keyboard.press('Escape')
       await quit(application)

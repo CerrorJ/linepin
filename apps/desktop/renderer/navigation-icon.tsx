@@ -1,7 +1,6 @@
 import type { NavigationId } from './navigation'
 
 const paths: Record<NavigationId, string> = {
-  home: 'M3 10 10 4l7 6v8h-5v-5H8v5H3Z',
   projects: 'M3 6h6l2-2h6v13H3Z M3 9h14',
   tasks: 'M6 4H4v14h12V4h-2 M7 3h6v3H7Z M7 10l1 1 2-2 M11 10h3 M7 14h7',
   requirements: 'M5 3h7l4 4v11H5Z M12 3v5h4 M8 11h5 M8 14h5',

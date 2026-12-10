@@ -16,6 +16,13 @@ export const englishShell: Record<string, string> = {
   工作台: 'Overview',
   项目管理: 'Projects',
   任务管理: 'Tasks',
+  任务: 'Tasks',
+  返回工作区: 'Back to workspace',
+  没有待处理的任务: 'No tasks need your attention',
+  '添加项目和角色后，即可发起任务。': 'Add a project and a role to start a task.',
+  '新建需求以记录目标和验收条件。':
+    'Create a requirement to record its goal and acceptance criteria.',
+  '在项目管理添加项目后，即可新建需求。': 'Add a project before creating a requirement.',
   需求管理: 'Requirements',
   角色管理: 'Roles',
   团队管理: 'Teams',

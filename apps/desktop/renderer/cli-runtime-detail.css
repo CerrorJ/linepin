@@ -61,7 +61,7 @@
 }
 
 .cli-usage-heading,
-.cli-usage-windows li {
+.cli-usage-row {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -71,4 +71,31 @@
 .cli-usage-windows {
   list-style: none;
   padding: 0;
+}
+
+.cli-usage-windows li {
+  display: grid;
+  gap: 5px;
+  margin-block: 10px;
+}
+
+.cli-usage-windows meter {
+  appearance: none;
+  width: 100%;
+  height: 6px;
+}
+
+.cli-usage-windows meter::-webkit-meter-bar {
+  border: 0;
+  border-radius: 4px;
+  background: var(--surface-hover);
+}
+
+.cli-usage-windows meter::-webkit-meter-optimum-value {
+  border-radius: 4px;
+  background: var(--status-active);
+}
+
+.cli-usage-windows small {
+  color: var(--muted);
 }

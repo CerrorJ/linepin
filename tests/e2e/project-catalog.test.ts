@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { createFixture, launch, configure, snapshot, quit } from './workflow-helpers'
-import { navigate } from './navigation-helpers'
+import { setDisplayPreferences, navigate } from './navigation-helpers'
 
 test(
   '真实项目卡片：错误保留/确切创建回执/键盘返回，项目内任务绑定确切项目',
@@ -47,7 +47,7 @@ test(
       await mkdir('.tmp/evidence', { recursive: true })
       await page.screenshot({ path: '.tmp/evidence/project-catalog-wide-zh-light.png' })
       await page.keyboard.press('Enter')
-      await page.getByRole('heading', { name, exact: true }).waitFor()
+      await page.getByRole('main').getByRole('heading', { name, exact: true }).waitFor()
       assert.equal(
         await page.locator('body').evaluate((body) => body.scrollWidth <= innerWidth),
         true,
@@ -112,10 +112,7 @@ test(
       await rename(savedGit, gitDirectory)
       await page.getByRole('button', { name: '重新检查仓库', exact: true }).click()
       await page.getByText('有未提交改动', { exact: true }).waitFor()
-      await page.locator('.appearance-settings summary').click()
-      await page.getByRole('combobox', { name: '语言', exact: true }).selectOption('en')
-      await page.getByRole('combobox', { name: 'Appearance', exact: true }).selectOption('dark')
-      await page.locator('.appearance-settings summary').click()
+      await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
       await page.setViewportSize({ width: 700, height: 860 })
       await page.getByText('Uncommitted changes', { exact: true }).waitFor()
       await page.getByText('Detached HEAD', { exact: true }).waitFor()

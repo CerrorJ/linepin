@@ -24,7 +24,7 @@ const saveProfiles = (page: Page) =>
   })
 
 const openTask = async (page: Page, taskId: string) => {
-  await page.getByRole('button', { name: '任务管理', exact: true }).click()
+  await page.getByRole('button', { name: '任务', exact: true }).click()
   await page.locator(`[data-task-id="${taskId}"]`).click()
   return page.getByRole('form', { name: '下次执行输入' })
 }

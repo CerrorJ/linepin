@@ -1,6 +1,7 @@
 /* 所有界面共享同一组深浅色，组件只引用实际用途。 */
 :root {
   color-scheme: light dark;
+  --brand-mark-brightness: 0.9;
   --text: light-dark(#24272d, #ecedef);
   --muted: light-dark(#5c626d, #a9adb6);
   --emphasis: light-dark(#343b47, #d1d5dd);
@@ -39,6 +40,13 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
+  --brand-mark-brightness: 1.36;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='system'] {
+    --brand-mark-brightness: 1.36;
+  }
 }
 
 .appearance-settings {

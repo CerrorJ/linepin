@@ -23,11 +23,7 @@ export const SkillPage = ({ actions }: { actions: WorkspaceActions }) => {
   const entry = entries.find((item) => item.id === selected)
   return (
     <section className="skill-catalog-page">
-      <PageHeading
-        title="技能中心"
-        description="为角色补充能力，从安装到引用都在这里完成。"
-        eyebrow="SKILLS / EXTENSIONS"
-      >
+      <PageHeading title="技能中心" description="为角色补充能力，从安装到引用都在这里完成。">
         <SkillSourceDialog actions={actions} imported={select} />
       </PageHeading>
       {actions.error && <p role="alert">{t(actions.error)}</p>}

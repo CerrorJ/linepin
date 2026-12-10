@@ -26,45 +26,21 @@
 
 .brand img {
   flex-shrink: 0;
+  filter: brightness(var(--brand-mark-brightness));
 }
 
-.workspace-identity {
+.sidebar-navigation {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 14px 12px;
-  margin: 32px 2px 0;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--input-background);
-}
-
-.workspace-identity strong {
-  font-size: 12px;
-  display: block;
-}
-
-.workspace-identity small {
-  display: block;
-  margin-top: 5px;
-  font-size: 10px;
-  color: var(--muted);
-}
-
-.owner-avatar {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 32px;
-  background: var(--surface);
-  color: var(--emphasis);
-  border-radius: 5px;
-  font-size: 12px;
-  flex-shrink: 0;
+  flex-direction: column;
+  min-height: 0;
+  margin: 0;
 }
 
 .primary-navigation {
-  margin-top: 28px;
+  flex: none;
+  margin-top: 20px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
 }
 
 .primary-navigation button {
@@ -87,7 +63,8 @@
   font-weight: inherit;
 }
 
-.primary-navigation button[aria-current='page'] {
+.primary-navigation button[aria-current='page'],
+.sidebar-tasks[aria-current='page'] {
   background: var(--nav-active);
   color: var(--nav-active-text);
 }
@@ -102,32 +79,6 @@
   padding: 2px 5px;
   border-radius: 3px;
   font-variant-numeric: tabular-nums;
-}
-
-.sidebar-bottom {
-  margin-top: auto;
-  padding-top: 24px;
-}
-
-.sidebar-bottom p {
-  font-size: 10px;
-  padding: 12px;
-}
-
-.local-owner {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 16px 12px 0;
-  border-top: 1px solid var(--line);
-  font-size: 12px;
-}
-
-.local-owner small {
-  display: block;
-  margin-top: 5px;
-  color: var(--muted);
-  font-size: 10px;
 }
 
 main.main-shell {
@@ -156,53 +107,4 @@ main.main-shell {
 .breadcrumbs strong {
   font-weight: 600;
   color: var(--text);
-}
-
-.local-mode {
-  font-size: 10px;
-  padding: 5px 9px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  color: var(--muted);
-}
-
-.topbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.topbar .appearance-settings {
-  margin: 0;
-  position: relative;
-  font-size: 11px;
-}
-
-.topbar .appearance-settings > summary {
-  list-style: none;
-  cursor: pointer;
-  padding: 7px 10px;
-  border: 1px solid var(--line);
-  border-radius: 5px;
-}
-
-.topbar .appearance-settings[open] {
-  z-index: 35;
-}
-
-.topbar .appearance-settings[open] > label {
-  width: 180px;
-  background: var(--input-background);
-  padding: 12px;
-  margin-top: 0;
-  border: 1px solid var(--line);
-  position: absolute;
-  right: 0;
-  top: 30px;
-}
-
-.topbar .appearance-settings[open] > label:last-child {
-  top: 111px;
-  border-top: 0;
-  box-shadow: 0 12px 22px var(--shadow);
 }

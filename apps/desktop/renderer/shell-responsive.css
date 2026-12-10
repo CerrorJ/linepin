@@ -11,12 +11,6 @@
   .page-content {
     padding: 28px 26px;
   }
-  .home-columns {
-    grid-template-columns: 1fr;
-  }
-  .workspace-metrics > div {
-    padding: 18px;
-  }
 }
 
 @media (max-width: 760px) {
@@ -30,9 +24,7 @@
     padding: 0;
     justify-content: center;
   }
-  .brand > div,
-  .workspace-identity,
-  .sidebar-bottom,
+  .brand > strong,
   .primary-navigation button > span,
   .navigation-count {
     display: none;
@@ -57,12 +49,6 @@
   }
   .page-heading h1 {
     font-size: 24px;
-  }
-  .workspace-metrics {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .workspace-metrics > div {
-    border-bottom: 1px solid var(--line);
   }
   .settings-layout {
     grid-template-columns: 1fr;

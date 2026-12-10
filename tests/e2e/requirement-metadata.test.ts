@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { test } from 'node:test'
 import { createFixture, launch, configure, snapshot, quit } from './workflow-helpers'
-import { navigate } from './navigation-helpers'
+import { setDisplayPreferences, navigate } from './navigation-helpers'
 
 test(
   '需求优先级/阶段：旧值不补造、严格拒绝、版本冲突保留、清除及重启；不改变执行/审批',
@@ -158,10 +158,7 @@ test(
       await detail.getByRole('button', { name: '关闭', exact: true }).click()
       await mkdir('.tmp/evidence', { recursive: true })
       await page.screenshot({ path: '.tmp/evidence/requirement-metadata-zh-light.png' })
-      await page.locator('.appearance-settings summary').click()
-      await page.getByRole('combobox', { name: '语言', exact: true }).selectOption('en')
-      await page.getByRole('combobox', { name: 'Appearance', exact: true }).selectOption('dark')
-      await page.locator('.appearance-settings summary').click()
+      await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
       await page.setViewportSize({ width: 700, height: 860 })
       await row.click()
       const englishDetail = page.getByRole('dialog', { name: 'Requirement details', exact: true })

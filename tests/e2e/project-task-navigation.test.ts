@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { test } from 'node:test'
 import { createFixture, launch, configure, createTask, snapshot, quit } from './workflow-helpers'
-import { navigate } from './navigation-helpers'
+import { setDisplayPreferences, navigate } from './navigation-helpers'
 
 test(
   '项目任务入口按UUID筛选同名项目：空列表、重置旧筛选、详情入口与全局导航不串项目',
@@ -21,7 +21,7 @@ test(
       const filter = page.getByRole('combobox', { name: '筛选项目', exact: true })
       const rows = page.locator('.task-table tbody tr')
       await openProject(projectA.id)
-      await page.getByRole('button', { name: '在任务管理中查看', exact: true }).click()
+      await page.getByRole('button', { name: '查看项目任务', exact: true }).click()
       assert.equal(await filter.inputValue(), projectA.id)
       assert.equal(await rows.count(), 0)
       await createTask(page, '不执行CLI，仅验证项目入口。', '仅项目甲任务')
@@ -54,14 +54,14 @@ test(
       await openProject(projectB.id)
       // 外部命名IPC不会替本窗口刷新React状态，先等待真实订阅/轮询投影到达。
       await page.locator('.task-title').filter({ hasText: '仅项目乙任务' }).waitFor()
-      await page.getByRole('button', { name: '在任务管理中查看', exact: true }).click()
+      await page.getByRole('button', { name: '查看项目任务', exact: true }).click()
       assert.equal(await filter.inputValue(), projectB.id)
       assert.equal(await rows.count(), 1)
       assert.match(await rows.innerText(), /仅项目乙任务/)
       assert.equal(await page.locator('.task-drawer').count(), 0)
       await page.getByRole('searchbox', { name: '搜索任务', exact: true }).fill('无匹配')
       await page.getByRole('button', { name: '执行中', exact: true }).click()
-      await navigate(page, '任务管理')
+      await navigate(page, '任务')
       assert.equal(await filter.inputValue(), '')
       assert.equal(
         await page.getByRole('searchbox', { name: '搜索任务', exact: true }).inputValue(),
@@ -78,7 +78,7 @@ test(
       await page.getByRole('searchbox', { name: '搜索任务', exact: true }).fill('无匹配')
       await page.getByRole('button', { name: '执行中', exact: true }).click()
       await openProject(projectA.id)
-      await page.getByRole('button', { name: '在任务管理中查看', exact: true }).click()
+      await page.getByRole('button', { name: '查看项目任务', exact: true }).click()
       assert.equal(await filter.inputValue(), projectA.id)
       assert.equal(
         await page.getByRole('searchbox', { name: '搜索任务', exact: true }).inputValue(),
@@ -95,12 +95,12 @@ test(
       assert.match(await rows.innerText(), /仅项目甲任务/)
       await page.locator('.task-title').filter({ hasText: '仅项目甲任务' }).click()
       await page.getByRole('heading', { name: '仅项目甲任务', exact: true }).waitFor()
-      await navigate(page, '任务管理')
+      await navigate(page, '任务')
       assert.equal(await filter.inputValue(), '')
       assert.equal(await page.locator('.task-drawer').count(), 0)
       assert.equal(await rows.count(), 2)
-      await navigate(page, '工作台')
-      await navigate(page, '任务管理')
+      await navigate(page, '项目管理')
+      await navigate(page, '任务')
       assert.equal(await filter.inputValue(), '')
       assert.equal(await rows.count(), 2)
       await page.locator('.task-table .task-title').filter({ hasText: '仅项目乙任务' }).click()
@@ -114,14 +114,9 @@ test(
       await openProject(projectB.id)
       await mkdir('.tmp/evidence', { recursive: true })
       await page.getByText('工作区干净', { exact: true }).waitFor()
-      await page
-        .getByRole('button', { name: '在任务管理中查看', exact: true })
-        .scrollIntoViewIfNeeded()
+      await page.getByRole('button', { name: '查看项目任务', exact: true }).scrollIntoViewIfNeeded()
       await page.screenshot({ path: '.tmp/evidence/project-task-entry-zh-light.png' })
-      await page.locator('.appearance-settings summary').click()
-      await page.getByRole('combobox', { name: '语言', exact: true }).selectOption('en')
-      await page.getByRole('combobox', { name: 'Appearance', exact: true }).selectOption('dark')
-      await page.locator('.appearance-settings summary').click()
+      await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
       await page.setViewportSize({ width: 700, height: 860 })
       await page.getByRole('button', { name: 'View in tasks', exact: true }).waitFor()
       await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark')

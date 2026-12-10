@@ -7,7 +7,7 @@ import { setTimeout as pause } from 'node:timers/promises'
 import { test, type TestContext } from 'node:test'
 import type { ElectronApplication } from 'playwright'
 import { createFixture, launch, configure, snapshot, quit } from './workflow-helpers'
-import { navigate } from './navigation-helpers'
+import { setDisplayPreferences, navigate } from './navigation-helpers'
 
 const git = (repository: string, args: string[]) =>
   execFileSync('git', args, {
@@ -160,10 +160,7 @@ test(
       const projectB = before.projects.find((project) => project.id !== projectA.id)!
       await page.locator(`[data-project-id="${projectA.id}"] .project-card-main`).click()
       await page.getByText('工作区干净', { exact: true }).waitFor()
-      await page.locator('.appearance-settings summary').click()
-      await page.getByRole('combobox', { name: '语言', exact: true }).selectOption('en')
-      await page.getByRole('combobox', { name: 'Appearance', exact: true }).selectOption('dark')
-      await page.locator('.appearance-settings summary').click()
+      await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
       await page.setViewportSize({ width: 700, height: 860 })
       await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark')
       const copy = page.getByRole('button', { name: 'Copy Git address', exact: true })
@@ -237,10 +234,7 @@ test(
       await mkdir('.tmp/evidence', { recursive: true })
       await page.locator('.project-git-address').scrollIntoViewIfNeeded()
       await page.screenshot({ path: '.tmp/evidence/project-git-copy-unavailable-zh-light.png' })
-      await page.locator('.appearance-settings summary').click()
-      await page.getByRole('combobox', { name: '语言', exact: true }).selectOption('en')
-      await page.getByRole('combobox', { name: 'Appearance', exact: true }).selectOption('dark')
-      await page.locator('.appearance-settings summary').click()
+      await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
       await page.setViewportSize({ width: 700, height: 860 })
       await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark')
       await page.getByRole('alert').filter({ hasText: 'Copy could not be confirmed' }).waitFor()

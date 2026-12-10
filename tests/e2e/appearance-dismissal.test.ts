@@ -1,77 +1,35 @@
 import assert from 'node:assert/strict'
-import { mkdir } from 'node:fs/promises'
 import { test } from 'node:test'
+import { createFixture, launch, configure, createTask, quit, snapshot } from './workflow-helpers'
 import { navigate } from './navigation-helpers'
-import { configure, createFixture, createTask, launch, quit, snapshot } from './workflow-helpers'
 
-test(
-  '真实窗口：外观弹层在外部导航/焦点移出/Escape收起，不能遮挡任务关闭且不造Run',
-  { timeout: 60000 },
-  async () => {
-    const fixture = await createFixture()
-    const application = await launch(fixture.data)
-    try {
-      const page = await configure(application, fixture.repository)
-      await createTask(page, '只验证弹层与任务入口，不执行CLI。', '外观弹层回归')
-      const task = (await snapshot(page)).tasks.find((item) => item.title === '外观弹层回归')!
-      await mkdir('.tmp/evidence', { recursive: true })
-      await page.screenshot({ path: '.tmp/evidence/appearance-drawer-zh-light.png' })
-      await page.getByRole('button', { name: '关闭详情', exact: true }).click()
-      const before = await snapshot(page)
-      const appearance = page.locator('.topbar .appearance-settings')
-      const summary = appearance.locator('summary')
-      await summary.click()
-      await appearance.getByRole('combobox', { name: '语言', exact: true }).selectOption('en')
-      await appearance
-        .getByRole('combobox', { name: 'Appearance', exact: true })
-        .selectOption('dark')
-      assert.equal(
-        await appearance.evaluate((element) => (element as HTMLDetailsElement).open),
-        true,
-      )
-      await application
-        .browserWindow(page)
-        .then((window) => window.evaluate((native) => native.setContentSize(700, 820)))
-      await navigate(page, 'Overview')
-      await page.locator(`[data-home-task-id="${task.id}"] button`).click()
-      const drawer = page.getByRole('complementary', { name: 'Task details', exact: true })
-      await drawer.getByRole('heading', { name: task.title, exact: true }).waitFor()
-      await page.screenshot({ path: '.tmp/evidence/appearance-drawer-en-dark-700.png' })
-      assert.equal(
-        await appearance.evaluate((element) => (element as HTMLDetailsElement).open),
-        false,
-      )
-      await drawer.getByRole('button', { name: 'Close details', exact: true }).click()
-      assert.equal(
-        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
-        true,
-      )
-      await summary.click()
-      await page.keyboard.press('Escape')
-      assert.equal(
-        await appearance.evaluate((element) => (element as HTMLDetailsElement).open),
-        false,
-      )
-      assert.equal(await summary.evaluate((element) => element === document.activeElement), true)
-      await summary.click()
-      await appearance.getByRole('combobox', { name: 'Appearance', exact: true }).focus()
-      await page.keyboard.press('Tab')
-      assert.equal(
-        await appearance.evaluate((element) => (element as HTMLDetailsElement).open),
-        false,
-      )
-      await navigate(page, 'Settings')
-      const expanded = page.locator('.settings-content .appearance-settings')
-      await expanded
-        .getByRole('combobox', { name: 'Appearance', exact: true })
-        .selectOption('light')
-      await page.getByRole('heading', { name: 'Settings', exact: true }).click()
-      assert.equal(await expanded.evaluate((element) => (element as HTMLDetailsElement).open), true)
-      assert.deepEqual(await snapshot(page), before)
-      await quit(application)
-    } finally {
-      await application.close().catch(() => undefined)
-      await fixture.cleanup()
-    }
-  },
-)
+test('唯一设置入口：从任务切换显示偏好，返回后保留任务与输入', { timeout: 60000 }, async () => {
+  const fixture = await createFixture()
+  const application = await launch(fixture.data)
+  try {
+    const page = await configure(application, fixture.repository)
+    await createTask(page, '设置返回后继续写。', '保留任务上下文')
+    const composer = page.getByRole('form', { name: '下次执行输入' })
+    await composer.getByRole('textbox').fill('保留原输入')
+    assert.equal(await page.getByRole('button', { name: '设置', exact: true }).count(), 1)
+    assert.equal(await page.getByRole('button', { name: '任务', exact: true }).count(), 1)
+    const before = await snapshot(page)
+    await navigate(page, '设置')
+    const settings = page.getByRole('region', { name: '设置', exact: true })
+    await settings.getByRole('combobox', { name: '语言', exact: true }).selectOption('en')
+    await page.getByRole('combobox', { name: 'Appearance', exact: true }).selectOption('dark')
+    await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark')
+    await page.getByRole('button', { name: 'Back to workspace' }).click()
+    await page.getByRole('heading', { name: '保留任务上下文', exact: true }).waitFor()
+    const input = page.locator('.task-run-composer textarea')
+    assert.equal(await input.inputValue(), '保留原输入')
+    await page.waitForFunction(
+      () => document.activeElement?.getAttribute('data-page') === 'settings',
+    )
+    assert.deepEqual(await snapshot(page), before)
+    await quit(application)
+  } finally {
+    await application.close().catch(() => undefined)
+    await fixture.cleanup()
+  }
+})

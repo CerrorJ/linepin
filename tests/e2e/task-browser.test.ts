@@ -38,7 +38,8 @@ test(
       assert.equal(await running.evaluate((element) => element === document.activeElement), true)
       assert.equal(await page.locator('.task-table tbody tr').count(), 0)
       await page.getByRole('button', { name: '待处理', exact: true }).click()
-      await page.getByRole('heading', { name: '人工请求', exact: true }).waitFor()
+      await page.getByText('没有待处理的任务', { exact: true }).waitFor()
+      assert.equal(await page.getByRole('heading', { name: '人工请求', exact: true }).count(), 0)
       assert.equal(await page.locator('.task-table tbody tr').count(), 0)
       await page.getByRole('button', { name: '已完成', exact: true }).click()
       assert.equal(await page.locator('.task-table tbody tr').count(), 0)
@@ -71,7 +72,7 @@ test(
       )
       assert.equal(await page.locator('.task-table tbody tr').count(), 3)
       assert.equal((await snapshot(page)).runs.length, 0)
-      await navigate(page, '工作台')
+      await navigate(page, '项目管理')
       await quit(application)
     } finally {
       await application.close().catch(() => undefined)

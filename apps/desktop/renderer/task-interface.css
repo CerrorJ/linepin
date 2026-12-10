@@ -19,23 +19,6 @@
   color: var(--emphasis);
 }
 
-.task-create-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  justify-content: flex-end;
-}
-
-.task-create-actions .task-create {
-  margin: 0;
-}
-
-.task-metrics p {
-  font-size: 11px;
-  margin-top: 10px;
-}
-
 .create-dialog {
   width: min(720px, calc(100vw - 48px));
   max-height: calc(100vh - 64px);

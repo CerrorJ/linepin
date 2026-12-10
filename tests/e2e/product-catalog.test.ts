@@ -1,4 +1,5 @@
-import { openSettingsPage } from './navigation-helpers'
+import { openTaskComposer } from './workflow-helpers'
+import { setDisplayPreferences, openSettingsPage } from './navigation-helpers'
 import { openTeamEditor, waitTeamCard } from './team-helpers'
 import { openRoleEditor, goRoleStep, saveRoleEditor, waitRoleCard } from './role-helpers'
 import assert from 'node:assert/strict'
@@ -73,8 +74,8 @@ test(
         .click()
       await waitTeamCard(page, '产品团队', 1)
 
-      await page.getByRole('button', { name: '任务管理', exact: true }).click()
-      await page.getByRole('button', { name: '创建任务', exact: true }).click()
+      await page.getByRole('button', { name: '任务', exact: true }).click()
+      await openTaskComposer(page)
       await page.getByRole('textbox', { name: '任务名称', exact: true }).fill('固定旧需求')
       await page.getByRole('textbox', { name: '任务目标', exact: true }).fill('实现需求')
       await page.getByRole('textbox', { name: '验收条件', exact: true }).fill('人工检查')
@@ -124,8 +125,7 @@ test(
         .last()
         .click()
       assert.equal((await snapshot(page)).runs.length, 0)
-      await page.locator('.appearance-settings summary').click()
-      await page.getByRole('combobox', { name: '语言', exact: true }).selectOption('en')
+      await setDisplayPreferences(page, { language: 'en' })
       await page.getByRole('button', { name: 'Requirements', exact: true }).click()
       await page.getByRole('heading', { name: 'Requirements', exact: true }).waitFor()
       await page.getByRole('button', { name: 'View requirement · 产品需求', exact: true }).waitFor()

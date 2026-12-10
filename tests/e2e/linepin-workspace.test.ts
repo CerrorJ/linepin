@@ -3,6 +3,7 @@ import { mkdir } from 'node:fs/promises'
 import { test } from 'node:test'
 import { configure, createFixture, launch, quit, snapshot } from './workflow-helpers'
 import type { Page } from 'playwright'
+import { setDisplayPreferences } from './navigation-helpers'
 import { prepareTeamHandoffFixture } from './delivery-fixture'
 
 test(
@@ -26,7 +27,7 @@ test(
       await detail.getByRole('heading', { name: '执行成员' }).waitFor()
       await detail.locator('.execution-members').getByText('测试开发者', { exact: true }).waitFor()
       assert.equal(await detail.evaluate((node) => getComputedStyle(node).position), 'relative')
-      assert.equal(await page.getByRole('heading', { name: '任务管理', exact: true }).count(), 0)
+      assert.equal(await page.getByRole('heading', { name: '任务', exact: true }).count(), 0)
       assert.equal(await page.getByRole('searchbox', { name: '搜索任务' }).count(), 0)
       await page.locator('.sidebar-project button[aria-current="page"]').getByText(title).waitFor()
       await page.locator('.topbar .breadcrumbs').getByText('报表服务', { exact: true }).waitFor()
@@ -50,7 +51,7 @@ test(
       assert.ok(capture.lightContrast >= 4.5)
       await mkdir('.tmp/evidence', { recursive: true })
       await page.screenshot({ path: '.tmp/evidence/linepin-aligned-light.png' })
-      await setTheme(page, '深色')
+      await setDisplayPreferences(page, { theme: 'dark' })
       await page.screenshot({ path: '.tmp/evidence/linepin-aligned-dark.png' })
       await page.setViewportSize({ width: 700, height: 760 })
       const railButton = detail.getByRole('button', { name: '任务现场', exact: true })
@@ -91,7 +92,11 @@ test(
       assert.equal(state.tasks[0]?.goal, goal)
       assert.equal(state.runs.length, 0)
 
-      await page.getByRole('button', { name: '待我处理 0' }).click()
+      await page
+        .getByRole('navigation', { name: '主导航' })
+        .getByRole('button', { name: '任务', exact: true })
+        .click()
+      await page.getByRole('button', { name: '待处理', exact: true }).click()
       await detail.waitFor({ state: 'detached' })
       assert.equal(
         await page
@@ -112,7 +117,7 @@ test('受控交接数据在真实父任务页显示两种 CLI 图标和固定上
   const application = await launch(fixture.data)
   try {
     const page = await application.firstWindow()
-    await page.getByRole('button', { name: '任务管理', exact: true }).click()
+    await page.getByRole('button', { name: '任务', exact: true }).click()
     await page.locator(`[data-task-id="${fixture.taskId}"]`).click()
     const rail = page.getByRole('region', { name: '任务现场', exact: true })
     await rail.getByRole('heading', { name: '团队执行动态' }).waitFor()
@@ -127,13 +132,6 @@ test('受控交接数据在真实父任务页显示两种 CLI 图标和固定上
   }
 })
 
-const setTheme = async (page: Page, choice: '深色' | '浅色') => {
-  const menu = page.locator('.topbar .appearance-settings')
-  await menu.locator('summary').click()
-  await menu.getByRole('combobox', { name: '外观', exact: true }).selectOption({ label: choice })
-  await menu.locator('summary').click()
-}
-
 const assertNeutralAppearance = async (page: Page) => {
   const measure = async () => {
     const [backgroundColor, color] = await page.evaluate(() => {
@@ -146,12 +144,12 @@ const assertNeutralAppearance = async (page: Page) => {
     const luminances = [luminance(background), luminance(rgb(color))].sort((a, b) => b - a)
     return { background, contrast: (luminances[0]! + 0.05) / (luminances[1]! + 0.05) }
   }
-  await setTheme(page, '深色')
+  await setDisplayPreferences(page, { theme: 'dark' })
   const dark = await measure()
   assert.ok(
     dark.background[2]! >= dark.background[1]! && dark.background[1]! >= dark.background[0]!,
   )
-  await setTheme(page, '浅色')
+  await setDisplayPreferences(page, { theme: 'light' })
   const light = await measure()
   assert.ok(
     light.background[2]! >= light.background[1]! && light.background[1]! >= light.background[0]!,

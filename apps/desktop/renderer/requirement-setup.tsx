@@ -24,12 +24,8 @@ export const RequirementSetup = ({
   const requirement = requirements.find((item) => item.id === selected)
   return (
     <section className="requirement-page">
-      <PageHeading
-        title="需求管理"
-        description="把目标和验收标准说清楚，再交给团队推进。"
-        eyebrow="REQUIREMENTS / INTENT"
-      >
-        <RequirementEditor actions={actions} saved={setSelected} />
+      <PageHeading title="需求管理">
+        {state.projects.length > 0 && <RequirementEditor actions={actions} saved={setSelected} />}
       </PageHeading>
       {actions.error && <p role="alert">{t(actions.error)}</p>}
       <section className="requirement-catalog" aria-label={t('需求列表')}>
@@ -42,10 +38,7 @@ export const RequirementSetup = ({
           />
         ))}
       </section>
-      {!requirements.length && <RequirementEmpty />}
-      <p className="field-note">
-        {t('需求必须属于项目。保存新版本不会改写已有任务和执行的需求快照。')}
-      </p>
+      {!requirements.length && <RequirementEmpty hasProjects={state.projects.length > 0} />}
       {requirement && (
         <RequirementDetail
           requirement={requirement}
@@ -59,12 +52,14 @@ export const RequirementSetup = ({
   )
 }
 
-const RequirementEmpty = () => {
+const RequirementEmpty = ({ hasProjects }: { hasProjects: boolean }) => {
   const { t } = useI18n()
   return (
-    <section className="empty-state">
+    <section className="workspace-empty">
       <h2>{t('还没有需求')}</h2>
-      <p>{t('先关联项目，再记录目标与验收标准。')}</p>
+      <p>
+        {t(hasProjects ? '新建需求以记录目标和验收条件。' : '在项目管理添加项目后，即可新建需求。')}
+      </p>
     </section>
   )
 }

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { test } from 'node:test'
 import { createFixture, launch, configure, snapshot, quit } from './workflow-helpers'
-import { navigate } from './navigation-helpers'
+import { setDisplayPreferences, navigate } from './navigation-helpers'
 
 test(
   '需求转任务：固定确切项目与来源版本、预填及失败保留，后台新版本不改绑',
@@ -116,10 +116,7 @@ test(
       await navigate(page, '需求管理')
       await row.click()
       await detail.getByRole('button', { name: '关闭', exact: true }).click()
-      await page.locator('.appearance-settings summary').click()
-      await page.getByRole('combobox', { name: '语言', exact: true }).selectOption('en')
-      await page.getByRole('combobox', { name: 'Appearance', exact: true }).selectOption('dark')
-      await page.locator('.appearance-settings summary').click()
+      await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
       await page.setViewportSize({ width: 700, height: 860 })
       await row.click()
       const englishDetail = page.getByRole('dialog', { name: 'Requirement details', exact: true })

@@ -1,4 +1,4 @@
-import { openSettingsPage } from './navigation-helpers'
+import { setDisplayPreferences, openSettingsPage } from './navigation-helpers'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { randomUUID } from 'node:crypto'
@@ -61,9 +61,7 @@ test(
         false,
       )
       await page.getByText('未连接', { exact: true }).waitFor()
-      await page.locator('.appearance-settings summary').click()
-      await page.getByRole('combobox', { name: '语言', exact: true }).selectOption('en')
-      await page.getByRole('combobox', { name: 'Appearance', exact: true }).selectOption('dark')
+      await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
       await page.getByRole('heading', { name: 'Console setup guide', exact: true }).waitFor()
       await quit(application)
       application = await launch(fixture.data)

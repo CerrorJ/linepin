@@ -22,7 +22,7 @@ const run = (
   processState: Run['processState'] = 'not_started',
 ) => ({ taskId: task.id, status, attempt, processState })
 
-test('筛选与概览共享权威快照投影：人工/交付/不确定状态不冒充执行中，重试取最大attempt', () => {
+test('状态筛选使用权威快照：人工/交付/不确定状态不冒充执行中，重试取最大attempt', () => {
   const ready = task('ready'),
     running = task('in_progress'),
     waiting = task('in_progress')
@@ -76,7 +76,12 @@ test('团队父任务没有Run：按实际子任务投影，待处理优先，�
     runs: [run(child, 'stopped', 1, 'confirmed_ended'), run(other, 'failed', 1, 'confirmed_ended')],
   }
   assert.deepEqual(taskGroups(stopped).running, [])
-  assert.deepEqual(taskGroups(stopped).pending, [])
+  assert.deepEqual(taskGroups(stopped).pending, [parent, other])
+  const allStopped = {
+    ...stopped,
+    runs: [stopped.runs[0]!, run(other, 'stopped', 1, 'confirmed_ended')],
+  }
+  assert.deepEqual(taskGroups(allStopped).pending, [])
   const reviewing = {
     ...state,
     tasks: [

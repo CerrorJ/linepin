@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { prepareHumanStateFixture } from './human-state-fixture'
 import { launch, quit, snapshot, waitForSnapshot } from './workflow-helpers'
-import { openHumanPage, navigate } from './navigation-helpers'
+import { setDisplayPreferences, openHumanPage, navigate } from './navigation-helpers'
 import { assertNegativeViews, assertOldDecisionsRejected } from './human-negative-views'
 
 const waitUntilAfter = async (expiresAt: string) => {
@@ -67,7 +67,7 @@ test(
         rejected.runs.find((item) => item.id === rejecting.runId)?.failureCode,
         'HUMAN_REQUEST_REJECTED',
       )
-      await navigate(page, '任务管理')
+      await navigate(page, '任务')
       await page
         .getByRole('region', { name: '任务列表', exact: true })
         .getByRole('button', { name: '全部任务', exact: true })
@@ -132,9 +132,7 @@ test(
       await openHumanPage(page)
       assert.equal(await page.getByRole('article').count(), 0)
       await page.getByRole('checkbox', { name: '包含已处理记录', exact: true }).check()
-      await page.locator('.appearance-settings summary').click()
-      await page.getByRole('combobox', { name: '语言', exact: true }).selectOption('en')
-      await page.getByRole('combobox', { name: 'Appearance', exact: true }).selectOption('dark')
+      await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
       await page.setViewportSize({ width: 700, height: 820 })
       for (const label of ['Rejected', 'Expired', 'Cancelled'])
         await page

@@ -1,13 +1,20 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createFixture, launch, configure, snapshot, quit } from './workflow-helpers'
-import { navigate } from './navigation-helpers'
+import {
+  createFixture,
+  launch,
+  configure,
+  snapshot,
+  quit,
+  openTaskComposer,
+} from './workflow-helpers'
+import { setDisplayPreferences, navigate } from './navigation-helpers'
 
 const locales = [
   {
     english: false,
     language: '中文',
-    tasks: '任务管理',
+    tasks: '任务',
     title: '创建任务',
     name: '任务名称',
     goal: '任务目标',
@@ -32,7 +39,7 @@ const locales = [
 
 for (const locale of locales) {
   test(
-    `真实任务输入拒绝：${locale.language}可读提示与弹窗输入保留`,
+    `真实任务输入拒绝：${locale.language}可读提示与表单输入保留`,
     { timeout: 45000 },
     async () => {
       const fixture = await createFixture()
@@ -40,14 +47,10 @@ for (const locale of locales) {
       try {
         const page = await configure(application, fixture.repository)
         if (locale.english) {
-          await page.locator('.topbar .appearance-settings summary').click()
-          await page.getByRole('combobox', { name: '语言', exact: true }).selectOption('en')
-          await page.locator('.topbar .appearance-settings summary').click()
+          await setDisplayPreferences(page, { language: 'en' })
         }
         await navigate(page, locale.tasks)
-        const title = locale.title
-        await page.getByRole('button', { name: title, exact: true }).click()
-        const dialog = page.getByRole('dialog', { name: title, exact: true })
+        const dialog = await openTaskComposer(page)
         const name = dialog.getByRole('textbox', {
           name: locale.name,
           exact: true,
@@ -60,8 +63,8 @@ for (const locale of locales) {
           name: locale.criteria,
           exact: true,
         })
-        await name.fill('   ')
-        await goal.fill('保留目标，不启动CLI。')
+        await name.fill('保留名称')
+        await goal.fill('   ')
         await criteria.fill('拒绝时保留本次输入。')
         await dialog.getByRole('button', { name: locale.submit, exact: true }).click()
         const alert = dialog.getByRole('alert')
@@ -77,14 +80,14 @@ for (const locale of locales) {
         )
         assert.match(await alert.innerText(), locale.error)
         assert.doesNotMatch(await alert.innerText(), /Error invoking|too_small|Zod|workflow:/)
-        assert.equal(await name.inputValue(), '   ')
-        assert.equal(await goal.inputValue(), '保留目标，不启动CLI。')
+        assert.equal(await name.inputValue(), '保留名称')
+        assert.equal(await goal.inputValue(), '   ')
         assert.equal(await criteria.inputValue(), '拒绝时保留本次输入。')
         assert.equal((await snapshot(page)).tasks.length, 0)
         assert.equal((await snapshot(page)).runs.length, 0)
         await dialog.getByRole('button', { name: locale.cancel, exact: true }).click()
         await dialog.waitFor({ state: 'detached' })
-        await page.getByRole('button', { name: title, exact: true }).click()
+        await openTaskComposer(page)
         await dialog.waitFor()
         assert.equal(await dialog.getByRole('alert').count(), 0, '新表单不能带入上次提交错误')
         await dialog.getByRole('button', { name: locale.cancel, exact: true }).click()

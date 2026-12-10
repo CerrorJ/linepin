@@ -63,15 +63,6 @@ button:disabled {
 nav {
   margin-top: 44px;
 }
-nav span {
-  display: block;
-  padding: 12px 14px;
-  border-radius: 7px;
-  background: var(--selected);
-  color: var(--emphasis);
-  font-weight: 600;
-  font-size: 14px;
-}
 .sidebar-note {
   margin-top: auto;
   padding-top: 40px;
