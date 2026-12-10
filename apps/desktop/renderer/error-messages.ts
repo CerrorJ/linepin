@@ -37,6 +37,11 @@ const messages: Record<string, [string, string]> = {
   ...skillErrors,
   ...backupErrors,
   ...diagnosticErrors,
+  PROJECT_SELECTION_STALE: [
+    '仓库选择已失效，请重新选择文件夹。',
+    'The folder selection expired. Choose the folder again.',
+  ],
+  PROJECT_SELECTION_BUSY: ['文件夹选择器已打开。', 'The folder picker is already open.'],
   GIT_ROOT_REQUIRED: [
     '请选择有效 Git 仓库的根目录',
     'Select the root directory of a valid Git repository.',

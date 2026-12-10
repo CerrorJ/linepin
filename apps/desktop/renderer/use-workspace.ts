@@ -8,10 +8,7 @@ import { workflow } from './desktop-api'
 import { sendCommand } from './command-sender'
 import { secretSubmissions } from './secret-submissions'
 import { useSubmission } from './use-submission'
-import {
-  parseCommandResult,
-  parseProjectCreationResult,
-} from '../../../packages/kernel-client/command-result'
+import { parseCommandResult } from '../../../packages/kernel-client/command-result'
 
 const useWorkspaceSnapshot = () => {
   const [state, setState] = useState<WorkspaceSnapshot>()
@@ -51,10 +48,10 @@ export const useWorkspace = () => {
       parseCommandResult(await sendCommand(command, key)),
     )
   const createProject = (
-    input: Omit<Extract<BusinessCommand, { type: 'project.create' }>, 'type' | 'repositoryPath'>,
+    input: Parameters<ReturnType<typeof workflow>['createProject']>[0]['input'],
   ) =>
     perform(JSON.stringify({ type: 'project.create', ...input }), (key) =>
-      workflow().createProject({ key, input }).then(parseProjectCreationResult),
+      workflow().createProject({ key, input }).then(parseCommandResult),
     )
   const { saveModel, saveFeishu, saveRole } = secretSubmissions(perform)
   return {

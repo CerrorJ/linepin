@@ -1,7 +1,6 @@
 export const navigation = [
   { id: 'tasks', label: '任务' },
   { id: 'projects', label: '项目管理' },
-  { id: 'requirements', label: '需求管理' },
   { id: 'roles', label: '角色管理' },
   { id: 'teams', label: '团队管理' },
   { id: 'skills', label: '技能中心' },

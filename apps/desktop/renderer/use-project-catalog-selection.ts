@@ -1,10 +1,21 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { Project } from '@weftpilot/agent-team-kernel/protocol'
 
-/** 仅显式创建/返回聚焦确切卡片；轮询及其他渠道新增项目不改变选择。 */
+/** 仅本窗口创建的项目会自动打开；轮询及其他渠道变更不改变选择。 */
 export const useProjectCatalogSelection = (projects: Project[], initialProjectId = '') => {
   const root = useRef<HTMLDivElement>(null)
-  const [selected, select] = useState(initialProjectId)
+  const [selected, selectProject] = useState(initialProjectId)
+  const [initialTab, setInitialTab] = useState<'overview' | 'tasks'>(
+    initialProjectId ? 'tasks' : 'overview',
+  )
+  const select = (id: string) => {
+    setInitialTab('overview')
+    selectProject(id)
+  }
+  const created = (id: string) => {
+    setInitialTab('tasks')
+    selectProject(id)
+  }
   const [focusTarget, setFocusTarget] = useState('')
   useLayoutEffect(() => {
     if (selected || !focusTarget || !projects.some((item) => item.id === focusTarget)) return
@@ -21,5 +32,5 @@ export const useProjectCatalogSelection = (projects: Project[], initialProjectId
     setFocusTarget(selected)
     select('')
   }
-  return { root, selected, select, created: setFocusTarget, back }
+  return { root, selected, select, created, back, initialTab }
 }

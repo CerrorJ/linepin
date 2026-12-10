@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { test } from 'node:test'
 import { createFixture, launch, configure, snapshot, quit } from './workflow-helpers'
-import { setDisplayPreferences, navigate } from './navigation-helpers'
+import { setDisplayPreferences, navigate, openProjectRequirements } from './navigation-helpers'
 
 test(
   '需求转任务：固定确切项目与来源版本、预填及失败保留，后台新版本不改绑',
@@ -21,7 +21,9 @@ test(
       await page.getByRole('button', { name: '新建项目', exact: true }).click()
       const newProject = page.getByRole('dialog', { name: '新建项目', exact: true })
       await newProject.getByLabel('项目名称', { exact: true }).fill('需求目标项目乙')
-      await newProject.getByRole('button', { name: '选择仓库并添加', exact: true }).click()
+      await newProject.getByRole('button', { name: '选择文件夹', exact: true }).click()
+      await newProject.getByText(second.repository, { exact: true }).waitFor()
+      await newProject.getByRole('button', { name: '创建项目', exact: true }).click()
       await newProject.waitFor({ state: 'detached' })
       const projectB = (await snapshot(page)).projects.find((item) => item.id !== projectA.id)!
       await page.evaluate(
@@ -42,7 +44,12 @@ test(
       )
       const initial = await snapshot(page)
       const source = initial.requirements.find((item) => item.projectId === projectB.id)!
-      await navigate(page, '需求管理')
+      await openProjectRequirements(page, projectB.id)
+      await page
+        .getByRole('region', { name: '需求', exact: true })
+        .getByRole('button', { name: /查看需求/ })
+        .waitFor()
+      assert.equal(await page.locator('[data-requirement-id]').count(), 1)
       const row = page.locator(`[data-requirement-id="${source.id}"] .requirement-row`)
       await row.click()
       const detail = page.getByRole('dialog', { name: '需求详情', exact: true })
@@ -113,7 +120,7 @@ test(
         after.requirements.find((item) => item.id === source.id && item.version === 1),
         source,
       )
-      await navigate(page, '需求管理')
+      await openProjectRequirements(page, projectB.id)
       await row.click()
       await detail.getByRole('button', { name: '关闭', exact: true }).click()
       await setDisplayPreferences(page, { language: 'en', theme: 'dark' })

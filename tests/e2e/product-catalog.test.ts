@@ -1,5 +1,10 @@
 import { openTaskComposer } from './workflow-helpers'
-import { setDisplayPreferences, openSettingsPage } from './navigation-helpers'
+import {
+  setDisplayPreferences,
+  openSettingsPage,
+  openProjectRequirements,
+  navigate,
+} from './navigation-helpers'
 import { openTeamEditor, waitTeamCard } from './team-helpers'
 import { openRoleEditor, goRoleStep, saveRoleEditor, waitRoleCard } from './role-helpers'
 import assert from 'node:assert/strict'
@@ -45,7 +50,7 @@ test(
       assert.equal(state.roles.at(-1)?.model, '')
       assert.equal(state.models.at(-1)?.model, 'synthetic-model-v2')
 
-      await page.getByRole('button', { name: '需求管理', exact: true }).click()
+      await openProjectRequirements(page, state.projects[0]!.id)
       await page.getByRole('button', { name: '新建需求', exact: true }).click()
       await page.getByRole('textbox', { name: '需求标题', exact: true }).fill('产品需求')
       await page.getByRole('textbox', { name: '需求内容', exact: true }).fill('原始需求内容')
@@ -74,7 +79,7 @@ test(
         .click()
       await waitTeamCard(page, '产品团队', 1)
 
-      await page.getByRole('button', { name: '任务', exact: true }).click()
+      await navigate(page, '任务')
       await openTaskComposer(page)
       await page.getByRole('textbox', { name: '任务名称', exact: true }).fill('固定旧需求')
       await page.getByRole('textbox', { name: '任务目标', exact: true }).fill('实现需求')
@@ -126,9 +131,11 @@ test(
         .click()
       assert.equal((await snapshot(page)).runs.length, 0)
       await setDisplayPreferences(page, { language: 'en' })
-      await page.getByRole('button', { name: 'Requirements', exact: true }).click()
-      await page.getByRole('heading', { name: 'Requirements', exact: true }).waitFor()
-      await page.getByRole('button', { name: 'View requirement · 产品需求', exact: true }).waitFor()
+      await openProjectRequirements(page, state.projects[0]!.id)
+      await page
+        .getByRole('region', { name: 'Requirements', exact: true })
+        .getByRole('button', { name: 'View requirement · 产品需求', exact: true })
+        .waitFor()
       assert.deepEqual(pageErrors, [])
       await quit(application)
     } finally {

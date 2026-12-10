@@ -1,10 +1,8 @@
 import type { Page } from 'playwright'
 
 export const navigate = async (page: Page, name: string | RegExp): Promise<void> => {
-  await page
-    .getByRole('navigation', { name: /^(主导航|Main navigation)$/ })
-    .getByRole('button', { name, exact: true })
-    .click()
+  const nav = page.getByRole('navigation', { name: /^(主导航|Main navigation)$/ })
+  await nav.getByRole('button', { name, exact: true }).and(nav.locator('button[data-page]')).click()
 }
 
 /** 只在正式设置页修改显示偏好，随后恢复此前界面或设置分区。 */
@@ -55,4 +53,20 @@ export const openSettingsPage = async (
 export const openHumanPage = async (page: Page): Promise<void> => {
   await navigate(page, /^(任务|Tasks)$/)
   await page.getByRole('button', { name: /^(待处理|Needs your input)$/, exact: true }).click()
+}
+
+export const openProjectRequirements = async (page: Page, projectId: string): Promise<void> => {
+  const project = page
+    .locator(`[data-sidebar-project-id="${projectId}"] .sidebar-project-row button`)
+    .first()
+  if (await project.isVisible()) {
+    await project.click()
+  } else {
+    await navigate(page, /^(项目管理|Projects)$/)
+    await page.locator(`[data-project-id="${projectId}"] .project-card-main`).click()
+  }
+  await page
+    .getByRole('group', { name: /^(项目视图|Project views)$/ })
+    .getByRole('button', { name: /^(需求|Requirements)$/, exact: true })
+    .click()
 }

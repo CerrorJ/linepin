@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { test } from 'node:test'
 import { createFixture, launch, configure, snapshot, quit } from './workflow-helpers'
-import { setDisplayPreferences, navigate } from './navigation-helpers'
+import { setDisplayPreferences, openProjectRequirements } from './navigation-helpers'
 
 test(
   '需求优先级/阶段：旧值不补造、严格拒绝、版本冲突保留、清除及重启；不改变执行/审批',
@@ -44,7 +44,7 @@ test(
           }),
         { projectId, roleId: initial.roles[0]!.id, requirementId: original.id },
       )
-      await navigate(page, '需求管理')
+      await openProjectRequirements(page, projectId)
       const row = page.locator(`[data-requirement-id="${original.id}"] .requirement-row`)
       await row.getByText('阶段未设置', { exact: true }).waitFor()
       await row.click()
@@ -204,7 +204,7 @@ test(
       await quit(application)
       application = await launch(fixture.data)
       const reopened = await application.firstWindow()
-      await reopened.getByRole('button', { name: 'Requirements', exact: true }).waitFor()
+      await openProjectRequirements(reopened, projectId)
       const restored = await snapshot(reopened)
       assert.deepEqual(restored.requirements, beforeRestart.requirements)
       assert.deepEqual(restored.tasks, beforeRestart.tasks)

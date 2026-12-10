@@ -11,10 +11,11 @@ import { RequirementMetadataFields } from './requirement-metadata'
 interface EditorContext {
   actions: WorkspaceActions
   requirement?: RequirementVersion
+  project: Project
   saved?: (id: string) => void
 }
 
-export const RequirementEditor = ({ actions, requirement, saved }: EditorContext) => (
+export const RequirementEditor = ({ actions, requirement, project, saved }: EditorContext) => (
   <CreateDialog
     title={requirement ? '编辑需求' : '新建需求'}
     error={actions.error}
@@ -25,6 +26,7 @@ export const RequirementEditor = ({ actions, requirement, saved }: EditorContext
       <RequirementForm
         actions={actions}
         {...(requirement ? { requirement } : {})}
+        project={project}
         saved={(id) => {
           close()
           saved?.(id)
@@ -35,11 +37,11 @@ export const RequirementEditor = ({ actions, requirement, saved }: EditorContext
 )
 
 /** 编辑基准在打开时固定；后台轮询或其他窗口保存不能覆盖输入或悄悄抬高CAS版本。 */
-const RequirementForm = ({ actions, requirement, saved }: EditorContext) => {
+const RequirementForm = ({ actions, requirement, project, saved }: EditorContext) => {
   const { t } = useI18n()
   const [base] = useState(requirement)
-  const projects = actions.state?.projects ?? []
-  const submit = useRequirementSubmission({ actions, base, saved })
+  const projectId = base?.projectId ?? project.id
+  const submit = useRequirementSubmission({ actions, base, saved, projectId })
   return (
     <form onSubmit={(event) => void submit(event)}>
       {base && (
@@ -47,36 +49,23 @@ const RequirementForm = ({ actions, requirement, saved }: EditorContext) => {
           {t('编辑基准版本')} · v{base.version}
         </p>
       )}
-      <RequirementFields base={base} projects={projects} />
+      <label>
+        {t('需求所属项目')}
+        <input readOnly value={project.name} />
+      </label>
+      <RequirementFields base={base} />
       <RequirementMetadataFields base={base} />
-      <button className="primary" disabled={actions.busy || !projects.length}>
+      <button className="primary" disabled={actions.busy}>
         {t(base ? '保存新版本' : '创建需求')}
       </button>
     </form>
   )
 }
 
-const RequirementFields = ({
-  base,
-  projects,
-}: {
-  base: RequirementVersion | undefined
-  projects: Project[]
-}) => {
+const RequirementFields = ({ base }: { base: RequirementVersion | undefined }) => {
   const { t } = useI18n()
   return (
     <>
-      <label>
-        {t('需求所属项目')}
-        <select name="project" defaultValue={base?.projectId} disabled={Boolean(base)} required>
-          {!projects.length && <option value="">{t('请先添加项目')}</option>}
-          {projects.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.name}
-            </option>
-          ))}
-        </select>
-      </label>
       <TextField name="title" label={t('需求标题')} value={base?.title ?? ''} />
       <TextField name="body" label={t('需求内容')} value={base?.body ?? ''} multiline />
       <TextField

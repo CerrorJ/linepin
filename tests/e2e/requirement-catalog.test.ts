@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { test } from 'node:test'
 import { createFixture, launch, configure, snapshot, quit } from './workflow-helpers'
-import { setDisplayPreferences, navigate } from './navigation-helpers'
+import { setDisplayPreferences, openProjectRequirements } from './navigation-helpers'
 
 test(
   '需求目录真实闭环：新增/历史、旧版任务、编辑冲突保留输入及中英文深色',
@@ -12,7 +12,7 @@ test(
     const application = await launch(fixture.data)
     try {
       const page = await configure(application, fixture.repository)
-      await navigate(page, '需求管理')
+      await openProjectRequirements(page, (await snapshot(page)).projects[0]!.id)
       await page.getByRole('heading', { name: '还没有需求', exact: true }).waitFor()
       assert.equal(await page.getByRole('textbox', { name: '需求标题', exact: true }).count(), 0)
       const create = page.getByRole('button', { name: '新建需求', exact: true })

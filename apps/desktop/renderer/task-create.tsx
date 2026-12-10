@@ -17,6 +17,7 @@ export interface CreateContext {
   trigger?: string
   requirement?: RequirementVersion
   initialProjectId?: string
+  lockedProject?: boolean
   quick?: boolean
 }
 export const TaskCreate = (context: CreateContext) => {
@@ -77,7 +78,7 @@ export const TaskCreateForm = ({
         roles={roles}
         projectId={projectId}
         selectProject={selection.selectProject}
-        lockedProject={Boolean(requirement)}
+        lockedProject={Boolean(requirement ?? context.lockedProject)}
       />
       <TaskCreationDetails
         context={context}

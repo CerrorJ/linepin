@@ -66,38 +66,37 @@
   color: var(--text);
 }
 
-.sidebar-recent {
-  font-size: 12px;
-  color: var(--muted);
+.sidebar-projects {
+  border-top: 1px solid var(--line);
+  padding-top: 7px;
+}
+
+.sidebar-projects-link {
+  width: 100%;
 }
 
 .sidebar-recent {
   min-height: 0;
-  overflow-y: auto;
-  padding: 5px 8px;
-}
-
-.sidebar-recent h2 {
-  margin: 5px 0 12px;
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 500;
-}
-
-.sidebar-recent h3 svg {
-  width: 14px;
-  height: 14px;
-  flex: none;
-}
-
-.sidebar-recent h3 {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  padding: 0 2px;
   font-size: 12px;
-  color: var(--text);
-  margin: 10px 0 4px;
-  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+
+.sidebar-project + .sidebar-project {
+  margin-top: 4px;
+}
+
+.sidebar-project-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30px;
+  gap: 2px;
+  align-items: center;
+}
+
+.sidebar-project-row svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
 }
 
 .sidebar-recent button {
@@ -112,6 +111,24 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+.sidebar-recent .sidebar-project-row button {
+  min-height: 32px;
+  font-size: 13px;
+}
+
+.sidebar-recent .sidebar-project-create {
+  justify-content: center;
+  color: var(--muted);
+}
+
+.sidebar-project-create .creation-mark {
+  margin: 0;
+}
+
+.sidebar-recent .sidebar-project-task {
+  padding-inline-start: 22px;
 }
 
 .sidebar-recent button span {

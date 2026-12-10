@@ -15,7 +15,7 @@ test('启动即任务，侧栏与设置入口唯一，空状态只有下一步�
     for (const name of ['任务', '设置', '发起任务'])
       assert.equal(await nav.getByRole('button', { name, exact: true }).count(), 1)
 
-    for (const name of ['任务管理', '工作台', '全部任务', '待我处理'])
+    for (const name of ['任务管理', '工作台', '全部任务', '待我处理', '需求管理'])
       assert.equal(await nav.getByRole('button', { name, exact: true }).count(), 0)
 
     assert.equal(await nav.locator('.navigation-count').count(), 0)
@@ -31,10 +31,9 @@ test('启动即任务，侧栏与设置入口唯一，空状态只有下一步�
 
     await mkdir('.tmp/evidence', { recursive: true })
     await page.screenshot({ path: '.tmp/evidence/linepin-task-navigation-dark.png' })
-    await navigate(page, '需求管理')
-    await page.getByRole('heading', { name: '还没有需求' }).waitFor()
-    await page.getByText('在项目管理添加项目后，即可新建需求。').waitFor()
-    await page.screenshot({ path: '.tmp/evidence/linepin-requirements-dark.png' })
+    await navigate(page, '项目管理')
+    await page.getByRole('heading', { name: '还没有项目' }).waitFor()
+    await page.getByRole('button', { name: '新建项目', exact: true }).waitFor()
     await navigate(page, '设置')
     await page.getByRole('button', { name: '通知与后台' }).click()
     await page.getByText('关闭窗口后继续运行；从托盘或系统菜单完全退出。').waitFor()

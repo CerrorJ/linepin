@@ -23,36 +23,45 @@ test(
       await page.getByRole('button', { name: '新建项目', exact: true }).click()
       const dialog = page.getByRole('dialog', { name: '新建项目', exact: true })
       const name = 'Project-'.repeat(24)
+      assert.equal(
+        await dialog.getByRole('button', { name: '创建项目', exact: true }).isDisabled(),
+        true,
+      )
+      await dialog.getByRole('button', { name: '选择文件夹', exact: true }).click()
+      await dialog.getByText(second.repository, { exact: true }).waitFor()
+      assert.equal((await snapshot(page)).projects.length, 1)
       await dialog.getByLabel('项目名称', { exact: true }).fill(name)
+      await dialog.getByText('可选设置', { exact: true }).click()
       await dialog.getByLabel('默认分支', { exact: true }).fill('missing-default')
-      await dialog.getByRole('button', { name: '选择仓库并添加', exact: true }).click()
+      await dialog.getByRole('button', { name: '创建项目', exact: true }).click()
       await dialog.getByRole('alert').filter({ hasText: 'GIT_BRANCH_INVALID' }).waitFor()
       assert.equal(await dialog.getByLabel('项目名称', { exact: true }).inputValue(), name)
       assert.equal((await snapshot(page)).projects.length, 1)
       await dialog.getByLabel('默认分支', { exact: true }).fill('main')
-      await dialog.getByRole('button', { name: '选择仓库并添加', exact: true }).click()
+      await dialog.getByRole('button', { name: '创建项目', exact: true }).click()
       await dialog.waitFor({ state: 'detached' })
       const state = await snapshot(page)
       const created = state.projects.find((project) => project.name === name)!
       assert.ok(created)
       assert.equal(created.repositoryPath, second.repository)
       const card = page.locator(`[data-project-id="${created.id}"] button`)
-      await card.waitFor()
-      await page.waitForFunction(
-        (id) =>
-          document.activeElement?.closest('[data-project-id]')?.getAttribute('data-project-id') ===
-          id,
+      const row = page.locator(`[data-sidebar-project-id="${created.id}"]`)
+      await row.getByRole('button', { name, exact: true }).waitFor()
+      assert.equal(
+        await page.locator('.sidebar-project').first().getAttribute('data-sidebar-project-id'),
         created.id,
       )
       await mkdir('.tmp/evidence', { recursive: true })
-      await page.screenshot({ path: '.tmp/evidence/project-catalog-wide-zh-light.png' })
-      await page.keyboard.press('Enter')
       await page.getByRole('main').getByRole('heading', { name, exact: true }).waitFor()
       assert.equal(
         await page.locator('body').evaluate((body) => body.scrollWidth <= innerWidth),
         true,
       )
       await page.screenshot({ path: '.tmp/evidence/project-detail-long-wide-zh-light.png' })
+      await page
+        .getByRole('group', { name: '项目视图' })
+        .getByRole('button', { name: '概览' })
+        .click()
       await page.getByText('工作区干净', { exact: true }).waitFor()
       assert.ok((await page.locator('.project-facts').innerText()).includes(second.repository))
       await page.getByRole('button', { name: '返回项目列表', exact: true }).click()
@@ -64,8 +73,10 @@ test(
       )
       await card.click()
       await page.getByText('工作区干净', { exact: true }).waitFor()
-      await page.getByRole('button', { name: '新建项目任务', exact: true }).click()
-      const task = page.getByRole('dialog', { name: '创建任务', exact: true })
+      await row.getByRole('button', { name: `新建项目任务 · ${name}`, exact: true }).click()
+      const task = page.getByRole('region', { name: '发起任务', exact: true })
+      assert.equal(await task.getByLabel('所属项目', { exact: true }).isDisabled(), true)
+      await task.getByText('名称与需求（可选）', { exact: true }).click()
       assert.equal(await task.getByLabel('所属项目', { exact: true }).inputValue(), created.id)
       await task.getByLabel('任务名称', { exact: true }).fill('project-two-task')
       await task.getByLabel('任务目标', { exact: true }).fill('不执行模型，仅检查绑定。')
@@ -142,3 +153,64 @@ test(
     }
   },
 )
+
+test('本机克隆仓库先预览，再创建并读取真实 Git 信息', { timeout: 60000 }, async () => {
+  const fixture = await createFixture()
+  const folder = join(fixture.directory, 'cloned-repo')
+  execFileSync('git', ['branch', 'feature'], { cwd: fixture.repository, stdio: 'ignore' })
+  execFileSync('git', ['clone', '--branch', 'feature', fixture.repository, folder], {
+    stdio: 'ignore',
+  })
+  const nested = join(folder, 'nested')
+  await mkdir(nested)
+  const application = await launch(fixture.data)
+  try {
+    const page = await application.firstWindow()
+    await setDisplayPreferences(page, { theme: 'dark' })
+    await navigate(page, '项目管理')
+    await page.getByRole('button', { name: '新建项目', exact: true }).click()
+    const form = page.getByRole('dialog', { name: '新建项目', exact: true })
+    await application.evaluate(({ dialog }) => {
+      dialog.showOpenDialog = async () => ({ canceled: true, filePaths: [] })
+    })
+    await form.getByRole('button', { name: '选择文件夹' }).click()
+    assert.equal(await form.getByRole('button', { name: '创建项目' }).isDisabled(), true)
+    await application.evaluate(({ dialog }, path) => {
+      dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [path] })
+    }, nested)
+    await form.getByRole('button', { name: '选择文件夹' }).click()
+    await form.getByRole('alert').filter({ hasText: '请选择有效 Git 仓库的根目录' }).waitFor()
+    await application.evaluate(({ dialog }, path) => {
+      dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [path] })
+    }, folder)
+    await form.getByRole('button', { name: '选择文件夹' }).click()
+    await form.getByText('当前分支 · feature', { exact: true }).waitFor()
+    assert.equal(await form.getByLabel('项目名称').inputValue(), 'cloned-repo')
+    assert.equal((await snapshot(page)).projects.length, 0)
+    await form.getByText('可选设置', { exact: true }).click()
+    assert.equal(await form.getByLabel('默认分支').inputValue(), 'origin/main')
+    await form.getByText('可选设置', { exact: true }).click()
+    await mkdir('.tmp/evidence', { recursive: true })
+    await page.screenshot({ path: '.tmp/evidence/linepin-new-project-dark.png' })
+    await form.getByRole('button', { name: '创建项目' }).click()
+    await page.getByRole('heading', { name: 'cloned-repo', exact: true }).waitFor()
+    const state = await snapshot(page)
+    const project = state.projects[0]!
+    assert.equal(project.defaultBranch, 'origin/main')
+    assert.equal(project.repositoryPath, folder)
+    await page
+      .getByRole('group', { name: '项目视图' })
+      .getByRole('button', { name: '概览' })
+      .click()
+    const facts = page.locator('.project-facts')
+    await facts.getByText('工作区干净', { exact: true }).waitFor()
+    await facts.getByText('feature', { exact: true }).waitFor()
+    assert.match(await facts.innerText(), /[a-f0-9]{40}/)
+    assert.ok(project.gitUrl)
+    assert.equal(state.runs.length, 0)
+    await quit(application)
+  } finally {
+    await application.close().catch(() => undefined)
+    await fixture.cleanup()
+  }
+})

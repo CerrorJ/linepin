@@ -2,7 +2,7 @@ import { useI18n, PreferencesProvider } from './preferences'
 import './desktop-api'
 import { useWorkspace, type WorkspaceActions } from './use-workspace'
 import { navigation, type NavigationId, type TaskEntry } from './navigation'
-import { useWorkspaceNavigation } from './use-workspace-navigation'
+import { useWorkspaceNavigation, type TaskCreation } from './use-workspace-navigation'
 import { NavigationIcon } from './navigation-icon'
 import { CatalogPage, isCatalog, type RoleNavigation } from './catalog-pages'
 import { SettingsPage } from './settings-page'
@@ -35,24 +35,19 @@ const AppShell = () => {
       <Sidebar
         page={routing.settingsOpen ? 'settings' : page}
         navigate={navigate}
-        workflow={
-          <SidebarWorkflow
-            actions={actions}
-            routing={routing}
-            openTasks={() => navigate('tasks')}
-          />
-        }
+        workflow={<SidebarWorkflow actions={actions} routing={routing} navigate={navigate} />}
       />
       <PageFrame
         page={page}
         taskEntry={taskEntry}
         setTaskContext={routing.setTaskContext}
         projectEntry={routing.projectEntry}
+        openTaskCreate={routing.openTaskCreate}
         actions={actions}
         openTask={openTask}
         closeTaskCreate={routing.closeTaskCreate}
         finishTaskCreate={routing.finishTaskCreate}
-        creationProject={routing.creationProject}
+        taskCreation={routing.taskCreation}
         settingsOpen={routing.settingsOpen}
         closeSettings={routing.closeSettings}
         projectName={project?.name}
@@ -72,7 +67,7 @@ const AppShell = () => {
 }
 
 interface PageFrameProps extends PageContentProps {
-  creationProject: string | null
+  taskCreation: TaskCreation | null
   closeTaskCreate: () => void
   finishTaskCreate: (id: string) => void
   settingsOpen: boolean
@@ -81,18 +76,17 @@ interface PageFrameProps extends PageContentProps {
 }
 
 const PageFrame = (props: PageFrameProps) => {
-  const { projectName, creationProject, settingsOpen, actions, configureRole, closeSettings } =
-    props
+  const { projectName, taskCreation, settingsOpen, actions, configureRole, closeSettings } = props
   return (
     <main className="main-shell">
-      <div className="workspace-primary" hidden={creationProject !== null || settingsOpen}>
+      <div className="workspace-primary" hidden={taskCreation !== null || settingsOpen}>
         {projectName && <WorkspaceHeader projectName={projectName} />}
         <div className="page-content">
           <PageContent {...props} />
         </div>
       </div>
-      {creationProject !== null && (
-        <CreatePage {...props} projectId={creationProject} hidden={settingsOpen} />
+      {taskCreation !== null && (
+        <CreatePage {...props} source={taskCreation} hidden={settingsOpen} />
       )}
       {settingsOpen && (
         <div className="page-content">
@@ -107,20 +101,23 @@ const CreatePage = ({
   actions,
   finishTaskCreate,
   closeTaskCreate,
-  projectId,
+  source,
   hidden,
 }: Pick<PageFrameProps, 'actions' | 'finishTaskCreate' | 'closeTaskCreate'> & {
-  projectId: string
+  source: TaskCreation
   hidden: boolean
 }) => (
   <div className="page-content" hidden={hidden}>
     {actions.state && (
       <QuickTaskCreate
         context={{
-          projects: actions.state.projects,
+          projects: source.locked
+            ? actions.state.projects.filter((item) => item.id === source.projectId)
+            : actions.state.projects,
           roles: latestVersions(actions.state.roles),
           actions,
-          initialProjectId: projectId,
+          initialProjectId: source.projectId,
+          lockedProject: source.locked,
           onCreated: finishTaskCreate,
         }}
         cancel={closeTaskCreate}
@@ -164,7 +161,7 @@ const Sidebar = ({
         {workflow}
         <div className="primary-navigation">
           {navigation
-            .filter((item) => item.id !== 'tasks')
+            .filter((item) => item.id !== 'tasks' && item.id !== 'projects')
             .map((item) => (
               <button
                 type="button"
@@ -190,6 +187,7 @@ interface PageContentProps {
   taskEntry: TaskEntry
   setTaskContext: (context: { projectId: string; taskId: string }) => void
   projectEntry: { projectId: string; visit: number }
+  openTaskCreate: (source: TaskCreation) => void
   actions: WorkspaceActions
   openTask: (id: string) => void
   openProjectTasks: (id: string) => void
@@ -201,6 +199,8 @@ const PageContent = (props: PageContentProps) => {
   const {
     page,
     projectEntry,
+    openTaskCreate,
+    setTaskContext,
     actions,
     openTask,
     openProjectTasks,
@@ -217,6 +217,8 @@ const PageContent = (props: PageContentProps) => {
         openTask={openTask}
         openProjectTasks={openProjectTasks}
         projectEntry={projectEntry}
+        openTaskCreate={openTaskCreate}
+        setTaskContext={setTaskContext}
       />
     )
   if (page === 'skills')

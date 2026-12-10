@@ -17,12 +17,20 @@ test(
       const openProject = async (id: string) => {
         await navigate(page, '项目管理')
         await page.locator(`[data-project-id="${id}"] .project-card-main`).click()
+        await page
+          .getByRole('group', { name: '项目视图' })
+          .getByRole('button', { name: '任务' })
+          .click()
       }
       const filter = page.getByRole('combobox', { name: '筛选项目', exact: true })
       const rows = page.locator('.task-table tbody tr')
       await openProject(projectA.id)
       await page.getByRole('button', { name: '查看项目任务', exact: true }).click()
       assert.equal(await filter.inputValue(), projectA.id)
+      assert.equal(
+        await page.locator('button[data-page="tasks"]').getAttribute('aria-current'),
+        'page',
+      )
       assert.equal(await rows.count(), 0)
       await createTask(page, '不执行CLI，仅验证项目入口。', '仅项目甲任务')
       const taskA = (await snapshot(page)).tasks[0]!
@@ -33,7 +41,9 @@ test(
       await page.getByRole('button', { name: '新建项目', exact: true }).click()
       const createProject = page.getByRole('dialog', { name: '新建项目', exact: true })
       await createProject.getByLabel('项目名称', { exact: true }).fill('同名项目')
-      await createProject.getByRole('button', { name: '选择仓库并添加', exact: true }).click()
+      await createProject.getByRole('button', { name: '选择文件夹', exact: true }).click()
+      await createProject.getByText(second.repository, { exact: true }).waitFor()
+      await createProject.getByRole('button', { name: '创建项目', exact: true }).click()
       await createProject.waitFor({ state: 'detached' })
       const projectB = (await snapshot(page)).projects.find((item) => item.id !== projectA.id)!
       assert.ok(projectB)
@@ -110,10 +120,10 @@ test(
         await quickTask.getByLabel('所属项目', { exact: true }).inputValue(),
         projectB.id,
       )
+      assert.equal(await quickTask.getByLabel('所属项目', { exact: true }).isEnabled(), true)
       await quickTask.getByRole('button', { name: '取消', exact: true }).click()
       await openProject(projectB.id)
       await mkdir('.tmp/evidence', { recursive: true })
-      await page.getByText('工作区干净', { exact: true }).waitFor()
       await page.getByRole('button', { name: '查看项目任务', exact: true }).scrollIntoViewIfNeeded()
       await page.screenshot({ path: '.tmp/evidence/project-task-entry-zh-light.png' })
       await setDisplayPreferences(page, { language: 'en', theme: 'dark' })

@@ -337,7 +337,8 @@
 
   .workspace:has(.workspace-primary:not([hidden]) .selected-task-workspace)
     .sidebar-workflow
-    > button {
+    > button,
+  .workspace:has(.workspace-primary:not([hidden]) .selected-task-workspace) .sidebar-projects-link {
     justify-content: flex-start;
     padding-inline: 8px;
   }

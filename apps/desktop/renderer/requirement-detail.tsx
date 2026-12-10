@@ -1,4 +1,8 @@
-import type { RequirementVersion, WorkspaceSnapshot } from '@weftpilot/agent-team-kernel/protocol'
+import type {
+  Project,
+  RequirementVersion,
+  WorkspaceSnapshot,
+} from '@weftpilot/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 import { CreateDialog } from './create-dialog'
@@ -10,19 +14,20 @@ import { RequirementMetadataSummary } from './requirement-metadata'
 
 export const RequirementDetail = ({
   requirement,
+  project,
   state,
   actions,
   close,
   openTask,
 }: {
   requirement: RequirementVersion
+  project: Project
   state: WorkspaceSnapshot
   actions: WorkspaceActions
   close: () => void
   openTask: (id: string) => void
 }) => {
   const { t } = useI18n()
-  const project = state.projects.find((item) => item.id === requirement.projectId)
   const openLinkedTask = (id: string) => {
     close()
     openTask(id)
@@ -31,15 +36,13 @@ export const RequirementDetail = ({
     <CreateDialog title="需求详情" error="" autoOpen hideTrigger closeIcon onClosed={close}>
       {() => (
         <div className="requirement-detail">
-          <RequirementHeading
-            requirement={requirement}
-            projectName={project?.name ?? requirement.projectId}
-          />
+          <RequirementHeading requirement={requirement} projectName={project.name} />
           <p className="preserve-text">{requirement.body}</p>
           <h3>{t('需求验收条件')}</h3>
           <p className="preserve-text">{requirement.acceptanceCriteria}</p>
           <RequirementActions
             requirement={requirement}
+            project={project}
             state={state}
             actions={actions}
             created={openLinkedTask}
@@ -100,19 +103,21 @@ const RequirementTasks = ({
 
 const RequirementActions = ({
   requirement,
+  project,
   state,
   actions,
   created,
 }: {
   requirement: RequirementVersion
+  project: Project
   state: WorkspaceSnapshot
   actions: WorkspaceActions
   created: (id: string) => void
 }) => (
   <div className="requirement-actions">
-    <RequirementEditor actions={actions} requirement={requirement} />
+    <RequirementEditor actions={actions} project={project} requirement={requirement} />
     <TaskCreate
-      projects={state.projects.filter((item) => item.id === requirement.projectId)}
+      projects={[project]}
       roles={latestVersions(state.roles)}
       actions={actions}
       requirement={requirement}

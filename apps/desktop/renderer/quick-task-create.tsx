@@ -11,6 +11,7 @@ export const QuickTaskCreate = ({
 }) => {
   const { t } = useI18n()
   const panel = useRef<HTMLElement>(null)
+  const returnFocus = useRef(document.activeElement)
   const [project, setProject] = useState('')
   const [attempted, setAttempted] = useState(false)
   const projectId = project || context.initialProjectId || context.projects[0]?.id || ''
@@ -19,9 +20,10 @@ export const QuickTaskCreate = ({
   }, [])
   const dismiss = () => {
     cancel()
-    requestAnimationFrame(() =>
-      document.querySelector<HTMLButtonElement>('.sidebar-launch')?.focus(),
-    )
+    requestAnimationFrame(() => {
+      const trigger = returnFocus.current
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus()
+    })
   }
   return (
     <section

@@ -1,3 +1,5 @@
+import type { TaskCreation } from './use-workspace-navigation'
+import { useLayoutEffect } from 'react'
 import { useI18n } from './preferences'
 import type { WorkspaceSnapshot } from '@weftpilot/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
@@ -15,15 +17,23 @@ export const ProjectSetup = ({
   openTask,
   openProjectTasks,
   initialProjectId = '',
+  openTaskCreate,
+  setTaskContext,
 }: {
   state: WorkspaceSnapshot
   actions: WorkspaceActions
   openTask: (id: string) => void
   openProjectTasks: (id: string) => void
   initialProjectId?: string
+  openTaskCreate: (source: TaskCreation) => void
+  setTaskContext: (context: { projectId: string; taskId: string }) => void
 }) => {
   const selection = useProjectCatalogSelection(state.projects, initialProjectId)
   const project = state.projects.find((item) => item.id === selection.selected)
+  const projectId = project?.id ?? ''
+  useLayoutEffect(() => {
+    setTaskContext({ projectId, taskId: '' })
+  }, [projectId, setTaskContext])
   return (
     <div className="project-page" ref={selection.root}>
       {project ? (
@@ -32,6 +42,8 @@ export const ProjectSetup = ({
           project={project}
           state={state}
           actions={actions}
+          initialTab={selection.initialTab}
+          startTask={() => openTaskCreate({ projectId: project.id, locked: true })}
           back={selection.back}
           openTask={openTask}
           openProjectTasks={openProjectTasks}

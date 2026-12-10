@@ -28,8 +28,9 @@ export interface WorkflowBridge {
   preflight(input: PreflightInput): Promise<unknown>
   taskTimeline(input: TaskTimelineInput): Promise<unknown>
   checkCli(input: CliCheckInput): Promise<unknown>
+  selectProjectFolder(language: 'zh-CN' | 'en'): Promise<unknown>
   createProject(
-    input: Submission<Omit<Input<'project.create'>, 'repositoryPath'>>,
+    input: Submission<Omit<Input<'project.create'>, 'repositoryPath'> & { ticket: string }>,
   ): Promise<unknown>
   saveRole(input: Submission<RoleSubmission>): Promise<unknown>
   configureProject(input: Submission<Input<'project.configure'>>): Promise<unknown>

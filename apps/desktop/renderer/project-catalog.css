@@ -188,3 +188,91 @@
     flex-wrap: wrap;
   }
 }
+
+.project-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.project-tabs button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 4px 4px 0 0;
+  background: transparent;
+  color: var(--muted);
+}
+
+.project-tabs button[aria-pressed='true'] {
+  border-bottom-color: var(--text);
+  color: var(--text);
+}
+
+.project-create-form .project-folder-field {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--input-background);
+}
+
+.project-folder-heading,
+.project-create-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+.project-folder-path {
+  display: grid;
+  gap: 5px;
+  overflow-wrap: anywhere;
+}
+
+.project-folder-path small,
+.project-folder-field p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.project-create-actions {
+  justify-content: flex-end;
+}
+
+.project-create-form details {
+  margin-block: 4px;
+}
+
+.project-create-form details > label {
+  margin-block: 12px;
+}
+
+.create-dialog:has(.project-create-form) {
+  width: min(520px, calc(100vw - 40px));
+  padding: 22px;
+}
+
+.create-dialog:has(.project-create-form) .dialog-heading button {
+  display: inline-flex;
+  padding: 7px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.create-dialog .project-create-form {
+  gap: 14px;
+  margin-bottom: 0;
+}
+
+.project-create-form .project-create-actions button[type='button'] {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+}

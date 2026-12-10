@@ -1,17 +1,22 @@
 import { useState } from 'react'
 import type { NavigationId, TaskEntry } from './navigation'
 
+export interface TaskCreation {
+  projectId: string
+  locked: boolean
+}
+
 /** 页面入口只携带交互意图；项目筛选和详情选择不修改内核中的任务。 */
 export const useWorkspaceNavigation = () => {
   const [page, setPage] = useState<NavigationId>('tasks')
   const [taskEntry, setTaskEntry] = useState<TaskEntry>({ taskId: '', projectId: '', visit: 0 })
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const [creationProject, setCreationProject] = useState<string | null>(null)
+  const [taskCreation, setTaskCreation] = useState<TaskCreation | null>(null)
   const [taskContext, setTaskContext] = useState({ projectId: '', taskId: '' })
   // 显式页面入口重建列表交互；轮询或其他渠道更新不会改变visit或抢走当前详情。
   const enter = (entry: Omit<TaskEntry, 'visit'>, next: NavigationId) => {
     setSettingsOpen(false)
-    setCreationProject(null)
+    setTaskCreation(null)
     setTaskContext({ projectId: entry.projectId, taskId: entry.taskId })
     setTaskEntry((current) => ({ ...entry, visit: current.visit + 1 }))
     setPage(next)
@@ -22,32 +27,34 @@ export const useWorkspaceNavigation = () => {
   }
   const closeSettings = () => setSettingsOpen(false)
   const openTask = (taskId: string) => enter({ taskId, projectId: '' }, 'tasks')
-  const openTaskCreate = (projectId: string) => {
+  const openTaskCreate = (source: TaskCreation) => {
     setSettingsOpen(false)
-    setCreationProject((current) => current ?? projectId)
+    setTaskCreation((current) => current ?? source)
   }
-  const closeTaskCreate = () => setCreationProject(null)
   const finishTaskCreate = (createdTaskId: string) => {
-    if (page !== 'tasks') return openTask(createdTaskId)
-    setCreationProject(null)
+    const projectId = taskCreation?.locked ? taskCreation.projectId : ''
+    if (page !== 'tasks') return enter({ taskId: createdTaskId, projectId }, 'tasks')
+    setTaskCreation(null)
     setTaskEntry((current) => ({ ...current, createdTaskId }))
   }
   const openProjectTasks = (projectId: string) => enter({ taskId: '', projectId }, 'tasks')
-  const projectEntry = { projectId: '', visit: taskEntry.visit }
+  const openProject = (projectId: string) => enter({ taskId: '', projectId }, 'projects')
+  const projectEntry = { projectId: taskEntry.projectId, visit: taskEntry.visit }
   return {
     page,
     taskEntry,
     projectEntry,
     setTaskContext,
     taskContext,
-    creationProject,
+    taskCreation,
     navigate,
     settingsOpen,
     closeSettings,
     openTask,
     openTaskCreate,
-    closeTaskCreate,
+    closeTaskCreate: () => setTaskCreation(null),
     finishTaskCreate,
     openProjectTasks,
+    openProject,
   }
 }

@@ -6,10 +6,12 @@ import { formText } from './form-fields'
 export const useRequirementSubmission = ({
   actions,
   base,
+  projectId,
   saved,
 }: {
   actions: WorkspaceActions
   base: RequirementVersion | undefined
+  projectId: string
   saved: ((id: string) => void) | undefined
 }) => {
   const pending = useRef(false)
@@ -24,7 +26,7 @@ export const useRequirementSubmission = ({
         type: 'requirement.save',
         ...(base ? { id: base.id } : {}),
         expectedVersion: base?.version ?? 0,
-        projectId: base?.projectId ?? formText(form, 'project'),
+        projectId,
         title: formText(form, 'title'),
         body: formText(form, 'body'),
         acceptanceCriteria: formText(form, 'criteria'),

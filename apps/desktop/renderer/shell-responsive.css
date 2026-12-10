@@ -26,13 +26,16 @@
   }
   .brand > strong,
   .primary-navigation button > span,
-  .navigation-count {
+  .navigation-count,
+  .sidebar-projects .sidebar-recent,
+  .sidebar-projects .sidebar-action-label {
     display: none;
   }
   .primary-navigation {
     margin-top: 30px;
   }
-  .primary-navigation button {
+  .primary-navigation button,
+  .sidebar-workflow .sidebar-projects-link {
     justify-content: center;
     padding: 12px;
   }

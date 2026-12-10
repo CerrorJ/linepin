@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Project, WorkspaceSnapshot } from '@weftpilot/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
@@ -6,35 +6,63 @@ import { PageHeading } from './page-heading'
 import { ProjectRepository } from './project-repository'
 import { ProjectSettings } from './project-settings'
 import { ProjectTeam } from './project-team'
-import { TaskCreate } from './task-create'
+import { CreationMark } from './creation-mark'
+import { RequirementSetup } from './requirement-setup'
 import { TaskTable } from './task-table'
 import { latestVersions } from './object-versions'
 import { runLabel } from './task-status'
+
+const projectTabs = { tasks: '任务', requirements: '需求', overview: '概览' } as const
+type ProjectTab = keyof typeof projectTabs
 
 interface Context {
   project: Project
   state: WorkspaceSnapshot
   actions: WorkspaceActions
   back: () => void
+  initialTab: ProjectTab
+  startTask: () => void
   openTask: (id: string) => void
   openProjectTasks: (id: string) => void
 }
 
-export const ProjectDetail = ({
-  project,
-  state,
-  actions,
-  back,
-  openTask,
-  openProjectTasks,
-}: Context) => {
+export const ProjectDetail = (context: Context) => {
   const { t } = useI18n()
+  const { project, state, actions, back, openTask, initialTab } = context
+  const [tab, selectTab] = useState(initialTab)
   return (
     <section className="project-detail" aria-label={project.name}>
       <button className="project-back" onClick={back}>
         {t('返回项目列表')}
       </button>
-      <ProjectHeading project={project} state={state} actions={actions} openTask={openTask} />
+      <ProjectHeading {...context} />
+      <div className="project-tabs" role="group" aria-label={t('项目视图')}>
+        {Object.entries(projectTabs).map(([id, label]) => (
+          <button key={id} aria-pressed={id === tab} onClick={() => selectTab(id as ProjectTab)}>
+            {t(label)}
+          </button>
+        ))}
+      </div>
+      {tab === 'tasks' && <ProjectTasks {...context} />}
+      {tab === 'requirements' && (
+        <RequirementSetup actions={actions} project={project} openTask={openTask} />
+      )}
+      {tab === 'overview' && (
+        <ProjectOverview project={project} state={state} actions={actions} openTask={openTask} />
+      )}
+    </section>
+  )
+}
+
+const ProjectOverview = ({
+  project,
+  state,
+  actions,
+  openTask,
+}: Pick<Context, 'project' | 'state' | 'actions' | 'openTask'>) => {
+  const { t } = useI18n()
+  return (
+    <>
       {project.goal && (
         <section className="project-goal" aria-label={t('项目目标')}>
           <h2>{t('项目目标')}</h2>
@@ -45,14 +73,8 @@ export const ProjectDetail = ({
         <ProjectRepository project={project} />
         <ProjectTeam project={project} state={state} actions={actions} openTask={openTask} />
       </div>
-      <ProjectTasks
-        project={project}
-        state={state}
-        openTask={openTask}
-        openProjectTasks={openProjectTasks}
-      />
       <ProjectExecutions project={project} state={state} />
-    </section>
+    </>
   )
 }
 
@@ -60,8 +82,8 @@ const ProjectHeading = ({
   project,
   state,
   actions,
-  openTask,
-}: Pick<Context, 'project' | 'state' | 'actions' | 'openTask'>) => {
+  startTask,
+}: Pick<Context, 'project' | 'state' | 'actions' | 'startTask'>) => {
   const { t } = useI18n()
   const heading = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -72,7 +94,7 @@ const ProjectHeading = ({
       <PageHeading
         title={project.name}
         literalTitle
-        description={project.description || t('每次执行使用独立分支与工作目录。')}
+        description={project.description ?? ''}
         literalDescription
       >
         <div className="project-heading-actions">
@@ -81,13 +103,10 @@ const ProjectHeading = ({
             teams={latestVersions(state.teams)}
             actions={actions}
           />
-          <TaskCreate
-            projects={[project]}
-            roles={latestVersions(state.roles)}
-            actions={actions}
-            onCreated={openTask}
-            trigger="新建项目任务"
-          />
+          <button type="button" className="primary" onClick={startTask}>
+            <CreationMark />
+            {t('新建项目任务')}
+          </button>
         </div>
       </PageHeading>
     </div>

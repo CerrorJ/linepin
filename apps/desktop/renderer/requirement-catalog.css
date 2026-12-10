@@ -1,3 +1,13 @@
+.requirement-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 16px;
+}
+
+.requirement-row-top strong {
+  color: var(--text);
+}
+
 .requirement-catalog {
   border: 1px solid var(--line);
   border-radius: 10px;

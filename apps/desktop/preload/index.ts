@@ -17,6 +17,7 @@ const workflow: WorkflowBridge = {
   preflight: (input) => ipcRenderer.invoke('workflow:preflight', input),
   taskTimeline: (input) => ipcRenderer.invoke('workflow:taskTimeline', input),
   checkCli: (input) => ipcRenderer.invoke('workflow:checkCli', input),
+  selectProjectFolder: (language) => ipcRenderer.invoke('workflow:selectProjectFolder', language),
   createProject: (input) => ipcRenderer.invoke('workflow:createProject', input),
   configureProject: (input) => ipcRenderer.invoke('workflow:configureProject', input),
   saveRole: (input) => ipcRenderer.invoke('workflow:saveRole', input),

@@ -1,13 +1,11 @@
-import { dialog, ipcMain, type BrowserWindow, type IpcMainInvokeEvent } from 'electron'
+import { ipcMain, type BrowserWindow, type IpcMainInvokeEvent } from 'electron'
 import { z } from 'zod'
 import {
   businessCommandSchema,
-  projectSettingsFields,
   preflightInputSchema,
   taskTimelineInputSchema,
   cliCheckInputSchema,
   projectInspectionInputSchema,
-  type BusinessCommand,
 } from '@weftpilot/agent-team-kernel/protocol'
 import type { KernelClient } from '../../../packages/kernel-client/client'
 import type { ModelVault } from './model-vault'
@@ -18,6 +16,7 @@ import { registerRoleFeishuBridge } from './role-feishu-bridge'
 import { registerMaintenanceBridge } from './maintenance-bridge'
 import type { KernelController } from './kernel-controller'
 import { parseInput } from './input-validation'
+import { registerProjectPickerBridge } from './project-picker-bridge'
 import { registerProjectClipboardBridge } from './project-clipboard-bridge'
 
 const submissionSchema = z
@@ -76,7 +75,7 @@ export const registerWorkflowBridge = (options: {
         .command(parseInput(businessCommandSchema, { ...input.input, type }), input.key)
     })
   }
-  registerProjectPicker({ ...options, assertSender })
+  registerProjectPickerBridge({ ...options, assertSender })
   registerMaintenanceBridge({ assertSender, controller: options.controller })
   registerFeishuBridge({ assertSender, client: options.client, vault: options.feishuVault })
   registerRoleFeishuBridge({ assertSender, client: options.client, vault: options.feishuVault })
@@ -118,33 +117,4 @@ const registerQueries = (options: {
       options.assertSender(event)
       return options.client().detail(`workspace.${method}`, parseInput(z.string().uuid(), raw))
     })
-}
-
-const registerProjectPicker = (options: {
-  client: () => KernelClient
-  assertSender: (event: IpcMainInvokeEvent) => BrowserWindow
-}): void => {
-  ipcMain.handle('workflow:createProject', async (event, raw: unknown) => {
-    const window = options.assertSender(event)
-    const input = parseInput(submissionSchema, raw)
-    const fieldsSchema = z
-      .object({
-        name: z.string().trim().min(1).max(200),
-        defaultBranch: z.string().trim().min(1).max(200),
-        ...projectSettingsFields,
-      })
-      .strict()
-    const fields = parseInput(fieldsSchema, input.input)
-    const selected = await dialog.showOpenDialog(window, {
-      title: '选择项目 Git 仓库根目录',
-      properties: ['openDirectory'],
-    })
-    if (selected.canceled || !selected.filePaths[0]) return { cancelled: true }
-    const command: BusinessCommand = {
-      ...fields,
-      type: 'project.create',
-      repositoryPath: selected.filePaths[0],
-    }
-    return options.client().command(parseInput(businessCommandSchema, command), input.key)
-  })
 }
