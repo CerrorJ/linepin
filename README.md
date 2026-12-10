@@ -1,6 +1,6 @@
-<p align="center"><img src="assets/brand/app-icon.svg" width="88" alt="纬舟 WeftPilot"></p>
+<p align="center"><img src="assets/brand/app-icon.svg" width="88" alt="Linepin · 拾线"></p>
 
-# 纬舟 WeftPilot
+# Linepin · 拾线
 
 **让 AI 团队，有序抵达。**
 
@@ -10,14 +10,14 @@
 
 架构基线已按用户确认更新为 v0.2。正式开发将在另一台设备的 Codex 中进行。本分支仅提交架构提案、中文开发规范和可复用的品牌资源，尚未初始化正式应用工程，也没有接通执行服务。
 
-**核心方向：Agent-Team 打包作为内核，纬舟作为桌面产品；需要时可同步修改 Agent-Team。当前会话只交付架构与规范，不启动业务实现。**
+**核心方向：Agent-Team 打包作为内核，拾线作为桌面产品；需要时可同步修改 Agent-Team。当前会话只交付架构与规范，不启动业务实现。**
 
 ## 分支职责
 
 | 分支                                                                         | 维护内容                                                        |
 | ---------------------------------------------------------------------------- | --------------------------------------------------------------- |
 | `main`                                                                       | 正式项目源码的主线，以及架构、开发规范；当前仅完成评审资料准备  |
-| [`product-design`](https://github.com/CerrorJ/weftpilot/tree/product-design) | 产品方案、八页交互原型、流程、Logo 展示、Superdesign 画布上下文 |
+| [`product-design`](https://github.com/CerrorJ/linepin/tree/product-design) | 产品方案、八页交互原型、流程、Logo 展示、Superdesign 画布上下文 |
 
 分支名称不使用 `codex/` 前缀。设计原型独立维护，功能实现按业务模块迁移，不把模拟执行代码整体合并进正式应用。此次整理没有改写已有 Git 历史。
 
@@ -34,8 +34,8 @@
 ## 在另一台设备开始
 
 ```sh
-git clone https://github.com/CerrorJ/weftpilot.git
-cd weftpilot
+git clone https://github.com/CerrorJ/linepin.git
+cd linepin
 git switch main
 ```
 
@@ -44,14 +44,14 @@ git switch main
 查看原型可在另一个工作目录克隆设计分支，避免切换主线时中断开发：
 
 ```sh
-git clone --branch product-design --single-branch https://github.com/CerrorJ/weftpilot.git weftpilot-design
-cd weftpilot-design
+git clone --branch product-design --single-branch https://github.com/CerrorJ/linepin.git linepin-design
+cd linepin-design
 npm run dev
 ```
 
 原型中的运行、授权、Git 和技能安装均为模拟。原型的浏览器存储和执行记录不作为正式数据库或迁移来源。
 
-[Agent-Team](https://github.com/CerrorJ/Agent-Team) 作为内核源码仓库持续维护，纬舟消费其锁定版本的打包产物，不复制内核业务源码。开发设备应同时取得两仓；需要时允许同步修改 Agent-Team，并记录内核提交、协议与产物版本。
+[Agent-Team](https://github.com/CerrorJ/Agent-Team) 作为内核源码仓库持续维护，拾线消费其锁定版本的打包产物，不复制内核业务源码。开发设备应同时取得两仓；需要时允许同步修改 Agent-Team，并记录内核提交、协议与产物版本。
 
 ## 公开范围
 

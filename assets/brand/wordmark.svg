@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="430" height="100" viewBox="0 0 430 100"><title>纬舟 WeftPilot</title><g transform="translate(0 5)"><path d="M5 14h12l14 32 9-18h13L32 68H21L5 29Z" fill="#1A3C2B"/><path d="M28 14h12l13 30 14-30h12L56 68H45L28 29Z" fill="#89A66B"/></g><text x="105" y="55" font-family="-apple-system,BlinkMacSystemFont,PingFang SC,Microsoft YaHei,sans-serif" font-weight="650" font-size="43" fill="#1A3C2B">纬舟</text><text x="213" y="55" font-family="-apple-system,BlinkMacSystemFont,sans-serif" font-weight="550" font-size="34" letter-spacing="-1" fill="#1A3C2B">WeftPilot</text><text x="107" y="81" font-family="-apple-system,BlinkMacSystemFont,PingFang SC,sans-serif" font-size="12" letter-spacing="2" fill="#707870">让 AI 团队，有序抵达。</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 286 64" width="286" height="64">
+  <title>Linepin · 拾线</title>
+  <g transform="translate(4 9) scale(1.6)" fill="none" stroke="#637085" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3.5 8.5h5.2c2.1 0 3.7.9 5 2.5l4.8 6c1.3 1.6 2.9 2.5 5 2.5h1"/>
+  <path d="M3.5 19.5h5.2c2 0 3.7-.9 5-2.5l.5-.6m2.1-4.7 1-1.2c1.2-1.3 2.7-2 4.5-2h2.7" stroke-opacity=".68"/>
+  </g>
+  <text x="62" y="43" font-family="-apple-system,BlinkMacSystemFont,PingFang SC,Microsoft YaHei,sans-serif" font-weight="650" font-size="30" fill="#24272D">Linepin · 拾线</text>
+</svg>
