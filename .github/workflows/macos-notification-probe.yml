@@ -1,7 +1,6 @@
 name: macOS notification signature probe
 on:
-  push:
-    branches: ['fix/macos-notification-probe']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
