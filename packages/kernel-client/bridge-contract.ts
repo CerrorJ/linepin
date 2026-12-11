@@ -10,7 +10,7 @@ type Input<T extends BusinessCommand['type']> = Omit<Extract<BusinessCommand, { 
 export type ModelSubmission = Input<'model.save'> & { secret?: string }
 export type FeishuSubmission = Input<'feishu.save'> & { secret?: string }
 export type RoleSubmission = Input<'role.save'> & { feishuSecret?: string }
-export interface Submission<T> {
+interface Submission<T> {
   key: string
   input: T
 }

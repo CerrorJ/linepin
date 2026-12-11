@@ -2,7 +2,7 @@ import type { SkillCatalogEntry } from './skill-catalog'
 import { NavigationIcon } from './navigation-icon'
 import { useI18n } from './preferences'
 
-export const skillCatalogStatus = (entry: SkillCatalogEntry): string => {
+const skillCatalogStatus = (entry: SkillCatalogEntry): string => {
   if (entry.installed) return entry.installed.available ? '已安装' : '已卸载，历史保留'
   const state = entry.imported?.state
   if (state === 'failed') return '导入失败'

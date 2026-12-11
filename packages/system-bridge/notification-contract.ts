@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-export const notificationOptionsSchema = z
+const notificationOptionsSchema = z
   .object({
     enabled: z.boolean(),
     human: z.boolean(),

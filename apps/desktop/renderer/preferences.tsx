@@ -2,8 +2,8 @@
 import { english } from './english'
 import { translateError } from './error-messages'
 
-export type Language = 'zh-CN' | 'en'
-export type Theme = 'system' | 'light' | 'dark'
+type Language = 'zh-CN' | 'en'
+type Theme = 'system' | 'light' | 'dark'
 interface Preferences {
   language: Language
   theme: Theme

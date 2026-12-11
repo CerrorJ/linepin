@@ -24,7 +24,7 @@ export const RunHumanRequests = ({
   </>
 )
 
-export const humanKindLabels = {
+const humanKindLabels = {
   clarification: '澄清问题',
   plan: '方案确认',
   operation: '单次操作审批',
