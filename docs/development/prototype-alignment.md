@@ -36,7 +36,7 @@
 
 2026-10-24后续任务预检增量：已接入070固定内核，任务开始/重试/团队开始先打开真实检查弹窗，显式确认后才创建Run。Windows实际包默认38项26通过12跳过，单独真实Codex专项3/3通过；独立窗口、视觉批量复核及Reviewer最终通过，关闭焦点和英文字典遗漏均定向复验闭合。未将整体原型标为完成，详见[预检交接](task-preflight.md)。下文保留前序增量原归属。
 
-2026-10-23用户再次确认：最终设计不得偏离`product-design`交互原型。基线为该分支提交`c29c2f5fcbd68836d0dd0055b5ace4b2fa1f1880`、`docs/product/00-index.md`、角色生命周期与任务执行文档，以及`design/screenshots/`。设计分支保持原样，不整体合并模拟业务代码。
+2026-10-23用户再次确认：最终设计不得偏离`product-design`交互原型。交互基线可查看[主线历史中的原型快照](https://github.com/CerrorJ/linepin/tree/99c05cb93a026cbac08b6b5b811c3c673064cdb9)，包括 `docs/product/00-index.md`、角色生命周期、任务执行文档和 `design/screenshots/`。该快照的交互内容与验收记录引用的 `c29c2f5` 一致。
 
 ## 当前任务工作区
 

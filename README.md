@@ -12,7 +12,7 @@
 
 在界面“设置 / Settings”中切换“语言 / Language”和“外观 / Appearance”，立即生效并在重启后保留。当前本地候选、验证范围及后续入口见[发行交接](docs/development/release-readiness.md)。
 
-最终界面以`product-design`交互原型为验收基准。[原型对齐工作](docs/development/prototype-alignment.md)已接回八页导航、任务列表/创建弹窗/详情抽屉、设置、角色六步/卡片与独立运行设置。[执行前检查](docs/development/task-preflight.md)、[Run历史与交付验收](docs/development/task-review.md)及080固定内核的[CLI分项检查](docs/development/cli-checks.md)已按各自限定范围通过Windows独立Tester/Reviewer。版本读取、默认CLI登录报告与真实模型试运行分开，不把查询结果当作角色就绪。飞书角色路由及[其余原型差异](docs/development/prototype-alignment.md)继续推进，整体设计尚未封板。
+最终界面以[交互原型快照](https://github.com/CerrorJ/linepin/tree/99c05cb93a026cbac08b6b5b811c3c673064cdb9)为验收基准。[原型对齐工作](docs/development/prototype-alignment.md)已接回八页导航、任务列表/创建弹窗/详情抽屉、设置、角色六步/卡片与独立运行设置。[执行前检查](docs/development/task-preflight.md)、[Run历史与交付验收](docs/development/task-review.md)及080固定内核的[CLI分项检查](docs/development/cli-checks.md)已按各自限定范围通过Windows独立Tester/Reviewer。版本读取、默认CLI登录报告与真实模型试运行分开，不把查询结果当作角色就绪。飞书角色路由及[其余原型差异](docs/development/prototype-alignment.md)继续推进，整体设计尚未封板。
 
 角色复制`4fdd9fe`[CI](https://github.com/CerrorJ/linepin/actions/runs/40171628155)双平台通过，各36单元/6装配、开发及实际包34通过16跳过，未签名NSIS与ARM64 DMG/ZIP装配通过；固定090内核和[角色复制](docs/development/role-copy.md)已完成Windows独立验收/审查。[草稿入口](docs/development/role-draft-entry.md)后续已提交c303；用户设备、正式旧密文升级和签名等仍见[外部清单](docs/development/pending-external-validation.md)，Keychain历史及隔离试验失败保留在[调查](docs/development/macos-keychain-investigation.md)。
 
@@ -24,7 +24,7 @@
 
 后续[角色卡片与运行设置](docs/development/role-cards.md)已完成Windows限定范围的独立验收：编辑、试运行历史、固定版本启停及草稿往返；角色飞书路由和整体设计差异仍按原型继续推进。
 
-`main` 维护正式桌面源码、架构和开发规范。[产品方案与独立交互原型](https://github.com/CerrorJ/linepin/tree/product-design)保存在 `product-design` 标签。
+`main` 维护正式桌面源码、架构和开发规范。[产品方案与独立交互原型](https://github.com/CerrorJ/linepin/tree/99c05cb93a026cbac08b6b5b811c3c673064cdb9)可按主线历史中的固定提交查看。
 
 ## 架构与开发交接
 
@@ -58,11 +58,11 @@ pnpm dev
 
 当前 Agent-Team 为私有仓库，新设备须单独获得正常 Git 读取授权。CI 使用专用 `AGENT_TEAM_READ_TOKEN` Secret，不继承开发设备登录状态。
 
-查看原型可在另一个工作目录克隆设计快照，避免切换主线时中断开发：
+在 Linepin 仓库中，可用独立工作树查看固定的原型快照。
 
 ```sh
-git clone --branch product-design --single-branch https://github.com/CerrorJ/linepin.git linepin-design
-cd linepin-design
+git worktree add --detach ../linepin-design 99c05cb93a026cbac08b6b5b811c3c673064cdb9
+cd ../linepin-design
 npm run dev
 ```
 
