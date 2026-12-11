@@ -3,14 +3,24 @@ import { useI18n } from './preferences'
 import type { WorkspaceActions } from './use-workspace'
 import { HumanRequestCard } from './human-request-card'
 
-export const HumanPage = ({ actions }: { actions: WorkspaceActions }) => {
+export const HumanPage = ({
+  actions,
+  projectId,
+}: {
+  actions: WorkspaceActions
+  projectId: string
+}) => {
   const { t } = useI18n()
   const [history, setHistory] = useState(false)
-  const requests = (actions.state?.humanRequests ?? []).filter(
-    (request) => history || request.status === 'pending',
+  const state = actions.state
+  const scoped = new Set(
+    state?.tasks.filter((task) => task.projectId === projectId).map((task) => task.id),
   )
+  const requests = (state?.humanRequests ?? []).filter((request) => scoped.has(request.taskId))
+  const visible = history ? requests : requests.filter((request) => request.status === 'pending')
+  if (!requests.length) return null
   return (
-    <>
+    <section className="human-panel">
       <h2>{t('人工请求')}</h2>
       <label className="check-label">
         <input
@@ -20,11 +30,11 @@ export const HumanPage = ({ actions }: { actions: WorkspaceActions }) => {
         />
         {t('包含已处理记录')}
       </label>
-      {!requests.length ? (
+      {!visible.length ? (
         <p className="muted">{t('当前没有待处理请求')}</p>
       ) : (
         <div className="human-request-list">
-          {[...requests].reverse().map((request) => (
+          {[...visible].reverse().map((request) => (
             <HumanRequestCard
               key={`${request.id}:${request.version}`}
               request={request}
@@ -33,6 +43,6 @@ export const HumanPage = ({ actions }: { actions: WorkspaceActions }) => {
           ))}
         </div>
       )}
-    </>
+    </section>
   )
 }

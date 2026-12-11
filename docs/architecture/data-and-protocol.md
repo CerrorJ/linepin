@@ -1,6 +1,6 @@
 # 数据、执行状态与通信协议 v0.2
 
-状态：v0.2 协议设计草案，按已确认的 Agent-Team 打包内核方向修订；细节由 M0 技术验证。所有业务对象、状态机、数据库和权威事件在 Agent-Team 内核实现并统一维护，纬舟只消费协议和投影，不创建第二份业务持久化。本文不表示接口已经实现。
+状态：v0.2 协议设计草案，按已确认的 Agent-Team 打包内核方向修订；细节由 M0 技术验证。所有业务对象、状态机、数据库和权威事件在 Agent-Team 内核实现并统一维护，拾线只消费协议和投影，不创建第二份业务持久化。本文不表示接口已经实现。
 
 ## 1. 领域对象
 
@@ -98,7 +98,7 @@ WAL 可支持读取与写入并发，但仍需管理写事务、checkpoint 与�
 
 ## 5. 命令合同
 
-共享契约由 Agent-Team 发布，纬舟锁定版本使用。桌面宿主只进行传输、身份注入与系统能力桥接，不在桥接层实现业务裁决；初始化握手协商 kernelVersion、protocolVersion、capabilities 和数据兼容范围，具体打包与兼容规则见 [内核集成方案](kernel-integration.md)。
+共享契约由 Agent-Team 发布，拾线锁定版本使用。桌面宿主只进行传输、身份注入与系统能力桥接，不在桥接层实现业务裁决；初始化握手协商 kernelVersion、protocolVersion、capabilities 和数据兼容范围，具体打包与兼容规则见 [内核集成方案](kernel-integration.md)。
 
 桌面桥接只暴露命名方法，例如 `projects.list`、`roles.saveDraft`、`roles.test`、`tasks.create`、`runs.start`、`runs.stop`、`runs.retry`、`humanRequests.resolve`、`deliveries.accept`。
 

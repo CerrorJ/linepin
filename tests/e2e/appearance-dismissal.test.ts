@@ -12,7 +12,7 @@ test('唯一设置入口：从任务切换显示偏好，返回后保留任务�
     const composer = page.getByRole('form', { name: '下次执行输入' })
     await composer.getByRole('textbox').fill('保留原输入')
     assert.equal(await page.getByRole('button', { name: '设置', exact: true }).count(), 1)
-    assert.equal(await page.getByRole('button', { name: '任务', exact: true }).count(), 1)
+    assert.equal(await page.getByRole('button', { name: '任务', exact: true }).count(), 0)
     const before = await snapshot(page)
     await navigate(page, '设置')
     const settings = page.getByRole('region', { name: '设置', exact: true })

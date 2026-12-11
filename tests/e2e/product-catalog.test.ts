@@ -3,7 +3,7 @@ import {
   setDisplayPreferences,
   openSettingsPage,
   openProjectRequirements,
-  navigate,
+  openProjectChats,
 } from './navigation-helpers'
 import { openTeamEditor, waitTeamCard } from './team-helpers'
 import { openRoleEditor, goRoleStep, saveRoleEditor, waitRoleCard } from './role-helpers'
@@ -79,7 +79,7 @@ test(
         .click()
       await waitTeamCard(page, '产品团队', 1)
 
-      await navigate(page, '任务')
+      await openProjectChats(page)
       await openTaskComposer(page)
       await page.getByRole('textbox', { name: '任务名称', exact: true }).fill('固定旧需求')
       await page.getByRole('textbox', { name: '任务目标', exact: true }).fill('实现需求')
@@ -87,7 +87,7 @@ test(
       await page
         .getByRole('combobox', { name: '绑定需求版本（可选）', exact: true })
         .selectOption(`${requirementId}@1`)
-      await page.getByRole('button', { name: '创建待执行任务', exact: true }).click()
+      await page.getByRole('button', { name: '创建对话', exact: true }).click()
       await page.getByRole('heading', { name: '固定旧需求', exact: true }).waitFor()
       state = await snapshot(page)
       assert.equal(state.tasks.at(-1)?.requirementRef?.version, 1)

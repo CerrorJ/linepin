@@ -15,15 +15,20 @@ export const TaskWorkspace = ({
   state,
   actions,
   browser,
+  projectId,
 }: {
   state: WorkspaceSnapshot
   actions: WorkspaceActions
   browser: TaskBrowser
+  projectId: string
 }) => {
   const { t } = useI18n()
-  const groups = taskGroups(state)
+  const groups = taskGroups({
+    ...state,
+    tasks: state.tasks.filter((item) => item.projectId === projectId),
+  })
   const task = groups.all.find((item) => item.id === browser.selected)
-  const visible = groups[browser.view].filter((item) => matchesTask(item, state, browser))
+  const visible = groups[browser.view].filter((item) => matchesTask(item, browser.search))
   return (
     <>
       <section
@@ -31,11 +36,8 @@ export const TaskWorkspace = ({
         aria-label={t(browser.layout === 'board' ? '任务看板' : '任务列表')}
       >
         <TaskToolbar
-          projects={state.projects}
           tabs={<TaskTabs view={browser.view} groups={groups} select={browser.setView} />}
-          project={browser.project}
           search={browser.search}
-          setProject={browser.setProject}
           setSearch={browser.setSearch}
           layoutToggle={<TaskLayoutToggle layout={browser.layout} change={browser.setLayout} />}
         />
@@ -66,7 +68,7 @@ const TaskResults = ({
   browser: TaskBrowser
 }) => {
   const { t } = useI18n()
-  if (browser.view === 'pending' && !tasks.length && !browser.search && !browser.project)
+  if (browser.view === 'pending' && !tasks.length && !browser.search)
     return (
       <div className="workspace-empty">
         <p>{t('没有待处理的任务')}</p>
@@ -75,8 +77,8 @@ const TaskResults = ({
   if (empty)
     return (
       <section className="workspace-empty">
-        <h2>{t('还没有任务')}</h2>
-        <p>{t('添加项目和角色后，即可发起任务。')}</p>
+        <h2>{t('还没有对话')}</h2>
+        <p>{t('新建对话，开始处理这个项目。')}</p>
       </section>
     )
   return browser.layout === 'board' ? (
@@ -86,16 +88,8 @@ const TaskResults = ({
   )
 }
 
-const matchesTask = (
-  task: Task,
-  state: WorkspaceSnapshot,
-  filters: { project: string; search: string },
-): boolean => {
-  if (filters.project && task.projectId !== filters.project) return false
-  const project = state.projects.find((item) => item.id === task.projectId)
-  const text = `${task.id} ${task.title} ${project?.name ?? ''}`.toLocaleLowerCase()
-  return text.includes(filters.search.toLocaleLowerCase())
-}
+const matchesTask = (task: Task, search: string) =>
+  `${task.id} ${task.title}`.toLocaleLowerCase().includes(search.toLocaleLowerCase())
 
 const SelectedTaskWorkspace = ({
   task,
@@ -138,7 +132,7 @@ const SelectedTaskWorkspace = ({
             <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
               <path d="M10 3.5 5.5 8l4.5 4.5" stroke="currentColor" strokeWidth="1.5" />
             </svg>
-            {t('返回任务列表')}
+            {t('返回项目对话')}
           </button>
         }
       />

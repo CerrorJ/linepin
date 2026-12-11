@@ -1,37 +1,71 @@
-/* 所有界面共享同一组深浅色，组件只引用实际用途。 */
+/* 所有界面共享同一组深浅色与层次变量，组件按语义引用。 */
 :root {
   color-scheme: light dark;
   --brand-mark-brightness: 0.9;
-  --text: light-dark(#24272d, #ecedef);
-  --muted: light-dark(#5c626d, #a9adb6);
-  --emphasis: light-dark(#343b47, #d1d5dd);
-  --background: light-dark(#f7f8fa, #17181b);
-  --sidebar: light-dark(#eff0f3, #202124);
-  --surface: light-dark(#eceef2, #26282d);
-  --surface-hover: light-dark(#e6e9ef, #2c2e34);
-  --selected: light-dark(#e1e5ec, #30333a);
-  --line: light-dark(#d9dce3, #34363d);
-  --input-background: light-dark(#fff, #1d1e22);
-  --input-border: light-dark(#868e9b, #6b707c);
-  --action: light-dark(#303641, #d7dbe3);
-  --action-text: light-dark(#fff, #20232a);
-  --action-hover: light-dark(#444d5c, #edf0f5);
-  --disabled: light-dark(#e9ebef, #30323a);
-  --focus: light-dark(#315d9a, #9ebbed);
-  --text-selection: light-dark(#d8e5fa, #354969);
+
+  /* 文本层级 */
+  --text: light-dark(#1c2028, #eceef2);
+  --emphasis: light-dark(#11151c, #f7f8fa);
+  --muted: light-dark(#5e6573, #98a0ae);
+  --subtle: light-dark(#818998, #6f7786);
+
+  /* 表面与容器层级 */
+  --background: light-dark(#f8f9fb, #141619);
+  --sidebar: light-dark(#f2f3f6, #191b1f);
+  --input-background: light-dark(#ffffff, #1e2026);
+  --surface: light-dark(#eef0f4, #252830);
+  --surface-hover: light-dark(#e6e9f0, #2c303a);
+  --selected: light-dark(#e2e6ef, #303542);
+
+  /* 边框与分割线 */
+  --line: light-dark(#e4e7ee, #282c34);
+  --line-strong: light-dark(#d4d9e3, #353b47);
+  --input-border: light-dark(#cbd1dd, #3e4554);
+
+  /* 中性冷色主动作，确保深浅主题下满足高对比且保持中性冷色调 */
+  --action: light-dark(#1e2430, #e4e8f0);
+  --action-text: light-dark(#ffffff, #14171e);
+  --action-hover: light-dark(#2e3647, #f2f4f8);
+  --disabled: light-dark(#edeff3, #282b33);
+
+  /* 焦点、选区与导航选中 */
+  --focus: light-dark(#2f62a8, #8fb4eb);
+  --focus-ring: light-dark(rgba(47, 98, 168, 0.16), rgba(143, 180, 235, 0.22));
+  --text-selection: light-dark(#d8e6fc, #31486b);
   --nav-active: var(--selected);
-  --nav-active-text: var(--text);
-  --status-ready: light-dark(#647286, #a4afbf);
-  --status-active: light-dark(#356499, #9cbcee);
-  --status-review: light-dark(#795811, #eac58a);
-  --status-complete: light-dark(#625490, #baaee3);
-  --error: light-dark(#923829, #ffac96);
-  --scrim: light-dark(#1b20295c, #0b0d12aa);
-  --shadow: light-dark(#19213023, #090b1080);
+  --nav-active-text: var(--emphasis);
+
+  /* 状态语义色与浅底色 */
+  --status-ready: light-dark(#647084, #9aa5b6);
+  --status-active: light-dark(#2b5fa3, #8db7f0);
+  --status-review: light-dark(#8a5e0f, #ebb96c);
+  --status-complete: light-dark(#5b4d94, #b9aae6);
+  --error: light-dark(#b03425, #ff9d87);
+
+  --status-ready-bg: light-dark(rgba(100, 112, 132, 0.1), rgba(154, 165, 182, 0.14));
+  --status-active-bg: light-dark(rgba(43, 95, 163, 0.1), rgba(141, 183, 240, 0.14));
+  --status-review-bg: light-dark(rgba(138, 94, 15, 0.11), rgba(235, 185, 108, 0.15));
+  --status-complete-bg: light-dark(rgba(91, 77, 148, 0.1), rgba(185, 170, 230, 0.15));
+  --error-bg: light-dark(rgba(176, 52, 37, 0.09), rgba(255, 157, 135, 0.14));
+
+  /* 遮罩、投影与动效 */
+  --scrim: light-dark(rgba(17, 22, 32, 0.36), rgba(6, 8, 12, 0.68));
+  --shadow: light-dark(rgba(17, 23, 36, 0.12), rgba(0, 0, 0, 0.48));
+  --shadow-xs: light-dark(0 1px 2px rgba(17, 23, 36, 0.05), 0 1px 2px rgba(0, 0, 0, 0.24));
+  --shadow-sm: light-dark(0 2px 8px rgba(17, 23, 36, 0.06), 0 2px 10px rgba(0, 0, 0, 0.32));
+  --shadow-lg: light-dark(0 18px 50px rgba(17, 23, 36, 0.16), 0 22px 64px rgba(0, 0, 0, 0.56));
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --duration-fast: 140ms;
+
+  /* 表单控件自定义下拉箭头（随主题自适应） */
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' stroke='%236c7382' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 
   accent-color: var(--focus);
   caret-color: var(--focus);
-  scrollbar-color: var(--input-border) var(--background);
 }
 
 :root[data-theme='light'] {
@@ -41,17 +75,20 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
   --brand-mark-brightness: 1.36;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' stroke='%239aa2b1' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 @media (prefers-color-scheme: dark) {
   :root[data-theme='system'] {
     --brand-mark-brightness: 1.36;
+    --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' stroke='%239aa2b1' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
 }
 
 .appearance-settings {
-  margin-top: 28px;
+  margin-top: 24px;
 }
+
 .appearance-settings label {
   margin-top: 14px;
 }

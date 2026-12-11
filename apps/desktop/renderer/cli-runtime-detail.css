@@ -2,14 +2,19 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 2px 5px;
+  min-height: 24px;
+  padding: 2px 8px;
+  border-radius: 5px;
   background: transparent;
   border-color: transparent;
+  box-shadow: none;
   font-size: inherit;
+  font-weight: 500;
 }
 
-.cli-status-item > button:hover {
+.cli-status-item > button:hover:not(:disabled) {
   background: var(--surface-hover);
+  border-color: transparent;
 }
 
 .cli-status-item > button:focus-visible {
@@ -18,6 +23,7 @@
 
 .cli-status-item > button > small {
   color: var(--muted);
+  font-size: 11px;
 }
 
 .cli-runtime-detail {
@@ -27,16 +33,18 @@
 }
 
 .cli-runtime-detail h3 {
-  margin: 14px 0;
+  margin: 12px 0 10px;
 }
 
 .cli-runtime-detail section {
   border-top: 1px solid var(--line);
-  padding-block: 12px;
+  padding-block: 14px;
 }
 
 .cli-runtime-detail h4 {
   margin: 0 0 10px;
+  font-size: 12px;
+  color: var(--muted);
 }
 
 .cli-runtime-runs {
@@ -50,9 +58,13 @@
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 10px;
-  padding-block: 7px;
+  padding-block: 8px;
   border-bottom: 1px solid var(--line);
   overflow-wrap: anywhere;
+}
+
+.cli-runtime-runs li:last-child {
+  border-bottom: 0;
 }
 
 .cli-runtime-runs li p {
@@ -68,6 +80,7 @@
   column-gap: 0.75rem;
   flex-wrap: wrap;
 }
+
 .cli-usage-windows {
   list-style: none;
   padding: 0;
@@ -75,7 +88,7 @@
 
 .cli-usage-windows li {
   display: grid;
-  gap: 5px;
+  gap: 6px;
   margin-block: 10px;
 }
 
@@ -87,12 +100,12 @@
 
 .cli-usage-windows meter::-webkit-meter-bar {
   border: 0;
-  border-radius: 4px;
-  background: var(--surface-hover);
+  border-radius: 999px;
+  background: var(--surface);
 }
 
 .cli-usage-windows meter::-webkit-meter-optimum-value {
-  border-radius: 4px;
+  border-radius: 999px;
   background: var(--status-active);
 }
 

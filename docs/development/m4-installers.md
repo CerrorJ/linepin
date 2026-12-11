@@ -70,4 +70,4 @@ pnpm exec tsx --tsconfig tsconfig.runtime.json --test tests/e2e/installer-workfl
 
 尚未验收交互安装向导各页、管理员/多用户安装、正式appId已有数据的安装迁移；本轮仅验收当前用户的独立validation身份，不为验证而覆盖正式用户环境。后续统一入口见[发行交接](release-readiness.md)。
 macOS原生设备未提供；DMG配置或跨编译成功不能替代原生安装、Keychain、退出和更新验收。
-纬舟自身公开发行许可证仍待所有者决定，本轮不擅自授予开源许可。
+拾线自身公开发行许可证仍待所有者决定，本轮不擅自授予开源许可。

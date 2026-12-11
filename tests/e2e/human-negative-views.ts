@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import type { Page } from 'playwright'
-import { navigate } from './navigation-helpers'
+import { openProjectChats } from './navigation-helpers'
 import { snapshot } from './workflow-helpers'
 
 /** 拒绝/过期仍提醒失败，停止不再提醒；所有入口只读投影同一UUID。 */
 export const assertNegativeViews = async (page: Page, taskIds: string[]) => {
   const before = await snapshot(page)
-  await navigate(page, /^(任务|Tasks)$/)
+  const projectId = before.tasks.find((task) => task.id === taskIds[0])?.projectId
+  await openProjectChats(page, projectId)
   await page.getByRole('button', { name: /^(待处理|Needs your input)$/, exact: true }).click()
   const attention = page.locator('.task-table')
   for (const [index, taskId] of taskIds.entries()) {
@@ -20,7 +21,7 @@ export const assertNegativeViews = async (page: Page, taskIds: string[]) => {
         .waitFor()
     }
   }
-  await navigate(page, /^(任务|Tasks)$/)
+  await openProjectChats(page, projectId)
   await page.getByRole('button', { name: /^(全部任务|All tasks)$/, exact: true }).click()
   await page.getByRole('button', { name: /^(看板视图|Board view)$/, exact: true }).click()
   const ended = page.getByRole('region', { name: /^(已结束|Ended)$/, exact: true })

@@ -146,7 +146,7 @@ CLI分项检查桌面已完成Windows限定范围独立Tester：真实只读四�
 
 Run历史/交付验收增量已完成本机独立Tester/Reviewer：固定Run快照、旧交付只读、明确核对及退回、新Run保留反馈、角色变更不改旧依据、失败保留与并发拒绝、嵌套弹窗/焦点和重启；31单元/6装配及strict/lint/格式/构建通过，修正版Windows实际包41项28通过13明确跳过。真实Codex两轮分别包含1trial+2业务Run，后轮补核对HEAD/空diff并保存证据，未当作旧扩展CLI失败已修复。独立窗口采用受控执行端口，和根真实CLI证据严格分开。详见[本增量及限制](task-review.md)。本增量CI尚无结论，不继承下述9b结果；下一步继续角色卡片、CLI分项检查与飞书角色路由。
 
-预检增量已推送纬舟`9b53992762e29bfab5842bef39ccd51afaa51112`，关联内核`e6c33e97e18859453b441fccaff63442cda07333`/070/p1/schema8。[桌面CI 40092321957](https://github.com/CerrorJ/linepin/actions/runs/40092321957)双平台全部通过：各28单元/6装配，开发和实际包均26通过12跳过，NSIS与ARM64 DMG/ZIP装配通过。本次未复现Keychain错误，历史根因仍未定位，不等于原生用户设备/安装升级/签名验收完成。以下结果保留各自提交归属。
+预检增量已推送拾线`9b53992762e29bfab5842bef39ccd51afaa51112`，关联内核`e6c33e97e18859453b441fccaff63442cda07333`/070/p1/schema8。[桌面CI 40092321957](https://github.com/CerrorJ/linepin/actions/runs/40092321957)双平台全部通过：各28单元/6装配，开发和实际包均26通过12跳过，NSIS与ARM64 DMG/ZIP装配通过。本次未复现Keychain错误，历史根因仍未定位，不等于原生用户设备/安装升级/签名验收完成。以下结果保留各自提交归属。
 
 最新任务预检增量已装配070/`e6c33e97e18859453b441fccaff63442cda07333`/p1/schema8，122文件与tar经两份干净检出重建一致。内核127项及独立Tester/Reviewer通过；桌面28单元/6装配/strict/lint/构建通过，实际Windows新包38项26通过12跳过，单独真实Codex预检3/3通过。任务开始/重试/团队开始均先检查并显式确认，旧Git预览拒绝，新Run执行成功保持待验收。桌面独立Tester/Reviewer最终通过；关闭焦点P2与英文遗漏P3修复后已独立定向复验，等待/未知等未UI实测范围如实保留。070远端CI尚无核对结论，详见[预检交接](task-preflight.md)。以下060及更早结果保留原版本归属。
 
@@ -170,7 +170,7 @@ M4技能版本、真实双CLI技能交付、备份恢复、只读诊断与预览
 
 ## 跨仓CI历史阻塞（已解决）
 
-通过当前开发设备的正常 Git 认证只读核对 API 后，确认纬舟为 public、Agent-Team 为 private；没有改变可见性。
+通过当前开发设备的正常 Git 认证只读核对 API 后，确认拾线为 public、Agent-Team 为 private；没有改变可见性。
 内核自身 Windows/macOS CI 已通过：[Embedded kernel](https://github.com/CerrorJ/Agent-Team/actions/runs/39798905100)。
 桌面两平台 CI 在拉取内核时失败：[Desktop](https://github.com/CerrorJ/linepin/actions/runs/39798943330)，错误为缺少 GitHub 跨仓读取身份。
 这不是 macOS 编译通过或业务执行证据，不能据此跳过 M0 门槛。
@@ -178,13 +178,13 @@ M4技能版本、真实双CLI技能交付、备份恢复、只读诊断与预览
 已准备专用凭据接线：CI 先检查 `AGENT_TEAM_READ_TOKEN`，再按完整锁定提交 checkout 私有内核，`persist-credentials: false`；装配发现目标提交已存在时不重复联网，仍校验产物 SHA-256。
 缺少凭据时明确阻塞，不回退到其他代码或模拟内核。接线经独立 Reviewer 审查通过。
 
-需要仓库所有者在纬舟的 [Actions secrets](https://github.com/CerrorJ/linepin/settings/secrets/actions) 配置 `AGENT_TEAM_READ_TOKEN`，只授予读取 CerrorJ/Agent-Team Contents 的权限，或提供已有 GitHub App 的等价只读授权。
+需要仓库所有者在拾线的 [Actions secrets](https://github.com/CerrorJ/linepin/settings/secrets/actions) 配置 `AGENT_TEAM_READ_TOKEN`，只授予读取 CerrorJ/Agent-Team Contents 的权限，或提供已有 GitHub App 的等价只读授权。
 不要将令牌发到聊天或提交仓库。本机 Git 认证只用于本机正常访问，没有复制到 CI，也没有从其他设备复制登录文件。
 凭据到位后重跑两平台 Desktop CI，继续修复实际失败，验收 M0 后再推进 M1。
 
 ## 工作区保护
 
-开发开始时纬舟 main 干净，基于它建立 feat/m0-kernel-host。
+开发开始时拾线 main 干净，基于它建立 feat/m0-kernel-host。
 原 Agent-Team main 有 .env.example、README.md、config/bots.example.json 三处既有改动。
 内核开发在新建隔离 Git worktree 的 feat/embedded-kernel 分支完成，未带入或提交上述改动。
 没有读取旧 .env、CLI 登录文件或生产数据，没有启动独立飞书服务或切换在线服务。
@@ -195,7 +195,7 @@ M4技能版本、真实双CLI技能交付、备份恢复、只读诊断与预览
 - SQLite 持久生命周期事件与独占实例锁；未实现业务能力通过握手明确标为 unavailable。
 - 原独立飞书入口保留，现有 31 项测试加新增 2 项内核和 1 项 Windows 启动测试均通过。
 - 修复 Windows shell 启动导致空格路径失败：受支持 CLI 入口改为 shell:false。
-- 纬舟 Electron/React/TypeScript 工程、隔离 preload、来源校验、工具进程宿主、版本核验。
+- 拾线 Electron/React/TypeScript 工程、隔离 preload、来源校验、工具进程宿主、版本核验。
 - 原创品牌界面与托盘；关闭窗口隐藏、完全退出先确认内核返回并等待工具进程结束。
 - 系统凭据加密适配器已建立，尚无业务凭据写入界面。
 - 固定提交重建内核 tarball 并校验 SHA-256；运行时校验内核文件摘要。
@@ -204,14 +204,14 @@ M4技能版本、真实双CLI技能交付、备份恢复、只读诊断与预览
 ## M0 历史关联
 
 - Agent-Team 分支：feat/embedded-kernel，M0 首提交 d9e3f9d，评审修复及锁定源码 8a1491aeab5b6dd194083fb3b1e7a94afa1c3ce9（已推送）。后续纯 CI 修复不改变该已验证产物。
-- 纬舟分支：feat/m0-kernel-host，阶段提交见本分支 `feat(desktop): 完成 M0 内核宿主与打包装配`。
-- 内核 M1 草稿：feat/local-workflow，提交 a62b780；详细状态见该分支 docs/m1-work-in-progress.md。纬舟没有消费该草稿。
+- 拾线分支：feat/m0-kernel-host，阶段提交见本分支 `feat(desktop): 完成 M0 内核宿主与打包装配`。
+- 内核 M1 草稿：feat/local-workflow，提交 a62b780；详细状态见该分支 docs/m1-work-in-progress.md。拾线没有消费该草稿。
 - 内核 0.1.0 / 协议 1 / 数据 schema 1。
 - 产物版本、源提交、tarball 与文件摘要：config/kernel-lock.json。
 
 ## 可复现方法
 
-两仓都不需要生产配置。桌面构建仅需要纬舟检出和网络，不要求相邻内核仓库。
+两仓都不需要生产配置。桌面构建仅需要拾线检出和网络，不要求相邻内核仓库。
 
 ```sh
 pnpm install --frozen-lockfile

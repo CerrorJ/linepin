@@ -138,7 +138,7 @@ async function prepareApp({ appDirectory, icons, metadata, version, validation, 
     name: validation ? 'weftpilot-validation' : metadata.name,
     productName: validation ? 'WeftPilotValidation' : 'WeftPilot',
     version,
-    description: '纬舟 WeftPilot 本机 AI 团队工作台',
+    description: 'Linepin · 拾线 — 本机 AI 开发工作台',
     main: 'dist/main.cjs',
     private: true,
   }

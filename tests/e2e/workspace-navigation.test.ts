@@ -2,26 +2,32 @@ import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { test } from 'node:test'
 import { createFixture, launch, quit, snapshot } from './workflow-helpers'
-import { navigate, setDisplayPreferences } from './navigation-helpers'
+import { navigate, openProjectChats, setDisplayPreferences } from './navigation-helpers'
 import { prepareDeliveryFixture } from './delivery-fixture'
 
-test('启动即任务，侧栏与设置入口唯一，空状态只有下一步提示', { timeout: 60000 }, async () => {
+test('启动进入项目，侧栏只有项目内对话入口', { timeout: 60000 }, async () => {
   const fixture = await createFixture()
   const application = await launch(fixture.data)
   try {
     const page = await application.firstWindow()
-    await page.getByRole('heading', { name: '任务', exact: true }).waitFor()
+    await page.getByRole('heading', { name: '项目管理', exact: true }).waitFor()
     const nav = page.getByRole('navigation', { name: '主导航' })
-    for (const name of ['任务', '设置', '发起任务'])
+    for (const name of ['项目管理', '设置'])
       assert.equal(await nav.getByRole('button', { name, exact: true }).count(), 1)
 
-    for (const name of ['任务管理', '工作台', '全部任务', '待我处理', '需求管理'])
+    for (const name of [
+      '任务',
+      '发起任务',
+      '任务管理',
+      '工作台',
+      '全部任务',
+      '待我处理',
+      '需求管理',
+    ])
       assert.equal(await nav.getByRole('button', { name, exact: true }).count(), 0)
 
     assert.equal(await nav.locator('.navigation-count').count(), 0)
     assert.equal(await page.locator('.workspace-metrics, .local-owner, .local-mode').count(), 0)
-    await page.getByRole('button', { name: '待处理', exact: true }).click()
-    await page.getByText('没有待处理的任务', { exact: true }).waitFor()
     assert.equal(await page.getByRole('heading', { name: '人工请求' }).count(), 0)
     await setDisplayPreferences(page, { theme: 'dark' })
     assert.equal(
@@ -44,14 +50,15 @@ test('启动即任务，侧栏与设置入口唯一，空状态只有下一步�
   }
 })
 
-test('待验收和数量从单一任务入口进入，窄屏保留项目与工作状态', { timeout: 60000 }, async () => {
+test('待验收和数量归入所属项目，窄屏保留工作状态', { timeout: 60000 }, async () => {
   const fixture = await prepareDeliveryFixture()
   const application = await launch(fixture.data)
   try {
     const page = await application.firstWindow()
     const before = await snapshot(page)
-    await page.locator('.sidebar-tasks').getByText('1', { exact: true }).waitFor()
+    await page.locator('.sidebar-project-row').getByText('1', { exact: true }).waitFor()
     await setDisplayPreferences(page, { language: 'en', theme: 'light' })
+    await openProjectChats(page, before.projects[0]!.id)
     await page.getByRole('button', { name: 'Needs your input', exact: true }).click()
     await page.locator(`.task-table [data-task-id="${fixture.taskId}"]`).click()
     await page.getByRole('heading', { name: '受控历史任务', exact: true }).waitFor()
@@ -60,7 +67,7 @@ test('待验收和数量从单一任务入口进入，窄屏保留项目与工�
       await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       true,
     )
-    assert.equal(await page.getByRole('button', { name: 'Tasks', exact: true }).count(), 1)
+    assert.equal(await page.getByRole('button', { name: 'Tasks', exact: true }).count(), 0)
     assert.deepEqual(await snapshot(page), before)
     await quit(application)
   } finally {

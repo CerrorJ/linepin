@@ -23,7 +23,7 @@ Codex 0.163.0、Claude Code 2.1.308 已完成 Windows 桌面/打包真实执行�
 内核包来自用户指定的 Agent-Team 固定提交，package.json 声明 ISC；Zod MIT。
 原始内核 bundle 保留第三方许可注释，并附带 THIRD-PARTY-NOTICES.txt。
 M3内核还包含锁定MCP SDK 1.30.0、飞书SDK 1.71.1与隔离HTTP实例axios 1.18.1，均按实际bundle依赖图保存完整许可；SDK HTTP需返回正文并保留headers特例，不把裸Axios对象当作等价契约。
-纬舟自身许可证仍由所有者决定，本轮没有新授予开源许可。
+拾线自身许可证仍由所有者决定，本轮没有新授予开源许可。
 
 M4技能解析使用内核锁定yaml2.8.3（ISC），解析SKILL前置YAML而不运行脚本；完整依赖许可随内核产物携带。
 electron-builder默认脚本中存在运行中程序终止分支，本项目通过customCheckAppRunning只读检查并拒绝继续，要求用户从菜单完全退出；不让安装器强杀执行中的AI任务。

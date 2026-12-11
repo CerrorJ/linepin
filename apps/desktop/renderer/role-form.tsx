@@ -1,4 +1,4 @@
-﻿import type { ModelProfile, RoleVersion } from '@weftpilot/agent-team-kernel/protocol'
+import type { ModelProfile, RoleVersion } from '@weftpilot/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 import { CreateDialog } from './create-dialog'
@@ -44,6 +44,8 @@ const RoleWizardForm = ({
     <form
       ref={wizard.form}
       className="role-wizard"
+      noValidate
+      onInput={(event) => wizard.clearInvalid(event.target)}
       onChange={() => wizard.persist()}
       onSubmit={(event) => submitRoleStep(event, wizard)}
     >

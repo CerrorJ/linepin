@@ -19,94 +19,39 @@ export const SidebarWorkflow = ({
   routing: Routing
   navigate: (page: NavigationId) => void
 }) => {
-  const { t } = useI18n()
   const state = actions.state
-  const { projectId, taskId } = routing.taskContext
-  const recent = recentProjectTasks(state?.tasks ?? [])
-  const hasRecentSelection = recent.get(projectId)?.some((task) => task.id === taskId)
-  const pending = state ? taskGroups(state).pending.length : 0
-  const changingPage = routing.taskCreation !== null || routing.settingsOpen
+  const changingPage = routing.settingsOpen || Boolean(routing.draftProjectId)
   return (
     <div className="sidebar-workflow">
-      <button
-        type="button"
-        className="primary sidebar-launch"
-        aria-label={t('发起任务')}
-        aria-current={routing.taskCreation !== null && !routing.settingsOpen ? 'page' : undefined}
-        disabled={!state}
-        onClick={() => routing.openTaskCreate({ projectId, locked: false })}
-      >
-        <CreationMark />
-        <span className="create-trigger-label">{t('发起任务')}</span>
-      </button>
-      <TasksLink
-        open={() => navigate('tasks')}
-        current={routing.page === 'tasks' && !hasRecentSelection && !changingPage}
-        pending={pending}
-      />
       <SidebarProjectsSection
         state={state}
         routing={routing}
-        changingPage={changingPage}
+        active={!changingPage}
         manage={() => navigate('projects')}
-        recent={recent}
       />
     </div>
-  )
-}
-
-const TasksLink = ({
-  open,
-  current,
-  pending,
-}: {
-  open: () => void
-  current: boolean
-  pending: number
-}) => {
-  const { t } = useI18n()
-  return (
-    <button
-      type="button"
-      className="sidebar-tasks"
-      data-page="tasks"
-      aria-label={t('任务')}
-      aria-description={pending ? t('待处理') + ' ' + pending : undefined}
-      aria-current={current ? 'page' : undefined}
-      onClick={open}
-    >
-      <NavigationIcon name="tasks" />
-      <span className="sidebar-action-label">{t('任务')}</span>
-      {pending > 0 && (
-        <small className="navigation-count" aria-hidden="true">
-          {pending}
-        </small>
-      )}
-    </button>
   )
 }
 
 const SidebarProjectsSection = ({
   state,
   routing,
-  changingPage,
+  active,
   manage,
-  recent,
 }: {
   state: WorkspaceSnapshot | undefined
   routing: Routing
-  changingPage: boolean
+  active: boolean
   manage: () => void
-  recent: Map<string, Task[]>
 }) => {
   const { t } = useI18n()
   const { projectId, taskId } = routing.taskContext
-  const inCatalog = routing.page === 'projects' && !projectId && !changingPage
+  const inCatalog = routing.page === 'projects' && !projectId && active
   return (
     <div className="sidebar-projects">
       <button
         type="button"
-        className="sidebar-tasks sidebar-projects-link"
+        className="sidebar-projects-link"
         data-page="projects"
         aria-label={t('项目管理')}
         aria-current={inCatalog ? 'page' : undefined}
@@ -118,9 +63,9 @@ const SidebarProjectsSection = ({
       {state && (
         <SidebarProjects
           state={state}
-          recent={recent}
+          activeProjectId={routing.settingsOpen ? '' : routing.draftProjectId || projectId}
           routing={routing}
-          activeTask={changingPage ? '' : taskId}
+          activeTask={active ? taskId : ''}
         />
       )}
     </div>
@@ -131,15 +76,17 @@ const SidebarProjects = ({
   state,
   routing,
   activeTask,
-  recent,
+  activeProjectId,
 }: {
   state: WorkspaceSnapshot
   routing: Routing
   activeTask: string
-  recent: Map<string, Task[]>
+  activeProjectId: string
 }) => {
   const { t } = useI18n()
   if (!state.projects.length) return null
+  const recent = recentProjectTasks(state.tasks)
+  const pending = pendingByProject(taskGroups(state).pending)
   return (
     <section className="sidebar-recent" aria-label={t('项目')}>
       {[...state.projects]
@@ -151,6 +98,8 @@ const SidebarProjects = ({
             tasks={recent.get(project.id) ?? []}
             routing={routing}
             activeTask={activeTask}
+            current={project.id === activeProjectId}
+            pending={pending.get(project.id) ?? 0}
           />
         ))}
     </section>
@@ -170,44 +119,36 @@ const recentProjectTasks = (tasks: Task[]) => {
   return groups
 }
 
+const pendingByProject = (tasks: Task[]) => {
+  const counts = new Map<string, number>()
+  for (const task of tasks) counts.set(task.projectId, (counts.get(task.projectId) ?? 0) + 1)
+  return counts
+}
+
 const SidebarProject = ({
   project,
   tasks,
   routing,
   activeTask,
+  current,
+  pending,
 }: {
   project: Project
   tasks: Task[]
   routing: Routing
   activeTask: string
+  current: boolean
+  pending: number
 }) => {
-  const { t } = useI18n()
-  const activeProject = routing.page === 'projects' && routing.taskContext.projectId === project.id
-  const current = activeProject && !routing.settingsOpen && routing.taskCreation === null
-  const launchLabel = `${t('新建项目任务')} · ${project.name}`
+  const activeConversation = tasks.some((task) => task.id === activeTask)
   return (
     <div className="sidebar-project" data-sidebar-project-id={project.id}>
-      <div className="sidebar-project-row">
-        <button
-          type="button"
-          title={project.name}
-          aria-current={current ? 'page' : undefined}
-          onClick={() => routing.openProject(project.id)}
-        >
-          <NavigationIcon name="projects" />
-          <span>{project.name}</span>
-        </button>
-        <button
-          type="button"
-          className="sidebar-project-create"
-          aria-label={launchLabel}
-          title={launchLabel}
-          disabled={routing.taskCreation !== null}
-          onClick={() => routing.openTaskCreate({ projectId: project.id, locked: true })}
-        >
-          <CreationMark />
-        </button>
-      </div>
+      <SidebarProjectRow
+        project={project}
+        routing={routing}
+        current={current && !activeConversation}
+        pending={pending}
+      />
       {tasks.map((task) => (
         <SidebarProjectTask
           key={task.id}
@@ -216,6 +157,50 @@ const SidebarProject = ({
           open={routing.openTask}
         />
       ))}
+    </div>
+  )
+}
+
+const SidebarProjectRow = ({
+  project,
+  routing,
+  current,
+  pending,
+}: {
+  project: Project
+  routing: Routing
+  current: boolean
+  pending: number
+}) => {
+  const { t } = useI18n()
+  const launchLabel = `${t('新建对话')} · ${project.name}`
+  return (
+    <div className="sidebar-project-row">
+      <button
+        type="button"
+        title={project.name}
+        aria-current={current ? 'page' : undefined}
+        aria-description={pending ? `${t('待处理')} ${pending}` : undefined}
+        onClick={() => routing.openProject(project.id)}
+      >
+        <NavigationIcon name="projects" />
+        <span>{project.name}</span>
+        {pending > 0 && (
+          <small className="navigation-count" aria-hidden="true">
+            {pending}
+          </small>
+        )}
+      </button>
+      <button
+        type="button"
+        className="sidebar-project-create"
+        aria-label={launchLabel}
+        title={launchLabel}
+        disabled={Boolean(routing.draftProjectId)}
+        onClick={() => routing.openTaskCreate(project.id)}
+      >
+        <CreationMark />
+      </button>
     </div>
   )
 }

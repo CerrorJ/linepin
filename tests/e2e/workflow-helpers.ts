@@ -1,3 +1,4 @@
+import { openProjectChats } from './navigation-helpers'
 import assert from 'node:assert/strict'
 import { mkdtemp, mkdir, rm, realpath } from 'node:fs/promises'
 import { execFileSync } from 'node:child_process'
@@ -194,13 +195,32 @@ export const createTask = async (
   await form.getByLabel('任务名称', { exact: true }).fill(title)
   await page.getByLabel('任务目标', { exact: true }).fill(goal)
   await page.getByLabel('验收条件', { exact: true }).fill(criteria)
-  await page.getByRole('button', { name: '创建待执行任务' }).click()
+  await page.getByRole('button', { name: '创建对话' }).click()
   await page.getByRole('button', { name: '开始真实执行' }).waitFor()
 }
 
+export const openProjectComposer = async (page: Page, projectId?: string) => {
+  const sidebar = page.locator(
+    projectId ? `[data-sidebar-project-id="${projectId}"]` : '.sidebar-project',
+  )
+  const current = sidebar.filter({ has: page.locator('[aria-current="page"]') }).first()
+  const row = (await current.count()) ? current : sidebar.first()
+  const trigger = row.locator('.sidebar-project-create')
+  if (await trigger.isVisible()) {
+    await trigger.click()
+  } else {
+    const id = projectId ?? (await row.getAttribute('data-sidebar-project-id')) ?? undefined
+    await openProjectChats(page, id)
+    await page
+      .getByRole('main')
+      .getByRole('button', { name: /^(新建对话|New chat)$/ })
+      .click()
+  }
+  return page.getByRole('region', { name: /^(新建对话|New chat)$/, exact: true })
+}
+
 export const openTaskComposer = async (page: Page) => {
-  await page.locator('.sidebar-launch').click()
-  const form = page.getByRole('region', { name: /^(发起任务|Start a task)$/, exact: true })
+  const form = await openProjectComposer(page)
   await form.locator('details summary').click()
   return form
 }

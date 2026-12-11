@@ -1,5 +1,5 @@
-import type { TaskCreation } from './use-workspace-navigation'
-import { useLayoutEffect } from 'react'
+import type { TaskEntry } from './navigation'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { useI18n } from './preferences'
 import type { WorkspaceSnapshot } from '@weftpilot/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
@@ -15,7 +15,7 @@ export const ProjectSetup = ({
   state,
   actions,
   openTask,
-  openProjectTasks,
+  entry,
   initialProjectId = '',
   openTaskCreate,
   setTaskContext,
@@ -23,16 +23,17 @@ export const ProjectSetup = ({
   state: WorkspaceSnapshot
   actions: WorkspaceActions
   openTask: (id: string) => void
-  openProjectTasks: (id: string) => void
+  entry: TaskEntry
   initialProjectId?: string
-  openTaskCreate: (source: TaskCreation) => void
+  openTaskCreate: (projectId: string) => void
   setTaskContext: (context: { projectId: string; taskId: string }) => void
 }) => {
   const selection = useProjectCatalogSelection(state.projects, initialProjectId)
   const project = state.projects.find((item) => item.id === selection.selected)
   const projectId = project?.id ?? ''
+  const createdTaskId = useProjectCreationReceipt(entry, projectId)
   useLayoutEffect(() => {
-    setTaskContext({ projectId, taskId: '' })
+    if (!projectId) setTaskContext({ projectId: '', taskId: '' })
   }, [projectId, setTaskContext])
   return (
     <div className="project-page" ref={selection.root}>
@@ -43,16 +44,31 @@ export const ProjectSetup = ({
           state={state}
           actions={actions}
           initialTab={selection.initialTab}
-          startTask={() => openTaskCreate({ projectId: project.id, locked: true })}
+          startTask={() => openTaskCreate(project.id)}
           back={selection.back}
           openTask={openTask}
-          openProjectTasks={openProjectTasks}
+          initialTaskId={
+            project.id === initialProjectId && selection.initialTab === 'tasks' ? entry.taskId : ''
+          }
+          createdTaskId={createdTaskId}
+          setTaskContext={setTaskContext}
         />
       ) : (
         <ProjectCatalog state={state} actions={actions} selection={selection} />
       )}
     </div>
   )
+}
+
+// 回执只用于当前项目的一次打开，返回目录再进入时仍从项目页开始。
+const useProjectCreationReceipt = (entry: TaskEntry, projectId: string) => {
+  const [seen, setSeen] = useState('')
+  const receipt = entry.created?.projectId === projectId ? entry.created.id : undefined
+  const next = receipt !== seen ? receipt : undefined
+  useEffect(() => {
+    if (next) setSeen(next)
+  }, [next])
+  return next
 }
 
 const ProjectCatalog = ({

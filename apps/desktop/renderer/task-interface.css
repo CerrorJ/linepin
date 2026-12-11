@@ -1,86 +1,128 @@
 .task-view-tabs {
   display: flex;
-  gap: 8px;
+  gap: 4px;
   margin-right: auto;
   max-width: 100%;
   overflow: auto;
 }
 
 .task-view-tabs button {
+  min-height: 30px;
   background: transparent;
   border-color: transparent;
+  box-shadow: none;
+  color: var(--muted);
   font-size: 12px;
-  padding: 8px 14px;
+  font-weight: 500;
+  padding: 5px 11px;
+  border-radius: var(--radius-sm);
   white-space: nowrap;
+}
+
+.task-view-tabs button:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: transparent;
+  color: var(--text);
 }
 
 .task-view-tabs button[aria-pressed='true'] {
   background: var(--selected);
   color: var(--emphasis);
+  font-weight: 600;
 }
 
 .create-dialog {
-  width: min(720px, calc(100vw - 48px));
+  width: min(680px, calc(100vw - 48px));
   max-height: calc(100vh - 64px);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 28px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  padding: 24px 26px;
   color: var(--text);
   background: var(--input-background);
-  box-shadow: 0 20px 70px var(--shadow);
+  box-shadow: var(--shadow-lg);
 }
 
 .create-dialog::backdrop {
   background: var(--scrim);
+  backdrop-filter: blur(4px);
 }
 
 .dialog-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 16px;
 }
 
 .dialog-heading h2 {
   margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.dialog-heading > button {
+  min-height: 30px;
+  padding: 5px 10px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.dialog-heading > button:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: transparent;
+  color: var(--text);
 }
 
 .task-toolbar {
   display: flex;
-  gap: 14px;
+  gap: 10px;
   align-items: center;
   justify-content: flex-end;
-  margin-bottom: 18px;
+  margin-bottom: 14px;
   flex-wrap: wrap;
 }
 
 .task-toolbar label {
   font-size: 11px;
-  gap: 5px;
-  max-width: 210px;
+  gap: 4px;
+  max-width: 220px;
+}
+
+.task-toolbar input[type='search'] {
+  min-height: 32px;
+  padding: 5px 10px;
+  font-size: 12px;
 }
 
 .task-view-tabs span {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
-  margin-left: 4px;
+  margin-left: 5px;
+  font-variant-numeric: tabular-nums;
 }
 
 .human-panel {
-  margin-top: 28px;
-  padding-top: 24px;
+  margin-top: 24px;
+  padding-top: 20px;
   border-top: 1px solid var(--line);
 }
 
 .task-table-scroll {
   overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--input-background);
+  box-shadow: var(--shadow-xs);
 }
 
 .task-table {
   width: 100%;
   border-collapse: collapse;
   background: transparent;
-  font-size: 12px;
+  font-size: 13px;
   min-width: 620px;
 }
 
@@ -88,75 +130,113 @@
   text-align: left;
   font-size: 11px;
   color: var(--muted);
-  font-weight: 500;
-  padding: 15px 16px;
-  border-top: 1px solid var(--line);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 11px 16px;
+  background: var(--sidebar);
   border-bottom: 1px solid var(--line);
 }
 
 .task-table td {
   text-align: left;
-  padding: 20px 16px;
+  padding: 14px 16px;
   border-bottom: 1px solid var(--line);
   vertical-align: middle;
 }
 
+.task-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
 .task-table td:first-child {
-  width: 40%;
+  width: 42%;
 }
 
 .task-table .task-title {
   display: flex;
   align-items: baseline;
-  gap: 10px;
+  gap: 8px;
+  min-height: 0;
   border: 0;
   width: auto;
   min-width: 0;
   padding: 0;
   background: transparent;
+  box-shadow: none;
   text-align: left;
 }
 
+.task-table .task-title:hover:not(:disabled) {
+  background: transparent;
+}
+
 .task-title code {
-  color: var(--muted);
-  font-size: 10px;
+  color: var(--subtle);
+  font-size: 11px;
 }
 
 .task-title strong {
   font-size: 13px;
-  font-weight: 550;
+  font-weight: 600;
+  color: var(--emphasis);
 }
 
 .task-table small {
   display: block;
   color: var(--muted);
-  font-size: 11px;
-  margin-top: 7px;
+  font-size: 12px;
+  margin-top: 4px;
 }
 
-.task-table tr:hover {
+.task-table tbody tr {
+  transition: background-color var(--duration-fast) var(--ease);
+}
+
+.task-table tbody tr:hover {
   background: var(--surface-hover);
 }
 
+/* 带圆点与柔和底色的状态徽章，提升表格与看板扫读效率 */
 .task-status {
-  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--status-ready-bg);
+  color: var(--status-ready);
   font-size: 11px;
+  font-weight: 600;
   white-space: nowrap;
+}
+
+.task-status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
 }
 
 .task-status.in_progress {
   color: var(--status-active);
+  background: var(--status-active-bg);
 }
 
 .task-status.in_review {
   color: var(--status-review);
+  background: var(--status-review-bg);
 }
 
 .task-status.done {
-  color: var(--emphasis);
+  color: var(--status-complete);
+  background: var(--status-complete-bg);
 }
+
 .task-status[data-attention='true'] {
   color: var(--error);
+  background: var(--error-bg);
 }
 
 .known-steps {
@@ -164,27 +244,28 @@
   align-items: center;
   gap: 8px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
 .known-steps progress {
-  width: 62px;
+  width: 64px;
   height: 5px;
   accent-color: var(--focus);
 }
 
 .unknown-steps {
-  color: var(--muted);
+  color: var(--subtle);
 }
 
 .task-drawer {
   position: fixed;
   z-index: 20;
-  inset: 72px 0 0 auto;
+  inset: 48px 0 0 auto;
   width: min(480px, calc(100vw - 64px));
   overflow: auto;
   background: var(--input-background);
-  box-shadow: -10px 0 36px var(--shadow);
+  box-shadow: -12px 0 36px var(--shadow);
   border-left: 1px solid var(--line);
 }
 
@@ -192,7 +273,7 @@
   position: sticky;
   top: 0;
   z-index: 1;
-  padding: 16px 22px;
+  padding: 14px 20px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -205,18 +286,19 @@
 }
 
 .drawer-header button {
-  font-size: 11px;
-  padding: 6px 10px;
+  min-height: 28px;
+  font-size: 12px;
+  padding: 4px 10px;
 }
 
 .task-drawer .task-detail {
   border: 0;
-  padding: 24px;
+  padding: 20px;
   border-radius: 0;
 }
 
 .task-drawer .task-detail h2 {
-  font-size: 19px;
+  font-size: 18px;
 }
 
 .task-drawer .run-controls {

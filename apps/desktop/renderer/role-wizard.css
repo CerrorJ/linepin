@@ -1,6 +1,6 @@
 .create-dialog:has(.role-wizard) {
-  width: min(920px, calc(100vw - 48px));
-  height: min(760px, calc(100vh - 64px));
+  width: min(840px, calc(100vw - 48px));
+  height: min(740px, calc(100vh - 56px));
   padding: 0;
   overflow: hidden;
 }
@@ -11,12 +11,12 @@
 }
 
 .create-dialog:has(.role-wizard) > .dialog-heading {
-  padding: 24px 28px;
+  padding: 16px 24px;
   flex-shrink: 0;
 }
 
 .create-dialog:has(.role-wizard) > [role='alert'] {
-  margin: 8px 28px;
+  margin: 8px 24px;
   flex-shrink: 0;
 }
 
@@ -33,25 +33,29 @@
 }
 
 .role-draft-status {
-  padding: 12px 28px 0;
+  padding: 10px 24px 0;
   flex-shrink: 0;
 }
 
 .role-draft-status > p {
-  margin: 0 0 8px;
+  margin: 0 0 4px;
+  font-size: 12px;
 }
 
 .role-draft-status > button {
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .role-steps {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
   list-style: none;
-  padding: 18px 28px;
+  padding: 12px 24px;
   margin: 0;
-  gap: 20px;
+  gap: 12px;
   overflow: auto;
+  background: var(--sidebar);
   border-block: 1px solid var(--line);
   flex-shrink: 0;
 }
@@ -59,10 +63,11 @@
 .role-steps li {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   white-space: nowrap;
   color: var(--muted);
   font-size: 12px;
+  font-weight: 500;
 }
 
 .role-steps li[aria-current] {
@@ -73,39 +78,55 @@
 .role-steps span {
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
-  border: 1px solid var(--line);
+  width: 21px;
+  height: 21px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--line-strong);
   border-radius: 50%;
+  background: var(--input-background);
+  font-variant-numeric: tabular-nums;
 }
 
 .role-steps li[aria-current] span {
-  background: var(--emphasis);
-  color: var(--input-background);
+  background: var(--action);
+  border-color: var(--action);
+  color: var(--action-text);
 }
 
 .role-wizard section[data-role-step] {
   min-height: 0;
   flex: 1;
   overflow: auto;
-  padding: 24px 28px;
+  padding: 14px 24px 20px;
 }
 
-.role-wizard h3 {
-  margin: 0 0 22px;
+.role-wizard section[data-role-step] > h3 {
+  margin: 0 0 14px;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .role-wizard [data-role-step] > label,
 .role-wizard [data-role-step] > .form-pair,
 .role-wizard [data-role-step] > fieldset {
-  margin-bottom: 16px;
+  margin-bottom: 14px;
+}
+
+.role-wizard [data-role-step='0'] textarea {
+  min-height: 66px;
+}
+
+.role-wizard [data-role-step] > .form-pair {
+  align-items: start;
 }
 
 .role-environment {
-  margin-top: 24px;
-  padding: 20px;
+  margin-top: 18px;
+  padding: 16px 18px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
+  background: var(--background);
 }
 
 .role-environment h4 {
@@ -114,13 +135,18 @@
 
 .role-wizard-footer {
   display: flex;
-  gap: 12px;
+  gap: 8px;
   align-items: center;
   border-top: 1px solid var(--line);
+  background: var(--sidebar);
   margin: 0;
-  padding: 20px 28px;
+  padding: 13px 24px;
   flex-wrap: wrap;
   flex-shrink: 0;
+}
+
+.role-wizard-footer > button:not(.primary) {
+  background: var(--input-background);
 }
 
 .role-wizard-footer > span {
@@ -130,8 +156,8 @@
 .role-review {
   display: grid;
   grid-template-columns: 110px minmax(0, 1fr);
-  gap: 16px 20px;
-  margin-bottom: 28px;
+  gap: 12px 18px;
+  margin-bottom: 22px;
 }
 
 .role-review dt {
@@ -146,7 +172,7 @@
 .role-channel-choices,
 .role-channel-fields {
   display: grid;
-  gap: 16px;
+  gap: 12px;
   min-width: 0;
 }
 
@@ -158,14 +184,22 @@
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 16px;
+  padding: 14px 16px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
+  background: var(--input-background);
   cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease),
+    background-color var(--duration-fast) var(--ease);
+}
+
+.role-channel-choice:hover {
+  border-color: var(--line-strong);
 }
 
 .role-channel-choice:has(input:checked) {
-  border-color: var(--emphasis);
+  border-color: var(--focus);
   background: var(--surface);
 }
 
@@ -177,7 +211,7 @@
 
 .role-channel-choice small {
   display: block;
-  margin-top: 6px;
+  margin-top: 4px;
   color: var(--muted);
   font-weight: 400;
 }
@@ -191,20 +225,20 @@
 }
 
 .role-channel-status {
-  margin-top: 24px;
-  padding-top: 20px;
+  margin-top: 20px;
+  padding-top: 16px;
   border-top: 1px solid var(--line);
 }
 
 .role-channel-status > button {
-  margin: 8px 12px 0 0;
+  margin: 8px 10px 0 0;
 }
 
 .role-channel-connection {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   align-items: baseline;
   flex-wrap: wrap;
-  padding-block: 8px;
+  padding-block: 6px;
   overflow-wrap: anywhere;
 }

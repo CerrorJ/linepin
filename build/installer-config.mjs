@@ -31,6 +31,8 @@ export const installerConfiguration = ({ output, appDirectory, icons, validation
     runAfterFinish: false,
     createDesktopShortcut: false,
     createStartMenuShortcut: true,
+    shortcutName: validation ? 'Linepin Validation' : 'Linepin',
+    uninstallDisplayName: validation ? 'Linepin Validation' : 'Linepin',
     deleteAppDataOnUninstall: false,
     installerIcon: `${icons}/icon.ico`,
     uninstallerIcon: `${icons}/icon.ico`,
@@ -41,6 +43,7 @@ export const installerConfiguration = ({ output, appDirectory, icons, validation
     identity: null,
     notarize: false,
     category: 'public.app-category.developer-tools',
+    extendInfo: { CFBundleDisplayName: validation ? 'Linepin Validation' : 'Linepin' },
   },
 })
 

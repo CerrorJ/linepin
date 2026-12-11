@@ -1,104 +1,179 @@
+/* 紧凑一体化的列表 / 看板切换器 */
 .task-layout-toggle {
-  display: flex;
+  display: inline-flex;
+  align-items: center;
   gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
   flex-shrink: 0;
 }
+
 .task-layout-toggle button {
-  display: flex;
-  padding: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  width: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
   background: transparent;
+  box-shadow: none;
+  color: var(--muted);
 }
+
+.task-layout-toggle button:hover:not(:disabled) {
+  background: transparent;
+  color: var(--text);
+}
+
 .task-layout-toggle button[aria-pressed='true'] {
-  background: var(--selected);
+  background: var(--input-background);
   color: var(--emphasis);
+  box-shadow: var(--shadow-xs);
 }
+
 .task-board {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 15px;
+  gap: 14px;
   align-items: stretch;
-  padding-top: 19px;
+  padding-top: 8px;
 }
+
 .task-board-column {
   min-width: 0;
-  background: var(--surface);
-  border-radius: 7px;
+  background: var(--sidebar);
+  border: 1px solid var(--line);
+  border-radius: 10px;
   padding: 12px;
-  min-height: 350px;
+  min-height: 360px;
 }
+
 .task-board-column > h2 {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin: 0 0 14px;
-  font-size: 11px;
-  font-weight: 550;
-  color: var(--muted);
+  margin: 0 0 12px;
+  padding: 0 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
 }
+
+.task-board-column > h2 > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
 .task-board-column > h2 > span:first-child::before {
   content: '';
   display: inline-block;
-  width: 5px;
-  height: 5px;
-  margin-right: 7px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: currentColor;
+  background: var(--status-ready);
 }
+
+.task-board-column:nth-child(2) > h2 > span:first-child::before {
+  background: var(--status-active);
+}
+
+.task-board-column:nth-child(3) > h2 > span:first-child::before {
+  background: var(--status-review);
+}
+
+.task-board-column:nth-child(4) > h2 > span:first-child::before {
+  background: var(--status-complete);
+}
+
 .task-board-column > h2 > span:last-child {
   font-size: 11px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--surface);
   color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
+
 .task-board-card {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
-  padding: 14px;
-  margin-bottom: 12px;
+  padding: 13px 14px;
+  margin-bottom: 10px;
   border: 1px solid var(--line);
   background: var(--input-background);
+  box-shadow: var(--shadow-xs);
   text-align: left;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
 }
+
+.task-board-card:hover:not(:disabled) {
+  background: var(--input-background);
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-sm);
+}
+
 .task-board-card-top {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 }
+
 .task-board-card code {
-  color: var(--muted);
-  font-size: 10px;
+  color: var(--subtle);
+  font-size: 11px;
 }
+
 .task-board-card strong {
-  font-size: 12px;
-  font-weight: 550;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--emphasis);
   overflow-wrap: anywhere;
 }
+
 .task-board-project,
 .task-board-owner,
 .task-board-empty {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   overflow-wrap: anywhere;
 }
+
 .task-board-empty {
   text-align: center;
-  padding: 20px 0;
+  padding: 28px 12px;
+  font-size: 12px;
+  color: var(--subtle);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-md);
 }
+
 .task-board-card .task-status {
   white-space: normal;
 }
+
 .task-board-container > .field-note {
-  margin-top: 20px;
+  margin-top: 16px;
+  font-size: 12px;
 }
+
 @media (max-width: 1000px) {
   .task-board {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
 @media (max-width: 760px) {
   .task-board {
     grid-template-columns: 1fr;

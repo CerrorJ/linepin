@@ -1,9 +1,16 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { test } from 'node:test'
-import { configure, createFixture, launch, quit, snapshot } from './workflow-helpers'
+import {
+  configure,
+  createFixture,
+  launch,
+  openProjectComposer,
+  quit,
+  snapshot,
+} from './workflow-helpers'
 import type { Page } from 'playwright'
-import { setDisplayPreferences } from './navigation-helpers'
+import { openProjectChats, setDisplayPreferences } from './navigation-helpers'
 import { prepareTeamHandoffFixture } from './delivery-fixture'
 
 test(
@@ -14,13 +21,13 @@ test(
     const application = await launch(fixture.data)
     try {
       const page = await configure(application, fixture.repository, { projectName: '报表服务' })
-      await page.locator('.sidebar-workflow').getByRole('button', { name: '发起任务' }).click()
-      const form = page.getByRole('region', { name: '发起任务', exact: true })
+      const form = await openProjectComposer(page)
+      await form.getByRole('heading', { name: '报表服务', exact: true }).waitFor()
+      assert.equal(await form.getByLabel('所属项目', { exact: true }).count(), 0)
       const title = '增加 CSV 导出'
       const goal = `${title}\n保留当前数据权限`
       await form.getByLabel('任务目标').fill(goal)
-      await form.getByLabel('验收条件').fill('导出当前筛选结果')
-      await form.getByRole('button', { name: '创建待执行任务' }).click()
+      await form.getByRole('button', { name: '创建对话' }).click()
 
       const detail = page.getByRole('complementary', { name: '任务详情' })
       await detail.getByRole('heading', { name: title, exact: true }).waitFor()
@@ -90,12 +97,10 @@ test(
       assert.equal(state.tasks.length, 1)
       assert.equal(state.tasks[0]?.title, title)
       assert.equal(state.tasks[0]?.goal, goal)
+      assert.equal(state.tasks[0]?.acceptanceCriteria, goal)
       assert.equal(state.runs.length, 0)
 
-      await page
-        .getByRole('navigation', { name: '主导航' })
-        .getByRole('button', { name: '任务', exact: true })
-        .click()
+      await openProjectChats(page)
       await page.getByRole('button', { name: '待处理', exact: true }).click()
       await detail.waitFor({ state: 'detached' })
       assert.equal(
@@ -117,7 +122,7 @@ test('受控交接数据在真实父任务页显示两种 CLI 图标和固定上
   const application = await launch(fixture.data)
   try {
     const page = await application.firstWindow()
-    await page.getByRole('button', { name: '任务', exact: true }).click()
+    await openProjectChats(page)
     await page.locator(`[data-task-id="${fixture.taskId}"]`).click()
     const rail = page.getByRole('region', { name: '任务现场', exact: true })
     await rail.getByRole('heading', { name: '团队执行动态' }).waitFor()

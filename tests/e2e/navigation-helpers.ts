@@ -50,23 +50,38 @@ export const openSettingsPage = async (
   if (section === 'feishu') await page.locator('.legacy-feishu summary').click()
 }
 
-export const openHumanPage = async (page: Page): Promise<void> => {
-  await navigate(page, /^(任务|Tasks)$/)
+export const openHumanPage = async (page: Page, projectId?: string): Promise<void> => {
+  await openProjectChats(page, projectId)
   await page.getByRole('button', { name: /^(待处理|Needs your input)$/, exact: true }).click()
 }
 
+export const openProjectChats = async (page: Page, projectId?: string): Promise<void> => {
+  await openProject(page, projectId)
+  await projectView(page, /^(项目对话|Chats)$/).click()
+}
+
 export const openProjectRequirements = async (page: Page, projectId: string): Promise<void> => {
-  const project = page
-    .locator(`[data-sidebar-project-id="${projectId}"] .sidebar-project-row button`)
-    .first()
-  if (await project.isVisible()) {
-    await project.click()
-  } else {
-    await navigate(page, /^(项目管理|Projects)$/)
-    await page.locator(`[data-project-id="${projectId}"] .project-card-main`).click()
-  }
-  await page
+  await openProject(page, projectId)
+  await projectView(page, /^(需求|Requirements)$/).click()
+}
+
+const projectView = (page: Page, name: RegExp) =>
+  page
     .getByRole('group', { name: /^(项目视图|Project views)$/ })
-    .getByRole('button', { name: /^(需求|Requirements)$/, exact: true })
-    .click()
+    .getByRole('button', { name, exact: true })
+
+const openProject = async (page: Page, projectId?: string) => {
+  const sidebar = page.locator(
+    projectId ? `[data-sidebar-project-id="${projectId}"]` : '.sidebar-project',
+  )
+  const button = sidebar.first().locator('.sidebar-project-row button').first()
+  if (await button.isVisible()) {
+    await button.click()
+    return
+  }
+  await navigate(page, /^(项目管理|Projects)$/)
+  const card = projectId
+    ? page.locator(`[data-project-id="${projectId}"] .project-card-main`)
+    : page.locator('.project-card-main').first()
+  await card.click()
 }

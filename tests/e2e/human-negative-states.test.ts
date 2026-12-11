@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { prepareHumanStateFixture } from './human-state-fixture'
 import { launch, quit, snapshot, waitForSnapshot } from './workflow-helpers'
-import { setDisplayPreferences, openHumanPage, navigate } from './navigation-helpers'
+import { setDisplayPreferences, openHumanPage, openProjectChats } from './navigation-helpers'
 import { assertNegativeViews, assertOldDecisionsRejected } from './human-negative-views'
 
 const waitUntilAfter = async (expiresAt: string) => {
@@ -67,7 +67,7 @@ test(
         rejected.runs.find((item) => item.id === rejecting.runId)?.failureCode,
         'HUMAN_REQUEST_REJECTED',
       )
-      await navigate(page, '任务')
+      await openProjectChats(page)
       await page
         .getByRole('region', { name: '任务列表', exact: true })
         .getByRole('button', { name: '全部任务', exact: true })

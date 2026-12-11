@@ -1,9 +1,12 @@
-﻿import { useEffect, type RefObject } from 'react'
+import { useEffect, type RefObject } from 'react'
 import type { RoleVersion } from '@weftpilot/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { latestVersions } from './object-versions'
+import { useI18n } from './preferences'
 import { useRoleSave } from './use-role-save'
 import { useRoleFormDraft } from './use-role-form-draft'
+
+type WizardField = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
 
 /** 只持有表单和确切版本引用；试运行与就绪状态始终读取共享内核。 */
 export const useRoleWizard = (
@@ -11,6 +14,7 @@ export const useRoleWizard = (
   actions: WorkspaceActions,
   newDraftId?: string,
 ) => {
+  const { t } = useI18n()
   const draft = useRoleFormDraft(role, actions.state?.roles ?? [], newDraftId)
   const { saved, savedRole, save, edited } = useRoleSave({
     base: draft.base,
@@ -26,7 +30,7 @@ export const useRoleWizard = (
   }
   const changeStep = (next: number) => {
     if (actions.busy) return
-    if (next > draft.step && !validStep(draft.form.current, draft.step)) return
+    if (next > draft.step && !validStep(draft.form.current, draft.step, t)) return
     if (saved) {
       if (!savedRole) return
       draft.adopt(savedRole)
@@ -34,25 +38,19 @@ export const useRoleWizard = (
     } else draft.persist(next)
     draft.selectStep(next)
   }
-  const reload = () => {
-    draft.reload(currentRole)
-    edited()
-  }
   useRoleStepFocus(draft.form, draft.step, draft.revision)
   return {
-    base: draft.base,
-    baseMissing: draft.baseMissing,
-    initial: draft.initial,
-    preview: draft.preview,
-    step: draft.step,
-    revision: draft.revision,
-    form: draft.form,
+    ...draft,
     currentRole,
     saved,
     savedRole,
     persist,
     changeStep,
-    reload,
+    clearInvalid: clearFieldError,
+    reload: () => {
+      draft.reload(currentRole)
+      edited()
+    },
     save,
   }
 }
@@ -75,12 +73,63 @@ const useRoleStepFocus = (
   }, [form, step, revision])
 }
 
-const validStep = (form: HTMLFormElement | null, step: number): boolean => {
-  const fields = form?.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
-    `[data-role-step="${step}"] input, [data-role-step="${step}"] select, [data-role-step="${step}"] textarea`,
+/** 用字段级内联错误替代浏览器原生橙色气泡，并保留标签在可视区域内。 */
+const validStep = (
+  form: HTMLFormElement | null,
+  step: number,
+  t: (text: string) => string,
+): boolean => {
+  const fields = Array.from(
+    form?.querySelectorAll<WizardField>(
+      `[data-role-step="${step}"] input, [data-role-step="${step}"] select, [data-role-step="${step}"] textarea`,
+    ) ?? [],
   )
-  const invalid = Array.from(fields ?? []).find((field) => !field.checkValidity())
-  invalid?.reportValidity()
-  return !invalid
+  let firstInvalid: WizardField | undefined
+  for (const field of fields) {
+    if (field.checkValidity()) {
+      clearFieldError(field)
+      continue
+    }
+    firstInvalid ??= field
+    showFieldError(field, fieldMessage(field, t))
+  }
+  if (!firstInvalid) return true
+  const anchor = firstInvalid.closest('label') ?? firstInvalid
+  anchor.scrollIntoView({ block: 'nearest' })
+  firstInvalid.focus({ preventScroll: true })
+  return false
 }
+
+const fieldMessage = (field: WizardField, t: (text: string) => string) => {
+  if (field.validity.valueMissing) return t('请填写此字段')
+  if (field.validity.patternMismatch) return t('请使用小写字母、数字与连字符')
+  return field.validationMessage || t('请填写此字段')
+}
+
+const showFieldError = (field: WizardField, message: string) => {
+  field.setAttribute('aria-invalid', 'true')
+  const container = field.closest('.field-group') ?? field.closest('label') ?? field.parentElement
+  if (!container) return
+  let hint = container.querySelector<HTMLParagraphElement>(':scope > .field-validation-error')
+  if (!hint) {
+    hint = document.createElement('p')
+    hint.className = 'field-validation-error'
+    container.append(hint)
+  }
+  hint.textContent = message
+}
+
+const clearFieldError = (target: EventTarget | null) => {
+  if (!(
+    target instanceof HTMLInputElement ||
+    target instanceof HTMLSelectElement ||
+    target instanceof HTMLTextAreaElement
+  ))
+    return
+  target.removeAttribute('aria-invalid')
+  const container =
+    target.closest('.field-group') ?? target.closest('label') ?? target.parentElement
+  container?.querySelector(':scope > .field-validation-error')?.remove()
+}
+
 export type RoleWizard = ReturnType<typeof useRoleWizard>

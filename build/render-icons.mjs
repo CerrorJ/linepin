@@ -24,7 +24,7 @@ app
       },
     })
     await window.loadURL(
-      'data:text/html,<meta charset="utf-8"><title>WeftPilot icon renderer</title>',
+      'data:text/html,<meta charset="utf-8"><title>Linepin icon renderer</title>',
     )
     const source = `data:image/svg+xml;base64,${readFileSync('assets/brand/app-icon.svg').toString('base64')}`
     // canvas显式等待SVG解码，避免隐藏窗口首次合成帧尚不存在时capturePage报UnknownVizError。

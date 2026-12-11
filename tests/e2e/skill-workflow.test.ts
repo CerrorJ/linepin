@@ -1,5 +1,5 @@
 import { openTaskComposer } from './workflow-helpers'
-import { setDisplayPreferences } from './navigation-helpers'
+import { setDisplayPreferences, openProjectChats } from './navigation-helpers'
 import { confirmPreflight } from './preflight-helpers'
 import { openDeliveryReview, checkAcceptanceCriteria } from './delivery-helpers'
 import assert from 'node:assert/strict'
@@ -216,7 +216,7 @@ for (const cli of ['codex', 'claude'] as const)
   )
 
 const createSkillTask = async (page: Page): Promise<string> => {
-  await page.getByRole('button', { name: '任务', exact: true }).click()
+  await openProjectChats(page)
   await openTaskComposer(page)
   await page.getByLabel('任务名称', { exact: true }).fill('真实技能资源验证')
   await page
@@ -227,7 +227,7 @@ const createSkillTask = async (page: Page): Promise<string> => {
   await page
     .getByLabel('验收条件', { exact: true })
     .fill('输出与固定版本技能 references/proof.txt 逐字节相同；执行成功后仍需人工验收。')
-  await page.getByRole('button', { name: '创建待执行任务', exact: true }).click()
+  await page.getByRole('button', { name: '创建对话', exact: true }).click()
   await page.getByRole('heading', { name: '真实技能资源验证', exact: true }).waitFor()
   return (await snapshot(page)).tasks.find((task) => task.title === '真实技能资源验证')!.id
 }

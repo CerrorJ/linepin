@@ -48,4 +48,7 @@ export const englishRoleWizard: Record<string, string> = {
   保存角色配置: 'Save role configuration',
   上一步: 'Previous',
   下一步: 'Next',
+  请填写此字段: 'Please fill out this field',
+  '请使用小写字母、数字与连字符': 'Use lowercase letters, numbers, and hyphens',
+  '例如：全栈开发': 'e.g. Full-stack Developer',
 }

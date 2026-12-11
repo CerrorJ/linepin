@@ -2,14 +2,12 @@ import { useI18n, PreferencesProvider } from './preferences'
 import './desktop-api'
 import { useWorkspace, type WorkspaceActions } from './use-workspace'
 import { navigation, type NavigationId, type TaskEntry } from './navigation'
-import { useWorkspaceNavigation, type TaskCreation } from './use-workspace-navigation'
+import { useWorkspaceNavigation } from './use-workspace-navigation'
 import { NavigationIcon } from './navigation-icon'
 import { CatalogPage, isCatalog, type RoleNavigation } from './catalog-pages'
 import { SettingsPage } from './settings-page'
 import { SkillPage } from './skill-page'
-import { TasksPage } from './tasks-page'
 import { QuickTaskCreate } from './quick-task-create'
-import { latestVersions } from './object-versions'
 import { useRoleNavigation } from './use-role-navigation'
 import { useNotificationNavigation } from './use-notification-navigation'
 import { SidebarWorkflow } from './sidebar-workflow'
@@ -23,7 +21,7 @@ export const App = () => (
 
 const AppShell = () => {
   const routing = useWorkspaceNavigation()
-  const { page, taskEntry, openTask, openProjectTasks } = routing
+  const { page, entry, openTask } = routing
   const roles = useRoleNavigation(routing.navigate)
   useNotificationNavigation(openTask)
   const actions = useWorkspace()
@@ -39,19 +37,17 @@ const AppShell = () => {
       />
       <PageFrame
         page={page}
-        taskEntry={taskEntry}
+        entry={entry}
         setTaskContext={routing.setTaskContext}
-        projectEntry={routing.projectEntry}
         openTaskCreate={routing.openTaskCreate}
         actions={actions}
         openTask={openTask}
         closeTaskCreate={routing.closeTaskCreate}
         finishTaskCreate={routing.finishTaskCreate}
-        taskCreation={routing.taskCreation}
+        draftProjectId={routing.draftProjectId}
         settingsOpen={routing.settingsOpen}
         closeSettings={routing.closeSettings}
         projectName={project?.name}
-        openProjectTasks={openProjectTasks}
         roleReturn={roles.roleReturn}
         returnRole={roles.returnRole}
         roleNavigation={roles.roleNavigation}
@@ -67,7 +63,7 @@ const AppShell = () => {
 }
 
 interface PageFrameProps extends PageContentProps {
-  taskCreation: TaskCreation | null
+  draftProjectId: string
   closeTaskCreate: () => void
   finishTaskCreate: (id: string) => void
   settingsOpen: boolean
@@ -76,18 +72,16 @@ interface PageFrameProps extends PageContentProps {
 }
 
 const PageFrame = (props: PageFrameProps) => {
-  const { projectName, taskCreation, settingsOpen, actions, configureRole, closeSettings } = props
+  const { projectName, draftProjectId, settingsOpen, actions, configureRole, closeSettings } = props
   return (
     <main className="main-shell">
-      <div className="workspace-primary" hidden={taskCreation !== null || settingsOpen}>
+      <div className="workspace-primary" hidden={Boolean(draftProjectId) || settingsOpen}>
         {projectName && <WorkspaceHeader projectName={projectName} />}
         <div className="page-content">
           <PageContent {...props} />
         </div>
       </div>
-      {taskCreation !== null && (
-        <CreatePage {...props} source={taskCreation} hidden={settingsOpen} />
-      )}
+      {draftProjectId && <CreatePage {...props} projectId={draftProjectId} hidden={settingsOpen} />}
       {settingsOpen && (
         <div className="page-content">
           <SettingsPage actions={actions} configureRole={configureRole} close={closeSettings} />
@@ -101,30 +95,26 @@ const CreatePage = ({
   actions,
   finishTaskCreate,
   closeTaskCreate,
-  source,
+  projectId,
   hidden,
 }: Pick<PageFrameProps, 'actions' | 'finishTaskCreate' | 'closeTaskCreate'> & {
-  source: TaskCreation
+  projectId: string
   hidden: boolean
-}) => (
-  <div className="page-content" hidden={hidden}>
-    {actions.state && (
-      <QuickTaskCreate
-        context={{
-          projects: source.locked
-            ? actions.state.projects.filter((item) => item.id === source.projectId)
-            : actions.state.projects,
-          roles: latestVersions(actions.state.roles),
-          actions,
-          initialProjectId: source.projectId,
-          lockedProject: source.locked,
-          onCreated: finishTaskCreate,
-        }}
-        cancel={closeTaskCreate}
-      />
-    )}
-  </div>
-)
+}) => {
+  const project = actions.state?.projects.find((item) => item.id === projectId)
+  return (
+    <div className="page-content conversation-page" hidden={hidden}>
+      {project && (
+        <QuickTaskCreate
+          project={project}
+          actions={actions}
+          created={finishTaskCreate}
+          cancel={closeTaskCreate}
+        />
+      )}
+    </div>
+  )
+}
 
 const WorkspaceHeader = ({ projectName }: { projectName: string }) => {
   const { t } = useI18n()
@@ -161,7 +151,7 @@ const Sidebar = ({
         {workflow}
         <div className="primary-navigation">
           {navigation
-            .filter((item) => item.id !== 'tasks' && item.id !== 'projects')
+            .filter((item) => item.id !== 'projects')
             .map((item) => (
               <button
                 type="button"
@@ -184,13 +174,11 @@ const Sidebar = ({
 interface PageContentProps {
   configureRole: (id: string) => void
   page: NavigationId
-  taskEntry: TaskEntry
+  entry: TaskEntry
   setTaskContext: (context: { projectId: string; taskId: string }) => void
-  projectEntry: { projectId: string; visit: number }
-  openTaskCreate: (source: TaskCreation) => void
+  openTaskCreate: (projectId: string) => void
   actions: WorkspaceActions
   openTask: (id: string) => void
-  openProjectTasks: (id: string) => void
   roleReturn: boolean
   returnRole: () => void
   roleNavigation: RoleNavigation
@@ -198,12 +186,11 @@ interface PageContentProps {
 const PageContent = (props: PageContentProps) => {
   const {
     page,
-    projectEntry,
+    entry,
     openTaskCreate,
     setTaskContext,
     actions,
     openTask,
-    openProjectTasks,
     roleReturn,
     returnRole,
     roleNavigation,
@@ -215,29 +202,15 @@ const PageContent = (props: PageContentProps) => {
         actions={actions}
         roleNavigation={roleNavigation}
         openTask={openTask}
-        openProjectTasks={openProjectTasks}
-        projectEntry={projectEntry}
+        entry={entry}
         openTaskCreate={openTaskCreate}
         setTaskContext={setTaskContext}
       />
     )
   if (page === 'skills')
     return <SkillsWithReturn actions={actions} onReturn={roleReturn ? returnRole : undefined} />
-  return <TaskPageEntry {...props} />
+  return null
 }
-
-const TaskPageEntry = ({
-  taskEntry,
-  actions,
-  setTaskContext,
-}: Pick<PageContentProps, 'taskEntry' | 'actions' | 'setTaskContext'>) => (
-  <TasksPage
-    key={taskEntry.visit}
-    actions={actions}
-    taskEntry={taskEntry}
-    setTaskContext={setTaskContext}
-  />
-)
 
 const SkillsWithReturn = ({
   actions,

@@ -1,21 +1,23 @@
 import type { NavigationId } from './navigation'
 
 const paths: Record<NavigationId, string> = {
-  projects: 'M3 6h6l2-2h6v13H3Z M3 9h14',
-  tasks: 'M6 4H4v14h12V4h-2 M7 3h6v3H7Z M7 10l1 1 2-2 M11 10h3 M7 14h7',
-  roles: 'M5 8h10v8H5Z M8 4h4 M10 4v4 M3 10v4 M17 10v4 M8 11v1 M12 11v1 M8 14h4',
+  projects:
+    'M3 6.2A1.7 1.7 0 0 1 4.7 4.5h3.5l1.6 1.8h5.5A1.7 1.7 0 0 1 17 8v6.8a1.7 1.7 0 0 1-1.7 1.7H4.7A1.7 1.7 0 0 1 3 14.8Z',
+  roles:
+    'M10 3.2v2 M5.2 7.2h9.6a1.8 1.8 0 0 1 1.8 1.8v5.2a1.8 1.8 0 0 1-1.8 1.8H5.2a1.8 1.8 0 0 1-1.8-1.8V9a1.8 1.8 0 0 1 1.8-1.8Z M7.7 11.2v.6 M12.3 11.2v.6 M7.8 13.8h4.4',
   teams:
-    'M7 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6 M2 18v-2a5 5 0 0 1 10 0v2 M13 4a3 3 0 0 1 0 6 M15 13a4 4 0 0 1 3 4v1',
-  skills: 'M7 3h6v4h4v6h-4v4H7v-4H3V7h4Z',
-  settings: 'M8 3h4l1 3 3 1 1 4-2 2v3l-4 1-3-2H5l-2-4 2-3V5Z M10 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6',
+    'M7.5 9.5a2.6 2.6 0 1 0 0-5.2 2.6 2.6 0 0 0 0 5.2Z M2.8 16.5v-1.2a3.8 3.8 0 0 1 3.8-3.6h1.8a3.8 3.8 0 0 1 3.8 3.6v1.2 M13.4 4.7a2.3 2.3 0 0 1 0 4.4 M14.8 12a3.3 3.3 0 0 1 2.5 3.2v1.3',
+  skills: 'M10 3 12 8l5 2-5 2-2 5-2-5-5-2 5-2 2-5Z',
+  settings:
+    'M10 7.4a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2Z M10 3.2v1.4 M10 15.4v1.4 M4.6 6.8l1.2.7 M14.2 12.5l1.2.7 M4.6 13.2l1.2-.7 M14.2 7.5l1.2-.7 M15.6 10a5.6 5.6 0 1 1-11.2 0 5.6 5.6 0 0 1 11.2 0Z',
 }
 
 export const NavigationIcon = ({ name }: { name: NavigationId }) => (
-  <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+  <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
     <path
       d={paths[name]}
       stroke="currentColor"
-      strokeWidth="1.35"
+      strokeWidth="1.45"
       strokeLinecap="round"
       strokeLinejoin="round"
     />

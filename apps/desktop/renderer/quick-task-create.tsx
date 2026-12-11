@@ -1,20 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
 import { useI18n } from './preferences'
-import { TaskCreateForm, type CreateContext } from './task-create'
+import type { Project } from '@weftpilot/agent-team-kernel/protocol'
+import type { WorkspaceActions } from './use-workspace'
+import { latestVersions } from './object-versions'
+import { NewConversationForm } from './new-conversation-form'
 
-export const QuickTaskCreate = ({
-  context,
-  cancel,
-}: {
-  context: CreateContext
+interface ConversationContext {
+  project: Project
+  actions: WorkspaceActions
+  created: (id: string) => void
   cancel: () => void
-}) => {
+}
+
+export const QuickTaskCreate = ({ project, actions, created, cancel }: ConversationContext) => {
   const { t } = useI18n()
   const panel = useRef<HTMLElement>(null)
   const returnFocus = useRef(document.activeElement)
-  const [project, setProject] = useState('')
   const [attempted, setAttempted] = useState(false)
-  const projectId = project || context.initialProjectId || context.projects[0]?.id || ''
+  const roles = latestVersions(actions.state?.roles ?? [])
   useEffect(() => {
     panel.current?.querySelector<HTMLTextAreaElement>('textarea[name="goal"]')?.focus()
   }, [])
@@ -29,24 +32,27 @@ export const QuickTaskCreate = ({
     <section
       ref={panel}
       className="quick-task-page"
-      aria-label={t('发起任务')}
+      aria-label={t('新建对话')}
       onSubmitCapture={() => setAttempted(true)}
       onKeyDown={(event) => {
         if (event.key === 'Escape') dismiss()
       }}
     >
       <div className="section-heading">
-        <h1>{t('发起任务')}</h1>
+        <h1>{project.name}</h1>
         <button type="button" onClick={dismiss}>
           {t('取消')}
         </button>
       </div>
-      {attempted && context.actions.error && <QuickTaskError message={t(context.actions.error)} />}
-      <TaskCreateForm
-        context={{ ...context, quick: true }}
-        selection={{ projectId, selectProject: setProject }}
-        saved={(id) => context.onCreated?.(id)}
-      />
+      <div className="new-conversation-input">
+        {attempted && actions.error && <QuickTaskError message={t(actions.error)} />}
+        <NewConversationForm
+          projectId={project.id}
+          roles={roles}
+          actions={actions}
+          saved={created}
+        />
+      </div>
     </section>
   )
 }

@@ -7,20 +7,27 @@ export const RoleBasics = ({ draft, existing }: { draft: RoleDraft; existing: bo
   return (
     <>
       <div className="form-pair">
-        <TextField name="name" label={t('角色名称')} value={draft.name} />
-        <label>
-          {t('角色标识')}
-          <input
-            name="slug"
-            defaultValue={draft.slug}
-            readOnly={existing}
-            required
-            maxLength={64}
-            pattern="[a-z0-9]+(-[a-z0-9]+)*"
-          />
-        </label>
+        <TextField
+          name="name"
+          label={t('角色名称')}
+          value={draft.name}
+          placeholder={t('例如：全栈开发')}
+        />
+        <div className="field-group">
+          <label>
+            {t('角色标识')}
+            <input
+              name="slug"
+              defaultValue={draft.slug}
+              readOnly={existing}
+              required
+              maxLength={64}
+              pattern="[a-z0-9]+(-[a-z0-9]+)*"
+            />
+          </label>
+          <p className="field-note">{t('小写字母、数字与连字符；保存后标识保持不变。')}</p>
+        </div>
       </div>
-      <p className="field-note">{t('小写字母、数字与连字符；保存后标识保持不变。')}</p>
       <TextField name="responsibility" label={t('职责')} value={draft.responsibility} multiline />
       <TextField
         name="inputRequirements"

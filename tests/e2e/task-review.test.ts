@@ -1,4 +1,4 @@
-import { setDisplayPreferences } from './navigation-helpers'
+import { setDisplayPreferences, openProjectChats } from './navigation-helpers'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { execFileSync } from 'node:child_process'
@@ -24,7 +24,7 @@ test(
     const application = await launch(fixture.data)
     try {
       const page = await application.firstWindow()
-      await page.getByRole('button', { name: '任务', exact: true }).click()
+      await openProjectChats(page)
       await page.locator(`[data-task-id="${fixture.taskId}"]`).click()
       const before = await snapshot(page)
       const rail = page.getByRole('region', { name: '任务现场', exact: true })
@@ -100,7 +100,7 @@ test(
     try {
       let page = await application.firstWindow()
       await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
-      await page.getByRole('button', { name: 'Tasks', exact: true }).click()
+      await openProjectChats(page)
       await page.locator(`[data-task-id="${fixture.taskId}"]`).click()
       const dialog = await openDeliveryReview(page)
       await dialog
@@ -122,7 +122,7 @@ test(
       await quit(application)
       application = await launch(fixture.data)
       page = await application.firstWindow()
-      await page.getByRole('button', { name: 'Tasks', exact: true }).click()
+      await openProjectChats(page)
       await page.locator(`[data-task-id="${fixture.taskId}"]`).click()
       state = await snapshot(page)
       assert.equal(state.runs.filter((run) => run.taskId === fixture.taskId).length, 2)

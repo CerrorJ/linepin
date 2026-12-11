@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import type { Page } from 'playwright'
-import { navigate, openHumanPage } from './navigation-helpers'
+import { openHumanPage, openProjectChats } from './navigation-helpers'
 import { snapshot } from './workflow-helpers'
 
 type Phase = 'pending' | 'review' | 'accepted'
@@ -23,7 +23,7 @@ export const assertHumanCrossPagePhase = async (options: PhaseOptions): Promise<
   const before = await snapshot(page)
   const task = before.tasks.find((item) => item.id === taskId)!
   const attention = phase !== 'accepted'
-  await openHumanPage(page)
+  await openHumanPage(page, task.projectId)
   const pendingRow = page.locator('.task-table tr').filter({
     has: page.locator(`[data-task-id="${taskId}"]`),
   })
@@ -36,7 +36,7 @@ export const assertHumanCrossPagePhase = async (options: PhaseOptions): Promise<
     await drawer.getByRole('button', { name: /^(关闭详情|Close details)$/, exact: true }).click()
   } else assert.equal(await pendingRow.count(), 0)
   await capture(page, `${cli}-${phase}-pending`)
-  await navigate(page, /^(任务|Tasks)$/)
+  await openProjectChats(page, task.projectId)
   await page.getByRole('button', { name: /^(全部任务|All tasks)$/, exact: true }).click()
   await page.getByRole('button', { name: /^(看板视图|Board view)$/, exact: true }).click()
   const column = page.getByRole('region', { name: columnLabels[phase], exact: true })
@@ -58,9 +58,10 @@ export const assertHumanCrossPagePhase = async (options: PhaseOptions): Promise<
 }
 
 const assertRequestHistory = async ({ page, taskId, phase }: PhaseOptions): Promise<void> => {
-  await openHumanPage(page)
   const state = await snapshot(page)
-  const title = state.tasks.find((task) => task.id === taskId)!.title
+  const task = state.tasks.find((item) => item.id === taskId)!
+  await openHumanPage(page, task.projectId)
+  const title = task.title
   const request = state.humanRequests.find((item) => item.taskId === taskId)!
   const card = page.getByRole('article').filter({ hasText: title })
   if (phase === 'pending') {

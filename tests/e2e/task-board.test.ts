@@ -60,7 +60,7 @@ test(
       await page.getByLabel('任务名称', { exact: true }).fill('原文 Task Beta')
       await page.getByLabel('任务目标', { exact: true }).fill('只创建，不执行。')
       await page.getByLabel('验收条件', { exact: true }).fill('状态和历史不因视图变化。')
-      await page.getByRole('button', { name: '创建待执行任务', exact: true }).click()
+      await page.getByRole('button', { name: '创建对话', exact: true }).click()
       await drawer.getByRole('button', { name: '开始真实执行', exact: true }).waitFor()
       await drawer.getByRole('button', { name: '关闭详情', exact: true }).click()
       assert.equal(
@@ -78,8 +78,6 @@ test(
         state.tasks.find((value) => value.id === first.id),
         first,
       )
-      const project = state.projects[0]!
-      await page.getByRole('combobox', { name: '筛选项目', exact: true }).selectOption(project.id)
       await page.getByRole('searchbox', { name: '搜索任务', exact: true }).fill('Task Alpha')
       await card.waitFor()
       assert.equal(await page.locator('.task-board [data-task-id]').count(), 1)
@@ -88,10 +86,7 @@ test(
         await page.getByRole('searchbox', { name: '搜索任务', exact: true }).inputValue(),
         'Task Alpha',
       )
-      assert.equal(
-        await page.getByRole('combobox', { name: '筛选项目', exact: true }).inputValue(),
-        project.id,
-      )
+      assert.equal(await page.getByRole('combobox', { name: '筛选项目', exact: true }).count(), 0)
       await page.getByRole('searchbox', { name: '搜索任务', exact: true }).fill('NO_MATCH')
       await page.getByRole('button', { name: '看板视图', exact: true }).click()
       await page.getByRole('status').filter({ hasText: '没有符合条件的任务' }).waitFor()

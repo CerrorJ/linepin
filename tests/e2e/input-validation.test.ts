@@ -8,7 +8,7 @@ import {
   quit,
   openTaskComposer,
 } from './workflow-helpers'
-import { setDisplayPreferences, navigate } from './navigation-helpers'
+import { setDisplayPreferences, openProjectChats } from './navigation-helpers'
 
 const locales = [
   {
@@ -19,7 +19,7 @@ const locales = [
     name: '任务名称',
     goal: '任务目标',
     criteria: '验收条件',
-    submit: '创建待执行任务',
+    submit: '创建对话',
     cancel: '取消',
     error: /请检查必填项/,
   },
@@ -31,7 +31,7 @@ const locales = [
     name: 'Task name',
     goal: 'Goal',
     criteria: 'Acceptance criteria',
-    submit: 'Create task',
+    submit: 'Create chat',
     cancel: 'Cancel',
     error: /Check required fields/,
   },
@@ -49,7 +49,7 @@ for (const locale of locales) {
         if (locale.english) {
           await setDisplayPreferences(page, { language: 'en' })
         }
-        await navigate(page, locale.tasks)
+        await openProjectChats(page)
         const dialog = await openTaskComposer(page)
         const name = dialog.getByRole('textbox', {
           name: locale.name,

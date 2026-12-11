@@ -2,7 +2,7 @@
 
 2026-10-23。按用户“外部阻塞记录后继续”的授权，M2 Windows 功能范围完成，开始 M3；这不代表其他系统、CI 或真实第三方账号验收完成，也不是发行批准。
 
-关联：Agent-Team feat/product-teams / 3df108231a4d8c8f590674b024a7da4f30c72198 / 内核 0.3.2、协议 1、schema 4；纬舟 feat/product-teams / 0293c43 为凭据与客户端实现，后续提交包含可复现双 CLI 验收。完整 tarball 和文件摘要由 config/kernel-lock.json 锁定。
+关联：Agent-Team feat/product-teams / 3df108231a4d8c8f590674b024a7da4f30c72198 / 内核 0.3.2、协议 1、schema 4；拾线 feat/product-teams / 0293c43 为凭据与客户端实现，后续提交包含可复现双 CLI 验收。完整 tarball 和文件摘要由 config/kernel-lock.json 锁定。
 
 ## 实际范围与证据
 
@@ -40,4 +40,4 @@ Remove-Item Env:WEFTPILOT_PACKAGED_EXE
 
 Windows 偶发 taskkill 128 仍保持 STATE_UNCERTAIN，根因未关闭；当前在途工具停止/完全退出回归和失败端口的“不谎报结束”测试通过，不据此恢复旧现场。真实自定义提供方成功执行、macOS 原生验收、私有跨仓 CI Secret 仍见 [外部清单](pending-external-validation.md)。
 
-M3 在 Agent-Team 内扩展持久人工请求/决定与同 Run 新执行段、统一渠道用例；纬舟增加对应界面与连接向导。专用飞书应用未提供前，真实租户验证保留待办；不使用现有生产凭据或切换旧服务。M4 尚未完成。
+M3 在 Agent-Team 内扩展持久人工请求/决定与同 Run 新执行段、统一渠道用例；拾线增加对应界面与连接向导。专用飞书应用未提供前，真实租户验证保留待办；不使用现有生产凭据或切换旧服务。M4 尚未完成。

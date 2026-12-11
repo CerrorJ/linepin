@@ -1,6 +1,5 @@
-import type { TaskCreation } from './use-workspace-navigation'
 import type { WorkspaceActions } from './use-workspace'
-import type { NavigationId } from './navigation'
+import type { NavigationId, TaskEntry } from './navigation'
 import { PageHeading } from './page-heading'
 import { ProjectSetup } from './project-setup'
 import { RoleSetup, roleCatalogDescription } from './role-setup'
@@ -26,8 +25,7 @@ export const CatalogPage = ({
   actions,
   roleNavigation,
   openTask,
-  openProjectTasks,
-  projectEntry,
+  entry,
   openTaskCreate,
   setTaskContext,
 }: {
@@ -35,9 +33,8 @@ export const CatalogPage = ({
   actions: WorkspaceActions
   roleNavigation: RoleNavigation
   openTask: (id: string) => void
-  openProjectTasks: (id: string) => void
-  projectEntry: { projectId: string; visit: number }
-  openTaskCreate: (source: TaskCreation) => void
+  entry: TaskEntry
+  openTaskCreate: (projectId: string) => void
   setTaskContext: (context: { projectId: string; taskId: string }) => void
 }) => {
   const { t } = useI18n()
@@ -45,18 +42,7 @@ export const CatalogPage = ({
   if (page === 'roles' && actions.state)
     return <RoleSetup state={actions.state} actions={actions} {...roleNavigation} />
   if (page === 'projects' && actions.state)
-    return (
-      <ProjectSetup
-        key={projectEntry.visit}
-        initialProjectId={projectEntry.projectId}
-        state={actions.state}
-        actions={actions}
-        openTask={openTask}
-        openProjectTasks={openProjectTasks}
-        openTaskCreate={openTaskCreate}
-        setTaskContext={setTaskContext}
-      />
-    )
+    return <ProjectEntry {...{ entry, actions, openTask, openTaskCreate, setTaskContext }} />
   if (page === 'teams' && actions.state)
     return <TeamSetup state={actions.state} actions={actions} />
   return (
@@ -65,5 +51,38 @@ export const CatalogPage = ({
       {actions.error && <p role="alert">{t(actions.error)}</p>}
       <p role="status">{t('正在读取内核状态…')}</p>
     </>
+  )
+}
+
+const ProjectEntry = ({
+  entry,
+  actions,
+  openTask,
+  openTaskCreate,
+  setTaskContext,
+}: {
+  entry: TaskEntry
+  actions: WorkspaceActions
+  openTask: (id: string) => void
+  openTaskCreate: (projectId: string) => void
+  setTaskContext: (context: { projectId: string; taskId: string }) => void
+}) => {
+  const { t } = useI18n()
+  const state = actions.state
+  if (!state) return null
+  const task = state.tasks.find((item) => item.id === entry.taskId)
+  if (entry.taskId && !task) return <p role="status">{t('正在读取对话…')}</p>
+  const projectId = task?.projectId ?? entry.projectId
+  return (
+    <ProjectSetup
+      key={entry.visit}
+      initialProjectId={projectId}
+      entry={entry}
+      state={state}
+      actions={actions}
+      openTask={openTask}
+      openTaskCreate={openTaskCreate}
+      setTaskContext={setTaskContext}
+    />
   )
 }

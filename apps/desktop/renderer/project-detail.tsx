@@ -8,11 +8,12 @@ import { ProjectSettings } from './project-settings'
 import { ProjectTeam } from './project-team'
 import { CreationMark } from './creation-mark'
 import { RequirementSetup } from './requirement-setup'
-import { TaskTable } from './task-table'
+import { TasksPage } from './tasks-page'
+import { useTaskBrowser } from './use-task-browser'
 import { latestVersions } from './object-versions'
 import { runLabel } from './task-status'
 
-const projectTabs = { tasks: '任务', requirements: '需求', overview: '概览' } as const
+const projectTabs = { tasks: '项目对话', requirements: '需求', overview: '概览' } as const
 type ProjectTab = keyof typeof projectTabs
 
 interface Context {
@@ -23,27 +24,52 @@ interface Context {
   initialTab: ProjectTab
   startTask: () => void
   openTask: (id: string) => void
-  openProjectTasks: (id: string) => void
+  initialTaskId: string
+  createdTaskId: string | undefined
+  setTaskContext: (context: { projectId: string; taskId: string }) => void
 }
 
 export const ProjectDetail = (context: Context) => {
-  const { t } = useI18n()
-  const { project, state, actions, back, openTask, initialTab } = context
+  const {
+    project,
+    state,
+    actions,
+    openTask,
+    initialTab,
+    initialTaskId,
+    createdTaskId,
+    setTaskContext,
+  } = context
   const [tab, selectTab] = useState(initialTab)
+  const browser = useTaskBrowser(initialTaskId, createdTaskId)
+  const selection = state.tasks.find(
+    (task) => task.id === browser.selected && task.projectId === project.id,
+  )
+  const taskId = tab === 'tasks' ? (selection?.id ?? '') : ''
+  useEffect(() => {
+    if (createdTaskId) selectTab('tasks')
+  }, [createdTaskId])
+  useEffect(
+    () => setTaskContext({ projectId: project.id, taskId }),
+    [project.id, taskId, setTaskContext],
+  )
   return (
     <section className="project-detail" aria-label={project.name}>
-      <button className="project-back" onClick={back}>
-        {t('返回项目列表')}
-      </button>
-      <ProjectHeading {...context} />
-      <div className="project-tabs" role="group" aria-label={t('项目视图')}>
-        {Object.entries(projectTabs).map(([id, label]) => (
-          <button key={id} aria-pressed={id === tab} onClick={() => selectTab(id as ProjectTab)}>
-            {t(label)}
-          </button>
-        ))}
-      </div>
-      {tab === 'tasks' && <ProjectTasks {...context} />}
+      <ProjectNavigation
+        context={context}
+        tab={tab}
+        selectTab={selectTab}
+        hidden={Boolean(taskId)}
+      />
+      {tab === 'tasks' && (
+        <TasksPage
+          actions={actions}
+          browser={browser}
+          project={project}
+          state={state}
+          showingTask={Boolean(taskId)}
+        />
+      )}
       {tab === 'requirements' && (
         <RequirementSetup actions={actions} project={project} openTask={openTask} />
       )}
@@ -51,6 +77,35 @@ export const ProjectDetail = (context: Context) => {
         <ProjectOverview project={project} state={state} actions={actions} openTask={openTask} />
       )}
     </section>
+  )
+}
+
+const ProjectNavigation = ({
+  context,
+  tab,
+  selectTab,
+  hidden,
+}: {
+  context: Context
+  tab: ProjectTab
+  selectTab: (value: ProjectTab) => void
+  hidden: boolean
+}) => {
+  const { t } = useI18n()
+  return (
+    <div hidden={hidden}>
+      <button className="project-back" onClick={context.back}>
+        {t('返回项目列表')}
+      </button>
+      <ProjectHeading {...context} focus={!hidden} />
+      <div className="project-tabs" role="group" aria-label={t('项目视图')}>
+        {Object.entries(projectTabs).map(([id, label]) => (
+          <button key={id} aria-pressed={id === tab} onClick={() => selectTab(id as ProjectTab)}>
+            {t(label)}
+          </button>
+        ))}
+      </div>
+    </div>
   )
 }
 
@@ -83,11 +138,13 @@ const ProjectHeading = ({
   state,
   actions,
   startTask,
-}: Pick<Context, 'project' | 'state' | 'actions' | 'startTask'>) => {
+  focus,
+}: Pick<Context, 'project' | 'state' | 'actions' | 'startTask'> & { focus: boolean }) => {
   const { t } = useI18n()
   const heading = useRef<HTMLDivElement>(null)
+  const focusOnMount = useRef(focus)
   useEffect(() => {
-    heading.current?.focus()
+    if (focusOnMount.current) heading.current?.focus()
   }, [])
   return (
     <div ref={heading} tabIndex={-1}>
@@ -105,36 +162,11 @@ const ProjectHeading = ({
           />
           <button type="button" className="primary" onClick={startTask}>
             <CreationMark />
-            {t('新建项目任务')}
+            {t('新建对话')}
           </button>
         </div>
       </PageHeading>
     </div>
-  )
-}
-
-const ProjectTasks = ({
-  project,
-  state,
-  openTask,
-  openProjectTasks,
-}: Pick<Context, 'project' | 'state' | 'openTask' | 'openProjectTasks'>) => {
-  const { t } = useI18n()
-  const tasks = state.tasks.filter(
-    (task) => task.projectId === project.id && task.purpose !== 'role_trial',
-  )
-  return (
-    <>
-      <div className="project-section-heading">
-        <h2>
-          {t('项目任务')} <span className="badge">{tasks.length}</span>
-        </h2>
-        <button onClick={() => openProjectTasks(project.id)}>
-          {t('查看项目任务')} <span aria-hidden="true">→</span>
-        </button>
-      </div>
-      <TaskTable tasks={tasks} state={state} selectTask={openTask} />
-    </>
   )
 }
 

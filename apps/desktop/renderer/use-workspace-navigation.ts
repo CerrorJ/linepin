@@ -1,60 +1,48 @@
 import { useState } from 'react'
 import type { NavigationId, TaskEntry } from './navigation'
 
-export interface TaskCreation {
-  projectId: string
-  locked: boolean
-}
-
-/** 页面入口只携带交互意图；项目筛选和详情选择不修改内核中的任务。 */
+/** UI入口只携带确切项目或对话；内核仍持有业务归属和状态。 */
 export const useWorkspaceNavigation = () => {
-  const [page, setPage] = useState<NavigationId>('tasks')
-  const [taskEntry, setTaskEntry] = useState<TaskEntry>({ taskId: '', projectId: '', visit: 0 })
+  const [page, setPage] = useState<NavigationId>('projects')
+  const [entry, setEntry] = useState<TaskEntry>({ taskId: '', projectId: '', visit: 0 })
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const [taskCreation, setTaskCreation] = useState<TaskCreation | null>(null)
+  const [draftProjectId, setDraftProjectId] = useState('')
   const [taskContext, setTaskContext] = useState({ projectId: '', taskId: '' })
-  // 显式页面入口重建列表交互；轮询或其他渠道更新不会改变visit或抢走当前详情。
-  const enter = (entry: Omit<TaskEntry, 'visit'>, next: NavigationId) => {
+  const enter = (next: NavigationId, projectId = '', taskId = '') => {
     setSettingsOpen(false)
-    setTaskCreation(null)
-    setTaskContext({ projectId: entry.projectId, taskId: entry.taskId })
-    setTaskEntry((current) => ({ ...entry, visit: current.visit + 1 }))
+    setDraftProjectId('')
+    setTaskContext({ projectId, taskId })
+    setEntry((current) => ({ projectId, taskId, visit: current.visit + 1 }))
     setPage(next)
   }
   const navigate = (next: NavigationId) => {
     if (next === 'settings') setSettingsOpen(true)
-    else enter({ taskId: '', projectId: '' }, next)
+    else enter(next)
   }
-  const closeSettings = () => setSettingsOpen(false)
-  const openTask = (taskId: string) => enter({ taskId, projectId: '' }, 'tasks')
-  const openTaskCreate = (source: TaskCreation) => {
+  const openTask = (id: string) => enter('projects', '', id)
+  const openTaskCreate = (projectId: string) => {
     setSettingsOpen(false)
-    setTaskCreation((current) => current ?? source)
+    setDraftProjectId((current) => current || projectId)
   }
-  const finishTaskCreate = (createdTaskId: string) => {
-    const projectId = taskCreation?.locked ? taskCreation.projectId : ''
-    if (page !== 'tasks') return enter({ taskId: createdTaskId, projectId }, 'tasks')
-    setTaskCreation(null)
-    setTaskEntry((current) => ({ ...current, createdTaskId }))
+  const finishTaskCreate = (id: string) => {
+    if (page !== 'projects' || taskContext.projectId !== draftProjectId)
+      return enter('projects', draftProjectId, id)
+    setDraftProjectId('')
+    setEntry((current) => ({ ...current, created: { id, projectId: draftProjectId } }))
   }
-  const openProjectTasks = (projectId: string) => enter({ taskId: '', projectId }, 'tasks')
-  const openProject = (projectId: string) => enter({ taskId: '', projectId }, 'projects')
-  const projectEntry = { projectId: taskEntry.projectId, visit: taskEntry.visit }
   return {
     page,
-    taskEntry,
-    projectEntry,
-    setTaskContext,
+    entry,
     taskContext,
-    taskCreation,
+    setTaskContext,
+    draftProjectId,
     navigate,
     settingsOpen,
-    closeSettings,
+    closeSettings: () => setSettingsOpen(false),
     openTask,
     openTaskCreate,
-    closeTaskCreate: () => setTaskCreation(null),
+    closeTaskCreate: () => setDraftProjectId(''),
     finishTaskCreate,
-    openProjectTasks,
-    openProject,
+    openProject: (id: string) => enter('projects', id),
   }
 }
