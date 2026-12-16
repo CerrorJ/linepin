@@ -1,7 +1,7 @@
 import { openProjectChats } from './navigation-helpers'
 import { confirmPreflight } from './preflight-helpers'
 import { openTeamEditor, waitTeamCard } from './team-helpers'
-import { openDeliveryReview, checkAcceptanceCriteria } from './delivery-helpers'
+import { acceptDelivery } from './delivery-helpers'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { randomUUID } from 'node:crypto'
@@ -89,7 +89,6 @@ test(
         .getByRole('checkbox', { name: '子任务 1', exact: true })
         .check()
       await page.getByRole('button', { name: '保存团队计划', exact: true }).click()
-      await page.getByRole('button', { name: '开始真实执行', exact: true }).click()
       await confirmPreflight(page)
       const upstream = await waitForSnapshot({
         page,
@@ -109,8 +108,7 @@ test(
       assert.deepEqual(sourceFile, Buffer.from(`${tag}\n`))
       const sourceDelivery = upstream.deliveries.find((item) => item.runId === firstRun.id)!
       await page.locator('.sidebar-project button').filter({ hasText: '上游文件' }).click()
-      await checkAcceptanceCriteria(await openDeliveryReview(page))
-      await page.getByRole('button', { name: '验收通过', exact: true }).click()
+      await acceptDelivery(page)
       const downstream = await waitForSnapshot({
         page,
         timeout: 120000,
@@ -131,8 +129,7 @@ test(
       await rail.getByText('测试开发者 → Claude 文件开发者', { exact: true }).waitFor()
       assert.equal(await rail.locator('.execution-members .cli-identity svg').count(), 2)
       await page.locator('.sidebar-project button').filter({ hasText: '下游文件' }).click()
-      await checkAcceptanceCriteria(await openDeliveryReview(page))
-      await page.getByRole('button', { name: '验收通过', exact: true }).click()
+      await acceptDelivery(page)
       await waitForSnapshot({
         page,
         timeout: 10000,

@@ -60,8 +60,8 @@ test(
       await page.getByLabel('任务名称', { exact: true }).fill('原文 Task Beta')
       await page.getByLabel('任务目标', { exact: true }).fill('只创建，不执行。')
       await page.getByLabel('验收条件', { exact: true }).fill('状态和历史不因视图变化。')
-      await page.getByRole('button', { name: '创建对话', exact: true }).click()
-      await drawer.getByRole('button', { name: '开始真实执行', exact: true }).waitFor()
+      await page.getByRole('button', { name: '发送', exact: true }).click()
+      await drawer.getByRole('region', { name: '暂时无法开始' }).waitFor()
       await drawer.getByRole('button', { name: '关闭详情', exact: true }).click()
       assert.equal(
         await page

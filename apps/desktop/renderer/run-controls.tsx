@@ -1,6 +1,8 @@
+import { useEffect } from 'react'
 import { useI18n } from './preferences'
 import type { Run, Task, Project } from '@linepin/agent-team-kernel/protocol'
-import { TaskPreflightButton } from './task-preflight'
+import { InlineLaunch } from './task-preflight'
+import { useLaunchRequests } from './launch-requests'
 import type { WorkspaceActions } from './use-workspace'
 interface ControlsContext {
   task: Task
@@ -8,59 +10,83 @@ interface ControlsContext {
   actions: WorkspaceActions
   project: Project | undefined
 }
+
+const activeStatuses: Run['status'][] = [
+  'queued',
+  'preparing',
+  'running',
+  'waiting_input',
+  'waiting_approval',
+]
+
+/** 可启动时：已登记启动意图则原位检查并启动，否则给出一个“开始/重新执行”按钮。 */
 export const RunControls = ({ task, run, actions, project }: ControlsContext) => {
   const { t } = useI18n()
-  if (!run) return <StartRun task={task} actions={actions} project={project} />
-  if (run.processState === 'uncertain')
+  const launch = useLaunchState(task, run)
+  const busyRun = run && activeRunView(run, actions)
+  if (busyRun) return busyRun
+  if (!launch.startable) return null
+  if (launch.requested)
     return (
-      <p role="status">
-        {t('内核无法确认原进程是否结束，已阻止重试与继续写入。请保留现场并查看诊断。')}
-      </p>
+      <InlineLaunch
+        task={task}
+        run={run}
+        project={project}
+        actions={actions}
+        settle={launch.settle}
+      />
     )
-  if (run.status === 'stopping')
-    return <p role="status">{t('停止请求已记录，正在确认进程树结束。')}</p>
-  const stop = ['queued', 'preparing', 'running', 'waiting_input', 'waiting_approval'].includes(
-    run.status,
-  )
-  const retry = run.processState === 'confirmed_ended' && task.status === 'ready'
   return (
     <div className="run-controls">
-      {stop && (
-        <button
-          disabled={actions.busy}
-          onClick={() => {
-            void actions.execute({ type: 'run.stop', runId: run.id, expectedVersion: run.version })
-          }}
-        >
-          {t(stopCaption(run.status))}
-        </button>
-      )}
-      {retry && (
-        <TaskPreflightButton
-          task={task}
-          project={project}
-          actions={actions}
-          input={{ operation: 'retry', id: run.id, expectedVersion: run.version }}
-        />
-      )}
+      <button className="primary" disabled={actions.busy} onClick={launch.request}>
+        {t(run ? '重新执行' : '开始执行')}
+      </button>
     </div>
   )
 }
 
-const stopCaption = (status: Run['status']): string =>
-  ['waiting_input', 'waiting_approval'].includes(status) ? '结束等待并停止' : '请求停止'
+const useLaunchState = (task: Task, run: Run | undefined) => {
+  const launches = useLaunchRequests()
+  const startable = task.status === 'ready' && (!run || run.processState === 'confirmed_ended')
+  const requested = launches.requested(task.id)
+  // 内核已建 Run 后立即清除意图，避免该 Run 失败回到可启动时被自动重试。
+  useEffect(() => {
+    if (requested && !startable) launches.settle(task.id)
+  }, [requested, startable, launches, task.id])
+  return {
+    startable,
+    requested,
+    request: () => launches.request(task.id),
+    settle: () => launches.settle(task.id),
+  }
+}
 
-const StartRun = ({ task, actions, project }: Omit<ControlsContext, 'run'>) => {
-  return task.status === 'ready' ? (
-    <TaskPreflightButton
-      task={task}
-      project={project}
-      actions={actions}
-      input={{
-        operation: task.purpose === 'team_parent' ? 'team' : 'start',
-        id: task.id,
-        expectedVersion: task.version,
-      }}
-    />
-  ) : null
+const activeRunView = (run: Run, actions: WorkspaceActions) => {
+  if (run.processState === 'uncertain') return <RunNotice text={uncertainText} />
+  if (run.status === 'stopping') return <RunNotice text="正在停止…" />
+  if (activeStatuses.includes(run.status)) return <StopRun run={run} actions={actions} />
+  return undefined
+}
+
+const uncertainText = '无法确认上次执行是否已经结束，已暂停新的执行。请查看诊断。'
+
+const RunNotice = ({ text }: { text: string }) => {
+  const { t } = useI18n()
+  return <p role="status">{t(text)}</p>
+}
+
+const StopRun = ({ run, actions }: { run: Run; actions: WorkspaceActions }) => {
+  const { t } = useI18n()
+  return (
+    <div className="run-controls">
+      <button
+        disabled={actions.busy}
+        onClick={() => {
+          void actions.execute({ type: 'run.stop', runId: run.id, expectedVersion: run.version })
+        }}
+      >
+        {t('停止')}
+      </button>
+    </div>
+  )
 }

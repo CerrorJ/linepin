@@ -46,7 +46,6 @@ test(
         '固定项目上下文实测',
         'project-context.txt contains exactly the two UUID values from the fixed project context, in order, with a newline after each.',
       )
-      await page.getByRole('button', { name: '开始真实执行' }).click()
       await confirmPreflight(page)
       const terminal = await waitForSnapshot({
         page,

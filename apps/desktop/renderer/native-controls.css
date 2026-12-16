@@ -1,0 +1,153 @@
+/*
+ * 原生控件统一外观：复选框、单选、进度条、搜索框清除按钮、下拉选项和滚动条角落。
+ * 只改视觉，不改语义；所有颜色取主题变量，明暗主题自动切换。
+ */
+input[type='checkbox'],
+input[type='radio'] {
+  appearance: none;
+  flex: none;
+  display: inline-grid;
+  place-content: center;
+  width: 16px;
+  height: 16px;
+  min-height: 16px;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid var(--input-border);
+  border-radius: 4px;
+  background: var(--input-background);
+  box-shadow: none;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    border-color var(--duration-fast) var(--ease);
+}
+
+input[type='radio'] {
+  border-radius: 50%;
+}
+
+input[type='checkbox']::before {
+  content: '';
+  width: 9px;
+  height: 5px;
+  margin-top: -2px;
+  border-left: 2px solid var(--action-text);
+  border-bottom: 2px solid var(--action-text);
+  transform: rotate(-45deg) scale(0);
+  transition: transform var(--duration-fast) var(--ease);
+}
+
+input[type='radio']::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--action-text);
+  transform: scale(0);
+  transition: transform var(--duration-fast) var(--ease);
+}
+
+input[type='checkbox']:checked,
+input[type='radio']:checked {
+  border-color: var(--action);
+  background: var(--action);
+}
+
+input[type='checkbox']:checked::before {
+  transform: rotate(-45deg) scale(1);
+}
+
+input[type='radio']:checked::before {
+  transform: scale(1);
+}
+
+input[type='checkbox']:hover:not(:disabled),
+input[type='radio']:hover:not(:disabled) {
+  border-color: var(--line-strong);
+}
+
+input[type='checkbox']:checked:hover:not(:disabled),
+input[type='radio']:checked:hover:not(:disabled) {
+  border-color: var(--action-hover);
+  background: var(--action-hover);
+}
+
+input[type='checkbox']:focus-visible,
+input[type='radio']:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+input[type='checkbox']:disabled,
+input[type='radio']:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+input[type='checkbox'][aria-invalid='true'],
+input[type='radio'][aria-invalid='true'] {
+  border-color: var(--error);
+}
+
+progress {
+  appearance: none;
+  height: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+progress::-webkit-progress-bar {
+  border-radius: 999px;
+  background: var(--line);
+}
+
+progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--status-complete);
+  transition: width var(--duration-fast) var(--ease);
+}
+
+input[type='search']::-webkit-search-cancel-button {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--subtle);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Ccircle cx='7' cy='7' r='7'/%3E%3Cpath d='M4.6 4.6l4.8 4.8M9.4 4.6 4.6 9.4' stroke='%23fff' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M7 0a7 7 0 1 0 0 14A7 7 0 0 0 7 0Zm2.9 4.1-2.2 2.2 2.2 2.2-.7.7-2.2-2.2-2.2 2.2-.7-.7 2.2-2.2-2.2-2.2.7-.7 2.2 2.2 2.2-2.2Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  cursor: pointer;
+}
+
+input[type='search']::-webkit-search-cancel-button:hover {
+  background: var(--muted);
+}
+
+/* 下拉弹层由系统绘制，只能指定选项底色与文字色，保证深色主题下可读。 */
+select option,
+select optgroup {
+  background: var(--surface);
+  color: var(--text);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::selection {
+  background: var(--text-selection);
+}
+
+/* 选项在前、文字在后的标签横向排列；:where 保持低优先级，组件自己的布局优先。 */
+label:where(:has(> input[type='radio']:first-child, > input[type='checkbox']:first-child)) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 450;
+}

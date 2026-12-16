@@ -23,6 +23,7 @@ export const SidebarWorkflow = ({
   const changingPage = routing.settingsOpen || Boolean(routing.draftProjectId)
   return (
     <div className="sidebar-workflow">
+      <SidebarActions state={state} routing={routing} navigate={navigate} active={!changingPage} />
       <SidebarProjectsSection
         state={state}
         routing={routing}
@@ -32,6 +33,55 @@ export const SidebarWorkflow = ({
     </div>
   )
 }
+
+/** 新对话默认进入当前项目，否则进入最近创建的项目；没有项目时先去添加项目。 */
+const SidebarActions = ({
+  state,
+  routing,
+  navigate,
+  active,
+}: {
+  state: WorkspaceSnapshot | undefined
+  routing: Routing
+  navigate: (page: NavigationId) => void
+  active: boolean
+}) => {
+  const { t } = useI18n()
+  const pending = state ? taskGroups(state).pending.length : 0
+  const target = routing.taskContext.projectId || latestProjectId(state)
+  return (
+    <div className="sidebar-actions">
+      <button
+        type="button"
+        className="sidebar-new-chat"
+        aria-label={t('新对话')}
+        title={t('新对话')}
+        disabled={Boolean(routing.draftProjectId)}
+        onClick={() => (target ? routing.openTaskCreate(target) : navigate('projects'))}
+      >
+        <CreationMark />
+        <span>{t('新对话')}</span>
+      </button>
+      <button
+        type="button"
+        className="sidebar-attention"
+        aria-label={t('需要你处理')}
+        aria-description={pending ? `${t('待处理')} ${pending}` : undefined}
+        title={t('需要你处理')}
+        data-page="attention"
+        aria-current={active && routing.page === 'attention' ? 'page' : undefined}
+        onClick={() => navigate('attention')}
+      >
+        <NavigationIcon name="attention" />
+        <span>{t('需要你处理')}</span>
+        {pending > 0 && <small className="navigation-count">{pending}</small>}
+      </button>
+    </div>
+  )
+}
+
+const latestProjectId = (state: WorkspaceSnapshot | undefined) =>
+  [...(state?.projects ?? [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]?.id ?? ''
 
 const SidebarProjectsSection = ({
   state,
@@ -53,12 +103,12 @@ const SidebarProjectsSection = ({
         type="button"
         className="sidebar-projects-link"
         data-page="projects"
-        aria-label={t('项目管理')}
+        aria-label={t('全部项目')}
         aria-current={inCatalog ? 'page' : undefined}
         onClick={manage}
       >
         <NavigationIcon name="projects" />
-        <span className="sidebar-action-label">{t('项目管理')}</span>
+        <span className="sidebar-action-label">{t('项目')}</span>
       </button>
       {state && (
         <SidebarProjects
@@ -113,10 +163,32 @@ const recentProjectTasks = (tasks: Task[]) => {
     .sort((first, second) => second.createdAt.localeCompare(first.createdAt))
   for (const task of ordered) {
     const group = groups.get(task.projectId) ?? []
-    if (group.length < 3) group.push(task)
+    group.push(task)
     groups.set(task.projectId, group)
   }
   return groups
+}
+
+const sidebarTaskLimit = 5
+
+/** 只列最近几条；当前打开的对话即使较早也保留在列表中，避免选中项消失。 */
+const visibleTasks = (tasks: Task[], activeTask: string) => {
+  const recent = tasks.slice(0, sidebarTaskLimit)
+  const active = tasks.find((task) => task.id === activeTask)
+  return active && !recent.includes(active) ? [...recent, active] : recent
+}
+
+const ShowAllTasks = ({ project, routing }: { project: Project; routing: Routing }) => {
+  const { t } = useI18n()
+  return (
+    <button
+      type="button"
+      className="sidebar-show-all"
+      onClick={() => routing.openProject(project.id)}
+    >
+      {t('显示全部')}
+    </button>
+  )
 }
 
 const pendingByProject = (tasks: Task[]) => {
@@ -149,7 +221,7 @@ const SidebarProject = ({
         current={current && !activeConversation}
         pending={pending}
       />
-      {tasks.map((task) => (
+      {visibleTasks(tasks, activeTask).map((task) => (
         <SidebarProjectTask
           key={task.id}
           task={task}
@@ -157,6 +229,7 @@ const SidebarProject = ({
           open={routing.openTask}
         />
       ))}
+      {tasks.length > sidebarTaskLimit && <ShowAllTasks project={project} routing={routing} />}
     </div>
   )
 }

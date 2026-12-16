@@ -19,7 +19,7 @@ test(
     const application = await launch(fixture.data)
     try {
       const page = await application.firstWindow()
-      await page.getByRole('button', { name: '角色管理', exact: true }).click()
+      await page.locator('.primary-navigation [data-page="roles"]').click()
       const card = page.locator(`[data-role-id="${fixture.roleId}"]`)
       await card.getByRole('button', { name: '编辑角色配置 · 固定历史角色', exact: true }).click()
       await roleDialog(page).getByRole('textbox', { name: '角色名称', exact: true }).waitFor()
@@ -44,12 +44,9 @@ test(
         .getByRole('button', { name: /执行成功/ })
         .click()
       const trial = page.getByRole('dialog', { name: '执行记录快照', exact: true })
+      assert.equal(await trial.getByRole('button', { name: '接受', exact: true }).count(), 0)
       assert.equal(
-        await trial.getByRole('button', { name: '检查交付与验收', exact: true }).count(),
-        0,
-      )
-      assert.equal(
-        await trial.getByRole('button', { name: '查看交付与验收', exact: true }).count(),
+        await trial.getByRole('button', { name: '查看交付详情', exact: true }).count(),
         0,
       )
       await page.keyboard.press('Escape')

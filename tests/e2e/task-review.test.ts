@@ -13,7 +13,7 @@ import {
   createFixture,
 } from './workflow-helpers'
 import { prepareDeliveryFixture } from './delivery-fixture'
-import { openDeliveryReview, checkAcceptanceCriteria } from './delivery-helpers'
+import { openDeliveryReview, acceptDelivery, requestChanges } from './delivery-helpers'
 import { confirmPreflight } from './preflight-helpers'
 
 test(
@@ -49,14 +49,11 @@ test(
       const history = page.getByRole('dialog', { name: '执行记录快照', exact: true })
       await history.getByText(fixture.firstId, { exact: true }).waitFor()
       assert.ok((await history.innerText()).includes('固定历史角色 · v1'))
-      await history.getByRole('button', { name: '查看交付与验收', exact: true }).click()
+      await history.getByRole('button', { name: '查看交付详情', exact: true }).click()
       const old = page.getByRole('dialog', { name: '交付与验收', exact: true })
       await old.getByText('第一版退回原因必须保留', { exact: true }).waitFor()
-      assert.equal(await old.getByRole('button', { name: '验收通过', exact: true }).count(), 0)
-      assert.equal(
-        await old.getByRole('button', { name: '退回并保留原因', exact: true }).count(),
-        0,
-      )
+      assert.equal(await old.getByRole('button', { name: '接受', exact: true }).count(), 0)
+      assert.equal(await old.getByRole('button', { name: '要求修改', exact: true }).count(), 0)
       await page.keyboard.press('Escape')
       await old.waitFor({ state: 'hidden' })
       assert.equal(await history.isVisible(), true)
@@ -64,24 +61,9 @@ test(
       await history.waitFor({ state: 'hidden' })
       assert.deepEqual(await snapshot(page), before)
       await page.getByRole('tab', { name: '交付与验收', exact: true }).click()
-      const dialog = await openDeliveryReview(page)
-      assert.equal(
-        await dialog.getByRole('button', { name: '验收通过', exact: true }).isDisabled(),
-        true,
-      )
-      assert.equal(
-        await dialog.getByRole('button', { name: '退回并保留原因', exact: true }).isDisabled(),
-        true,
-      )
-      await dialog.getByRole('checkbox').first().check()
-      assert.equal(
-        await dialog.getByRole('button', { name: '验收通过', exact: true }).isDisabled(),
-        true,
-      )
-      await dialog
-        .getByRole('textbox', { name: '验收备注 / 退回原因', exact: true })
-        .fill('只填表，不提交')
-      await dialog.getByRole('button', { name: '关闭', exact: true }).last().click()
+      const card = await openDeliveryReview(page)
+      await card.getByRole('button', { name: '要求修改', exact: true }).waitFor()
+      await card.getByRole('button', { name: '接受', exact: true }).waitFor()
       assert.deepEqual(await snapshot(page), before)
       await quit(application)
     } finally {
@@ -102,13 +84,11 @@ test(
       await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
       await openProjectChats(page)
       await page.locator(`[data-task-id="${fixture.taskId}"]`).click()
-      const dialog = await openDeliveryReview(page)
-      await dialog
+      await page
+        .locator('.task-agent-message')
         .getByText('CONTROLLED_DELIVERY_ONLY · 不代表真实CLI执行。', { exact: true })
         .waitFor()
-      await checkAcceptanceCriteria(dialog)
-      await dialog.getByRole('button', { name: 'Accept delivery', exact: true }).click()
-      await dialog.waitFor({ state: 'hidden' })
+      await acceptDelivery(page)
       let state = await snapshot(page)
       assert.equal(state.tasks.find((task) => task.id === fixture.taskId)?.status, 'done')
       assert.equal(state.acceptances.length, 2)
@@ -126,18 +106,9 @@ test(
       await page.locator(`[data-task-id="${fixture.taskId}"]`).click()
       state = await snapshot(page)
       assert.equal(state.runs.filter((run) => run.taskId === fixture.taskId).length, 2)
-      await page.getByRole('button', { name: 'View delivery & acceptance', exact: true }).click()
-      const restored = page.getByRole('dialog', { name: 'Delivery & acceptance', exact: true })
-      await restored.getByText(/^Accepted ·/).waitFor()
-      await restored
-        .getByText('This delivery was accepted. The record is retained as read only.', {
-          exact: true,
-        })
-        .waitFor()
-      assert.equal(
-        await restored.getByRole('button', { name: 'Accept delivery', exact: true }).count(),
-        0,
-      )
+      const restored = page.locator('.task-run-actions').getByRole('region', { name: 'Changes' })
+      await restored.getByText('Accepted', { exact: true }).waitFor()
+      assert.equal(await restored.getByRole('button', { name: 'Accept', exact: true }).count(), 0)
       assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark')
       await quit(application)
     } finally {
@@ -162,9 +133,8 @@ test(
         '交付包含 WEFTPILOT_REVIEW_REAL_OK\n没有代码差异，不提交、不推送',
       )
       const task = (await snapshot(page)).tasks.find((item) => item.title === '真实交付验收')!
-      await page.getByRole('button', { name: '开始真实执行', exact: true }).click()
       await confirmPreflight(page)
-      const firstDialog = await openDeliveryReview(page)
+      await openDeliveryReview(page)
       let state = await snapshot(page)
       const first = state.runs.find((run) => run.taskId === task.id)!
       const firstDelivery = state.deliveries.find((item) => item.runId === first.id)!
@@ -172,12 +142,7 @@ test(
       assert.equal(firstDelivery.diff, '')
       assert.equal(firstDelivery.headCommit, first.baselineCommit)
       assert.equal(state.acceptances.length, 0)
-      await firstDialog
-        .getByRole('textbox', { name: '验收备注 / 退回原因', exact: true })
-        .fill('真实退回：保留第一版以核对新执行')
-      await firstDialog.getByRole('button', { name: '退回并保留原因', exact: true }).click()
-      await firstDialog.waitFor({ state: 'hidden' })
-      await page.getByRole('button', { name: '创建新 Run 重试', exact: true }).click()
+      await requestChanges(page, '真实退回：保留第一版以核对新执行')
       await confirmPreflight(page)
       state = await waitForSnapshot({
         page,
@@ -211,10 +176,7 @@ test(
           }),
         task.roleId,
       )
-      const finalDialog = await openDeliveryReview(page)
-      await checkAcceptanceCriteria(finalDialog)
-      await finalDialog.getByRole('button', { name: '验收通过', exact: true }).click()
-      await finalDialog.waitFor({ state: 'hidden' })
+      await acceptDelivery(page)
       state = await snapshot(page)
       assert.equal(state.tasks.find((item) => item.id === task.id)?.status, 'done')
       assert.equal(state.runs.find((run) => run.id === first.id)?.roleSnapshot.version, 1)

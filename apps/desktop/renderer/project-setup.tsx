@@ -83,7 +83,7 @@ const ProjectCatalog = ({
   const { t } = useI18n()
   return (
     <>
-      <PageHeading title="项目管理">
+      <PageHeading title="项目">
         <ProjectCreate actions={actions} created={selection.created} teams={state.teams} />
       </PageHeading>
       {actions.error && <p role="alert">{t(actions.error)}</p>}
@@ -101,8 +101,30 @@ const ProjectCatalog = ({
         <section className="workspace-empty">
           <h2>{t('还没有项目')}</h2>
           <p>{t('添加一个本机文件夹，开始组织项目工作。')}</p>
+          <GettingStarted />
         </section>
       )}
     </>
+  )
+}
+
+const gettingStartedSteps = [
+  ['添加项目文件夹', '普通文件夹也可以；Git 仓库能让每次执行在独立分支里进行。'],
+  ['准备执行者', '在新对话里一键检测 Claude Code 与 Codex，自动试运行后即可使用。'],
+  ['发送第一条消息', '写下想做的事，回车即开始执行，完成后在对话里查看改动。'],
+] as const
+
+/** 新人路径：三步说明首次产出前要做的事，不替代实际创建流程。 */
+const GettingStarted = () => {
+  const { t } = useI18n()
+  return (
+    <ol className="getting-started" aria-label={t('开始使用')}>
+      {gettingStartedSteps.map(([title, detail]) => (
+        <li key={title}>
+          <strong>{t(title)}</strong>
+          <span>{t(detail)}</span>
+        </li>
+      ))}
+    </ol>
   )
 }

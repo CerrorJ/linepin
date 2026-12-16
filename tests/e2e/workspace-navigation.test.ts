@@ -10,9 +10,9 @@ test('启动进入项目，侧栏只有项目内对话入口', { timeout: 60000 
   const application = await launch(fixture.data)
   try {
     const page = await application.firstWindow()
-    await page.getByRole('heading', { name: '项目管理', exact: true }).waitFor()
+    await page.getByRole('heading', { name: '项目', exact: true }).waitFor()
     const nav = page.getByRole('navigation', { name: '主导航' })
-    for (const name of ['项目管理', '设置'])
+    for (const name of ['全部项目', '新对话', '需要你处理', '成员', '技能', '设置'])
       assert.equal(await nav.getByRole('button', { name, exact: true }).count(), 1)
 
     for (const name of [

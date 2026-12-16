@@ -7,9 +7,9 @@ import { TeamSetup } from './team-setup'
 import { useI18n } from './preferences'
 
 const titles = {
-  projects: ['项目管理', '每一项工作，都有清晰的归属。'],
-  roles: ['角色管理', roleCatalogDescription],
-  teams: ['团队管理', '让不同角色，围绕共同目标协作。'],
+  projects: ['项目', '每一项工作，都有清晰的归属。'],
+  roles: ['执行者', roleCatalogDescription],
+  teams: ['团队', '让不同角色，围绕共同目标协作。'],
 } as const
 type CatalogId = keyof typeof titles
 export const isCatalog = (page: NavigationId): page is CatalogId => page in titles
@@ -22,6 +22,7 @@ export interface RoleNavigation {
 }
 export const CatalogPage = ({
   page,
+  navigate,
   actions,
   roleNavigation,
   openTask,
@@ -30,6 +31,7 @@ export const CatalogPage = ({
   setTaskContext,
 }: {
   page: CatalogId
+  navigate: (page: NavigationId) => void
   actions: WorkspaceActions
   roleNavigation: RoleNavigation
   openTask: (id: string) => void
@@ -40,11 +42,21 @@ export const CatalogPage = ({
   const { t } = useI18n()
   const [title, description] = titles[page]
   if (page === 'roles' && actions.state)
-    return <RoleSetup state={actions.state} actions={actions} {...roleNavigation} />
+    return (
+      <>
+        <MembersTabs page={page} navigate={navigate} />
+        <RoleSetup state={actions.state} actions={actions} {...roleNavigation} />
+      </>
+    )
   if (page === 'projects' && actions.state)
     return <ProjectEntry {...{ entry, actions, openTask, openTaskCreate, setTaskContext }} />
   if (page === 'teams' && actions.state)
-    return <TeamSetup state={actions.state} actions={actions} />
+    return (
+      <>
+        <MembersTabs page={page} navigate={navigate} />
+        <TeamSetup state={actions.state} actions={actions} />
+      </>
+    )
   return (
     <>
       <PageHeading title={title} description={description} />
@@ -84,5 +96,25 @@ const ProjectEntry = ({
       openTaskCreate={openTaskCreate}
       setTaskContext={setTaskContext}
     />
+  )
+}
+
+/** 成员页：执行者（角色）与团队共用一个入口，用页签切换。 */
+const MembersTabs = ({
+  page,
+  navigate,
+}: {
+  page: 'roles' | 'teams'
+  navigate: (page: NavigationId) => void
+}) => {
+  const { t } = useI18n()
+  return (
+    <div className="project-tabs members-tabs" role="group" aria-label={t('成员')}>
+      {(['roles', 'teams'] as const).map((id) => (
+        <button type="button" key={id} aria-pressed={page === id} onClick={() => navigate(id)}>
+          {t(id === 'roles' ? '执行者' : '团队')}
+        </button>
+      ))}
+    </div>
   )
 }

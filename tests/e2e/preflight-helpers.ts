@@ -1,31 +1,21 @@
-import assert from 'node:assert/strict'
-import type { Page, Locator } from 'playwright'
+import type { Page } from 'playwright'
 
-/** 显式确认真实预检；不会绕过阻塞项或把超时当作已经启动。 */
+/**
+ * 发送即执行：等待原位检查与启动结束。检查不通过会出现“暂时无法开始”卡片，
+ * 此时抛错而不是把阻塞当作已启动；不会绕过任何阻塞项。
+ */
 export const confirmPreflight = async (page: Page) => {
-  const dialog = page.getByRole('dialog', { name: '执行前检查', exact: true })
-  await dialog
-    .getByRole('button', { name: /^确认并(开始|加入队列)$/ })
-    .and(page.locator(':enabled'))
-    .click()
-  await dialog.waitFor({ state: 'hidden' })
+  const blocked = page.getByRole('region', { name: /^(暂时无法开始|Cannot start yet)$/ })
+  const progress = page.locator('.inline-launch-progress')
+  await progress.waitFor({ state: 'detached', timeout: 60000 })
+  if (await blocked.count()) throw new Error(`PREFLIGHT_BLOCKED: ${await blocked.innerText()}`)
 }
 
-/** 点击关闭与取消也须离开原生模态状态并归还焦点，不能只覆盖Esc。 */
-export const assertPreflightClickCloseFocus = async (options: {
-  trigger: Locator
-  dialog: Locator
-  language: 'zh-CN' | 'en'
-}) => {
-  const captions = options.language === 'en' ? ['Close', 'Cancel'] : ['关闭', '取消']
-  for (const caption of captions) {
-    await options.trigger.click()
-    await options.dialog.getByRole('alert').filter({ hasText: 'ROLE_NOT_READY' }).waitFor()
-    await options.dialog.getByRole('button', { name: caption, exact: true }).click()
-    await options.dialog.waitFor({ state: 'hidden' })
-    assert.equal(
-      await options.trigger.evaluate((element) => element === document.activeElement),
-      true,
-    )
-  }
+/** 对未自动启动的任务（取消过或从其他入口创建）显式开始或重新执行，再等待原位检查。 */
+export const startExecution = async (page: Page) => {
+  const button = page
+    .locator('.run-controls')
+    .getByRole('button', { name: /^(开始执行|重新执行|Start|Run again)$/ })
+  if (await button.count()) await button.click()
+  await confirmPreflight(page)
 }

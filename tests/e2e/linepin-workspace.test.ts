@@ -27,7 +27,7 @@ test(
       const title = '增加 CSV 导出'
       const goal = `${title}\n保留当前数据权限`
       await form.getByLabel('任务目标').fill(goal)
-      await form.getByRole('button', { name: '创建对话' }).click()
+      await form.getByRole('button', { name: '发送', exact: true }).click()
 
       const detail = page.getByRole('complementary', { name: '任务详情' })
       await detail.getByRole('heading', { name: title, exact: true }).waitFor()
@@ -53,6 +53,11 @@ test(
       await page.keyboard.press('Home')
       assert.equal(await composer.getByRole('textbox').inputValue(), '未保存的补充要求')
       await composer.getByRole('textbox').fill('')
+      await detail
+        .getByRole('region', { name: '暂时无法开始', exact: true })
+        .getByRole('button', { name: '取消', exact: true })
+        .click()
+      await detail.locator('.run-controls').getByRole('button', { name: '开始执行' }).waitFor()
       const capture = await assertNeutralAppearance(page)
       assert.ok(capture.darkContrast >= 4.5)
       assert.ok(capture.lightContrast >= 4.5)

@@ -132,7 +132,7 @@ export const configure = async (
   await application.evaluate(({ dialog }, path) => {
     dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [path] })
   }, repository)
-  await page.getByRole('button', { name: '项目管理', exact: true }).click()
+  await page.locator('.sidebar-projects-link').click()
   await page.getByRole('button', { name: '新建项目', exact: true }).click()
   const project = page.getByRole('dialog', { name: '新建项目', exact: true })
   const name = options.projectName ?? '合成测试项目'
@@ -141,7 +141,7 @@ export const configure = async (
   await project.getByLabel('项目名称', { exact: true }).fill(name)
   await project.getByRole('button', { name: '创建项目', exact: true }).click()
   await page.getByRole('main').getByRole('heading', { name, exact: true }).waitFor()
-  await page.getByRole('button', { name: '角色管理', exact: true }).click()
+  await page.locator('.primary-navigation [data-page="roles"]').click()
   await openRoleEditor(page)
   await page.getByLabel('角色名称', { exact: true }).fill('测试开发者')
   await page
@@ -201,8 +201,13 @@ export const createTask = async (
   await form.getByLabel('任务名称', { exact: true }).fill(title)
   await page.getByLabel('任务目标', { exact: true }).fill(goal)
   await page.getByLabel('验收条件', { exact: true }).fill(criteria)
-  await page.getByRole('button', { name: '创建对话' }).click()
-  await page.getByRole('button', { name: '开始真实执行' }).waitFor()
+  await page.getByRole('button', { name: '发送', exact: true }).click()
+  // 发送即执行：等待原位检查结束（启动或出现阻塞卡片），由调用方断言结果。
+  await page
+    .locator('.inline-launch-progress')
+    .waitFor({ state: 'attached' })
+    .catch(() => undefined)
+  await page.locator('.inline-launch-progress').waitFor({ state: 'detached', timeout: 60000 })
 }
 
 export const openProjectComposer = async (page: Page, projectId?: string) => {

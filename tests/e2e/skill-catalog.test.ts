@@ -26,7 +26,7 @@ test(
     const application = await launch(fixture.data)
     try {
       const page = await configure(application, fixture.repository)
-      await page.getByRole('button', { name: '技能中心', exact: true }).click()
+      await page.locator('.primary-navigation [data-page="skills"]').click()
       await page.getByRole('heading', { name: '从一个可信来源开始', exact: true }).waitFor()
       assert.equal(await page.locator('[data-catalog-id]').count(), 0)
       await page.getByRole('button', { name: /^已安装/ }).click()

@@ -1,154 +1,92 @@
-import type { PreflightInput, Project, Task } from '@linepin/agent-team-kernel/protocol'
+import { useEffect, useRef, useState } from 'react'
+import type { Project, Run, Task } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
-import { CreateDialog } from './create-dialog'
 import { useI18n } from './preferences'
 import { useTaskPreflight } from './use-task-preflight'
 import { SubmissionError } from './submission-error'
 import { PreflightSummary, PreflightChecks } from './task-preflight-summary'
+import { launchIntent } from './preflight-command'
 import './task-preflight.css'
 
-interface PreflightContext {
+interface LaunchContext {
   task: Task
+  run: Run | undefined
   project: Project | undefined
-  input: PreflightInput
   actions: WorkspaceActions
+  settle: () => void
 }
 
-export const TaskPreflightButton = (context: PreflightContext) => (
-  <CreateDialog
-    title="执行前检查"
-    trigger={context.input.operation === 'retry' ? '创建新 Run 重试' : '开始真实执行'}
-    error={context.actions.error}
-    disabled={context.actions.busy}
-    closeIcon
-  >
-    {(close, resetError) => (
-      <TaskPreflightForm {...context} close={close} resetError={resetError} />
-    )}
-  </CreateDialog>
-)
+/**
+ * 发送即执行：自动做执行前检查，通过即按检查指纹启动，只有不通过时才在对话里原位打断。
+ * 每次检查结果只自动确认一次；确认失败后改由用户重新检查，避免与内核状态竞争时反复提交。
+ */
+export const InlineLaunch = (context: LaunchContext) => {
+  const [intent] = useState(() => launchIntent(context.task, context.run))
+  const query = useTaskPreflight(intent, context.actions)
+  const [attempted, setAttempted] = useState(false)
+  const confirmedResult = useRef<unknown>(undefined)
+  const { result, querying, needsRefresh } = query
+  const ready = Boolean(result?.canStart && result.configurationFingerprint)
+  useEffect(() => {
+    if (!ready || querying || needsRefresh || context.actions.busy) return
+    if (confirmedResult.current === result) return
+    confirmedResult.current = result
+    setAttempted(true)
+    // 成功后保留意图，直到内核快照出现新 Run 再由 RunControls 清除，避免闪回“开始”按钮。
+    void query.confirm(() => undefined)
+  })
+  if (querying || (ready && !needsRefresh))
+    return <LaunchProgress checking={querying || !attempted} />
+  return <LaunchBlocked {...context} query={query} />
+}
 
-const TaskPreflightForm = ({
-  task,
-  project,
-  input,
-  actions,
-  close,
-  resetError,
-}: PreflightContext & { close: () => void; resetError: () => void }) => {
-  const query = useTaskPreflight(input, actions)
-  const waiting = query.result?.checks.some((check) => check.state === 'waiting') ?? false
+const LaunchProgress = ({ checking }: { checking: boolean }) => {
+  const { t } = useI18n()
   return (
-    <form
-      className="task-preflight"
-      onSubmit={(event) => {
-        event.preventDefault()
-        void query.confirm(close)
-      }}
-    >
-      <PreflightBody task={task} project={project} query={query} waiting={waiting} />
-      <PreflightFooter
-        query={query}
-        busy={actions.busy}
-        waiting={waiting}
-        close={close}
-        resetError={resetError}
-      />
-    </form>
+    <p className="inline-launch-progress" role="status">
+      <span className="inline-launch-spinner" aria-hidden="true" />
+      {t(checking ? '正在检查执行条件…' : '正在启动…')}
+    </p>
   )
 }
 
 type PreflightQuery = ReturnType<typeof useTaskPreflight>
 
-const PreflightBody = ({
-  task,
+const LaunchBlocked = ({
   project,
+  actions,
+  settle,
   query,
-  waiting,
-}: {
-  task: Task
-  project: Project | undefined
-  query: PreflightQuery
-  waiting: boolean
-}) => {
+}: LaunchContext & { query: PreflightQuery }) => {
   const { t } = useI18n()
   const blocker = query.result?.checks.find((check) => check.state === 'blocked')
   return (
-    <div className="preflight-content">
-      <p className="muted code">
-        {task.id.slice(0, 8)} · {project?.name}
-      </p>
-      <h3>{task.title}</h3>
-      {blocker && (
-        <p className="preflight-blocker" role="status">
-          {t(
-            blocker.code === 'CLI_DISCOVERY' ? '未找到所选 CLI，请先安装并重启应用' : blocker.code,
-          )}
-        </p>
-      )}
-      <SubmissionError message={query.error} />
-      <PreflightSummary result={query.result} project={project} />
-      <label>
-        {t('工作目录方式')}
-        <select value="isolated" disabled>
-          <option value="isolated">{t('为本次执行建立独立目录（推荐）')}</option>
-        </select>
-      </label>
-      <p className="muted">{t('启动后显示本次 Run 的实际分支与工作目录。')}</p>
-      <PreflightChecks result={query.result} querying={query.querying} />
-      <p className="preflight-note">
-        {t(
-          waiting
-            ? '当前需要排队，启动条件满足后由内核调度。'
-            : '确认后固定本次配置和 Git 基线；执行成功后仍需人工验收。',
-        )}
-      </p>
-      <p className="muted">
-        {t('CLI 登录、版本与模型调用尚未在本次检查中验证；技能目录完整性在执行准备时复核。')}
-      </p>
-      {query.needsRefresh && <p role="status">{t('本次操作未确认，请重新检查当前状态。')}</p>}
-    </div>
+    <section className="inline-launch-blocked" aria-label={t('暂时无法开始')}>
+      <h3>{t('暂时无法开始')}</h3>
+      {blocker && <p role="alert">{t(blockerMessage(blocker.code))}</p>}
+      {query.needsRefresh && <p role="status">{t('执行条件已变化，请重新检查。')}</p>}
+      <SubmissionError message={query.error || actions.error} />
+      <details className="inline-launch-details">
+        <summary>{t('查看检查明细')}</summary>
+        <PreflightSummary result={query.result} project={project} />
+        <PreflightChecks result={query.result} querying={query.querying} />
+      </details>
+      <div className="inline-launch-actions">
+        <button type="button" onClick={settle} disabled={actions.busy}>
+          {t('取消')}
+        </button>
+        <button
+          type="button"
+          className="primary"
+          disabled={query.querying || actions.busy}
+          onClick={() => void query.refresh()}
+        >
+          {t('重新检查')}
+        </button>
+      </div>
+    </section>
   )
 }
 
-const PreflightFooter = ({
-  query,
-  busy,
-  waiting,
-  close,
-  resetError,
-}: {
-  query: PreflightQuery
-  busy: boolean
-  waiting: boolean
-  close: () => void
-  resetError: () => void
-}) => {
-  const { t } = useI18n()
-  const disabled =
-    !query.result?.canStart ||
-    !query.result.configurationFingerprint ||
-    query.querying ||
-    query.needsRefresh ||
-    busy
-  return (
-    <footer className="preflight-footer">
-      <button type="button" onClick={close} disabled={busy}>
-        {t('取消')}
-      </button>
-      <button
-        type="button"
-        disabled={query.querying || busy}
-        onClick={() => {
-          resetError()
-          void query.refresh()
-        }}
-      >
-        {t('重新检查')}
-      </button>
-      <button className="primary" type="submit" disabled={disabled}>
-        {t(waiting ? '确认并加入队列' : '确认并开始')}
-      </button>
-    </footer>
-  )
-}
+const blockerMessage = (code: string) =>
+  code === 'CLI_DISCOVERY' ? '未找到所选 CLI，请先安装并重启应用' : code

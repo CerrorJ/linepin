@@ -1,0 +1,37 @@
+import { useRef, useState, type FormEvent } from 'react'
+import type { Task, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
+import type { WorkspaceActions } from './use-workspace'
+import { deliveryReviewView, taskRuns } from './task-run-history'
+import { useLaunchRequests } from './launch-requests'
+
+/** 退回理由由内核写入新 Run 的反馈快照；回执确认后才登记重新执行意图。 */
+export const useRevision = (task: Task, state: WorkspaceSnapshot, actions: WorkspaceActions) => {
+  const launches = useLaunchRequests()
+  const [text, setText] = useState('')
+  const [status, setStatus] = useState('')
+  const pending = useRef(false)
+  const run = taskRuns(state, task.id).at(-1)
+  const delivery = run ? deliveryReviewView(state, run).delivery : undefined
+  const reason = text.trim()
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (!reason || !delivery || pending.current || actions.busy) return
+    pending.current = true
+    try {
+      const receipt = await actions.execute({
+        type: 'delivery.accept',
+        deliveryId: delivery.id,
+        expectedTaskVersion: task.version,
+        decision: 'returned',
+        reason,
+      })
+      if (!receipt) return setStatus('提交未确认，输入已保留')
+      setText('')
+      setStatus('')
+      launches.request(task.id)
+    } finally {
+      pending.current = false
+    }
+  }
+  return { text, setText, status, submit, canSave: Boolean(reason) }
+}

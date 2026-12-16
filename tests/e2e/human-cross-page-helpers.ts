@@ -7,9 +7,9 @@ import { snapshot } from './workflow-helpers'
 type Phase = 'pending' | 'review' | 'accepted'
 type PhaseOptions = { page: Page; taskId: string; phase: Phase; cli: string }
 const statusLabels = {
-  pending: /^(等待澄清|Waiting for clarification)$/,
+  pending: /^(待你回答|Needs your answer)$/,
   review: /^(待验收|Awaiting review)$/,
-  accepted: /^(已验收|Accepted)$/,
+  accepted: /^(已完成|Completed)$/,
 }
 const columnLabels = {
   pending: /^(执行与待处理|Execution & attention)$/,

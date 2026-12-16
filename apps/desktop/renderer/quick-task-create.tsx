@@ -4,30 +4,28 @@ import type { Project } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { latestVersions } from './object-versions'
 import { NewConversationForm } from './new-conversation-form'
+import { ExecutorSetup } from './executor-setup'
+import { enabledRoles } from './default-executors'
 
 interface ConversationContext {
   project: Project
   actions: WorkspaceActions
   created: (id: string) => void
   cancel: () => void
+  openMembers: () => void
 }
 
-export const QuickTaskCreate = ({ project, actions, created, cancel }: ConversationContext) => {
+export const QuickTaskCreate = ({
+  project,
+  actions,
+  created,
+  cancel,
+  openMembers,
+}: ConversationContext) => {
   const { t } = useI18n()
-  const panel = useRef<HTMLElement>(null)
-  const returnFocus = useRef(document.activeElement)
+  const { panel, dismiss } = usePanelFocus(cancel)
   const [attempted, setAttempted] = useState(false)
   const roles = latestVersions(actions.state?.roles ?? [])
-  useEffect(() => {
-    panel.current?.querySelector<HTMLTextAreaElement>('textarea[name="goal"]')?.focus()
-  }, [])
-  const dismiss = () => {
-    cancel()
-    requestAnimationFrame(() => {
-      const trigger = returnFocus.current
-      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus()
-    })
-  }
   return (
     <section
       ref={panel}
@@ -46,6 +44,7 @@ export const QuickTaskCreate = ({ project, actions, created, cancel }: Conversat
       </div>
       <div className="new-conversation-input">
         {attempted && actions.error && <QuickTaskError message={t(actions.error)} />}
+        <ExecutorNotice actions={actions} projectId={project.id} openMembers={openMembers} />
         <NewConversationForm
           projectId={project.id}
           roles={roles}
@@ -65,4 +64,34 @@ const QuickTaskError = ({ message }: { message: string }) => {
       {message}
     </p>
   )
+}
+
+const ExecutorNotice = ({
+  actions,
+  projectId,
+  openMembers,
+}: {
+  actions: WorkspaceActions
+  projectId: string
+  openMembers: () => void
+}) =>
+  actions.state && !enabledRoles(actions.state).length ? (
+    <ExecutorSetup actions={actions} projectId={projectId} openMembers={openMembers} />
+  ) : null
+
+/** 打开时聚焦输入框；关闭后把焦点还给打开它的入口。 */
+const usePanelFocus = (cancel: () => void) => {
+  const panel = useRef<HTMLElement>(null)
+  const returnFocus = useRef(document.activeElement)
+  useEffect(() => {
+    panel.current?.querySelector<HTMLTextAreaElement>('textarea[name="goal"]')?.focus()
+  }, [])
+  const dismiss = () => {
+    cancel()
+    requestAnimationFrame(() => {
+      const trigger = returnFocus.current
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus()
+    })
+  }
+  return { panel, dismiss }
 }

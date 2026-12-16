@@ -23,7 +23,7 @@ test(
       assert.equal(await roleDialog(page).getByLabel('配置版本', { exact: true }).count(), 0)
       await goRoleStep(page, 2)
       await page.getByRole('button', { name: '去技能市场', exact: true }).click()
-      await page.getByRole('heading', { name: '技能中心', exact: true }).waitFor()
+      await page.getByRole('heading', { name: '技能', exact: true }).waitFor()
       assert.equal((await snapshot(page)).roles.length, 1)
       await page.getByRole('button', { name: '返回角色配置', exact: true }).click()
       await roleDialog(page).locator('[data-role-step="1"]').waitFor({ state: 'visible' })

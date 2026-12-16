@@ -1,6 +1,6 @@
 import { setDisplayPreferences, openProjectChats } from './navigation-helpers'
-import { confirmPreflight } from './preflight-helpers'
-import { openDeliveryReview, checkAcceptanceCriteria } from './delivery-helpers'
+import { confirmPreflight, startExecution } from './preflight-helpers'
+import { openDeliveryReview, acceptDelivery, requestChanges } from './delivery-helpers'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { writeFile, readFile, mkdir } from 'node:fs/promises'
@@ -32,13 +32,10 @@ test(
       const page = await configure(application, fixture.repository)
       await createTask(page, '在隔离目录创建 hello.txt。')
       await writeFile(join(fixture.repository, 'user-uncommitted.txt'), '必须保留')
-      await page.getByRole('button', { name: '开始真实执行' }).click()
-      await page.getByRole('alert').filter({ hasText: 'GIT_DIRTY' }).waitFor()
-      await page
-        .getByRole('dialog', { name: '执行前检查', exact: true })
-        .getByRole('button', { name: '取消', exact: true })
-        .last()
-        .click()
+      const blocked = page.getByRole('region', { name: '暂时无法开始' })
+      await blocked.getByRole('button', { name: '重新检查', exact: true }).click()
+      await blocked.getByRole('alert').filter({ hasText: 'GIT_DIRTY' }).waitFor()
+      await blocked.getByRole('button', { name: '取消', exact: true }).click()
       assert.equal((await snapshot(page)).runs.length, 0)
       assert.equal(
         await readFile(join(fixture.repository, 'user-uncommitted.txt'), 'utf8'),
@@ -51,7 +48,7 @@ test(
       assert.equal(await page.locator('html').getAttribute('lang'), 'en')
       assert.equal(
         await page.locator('body').evaluate((body) => getComputedStyle(body).color),
-        'rgb(236, 237, 239)',
+        'rgb(236, 238, 242)',
       )
       assert.equal(
         await application.evaluate(({ Menu }) => Menu.getApplicationMenu()?.items[1]?.label),
@@ -75,12 +72,12 @@ test(
       await restored.emulateMedia({ colorScheme: 'dark' })
       assert.equal(
         await restored.locator('body').evaluate((body) => getComputedStyle(body).color),
-        'rgb(236, 237, 239)',
+        'rgb(236, 238, 242)',
       )
       await restored.emulateMedia({ colorScheme: 'light' })
       assert.equal(
         await restored.locator('body').evaluate((body) => getComputedStyle(body).color),
-        'rgb(36, 39, 45)',
+        'rgb(28, 32, 40)',
       )
       await quit(application)
     } finally {
@@ -102,7 +99,6 @@ test(
         page,
         'In this isolated repository create hello.txt containing exactly WEFTPILOT_M1_OK followed by a newline. Do not use network, install anything, touch other directories, commit or push. Reply briefly.',
       )
-      await page.getByRole('button', { name: '开始真实执行' }).click()
       await confirmPreflight(page)
       await openDeliveryReview(page)
       let state = await snapshot(page)
@@ -114,9 +110,7 @@ test(
         'WEFTPILOT_M1_OK',
       )
       assert.ok(state.deliveries[0]?.diff.includes('WEFTPILOT_M1_OK'))
-      await page.getByLabel('验收备注 / 退回原因', { exact: true }).fill('重试验证，保留此前交付')
-      await page.getByRole('button', { name: '退回并保留原因', exact: true }).click()
-      await page.getByRole('button', { name: '创建新 Run 重试' }).click()
+      await requestChanges(page, '重试验证，保留此前交付')
       await confirmPreflight(page)
       await openDeliveryReview(page)
       state = await snapshot(page)
@@ -124,9 +118,8 @@ test(
       assert.notEqual(state.runs[0]?.id, state.runs[1]?.id)
       assert.equal(state.deliveries[1]?.version, 2)
       assert.equal(state.acceptances[0]?.reason, '重试验证，保留此前交付')
-      await checkAcceptanceCriteria(page.getByRole('dialog', { name: '交付与验收', exact: true }))
-      await page.getByRole('button', { name: '验收通过', exact: true }).click()
-      await page.locator('.task-detail-stage').filter({ hasText: '已验收' }).waitFor()
+      await acceptDelivery(page)
+      await page.locator('.task-detail-stage').filter({ hasText: '已完成' }).waitFor()
       await page.screenshot({ path: '.tmp/evidence/m1-real-cli-accepted.png' })
       await quit(application)
     } finally {
@@ -148,7 +141,6 @@ test(
         page,
         'For this isolated test, first run a shell command that waits 40 seconds (Start-Sleep on Windows or sleep elsewhere). After the wait write hello.txt containing WEFTPILOT_M1_OK. Do not use network, commit or push.',
       )
-      await page.getByRole('button', { name: '开始真实执行' }).click()
       await confirmPreflight(page)
       await waitForSnapshot({
         page,
@@ -162,15 +154,14 @@ test(
           )
         },
       })
-      await page.getByRole('button', { name: '请求停止', exact: true }).click()
+      await page.getByRole('button', { name: '停止', exact: true }).click()
       await page.getByRole('heading', { name: /已停止/ }).waitFor({ timeout: 15000 })
       const state = await snapshot(page)
       assert.equal(state.runs[0]?.processState, 'confirmed_ended')
       assert.equal(state.runs[0]?.failureCode, null)
       assert.equal(state.tasks[0]?.status, 'ready')
-      await page.getByRole('button', { name: '创建新 Run 重试' }).click()
-      await confirmPreflight(page)
-      await page.getByRole('button', { name: '请求停止', exact: true }).waitFor()
+      await startExecution(page)
+      await page.getByRole('button', { name: '停止', exact: true }).waitFor()
       await quit(application)
       await assertEndedProcesses(fixture.data)
     } finally {
@@ -222,12 +213,12 @@ test(
         'Create hello.txt containing WEFTPILOT_M1_OK in this isolated directory only. Do not use network, commit or push.',
       )
       for (let attempt = 0; attempt < 3; attempt++) {
-        const startName = attempt === 0 ? '开始真实执行' : '创建新 Run 重试'
-        await page.getByRole('button', { name: startName, exact: true }).click()
-        await confirmPreflight(page)
-        await page.getByRole('button', { name: '请求停止', exact: true }).click()
+        if (attempt === 0) await confirmPreflight(page)
+        else await startExecution(page)
+        await page.getByRole('button', { name: '停止', exact: true }).click()
         await page
-          .getByRole('button', { name: '创建新 Run 重试', exact: true })
+          .locator('.run-controls')
+          .getByRole('button', { name: '重新执行', exact: true })
           .waitFor({ timeout: 15000 })
         const state = await snapshot(page)
         assert.equal(state.runs.at(-1)?.processState, 'confirmed_ended')

@@ -11,14 +11,16 @@ test('桌面主导航：任务筛选、键盘归焦、侧栏跳转与设置双�
     const page = await configure(application, fixture.repository)
     const errors: string[] = []
     page.on('pageerror', (error) => errors.push(error.message))
-    for (const name of ['项目管理', '角色管理', '团队管理', '技能中心', '设置']) {
-      await navigate(page, name)
-      await page
-        .getByRole('heading', {
-          name,
-          exact: true,
-        })
-        .waitFor()
+    const pages = [
+      ['项目管理', '项目'],
+      ['角色管理', '执行者'],
+      ['团队管理', '团队'],
+      ['技能中心', '技能'],
+      ['设置', '设置'],
+    ] as const
+    for (const [entry, heading] of pages) {
+      await navigate(page, entry)
+      await page.getByRole('heading', { name: heading, exact: true }).waitFor()
     }
     await createTask(page, '此任务不启动 CLI，仅检查真实任务导航。', '对齐原型的第一项任务')
     await page.getByRole('button', { name: '关闭详情', exact: true }).click()

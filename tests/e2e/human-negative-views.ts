@@ -17,7 +17,7 @@ export const assertNegativeViews = async (page: Page, taskIds: string[]) => {
       await card.waitFor()
       await card
         .locator('.task-status')
-        .filter({ hasText: /^(执行失败|Execution failed)$/ })
+        .filter({ hasText: /^(失败|Failed)$/ })
         .waitFor()
     }
   }
@@ -31,7 +31,7 @@ export const assertNegativeViews = async (page: Page, taskIds: string[]) => {
     await card
       .locator('.task-status')
       .filter({
-        hasText: index === 2 ? /^(已停止|Stopped)$/ : /^(执行失败|Execution failed)$/,
+        hasText: index === 2 ? /^(已停止|Stopped)$/ : /^(失败|Failed)$/,
       })
       .waitFor()
     assert.equal(await page.locator(`.task-board [data-task-id="${taskId}"]`).count(), 1)
@@ -45,7 +45,7 @@ export const assertNegativeViews = async (page: Page, taskIds: string[]) => {
     await row
       .locator('.task-status')
       .filter({
-        hasText: index === 2 ? /^(已停止|Stopped)$/ : /^(执行失败|Execution failed)$/,
+        hasText: index === 2 ? /^(已停止|Stopped)$/ : /^(失败|Failed)$/,
       })
       .waitFor()
   }

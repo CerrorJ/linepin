@@ -1,9 +1,10 @@
 import { useI18n, PreferencesProvider } from './preferences'
 import './desktop-api'
 import { useWorkspace, type WorkspaceActions } from './use-workspace'
-import { navigation, type NavigationId, type TaskEntry } from './navigation'
+import type { NavigationId, TaskEntry } from './navigation'
 import { useWorkspaceNavigation } from './use-workspace-navigation'
-import { NavigationIcon } from './navigation-icon'
+import { Sidebar } from './sidebar'
+import { AttentionPage } from './attention-page'
 import { CatalogPage, isCatalog, type RoleNavigation } from './catalog-pages'
 import { SettingsPage } from './settings-page'
 import { SkillPage } from './skill-page'
@@ -12,10 +13,13 @@ import { useRoleNavigation } from './use-role-navigation'
 import { useNotificationNavigation } from './use-notification-navigation'
 import { SidebarWorkflow } from './sidebar-workflow'
 import { CliStatusBar } from './cli-status-bar'
+import { LaunchRequestsProvider } from './launch-requests'
 
 export const App = () => (
   <PreferencesProvider>
-    <AppShell />
+    <LaunchRequestsProvider>
+      <AppShell />
+    </LaunchRequestsProvider>
   </PreferencesProvider>
 )
 
@@ -31,7 +35,7 @@ const AppShell = () => {
   return (
     <div className="workspace">
       <Sidebar
-        page={routing.settingsOpen ? 'settings' : page}
+        page={sidebarPage(routing.settingsOpen, routing.draftProjectId, page)}
         navigate={navigate}
         workflow={<SidebarWorkflow actions={actions} routing={routing} navigate={navigate} />}
       />
@@ -52,6 +56,7 @@ const AppShell = () => {
         returnRole={roles.returnRole}
         roleNavigation={roles.roleNavigation}
         configureRole={roles.configureRole}
+        navigate={navigate}
       />
       <CliStatusBar
         state={actions.state}
@@ -95,9 +100,10 @@ const CreatePage = ({
   actions,
   finishTaskCreate,
   closeTaskCreate,
+  navigate,
   projectId,
   hidden,
-}: Pick<PageFrameProps, 'actions' | 'finishTaskCreate' | 'closeTaskCreate'> & {
+}: Pick<PageFrameProps, 'actions' | 'finishTaskCreate' | 'closeTaskCreate' | 'navigate'> & {
   projectId: string
   hidden: boolean
 }) => {
@@ -110,6 +116,7 @@ const CreatePage = ({
           actions={actions}
           created={finishTaskCreate}
           cancel={closeTaskCreate}
+          openMembers={() => navigate('roles')}
         />
       )}
     </div>
@@ -129,50 +136,9 @@ const WorkspaceHeader = ({ projectName }: { projectName: string }) => {
   )
 }
 
-const Sidebar = ({
-  page,
-  navigate,
-  workflow,
-}: {
-  page: NavigationId
-  navigate: (page: NavigationId) => void
-  workflow: React.ReactNode
-}) => {
-  const { t } = useI18n()
-  return (
-    <aside className="sidebar">
-      <div className="brand">
-        <img src="./brand/mark.svg" alt="" width="30" />
-        <strong>
-          Linepin <span>拾线</span>
-        </strong>
-      </div>
-      <nav className="sidebar-navigation" aria-label={t('主导航')}>
-        {workflow}
-        <div className="primary-navigation">
-          {navigation
-            .filter((item) => item.id !== 'projects')
-            .map((item) => (
-              <button
-                type="button"
-                key={item.id}
-                aria-label={t(item.label)}
-                data-page={item.id}
-                aria-current={page === item.id ? 'page' : undefined}
-                onClick={() => navigate(item.id)}
-              >
-                <NavigationIcon name={item.id} />
-                <span>{t(item.label)}</span>
-              </button>
-            ))}
-        </div>
-      </nav>
-    </aside>
-  )
-}
-
 interface PageContentProps {
   configureRole: (id: string) => void
+  navigate: (page: NavigationId) => void
   page: NavigationId
   entry: TaskEntry
   setTaskContext: (context: { projectId: string; taskId: string }) => void
@@ -199,6 +165,7 @@ const PageContent = (props: PageContentProps) => {
     return (
       <CatalogPage
         page={page}
+        navigate={props.navigate}
         actions={actions}
         roleNavigation={roleNavigation}
         openTask={openTask}
@@ -207,6 +174,7 @@ const PageContent = (props: PageContentProps) => {
         setTaskContext={setTaskContext}
       />
     )
+  if (page === 'attention') return <AttentionPage actions={actions} openTask={openTask} />
   if (page === 'skills')
     return <SkillsWithReturn actions={actions} onReturn={roleReturn ? returnRole : undefined} />
   return null
@@ -228,4 +196,10 @@ const SkillsWithReturn = ({
 const ReturnToRole = ({ onReturn }: { onReturn: () => void }) => {
   const { t } = useI18n()
   return <button onClick={onReturn}>{t('返回角色配置')}</button>
+}
+
+/** 设置与新对话页覆盖在当前页面之上，侧栏高亮跟随实际可见的页面。 */
+const sidebarPage = (settingsOpen: boolean, draftProjectId: string, page: NavigationId) => {
+  if (settingsOpen) return 'settings'
+  return draftProjectId ? 'projects' : page
 }

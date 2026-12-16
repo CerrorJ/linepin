@@ -33,7 +33,7 @@ test(
       await page
         .getByRole('option', { name: '版本模型 · v1', exact: true })
         .waitFor({ state: 'attached' })
-      await page.getByRole('button', { name: '角色管理', exact: true }).click()
+      await page.locator('.primary-navigation [data-page="roles"]').click()
       await openRoleEditor(page, (await snapshot(page)).roles[0]!.id)
       await goRoleStep(page, 1)
       const modelId = (await snapshot(page)).models[0]!.id
@@ -94,7 +94,7 @@ test(
       await page
         .getByRole('combobox', { name: '绑定需求版本（可选）', exact: true })
         .selectOption(`${requirementId}@1`)
-      await page.getByRole('button', { name: '创建对话', exact: true }).click()
+      await page.getByRole('button', { name: '发送', exact: true }).click()
       await page.getByRole('heading', { name: '固定旧需求', exact: true }).waitFor()
       state = await snapshot(page)
       assert.equal(state.tasks.at(-1)?.requirementRef?.version, 1)
@@ -129,13 +129,10 @@ test(
       await page.locator('.plan-step').nth(0).getByRole('checkbox').uncheck()
       await page.getByRole('button', { name: '保存团队计划', exact: true }).click()
       await page.getByRole('heading', { name: '依赖计划', exact: true }).waitFor()
-      await page.getByRole('button', { name: '开始真实执行', exact: true }).click()
-      await page.getByRole('alert').filter({ hasText: 'ROLE_NOT_READY' }).waitFor()
-      await page
-        .getByRole('dialog', { name: '执行前检查', exact: true })
-        .getByRole('button', { name: '取消', exact: true })
-        .last()
-        .click()
+      // 团队计划保存即尝试启动；成员未启用时原位阻止，不创建 Run。
+      const blocked = page.getByRole('region', { name: '暂时无法开始' })
+      await blocked.getByRole('alert').filter({ hasText: 'ROLE_NOT_READY' }).waitFor()
+      await blocked.getByRole('button', { name: '取消', exact: true }).click()
       assert.equal((await snapshot(page)).runs.length, 0)
       await setDisplayPreferences(page, { language: 'en' })
       await openProjectRequirements(page, state.projects[0]!.id)

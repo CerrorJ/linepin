@@ -29,7 +29,7 @@ test('真实底栏按 CLI 查看在途执行，版本检查只读并返回正确
     const tasks = details.getByRole('region', { name: '在途执行' })
     const first = before.tasks.find((task) => task.id === fixture.tasks[0])!
     const row = tasks.locator('li').filter({ hasText: first.title })
-    await row.getByText('等待确认', { exact: true }).waitFor()
+    await row.getByText('待你确认', { exact: true }).waitFor()
     const checks = details.getByRole('region', { name: 'CLI分项检查', exact: true })
     assert.equal(await checks.getByText('尚未检查', { exact: true }).count(), 2)
     await checks.getByRole('button', { name: '读取版本', exact: true }).click()

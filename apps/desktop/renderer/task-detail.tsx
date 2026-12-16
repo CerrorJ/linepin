@@ -4,7 +4,8 @@ import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 import { runLabel } from './task-status'
 import { taskStatusText } from './task-display'
-import { DeliveryReview, TaskDeliveryEvidence } from './delivery-review'
+import { TaskDeliveryEvidence } from './delivery-review'
+import { ChangeCard } from './change-card'
 import { RunControls } from './run-controls'
 import { TaskExecutionRail } from './task-execution-rail'
 import { TaskRelations, RunInputs } from './task-relations'
@@ -104,7 +105,6 @@ const TaskDetailHead = ({
   return (
     <div className="task-detail-head">
       <div className="task-detail-meta">
-        <span className="code">{task.id.slice(0, 8)}</span>
         <span className="task-detail-stage" data-status={task.status} data-run-status={run?.status}>
           {t(taskStatusText(task, run))}
         </span>
@@ -144,9 +144,7 @@ const TaskConversationBody = ({
       {run && <RunHumanRequests key={run.id} runId={run.id} actions={actions} />}
       <div className="task-run-actions">
         <RunControls task={task} run={run} actions={actions} project={project} />
-        {run && (
-          <DeliveryReview key={run.id} task={task} run={run} state={state} actions={actions} />
-        )}
+        {run && <ChangeCard key={run.id} task={task} run={run} state={state} actions={actions} />}
       </div>
     </>
   )

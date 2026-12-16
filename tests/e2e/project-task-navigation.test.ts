@@ -36,7 +36,7 @@ test('项目内新建对话以项目ID归属，同名项目不会串会话', { t
     const firstDraft = await openProjectComposer(page, projectA.id)
     await firstDraft.getByLabel('任务目标').fill('项目甲的会话')
     assert.equal((await snapshot(page)).tasks.length, 0)
-    await firstDraft.getByRole('button', { name: '创建对话' }).click()
+    await firstDraft.getByRole('button', { name: '发送', exact: true }).click()
     const firstTask = page.getByRole('heading', { name: '项目甲的会话', exact: true })
     await firstTask.waitFor()
 
@@ -67,7 +67,7 @@ test('项目内新建对话以项目ID归属，同名项目不会串会话', { t
     await setDisplayPreferences(page, { theme: 'dark' })
     assert.equal(await goal.inputValue(), '项目乙的会话')
     await page.screenshot({ path: '.tmp/evidence/linepin-project-new-chat-dark.png' })
-    await draft.getByRole('button', { name: '创建对话' }).click()
+    await draft.getByRole('button', { name: '发送', exact: true }).click()
     await page.getByRole('heading', { name: '项目乙的会话', exact: true }).waitFor()
     const state = await snapshot(page)
     assert.equal(state.tasks.length, 2)

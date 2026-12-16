@@ -62,6 +62,7 @@ test(
       )
       await page.getByText('未连接', { exact: true }).waitFor()
       await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
+      await page.locator('.legacy-feishu summary').click()
       await page.getByRole('heading', { name: 'Console setup guide', exact: true }).waitFor()
       await quit(application)
       application = await launch(fixture.data)

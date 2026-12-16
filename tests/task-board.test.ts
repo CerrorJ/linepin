@@ -49,7 +49,7 @@ test('看板按最大attempt分栏：未知不视为结束，执行成功不等�
   assert.equal(latestTaskRun(state.runs, active.id)?.attempt, 2)
   assert.equal(taskStatusText(uncertain, state.runs[2]), '状态待确认')
   assert.equal(taskStatusText(active, run(active, 'succeeded', 3, 'confirmed_ended')), '执行成功')
-  assert.equal(taskStatusText(done, run(done, 'failed')), '已验收')
+  assert.equal(taskStatusText(done, run(done, 'failed')), '已完成')
   assert.equal(Object.values(taskBoardColumns(state, [ready])).flat().length, 1)
   assert.equal(JSON.stringify(state), before)
 })

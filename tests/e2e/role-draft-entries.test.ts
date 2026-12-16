@@ -45,7 +45,7 @@ test(
       assert.deepEqual(await snapshot(page), before)
       await page.keyboard.press('Escape')
       await page.reload()
-      await page.getByRole('button', { name: '角色管理', exact: true }).click()
+      await page.locator('.primary-navigation [data-page="roles"]').click()
       await resumeRoleDraft(page, '草稿 A')
       await goRoleStep(page, 0)
       assert.equal(await page.getByLabel('职责', { exact: true }).inputValue(), '独立 A 职责')

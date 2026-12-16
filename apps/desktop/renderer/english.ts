@@ -18,7 +18,9 @@ import { englishTeams } from './english-teams'
 import { englishTaskBoard } from './english-task-board'
 import { englishWorkbench } from './english-workbench'
 import { englishSettingsRuntime } from './english-settings-runtime'
+import { englishRedesign } from './english-redesign'
 export const english: Record<string, string> = {
+  ...englishRedesign,
   ...englishShell,
   ...englishRoleWizard,
   ...englishPreflight,

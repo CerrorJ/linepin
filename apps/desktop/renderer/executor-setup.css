@@ -1,0 +1,59 @@
+/* 执行者准备卡片：输入框上方的原位修复入口。 */
+.executor-setup {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.executor-setup header {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+
+.executor-setup header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.executor-setup ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.executor-setup li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.executor-setup li small {
+  color: var(--muted);
+}
+
+.executor-setup li[data-state='ready'] small {
+  color: var(--status-complete);
+}
+
+.executor-setup li[data-state='missing'] small,
+.executor-setup li[data-state='signed-out'] small,
+.executor-setup li[data-state='error'] small,
+.executor-setup li[data-state='failed'] small {
+  color: var(--error);
+}
+
+.executor-setup-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

@@ -1,6 +1,6 @@
 import { openTaskComposer } from './workflow-helpers'
 import { confirmPreflight } from './preflight-helpers'
-import { openDeliveryReview, checkAcceptanceCriteria } from './delivery-helpers'
+import { acceptDelivery } from './delivery-helpers'
 import { setDisplayPreferences, openHumanPage, openProjectChats } from './navigation-helpers'
 import { assertHumanCrossPagePhase } from './human-cross-page-helpers'
 import {
@@ -36,7 +36,6 @@ for (const cli of ['codex', 'claude'] as const)
         let page = await configure(application, fixture.repository, { activate: cli === 'codex' })
         if (cli === 'claude') await configureClaude(page)
         const taskId = await createHumanTask(page, cli)
-        await page.getByRole('button', { name: '开始真实执行', exact: true }).click()
         await confirmPreflight(page)
         const paused = await waitForSnapshot({
           page,
@@ -105,13 +104,7 @@ for (const cli of ['codex', 'claude'] as const)
           .locator('.task-table button')
           .filter({ hasText: taskId.slice(0, 8) })
           .click()
-        const review = await openDeliveryReview(page)
-        assert.equal(
-          await review.getByRole('button', { name: 'Accept delivery', exact: true }).isDisabled(),
-          true,
-        )
-        await checkAcceptanceCriteria(review)
-        await review.getByRole('button', { name: 'Accept delivery', exact: true }).click()
+        await acceptDelivery(page)
         await waitForSnapshot({
           page,
           timeout: 10000,
@@ -161,7 +154,7 @@ const createHumanTask = async (page: Page, cli: 'codex' | 'claude'): Promise<str
   await page
     .getByRole('textbox', { name: '验收条件', exact: true })
     .fill('必须先等待所有者，回答后同Run写入answer.txt；交付仍需人工验收。')
-  await page.getByRole('button', { name: '创建对话', exact: true }).click()
+  await page.getByRole('button', { name: '发送', exact: true }).click()
   await page.getByRole('heading', { name: '真实人工澄清', exact: true }).waitFor()
   return (await snapshot(page)).tasks.find((task) => task.title === '真实人工澄清')!.id
 }

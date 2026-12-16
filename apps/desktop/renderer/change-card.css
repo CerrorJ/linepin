@@ -1,0 +1,130 @@
+/* 改动卡片：对话末尾的交付决定入口。 */
+.change-card {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.change-card > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.change-card h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.change-card > header .muted,
+.change-card > p.muted {
+  font-size: 12px;
+}
+
+.change-card > p.muted {
+  margin: 0;
+  padding: 12px 16px;
+}
+
+.change-files {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.change-files > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.change-files summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 16px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.change-files summary:hover {
+  background: var(--surface-hover);
+}
+
+.change-file-path {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono, ui-monospace, 'Cascadia Code', Consolas, monospace);
+  font-size: 12px;
+}
+
+.change-file-stat {
+  display: inline-flex;
+  gap: 8px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.change-file-stat .added {
+  color: var(--status-complete);
+}
+
+.change-file-stat .removed {
+  color: var(--error);
+}
+
+.change-diff {
+  margin: 0;
+  max-height: 420px;
+  overflow: auto;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  background: var(--background);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.change-diff > span {
+  display: block;
+  padding: 0 16px;
+  white-space: pre;
+}
+
+.change-diff > span[data-kind='added'] {
+  background: var(--status-complete-bg);
+}
+
+.change-diff > span[data-kind='removed'] {
+  background: var(--error-bg);
+}
+
+.change-diff > span[data-kind='hunk'] {
+  color: var(--muted);
+}
+
+.change-outcome {
+  margin: 0;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.change-outcome[data-decision='accepted'] {
+  color: var(--status-complete);
+}
+
+.change-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--sidebar);
+}

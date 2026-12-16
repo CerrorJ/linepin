@@ -1,7 +1,29 @@
 import type { Page } from 'playwright'
 
+/** 旧页面名映射到新侧栏：项目目录、成员（执行者/团队页签）、技能与设置。 */
+const pageAliases: Record<string, string> = {
+  项目管理: 'projects',
+  角色管理: 'roles',
+  团队管理: 'teams',
+  技能中心: 'skills',
+  Projects: 'projects',
+  Roles: 'roles',
+  Teams: 'teams',
+  Skills: 'skills',
+}
+
 export const navigate = async (page: Page, name: string | RegExp): Promise<void> => {
   const nav = page.getByRole('navigation', { name: /^(主导航|Main navigation)$/ })
+  const alias = typeof name === 'string' ? pageAliases[name] : undefined
+  if (alias === 'teams') {
+    await nav.locator('button[data-page="roles"]').click()
+    await page
+      .getByRole('group', { name: /^(成员|Members)$/ })
+      .getByRole('button', { name: /^(团队|Teams)$/ })
+      .click()
+    return
+  }
+  if (alias) return nav.locator(`button[data-page="${alias}"]`).first().click()
   await nav.getByRole('button', { name, exact: true }).and(nav.locator('button[data-page]')).click()
 }
 
@@ -82,7 +104,7 @@ const openProject = async (page: Page, projectId?: string) => {
     await button.click()
     return
   }
-  await navigate(page, /^(项目管理|Projects)$/)
+  await navigate(page, '项目管理')
   const card = projectId
     ? page.locator(`[data-project-id="${projectId}"] .project-card-main`)
     : page.locator('.project-card-main').first()

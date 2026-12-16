@@ -73,7 +73,7 @@ test(
         .getByRole('button', { name: '全部任务', exact: true })
         .click()
       await page.locator(`.task-table [data-task-id="${cancelling.taskId}"]`).click()
-      await page.getByRole('button', { name: '结束等待并停止', exact: true }).click()
+      await page.getByRole('button', { name: '停止', exact: true }).click()
       const cancelled = await waitForSnapshot({
         page,
         timeout: 10000,

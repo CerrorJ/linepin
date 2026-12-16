@@ -12,7 +12,7 @@ test(
     const application = await launch(fixture.data)
     try {
       const page = await application.firstWindow()
-      await page.getByRole('button', { name: '技能中心', exact: true }).click()
+      await page.locator('.primary-navigation [data-page="skills"]').click()
       await page.getByRole('button', { name: /^已安装/ }).click()
       const detail = await openSkillDetail(page, fixture.first.id)
       await detail.getByRole('button', { name: '卸载此版本', exact: true }).click()
