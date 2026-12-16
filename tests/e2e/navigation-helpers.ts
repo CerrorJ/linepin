@@ -86,11 +86,6 @@ export const openProjectChats = async (page: Page, projectId?: string): Promise<
   await projectView(page, /^(项目对话|Chats)$/).click()
 }
 
-export const openProjectRequirements = async (page: Page, projectId: string): Promise<void> => {
-  await openProject(page, projectId)
-  await projectView(page, /^(需求|Requirements)$/).click()
-}
-
 const projectView = (page: Page, name: RegExp) =>
   page
     .getByRole('group', { name: /^(项目视图|Project views)$/ })

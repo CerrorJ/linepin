@@ -1,10 +1,5 @@
 import { openTaskComposer } from './workflow-helpers'
-import {
-  setDisplayPreferences,
-  openSettingsPage,
-  openProjectRequirements,
-  openProjectChats,
-} from './navigation-helpers'
+import { setDisplayPreferences, openSettingsPage, openProjectChats } from './navigation-helpers'
 import { openTeamEditor, waitTeamCard } from './team-helpers'
 import {
   openRoleEditor,
@@ -18,7 +13,7 @@ import { test } from 'node:test'
 import { createFixture, launch, quit, configure, snapshot } from './workflow-helpers'
 
 test(
-  '真实窗口：模型快照、需求版本、团队 DAG 与未就绪守卫，中英文新界面',
+  '真实窗口：模型快照、独立对话、团队 DAG 与未就绪守卫，中英文新界面',
   { timeout: 90000 },
   async () => {
     const fixture = await createFixture()
@@ -57,26 +52,6 @@ test(
       assert.equal(state.roles.at(-1)?.model, '')
       assert.equal(state.models.at(-1)?.model, 'synthetic-model-v2')
 
-      await openProjectRequirements(page, state.projects[0]!.id)
-      await page.getByRole('button', { name: '新建需求', exact: true }).click()
-      await page.getByRole('textbox', { name: '需求标题', exact: true }).fill('产品需求')
-      await page.getByRole('textbox', { name: '需求内容', exact: true }).fill('原始需求内容')
-      await page.getByRole('textbox', { name: '需求验收条件', exact: true }).fill('原始需求条件')
-      await page.getByRole('button', { name: '创建需求', exact: true }).click()
-      const requirementDetail = page.getByRole('dialog', { name: '需求详情', exact: true })
-      await requirementDetail.getByRole('heading', { name: '产品需求', exact: true }).waitFor()
-      const requirementId = (await snapshot(page)).requirements[0]!.id
-      await requirementDetail.getByRole('button', { name: '编辑需求', exact: true }).click()
-      await page.getByRole('textbox', { name: '需求内容', exact: true }).fill('第二版需求内容')
-      await page
-        .getByRole('dialog', { name: '编辑需求', exact: true })
-        .getByRole('button', { name: '保存新版本', exact: true })
-        .click()
-      await requirementDetail
-        .locator('.requirement-detail > p')
-        .filter({ hasText: '第二版需求内容' })
-        .waitFor()
-      await requirementDetail.getByRole('button', { name: '关闭', exact: true }).click()
       await openTeamEditor(page)
       await page.getByRole('textbox', { name: '团队名称', exact: true }).fill('产品团队')
       await page.getByRole('checkbox', { name: '测试开发者 · codex', exact: true }).check()
@@ -88,16 +63,15 @@ test(
 
       await openProjectChats(page)
       await openTaskComposer(page)
-      await page.getByRole('textbox', { name: '任务名称', exact: true }).fill('固定旧需求')
-      await page.getByRole('textbox', { name: '任务目标', exact: true }).fill('实现需求')
+      await page.getByRole('textbox', { name: '任务名称', exact: true }).fill('独立对话')
+      await page.getByRole('textbox', { name: '任务目标', exact: true }).fill('实现功能')
       await page.getByRole('textbox', { name: '验收条件', exact: true }).fill('人工检查')
-      await page
-        .getByRole('combobox', { name: '绑定需求版本（可选）', exact: true })
-        .selectOption(`${requirementId}@1`)
+      // 需求就是任务：新对话不再提供关联需求版本。
+      assert.equal(await page.getByRole('combobox', { name: /需求/ }).count(), 0)
       await page.getByRole('button', { name: '发送', exact: true }).click()
-      await page.getByRole('heading', { name: '固定旧需求', exact: true }).waitFor()
+      await page.getByRole('heading', { name: '独立对话', exact: true }).waitFor()
       state = await snapshot(page)
-      assert.equal(state.tasks.at(-1)?.requirementRef?.version, 1)
+      assert.equal(state.tasks.at(-1)?.requirementRef ?? null, null)
       await page.getByRole('button', { name: '关闭详情', exact: true }).click()
 
       await page.getByRole('button', { name: '创建团队任务', exact: true }).click()
@@ -131,15 +105,18 @@ test(
       await page.getByRole('heading', { name: '依赖计划', exact: true }).waitFor()
       // 团队计划保存即尝试启动；成员未启用时原位阻止，不创建 Run。
       const blocked = page.getByRole('region', { name: '暂时无法开始' })
-      await blocked.getByRole('alert').filter({ hasText: 'ROLE_NOT_READY' }).waitFor()
+      await blocked.getByRole('alert').filter({ hasText: '还没有试运行' }).first().waitFor()
       await blocked.getByRole('button', { name: '取消', exact: true }).click()
       assert.equal((await snapshot(page)).runs.length, 0)
       await setDisplayPreferences(page, { language: 'en' })
-      await openProjectRequirements(page, state.projects[0]!.id)
-      await page
-        .getByRole('region', { name: 'Requirements', exact: true })
-        .getByRole('button', { name: 'View requirement · 产品需求', exact: true })
-        .waitFor()
+      await openProjectChats(page, state.projects[0]!.id)
+      assert.equal(
+        await page
+          .getByRole('group', { name: 'Project views', exact: true })
+          .getByRole('button', { name: 'Requirements', exact: true })
+          .count(),
+        0,
+      )
       assert.deepEqual(pageErrors, [])
       await quit(application)
     } finally {

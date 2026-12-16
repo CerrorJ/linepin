@@ -101,4 +101,20 @@ export const englishRedesign: Record<string, string> = {
     'Plain folder: runs directly in the project folder without isolating changes',
   直接在项目文件夹执行: 'Runs directly in the project folder',
   执行方式: 'How it runs',
+  '名称与验收条件（可选）': 'Name and acceptance criteria (optional)',
+  项目说明: 'Project notes',
+  '每次执行都会把项目说明带给执行者，可写背景、约定和注意事项。':
+    'Project notes are sent to the executor on every run. Use them for background, conventions and caveats.',
+  '本次项目未设置项目说明。': 'This run had no project notes.',
+  执行者还没准备好: 'The executor is not ready yet',
+  '执行者「N」的当前版本还没有试运行。试运行会真实调用一次 CLI 与模型，通过后自动启用。':
+    'The current version of executor “N” has not had a trial run. A trial makes one real call to the CLI and model, and the executor is enabled if it passes.',
+  '执行者「N」正在试运行，通过后会自动启用并开始执行。':
+    'Executor “N” is running its trial. If it passes, it will be enabled and this run will start.',
+  '执行者「N」已通过试运行，还没有启用。': 'Executor “N” passed its trial but is not enabled yet.',
+  '执行者「N」上次试运行没有通过，可以在成员页查看试运行记录，或重新试运行。':
+    'The last trial of executor “N” failed. Check the trial record on the Members page, or run the trial again.',
+  重新试运行: 'Run the trial again',
+  试运行并启用: 'Run trial and enable',
+  启用并开始: 'Enable and start',
 }

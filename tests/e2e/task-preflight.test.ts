@@ -29,6 +29,9 @@ for (const language of ['zh-CN', 'en'] as const)
         if (language === 'en') {
           await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
         }
+        // 仓库检查先于执行者就绪：先放入脏文件，确认原位阻止且保留文件。
+        const file = join(fixture.repository, 'user-change.txt')
+        await writeFile(file, 'WEFTPILOT_PRESERVE_PREFLIGHT')
         const form = await openProjectComposer(page)
         await form.getByRole('textbox').first().fill('只测试预检，不启动CLI。')
         await form.getByRole('button', { name: language === 'en' ? 'Send' : '发送' }).click()
@@ -36,22 +39,29 @@ for (const language of ['zh-CN', 'en'] as const)
           name: language === 'en' ? 'Cannot start yet' : '暂时无法开始',
           exact: true,
         })
-        await blocked.getByRole('alert').filter({ hasText: 'ROLE_NOT_READY' }).waitFor()
+        await blocked.getByRole('alert').filter({ hasText: 'GIT_DIRTY' }).waitFor()
         const before = await snapshot(page)
         assert.equal(before.runs.length, 0)
-        const recheck = blocked.getByRole('button', {
-          name: language === 'en' ? 'Check again' : '重新检查',
+        assert.equal(await readFile(file, 'utf8'), 'WEFTPILOT_PRESERVE_PREFLIGHT')
+        await unlink(file)
+        await blocked
+          .getByRole('button', {
+            name: language === 'en' ? 'Check again' : '重新检查',
+            exact: true,
+          })
+          .click()
+        // 执行者未就绪时只给出下一步，不展示无关的检查明细，也不自动试运行。
+        const roleNote = blocked
+          .getByRole('alert')
+          .filter({ hasText: language === 'en' ? 'has not had a trial run' : '还没有试运行' })
+        await roleNote.waitFor()
+        const trialButton = blocked.getByRole('button', {
+          name: language === 'en' ? 'Run trial and enable' : '试运行并启用',
           exact: true,
         })
-        const file = join(fixture.repository, 'user-change.txt')
-        await writeFile(file, 'WEFTPILOT_PRESERVE_PREFLIGHT')
-        await recheck.click()
-        await blocked.getByRole('alert').filter({ hasText: 'GIT_DIRTY' }).waitFor()
-        assert.equal(await readFile(file, 'utf8'), 'WEFTPILOT_PRESERVE_PREFLIGHT')
+        assert.equal(await trialButton.count(), 1)
+        assert.equal(await blocked.locator('.inline-launch-details').count(), 0)
         assert.deepEqual(await snapshot(page), before)
-        await unlink(file)
-        await recheck.click()
-        await blocked.getByRole('alert').filter({ hasText: 'ROLE_NOT_READY' }).waitFor()
         await blocked
           .getByRole('button', { name: language === 'en' ? 'Cancel' : '取消', exact: true })
           .click()
@@ -60,7 +70,7 @@ for (const language of ['zh-CN', 'en'] as const)
           .locator('.run-controls')
           .getByRole('button', { name: language === 'en' ? 'Start' : '开始执行', exact: true })
         await start.click()
-        await blocked.getByRole('alert').filter({ hasText: 'ROLE_NOT_READY' }).waitFor()
+        await roleNote.waitFor()
         assert.deepEqual(await snapshot(page), before)
         const invalid = {
           operation: 'start' as const,

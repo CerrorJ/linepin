@@ -21,12 +21,12 @@ export const RunProjectContext = ({ run }: { run: Run }) => {
       )}
       {project.description && (
         <>
-          <h4>{t('项目描述')}</h4>
+          <h4>{t('项目说明')}</h4>
           <p className="preserve-text">{project.description}</p>
         </>
       )}
       {!project.goal && !project.description && (
-        <p className="field-note">{t('本次项目未设置目标和描述。')}</p>
+        <p className="field-note">{t('本次项目未设置项目说明。')}</p>
       )}
     </details>
   )

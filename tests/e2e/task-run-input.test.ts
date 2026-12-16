@@ -50,7 +50,7 @@ test(
       await form.getByLabel('任务目标').fill('核对 CSV 字段')
       await form.getByRole('button', { name: '发送', exact: true }).click()
       const blocked = page.getByRole('region', { name: '暂时无法开始' })
-      await blocked.getByRole('alert').filter({ hasText: 'ROLE_NOT_READY' }).waitFor()
+      await blocked.getByRole('alert').filter({ hasText: '还没有试运行' }).waitFor()
       await blocked.getByRole('button', { name: '取消', exact: true }).click()
       await page.locator('.run-controls').getByRole('button', { name: '开始执行' }).waitFor()
       const before = await snapshot(page)

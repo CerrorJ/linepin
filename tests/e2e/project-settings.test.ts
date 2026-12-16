@@ -24,15 +24,16 @@ test(
       const create = page.getByRole('dialog', { name: '新建项目', exact: true })
       await create.getByLabel('项目名称', { exact: true }).fill('项目上下文')
       await create.getByText('可选设置', { exact: true }).click()
-      await create.getByLabel('项目目标', { exact: true }).fill('literal Project goal 项目目标')
-      await create.getByLabel('项目描述', { exact: true }).fill('职责\n这里是用户原文')
+      // 项目目标并入项目说明：新建项目只有一格说明。
+      assert.equal(await create.getByLabel('项目目标', { exact: true }).count(), 0)
+      await create.getByLabel('项目说明', { exact: true }).fill('职责\n这里是用户原文')
       await create.getByLabel('默认团队', { exact: true }).selectOption(team.id)
       await create.getByRole('button', { name: '选择文件夹', exact: true }).click()
       await create.getByText(second.repository, { exact: true }).waitFor()
       await create.getByRole('button', { name: '创建项目', exact: true }).click()
       await create.waitFor({ state: 'detached' })
       const project = (await snapshot(page)).projects.find((item) => item.name === '项目上下文')!
-      assert.equal(project.goal, 'literal Project goal 项目目标')
+      assert.equal(project.goal ?? '', '')
       assert.equal(project.description, '职责\n这里是用户原文')
       assert.equal(project.defaultTeamId, team.id)
       await page
@@ -60,7 +61,8 @@ test(
         assert.deepEqual(await snapshot(page), before)
         await select.selectOption(team.id)
       }
-      await editor.getByLabel('项目目标', { exact: true }).fill('未提交草稿')
+      const notes = editor.getByLabel('项目说明', { exact: true })
+      await notes.fill('未提交草稿')
       await page.evaluate(
         async (project) =>
           window.weftpilot!.workflow.configureProject({
@@ -69,23 +71,23 @@ test(
               projectId: project.id,
               expectedVersion: project.version,
               name: project.name,
-              goal: '外部新目标',
-              description: project.description ?? '',
+              goal: '',
+              description: '外部新说明',
               defaultTeamId: project.defaultTeamId ?? null,
             },
           }),
         project,
       )
-      await page.locator('.project-goal').getByText('外部新目标', { exact: true }).waitFor()
-      assert.equal(await editor.getByLabel('项目目标', { exact: true }).inputValue(), '未提交草稿')
+      await page.locator('.project-goal').getByText('外部新说明', { exact: true }).waitFor()
+      assert.equal(await notes.inputValue(), '未提交草稿')
       await editor.getByRole('button', { name: '保存项目设置', exact: true }).click()
       await editor.getByRole('alert').filter({ hasText: '数据已变化' }).waitFor()
-      assert.equal(await editor.getByLabel('项目目标', { exact: true }).inputValue(), '未提交草稿')
+      assert.equal(await notes.inputValue(), '未提交草稿')
       await page.keyboard.press('Escape')
       await editor.waitFor({ state: 'detached' })
       await page.getByRole('button', { name: '项目设置', exact: true }).click()
-      assert.equal(await editor.getByLabel('项目目标', { exact: true }).inputValue(), '外部新目标')
-      await editor.getByLabel('项目目标', { exact: true }).fill('最终项目目标')
+      assert.equal(await notes.inputValue(), '外部新说明')
+      await notes.fill('最终项目说明')
       await editor.getByRole('button', { name: '保存项目设置', exact: true }).click()
       await editor.waitFor({ state: 'detached' })
       await mkdir('.tmp/evidence', { recursive: true })
@@ -100,16 +102,15 @@ test(
       await page.getByRole('button', { name: 'Project settings', exact: true }).click()
       const english = page.getByRole('dialog', { name: 'Project settings', exact: true })
       assert.equal(
-        await english.getByLabel('Project description', { exact: true }).inputValue(),
-        '职责\n这里是用户原文',
+        await english.getByLabel('Project notes', { exact: true }).inputValue(),
+        '最终项目说明',
       )
       assert.equal(
         await page.locator('body').evaluate((body) => body.scrollWidth <= innerWidth),
         true,
       )
       await page.screenshot({ path: '.tmp/evidence/project-settings-en-dark-700.png' })
-      await english.getByLabel('Project goal', { exact: true }).fill('')
-      await english.getByLabel('Project description', { exact: true }).fill('')
+      await english.getByLabel('Project notes', { exact: true }).fill('')
       await english.getByLabel('Default team', { exact: true }).selectOption('')
       await english.getByRole('button', { name: 'Save project settings', exact: true }).click()
       await english.waitFor({ state: 'detached' })
@@ -227,6 +228,12 @@ test(
       await page.keyboard.press('Escape')
       await dialog.waitFor({ state: 'detached' })
       await page.locator('.project-team dialog').waitFor({ state: 'detached' })
+      // 已填写目标的旧项目保留“项目目标”一格，便于修改或清空。
+      await page.getByRole('button', { name: '项目设置', exact: true }).click()
+      const legacy = page.getByRole('dialog', { name: '项目设置', exact: true })
+      assert.equal(await legacy.getByLabel('项目目标', { exact: true }).inputValue(), '新项目目标')
+      await page.keyboard.press('Escape')
+      await legacy.waitFor({ state: 'detached' })
       await open.click()
       await fillPlan(page, '解除关联时保留草稿')
       await setProjectTeam(page, null)

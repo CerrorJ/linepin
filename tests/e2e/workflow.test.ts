@@ -30,10 +30,10 @@ test(
       assert.equal(identity.name, identity.packaged ? 'weftpilot' : 'weftpilot-development')
       assert.equal(identity.userData, fixture.data, '开发身份不能覆盖显式测试目录')
       const page = await configure(application, fixture.repository)
-      await createTask(page, '在隔离目录创建 hello.txt。')
+      // 仓库检查先于执行者就绪：先放入未提交文件，发送后原位阻止并保留文件。
       await writeFile(join(fixture.repository, 'user-uncommitted.txt'), '必须保留')
+      await createTask(page, '在隔离目录创建 hello.txt。')
       const blocked = page.getByRole('region', { name: '暂时无法开始' })
-      await blocked.getByRole('button', { name: '重新检查', exact: true }).click()
       await blocked.getByRole('alert').filter({ hasText: 'GIT_DIRTY' }).waitFor()
       await blocked.getByRole('button', { name: '取消', exact: true }).click()
       assert.equal((await snapshot(page)).runs.length, 0)

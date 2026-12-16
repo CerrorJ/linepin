@@ -6,6 +6,7 @@ import { useTaskPreflight } from './use-task-preflight'
 import { SubmissionError } from './submission-error'
 import { PreflightSummary, PreflightChecks } from './task-preflight-summary'
 import { launchIntent } from './preflight-command'
+import { RoleReadinessBlocker } from './role-readiness-blocker'
 import './task-preflight.css'
 
 interface LaunchContext {
@@ -53,6 +54,7 @@ const LaunchProgress = ({ checking }: { checking: boolean }) => {
 type PreflightQuery = ReturnType<typeof useTaskPreflight>
 
 const LaunchBlocked = ({
+  task,
   project,
   actions,
   settle,
@@ -60,6 +62,19 @@ const LaunchBlocked = ({
 }: LaunchContext & { query: PreflightQuery }) => {
   const { t } = useI18n()
   const blocker = query.result?.checks.find((check) => check.state === 'blocked')
+  // 执行者未就绪时其余检查明细都与下一步无关，只给出“试运行并启用”。
+  if (blocker?.code === 'ROLE_NOT_READY' && !query.needsRefresh)
+    return (
+      <section className="inline-launch-blocked" aria-label={t('暂时无法开始')}>
+        <h3>{t('执行者还没准备好')}</h3>
+        <RoleReadinessBlocker
+          task={task}
+          actions={actions}
+          recheck={() => void query.refresh()}
+          settle={settle}
+        />
+      </section>
+    )
   return (
     <section className="inline-launch-blocked" aria-label={t('暂时无法开始')}>
       <h3>{t('暂时无法开始')}</h3>

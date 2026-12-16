@@ -7,13 +7,12 @@ import { ProjectRepository } from './project-repository'
 import { ProjectSettings } from './project-settings'
 import { ProjectTeam } from './project-team'
 import { CreationMark } from './creation-mark'
-import { RequirementSetup } from './requirement-setup'
 import { TasksPage } from './tasks-page'
 import { useTaskBrowser } from './use-task-browser'
 import { latestVersions } from './object-versions'
 import { runLabel } from './task-status'
 
-const projectTabs = { tasks: '项目对话', requirements: '需求', overview: '概览' } as const
+const projectTabs = { tasks: '项目对话', overview: '概览' } as const
 type ProjectTab = keyof typeof projectTabs
 
 interface Context {
@@ -70,9 +69,6 @@ export const ProjectDetail = (context: Context) => {
           showingTask={Boolean(taskId)}
         />
       )}
-      {tab === 'requirements' && (
-        <RequirementSetup actions={actions} project={project} openTask={openTask} />
-      )}
       {tab === 'overview' && (
         <ProjectOverview project={project} state={state} actions={actions} openTask={openTask} />
       )}
@@ -118,10 +114,14 @@ const ProjectOverview = ({
   const { t } = useI18n()
   return (
     <>
-      {project.goal && (
-        <section className="project-goal" aria-label={t('项目目标')}>
-          <h2>{t('项目目标')}</h2>
-          <p>{project.goal}</p>
+      {(project.description || project.goal) && (
+        <section className="project-goal" aria-label={t('项目说明')}>
+          <h2>{t('项目说明')}</h2>
+          {[project.description, project.goal].filter(Boolean).map((text) => (
+            <p key={text} className="preserve-text">
+              {text}
+            </p>
+          ))}
         </section>
       )}
       <div className="project-context-grid">

@@ -2,7 +2,7 @@ import type { RoleVersion } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 import { TextField } from './form-fields'
-import { submitTask, TaskCreationDetails, TaskRoleSelect } from './task-create'
+import { submitTask, TaskRoleSelect } from './task-create'
 import { useLaunchRequests } from './launch-requests'
 
 export const NewConversationForm = ({
@@ -26,21 +26,13 @@ export const NewConversationForm = ({
   return (
     <form
       className="new-conversation-composer"
-      onSubmit={(event) =>
-        submitTask(event, { actions, projectId, requirement: undefined, quick: true }, created)
-      }
+      onSubmit={(event) => submitTask(event, { actions, projectId }, created)}
     >
       <ConversationPrompt />
       <ExamplePrompts />
       <details>
-        <summary>{t('名称与需求（可选）')}</summary>
-        <TaskCreationDetails
-          actions={actions}
-          projectId={projectId}
-          requirement={undefined}
-          title=""
-          quick
-        />
+        <summary>{t('名称与验收条件（可选）')}</summary>
+        <TextField label={t('任务名称')} name="title" optional />
         <TextField label={t('验收条件')} name="criteria" multiline optional />
         <small>{t('验收条件留空时，沿用首条消息的要求。')}</small>
       </details>
