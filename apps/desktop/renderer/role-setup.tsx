@@ -5,6 +5,7 @@ import { useI18n } from './preferences'
 import { latestVersions } from './object-versions'
 import { RoleForm } from './role-form'
 import { RoleCard } from './role-card'
+import { BuiltinRoleCard } from './builtin-role-card'
 import { PageHeading } from './page-heading'
 import { readSelectedRole, rememberSelectedRole } from './role-draft'
 import { useCreatedRoleFocus } from './use-created-role-focus'
@@ -125,16 +126,23 @@ const RoleCardList = ({
   return (
     <>
       <div className="role-card-grid">
-        {roles.map((item) => (
-          <RoleCard
-            key={item.id}
-            role={item}
-            state={state}
-            actions={actions}
-            edit={() => edit(item.id)}
-            copied={copied}
-          />
-        ))}
+        {roles
+          .filter((item) => item.builtin)
+          .map((item) => (
+            <BuiltinRoleCard key={item.id} role={item} actions={actions} copied={copied} />
+          ))}
+        {roles
+          .filter((item) => !item.builtin)
+          .map((item) => (
+            <RoleCard
+              key={item.id}
+              role={item}
+              state={state}
+              actions={actions}
+              edit={() => edit(item.id)}
+              copied={copied}
+            />
+          ))}
       </div>
       {!roles.length && (
         <div className="empty-state">

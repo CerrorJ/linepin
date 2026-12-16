@@ -67,6 +67,14 @@ const messages: Record<string, [string, string]> = {
     'The previous process state is uncertain. Automatic retries are blocked.',
   ],
   VERSION_CONFLICT: ['数据已变化，请刷新后操作', 'Data changed. Refresh before trying again.'],
+  BUILTIN_ROLE_FIXED: [
+    '内置执行者的配置固定，请复制为新角色后再修改',
+    'Built-in executors cannot be changed. Copy one as a new role to edit it.',
+  ],
+  CLI_DISCOVERY: [
+    '未找到所选 CLI，请先安装并重启应用',
+    'The selected CLI was not found. Install it, then restart the app.',
+  ],
   IDEMPOTENCY_CONFLICT: [
     '同一命令键对应了不同内容',
     'The same command key was reused with different content.',

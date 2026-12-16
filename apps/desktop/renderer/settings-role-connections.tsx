@@ -16,7 +16,8 @@ export const SettingsRoleConnections = ({
   const { t } = useI18n()
   const [selected, setSelected] = useState('')
   const state = actions.state
-  const roles = state ? latestVersions(state.roles) : []
+  // 内置执行者配置固定、不接飞书，不在此列出。
+  const roles = state ? latestVersions(state.roles).filter((role) => !role.builtin) : []
   return (
     <section className="settings-role-connections" aria-label={t('角色飞书连接')}>
       <h2>{t('角色飞书连接')}</h2>

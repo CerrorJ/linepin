@@ -10,12 +10,8 @@ import {
 import { parseUnifiedDiff, visibleDiffLines } from '../apps/desktop/renderer/diff-summary'
 import { launchIntent } from '../apps/desktop/renderer/preflight-command'
 import { composerMode } from '../apps/desktop/renderer/composer-mode'
-import {
-  defaultExecutorInput,
-  enabledRoles,
-  missingExecutors,
-  readinessStep,
-} from '../apps/desktop/renderer/default-executors'
+import { enabledRoles, readinessStep } from '../apps/desktop/renderer/default-executors'
+import { missingBuiltins } from '../apps/desktop/renderer/builtin-executors'
 
 const diff = [
   'diff --git a/src/csv.ts b/src/csv.ts',
@@ -151,12 +147,14 @@ test('输入框按任务阶段切换含义：待决定交付为要求修改，�
   )
 })
 
-test('默认执行者：同CLI已有角色时不重复创建，就绪按试运行→启用→就绪推进', () => {
+test('内置执行者只按内置标记去重；自建角色就绪按试运行→启用→就绪推进', () => {
   const owner = task('ready')
   const role = runOf(owner, 'succeeded').roleSnapshot as unknown as RoleVersion
   const roles = [role]
-  assert.deepEqual(missingExecutors({ roles }, ['claude', 'codex']), ['claude'])
-  assert.equal(defaultExecutorInput('claude').responsibility.length > 0, true)
+  // 同 CLI 的自建角色不算内置执行者，内置执行者仍会补上。
+  assert.deepEqual(missingBuiltins({ roles }, ['claude', 'codex']), ['claude', 'codex'])
+  const builtin = { ...role, id: randomUUID(), builtin: 'codex' as const }
+  assert.deepEqual(missingBuiltins({ roles: [role, builtin] }, ['claude', 'codex']), ['claude'])
   const view = (readiness: unknown[], runs: unknown[] = []) =>
     ({ roles, roleReadiness: readiness, runs }) as unknown as WorkspaceSnapshot
   const readiness = (state: string, enabled: boolean, latestTrialRunId: string | null = null) => ({

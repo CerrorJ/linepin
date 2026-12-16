@@ -6,6 +6,7 @@ import { useWorkspaceNavigation } from './use-workspace-navigation'
 import { Sidebar } from './sidebar'
 import { AttentionPage } from './attention-page'
 import { AutoReadinessRunner } from './auto-readiness-runner'
+import { BuiltinExecutorRunner } from './builtin-executors'
 import { CatalogPage, isCatalog, type RoleNavigation } from './catalog-pages'
 import { SettingsPage } from './settings-page'
 import { SkillPage } from './skill-page'
@@ -59,6 +60,7 @@ const AppShell = () => {
         configureRole={roles.configureRole}
         navigate={navigate}
       />
+      <BuiltinExecutorRunner actions={actions} />
       <AutoReadinessRunner
         actions={actions}
         projectId={routing.taskContext.projectId || routing.draftProjectId}

@@ -31,6 +31,7 @@ const commandTypes = {
   uninstallSkill: 'skill.uninstall',
   saveRequirement: 'requirement.save',
   saveTeam: 'team.save',
+  ensureBuiltinRole: 'role.ensureBuiltin',
   trialRole: 'role.trial',
   setRoleEnabled: 'role.setEnabled',
   createTeamTask: 'team.createTask',

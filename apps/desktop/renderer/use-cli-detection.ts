@@ -13,6 +13,15 @@ const probe = async (cli: ExecutorCli, check: 'version' | 'sign-in'): Promise<Cl
   return result
 }
 
+/** 只看版本探针：能读到版本即视为已安装，登录状态另行检测。 */
+export const cliInstalled = async (cli: ExecutorCli): Promise<boolean> => {
+  try {
+    return (await probe(cli, 'version')).state === 'passed'
+  } catch {
+    return false
+  }
+}
+
 const detect = async (cli: ExecutorCli): Promise<CliAvailability> => {
   try {
     const version = await probe(cli, 'version')
@@ -30,15 +39,16 @@ export const useCliDetection = () => {
     claude: 'unknown',
     codex: 'unknown',
   })
+  /** 返回已安装的 CLI（含未登录）：内置执行者只要求 CLI 存在，登录状态照常显示给所有者。 */
   const run = async (): Promise<ExecutorCli[]> => {
     setStatus({ claude: 'checking', codex: 'checking' })
-    const ready: ExecutorCli[] = []
+    const installed: ExecutorCli[] = []
     for (const cli of executorClis) {
       const result = await detect(cli)
       setStatus((current) => ({ ...current, [cli]: result }))
-      if (result === 'ready') ready.push(cli)
+      if (result === 'ready' || result === 'signed-out') installed.push(cli)
     }
-    return ready
+    return installed
   }
   const checking = Object.values(status).includes('checking')
   return { status, checking, run }

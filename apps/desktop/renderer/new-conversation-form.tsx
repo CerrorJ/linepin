@@ -4,6 +4,7 @@ import { useI18n } from './preferences'
 import { TextField } from './form-fields'
 import { submitTask, TaskRoleSelect } from './task-create'
 import { useLaunchRequests } from './launch-requests'
+import { latestVersions } from './object-versions'
 
 export const NewConversationForm = ({
   projectId,
@@ -37,7 +38,7 @@ export const NewConversationForm = ({
         <small>{t('验收条件留空时，沿用首条消息的要求。')}</small>
       </details>
       <div className="new-conversation-actions">
-        <TaskRoleSelect roles={roles} />
+        <TaskRoleSelect roles={roles} teams={latestVersions(actions.state?.teams ?? [])} />
         <button type="submit" className="primary" disabled={actions.busy || !roles.length}>
           {t('发送')}
         </button>

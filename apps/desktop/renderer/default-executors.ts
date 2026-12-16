@@ -10,21 +10,7 @@ export type ExecutorCli = 'claude' | 'codex'
 export const executorClis: ExecutorCli[] = ['claude', 'codex']
 export const cliDisplayName: Record<ExecutorCli, string> = { claude: 'Claude Code', codex: 'Codex' }
 
-/** 默认执行者只含CLI与CLI默认模型；内核要求职责非空，因此给出通用职责说明。 */
-export const defaultExecutorInput = (cli: ExecutorCli) => ({
-  expectedVersion: 0,
-  name: cliDisplayName[cli],
-  responsibility: '按对话中的要求完成工作，修改限定在本次执行的独立目录内。',
-  cli,
-  model: '',
-  permission: 'workspace-write' as const,
-})
-
 type ReadinessView = Pick<WorkspaceSnapshot, 'roles' | 'roleReadiness' | 'runs'>
-
-/** 已存在任何同CLI角色时不再自动创建，避免覆盖或重复所有者自己的配置。 */
-export const missingExecutors = (state: Pick<WorkspaceSnapshot, 'roles'>, clis: ExecutorCli[]) =>
-  clis.filter((cli) => !latestVersions(state.roles).some((role) => role.cli === cli))
 
 export const enabledRoles = (state: Pick<WorkspaceSnapshot, 'roles' | 'roleReadiness'>) =>
   latestVersions(state.roles).filter((role) =>

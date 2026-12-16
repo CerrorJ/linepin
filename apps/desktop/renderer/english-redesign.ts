@@ -51,8 +51,8 @@ export const englishRedesign: Record<string, string> = {
   团队: 'Teams',
   准备执行者: 'Set up executors',
   还没有可用的执行者: 'No executor is ready yet',
-  '自动检测本机的 Claude Code 与 Codex，并为可用的 CLI 准备默认执行者。':
-    'Detect Claude Code and Codex on this computer and set up a default executor for each one that works.',
+  '检测本机的 Claude Code 与 Codex，找到后直接作为内置执行者使用。':
+    'Detect Claude Code and Codex on this computer and use each one found as a built-in executor.',
   手动配置: 'Configure manually',
   '正在准备…': 'Setting up…',
   检测并准备: 'Detect and set up',
@@ -69,8 +69,8 @@ export const englishRedesign: Record<string, string> = {
   '试运行未通过，请到成员页查看': 'Trial failed. Open Members for details.',
   开始使用: 'Getting started',
   添加项目文件夹: 'Add a project folder',
-  '在新对话里一键检测 Claude Code 与 Codex，自动试运行后即可使用。':
-    'From a new chat, detect Claude Code and Codex in one click. They are ready after an automatic trial run.',
+  '本机装好 Claude Code 或 Codex，就会自动出现在成员里，可以直接使用。':
+    'Once Claude Code or Codex is installed on this computer, it appears in Members and is ready to use.',
   发送第一条消息: 'Send your first message',
   '写下想做的事，回车即开始执行，完成后在对话里查看改动。':
     'Describe what you want and press Enter to start. Review the changes in the chat when it finishes.',
@@ -117,4 +117,11 @@ export const englishRedesign: Record<string, string> = {
   重新试运行: 'Run the trial again',
   试运行并启用: 'Run trial and enable',
   启用并开始: 'Enable and start',
+  内置: 'Built-in',
+  其他角色: 'Other roles',
+  '团队「N」': 'Team “N”',
+  '本机检测到的 CLI，配置固定，无需试运行，可以直接执行任务。':
+    'A CLI found on this computer. Its setup is fixed, needs no trial run, and can run tasks right away.',
+  '需要不同配置时，复制为新角色再修改。':
+    'To use different settings, copy it as a new role and edit that.',
 }

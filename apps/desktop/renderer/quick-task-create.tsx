@@ -44,7 +44,7 @@ export const QuickTaskCreate = ({
       </div>
       <div className="new-conversation-input">
         {attempted && actions.error && <QuickTaskError message={t(actions.error)} />}
-        <ExecutorNotice actions={actions} projectId={project.id} openMembers={openMembers} />
+        <ExecutorNotice actions={actions} openMembers={openMembers} />
         <NewConversationForm
           projectId={project.id}
           roles={roles}
@@ -68,15 +68,13 @@ const QuickTaskError = ({ message }: { message: string }) => {
 
 const ExecutorNotice = ({
   actions,
-  projectId,
   openMembers,
 }: {
   actions: WorkspaceActions
-  projectId: string
   openMembers: () => void
 }) =>
   actions.state && !enabledRoles(actions.state).length ? (
-    <ExecutorSetup actions={actions} projectId={projectId} openMembers={openMembers} />
+    <ExecutorSetup actions={actions} openMembers={openMembers} />
   ) : null
 
 /** 打开时聚焦输入框；关闭后把焦点还给打开它的入口。 */

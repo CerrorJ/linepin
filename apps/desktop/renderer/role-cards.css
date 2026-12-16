@@ -277,3 +277,9 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* 内置执行者：配置固定，标签靠右，与编辑标记位置一致。 */
+.role-builtin-badge {
+  margin-left: auto;
+  flex-shrink: 0;
+}

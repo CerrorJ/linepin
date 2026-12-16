@@ -29,6 +29,7 @@ const workflow: WorkflowBridge = {
   saveModel: (input) => ipcRenderer.invoke('workflow:saveModel', input),
   saveRequirement: (input) => ipcRenderer.invoke('workflow:saveRequirement', input),
   saveTeam: (input) => ipcRenderer.invoke('workflow:saveTeam', input),
+  ensureBuiltinRole: (input) => ipcRenderer.invoke('workflow:ensureBuiltinRole', input),
   trialRole: (input) => ipcRenderer.invoke('workflow:trialRole', input),
   setRoleEnabled: (input) => ipcRenderer.invoke('workflow:setRoleEnabled', input),
   createTeamTask: (input) => ipcRenderer.invoke('workflow:createTeamTask', input),
