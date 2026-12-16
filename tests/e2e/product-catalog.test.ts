@@ -1,4 +1,4 @@
-import { openProjectComposer, openTaskComposer } from './workflow-helpers'
+import { conversationText, openProjectComposer, openTaskComposer } from './workflow-helpers'
 import { setDisplayPreferences, openSettingsPage } from './navigation-helpers'
 import { openTeamEditor, waitTeamCard } from './team-helpers'
 import {
@@ -62,9 +62,12 @@ test(
       await waitTeamCard(page, '产品团队', 1)
 
       await openTaskComposer(page)
-      await page.getByRole('textbox', { name: '任务名称', exact: true }).fill('独立对话')
-      await page.getByRole('textbox', { name: '任务目标', exact: true }).fill('实现功能')
-      await page.getByRole('textbox', { name: '验收条件', exact: true }).fill('人工检查')
+      await page
+        .getByRole('textbox', { name: '任务目标', exact: true })
+        .fill(conversationText('独立对话', '实现功能', '人工检查'))
+      // 名称与验收条件不再单独填写：首行即名称，验收沿用消息。
+      assert.equal(await page.getByRole('textbox', { name: '任务名称', exact: true }).count(), 0)
+      assert.equal(await page.getByRole('textbox', { name: '验收条件', exact: true }).count(), 0)
       // 需求就是任务：新对话不再提供关联需求版本。
       assert.equal(await page.getByRole('combobox', { name: /需求/ }).count(), 0)
       await page.getByRole('button', { name: '发送', exact: true }).click()

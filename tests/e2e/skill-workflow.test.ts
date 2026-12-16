@@ -1,4 +1,4 @@
-import { openTaskComposer } from './workflow-helpers'
+import { conversationText, openTaskComposer } from './workflow-helpers'
 import { setDisplayPreferences } from './navigation-helpers'
 import { confirmPreflight } from './preflight-helpers'
 import { acceptDelivery } from './delivery-helpers'
@@ -215,15 +215,15 @@ for (const cli of ['codex', 'claude'] as const)
 
 const createSkillTask = async (page: Page): Promise<string> => {
   await openTaskComposer(page)
-  await page.getByLabel('任务名称', { exact: true }).fill('真实技能资源验证')
   await page
     .getByLabel('任务目标', { exact: true })
     .fill(
-      '按本角色固定安装的 weftpilot-verification 技能完成验证。实际读取技能说明和相邻资源，按说明写入项目根目录的 weftpilot-skill-proof.txt，然后结束。不要联网、提交或修改技能文件。',
+      conversationText(
+        '真实技能资源验证',
+        '按本角色固定安装的 weftpilot-verification 技能完成验证。实际读取技能说明和相邻资源，按说明写入项目根目录的 weftpilot-skill-proof.txt，然后结束。不要联网、提交或修改技能文件。',
+        '输出与固定版本技能 references/proof.txt 逐字节相同；执行成功后仍需人工验收。',
+      ),
     )
-  await page
-    .getByLabel('验收条件', { exact: true })
-    .fill('输出与固定版本技能 references/proof.txt 逐字节相同；执行成功后仍需人工验收。')
   await page.getByRole('button', { name: '发送', exact: true }).click()
   await page.getByRole('heading', { name: '真实技能资源验证', exact: true }).waitFor()
   return (await snapshot(page)).tasks.find((task) => task.title === '真实技能资源验证')!.id

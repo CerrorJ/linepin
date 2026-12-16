@@ -1,8 +1,8 @@
+import { activeRoles } from './active-roles'
 import { useEffect, useRef, useState } from 'react'
 import type { RoleVersion, Task } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
-import { latestVersions } from './object-versions'
 import { readinessStep, type ReadinessStep } from './default-executors'
 import { useReadinessDriver } from './use-readiness-driver'
 import { SubmissionError } from './submission-error'
@@ -14,7 +14,7 @@ const pendingRoles = (state: Snapshot | null | undefined, task: Task): RoleVersi
   if (!state) return []
   const children = state.tasks.filter((item) => item.parentTaskId === task.id)
   const ids = new Set((children.length ? children : [task]).map((item) => item.roleId))
-  return latestVersions(state.roles).filter(
+  return activeRoles(state).filter(
     (role) => ids.has(role.id) && readinessStep(state, role) !== 'ready',
   )
 }

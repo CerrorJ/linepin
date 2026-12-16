@@ -1,8 +1,8 @@
+import { activeRoles } from './active-roles'
 import { useEffect, useRef, useState } from 'react'
 import { useI18n } from './preferences'
 import type { Project } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
-import { latestVersions } from './object-versions'
 import { NewConversationForm } from './new-conversation-form'
 import { ExecutorSetup } from './executor-setup'
 import { enabledRoles } from './default-executors'
@@ -26,7 +26,7 @@ export const QuickTaskCreate = ({
   const { t } = useI18n()
   const { panel, dismiss } = usePanelFocus(cancel)
   const [attempted, setAttempted] = useState(false)
-  const roles = latestVersions(actions.state?.roles ?? [])
+  const roles = actions.state ? activeRoles(actions.state) : []
   return (
     <section
       ref={panel}

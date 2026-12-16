@@ -4,7 +4,6 @@ import { useI18n } from './preferences'
 import { CreateDialog } from './create-dialog'
 import { deliveryReviewView } from './task-run-history'
 import { DeliveryArtifacts } from './delivery-artifacts'
-import { ChangeCard } from './change-card'
 import './task-review.css'
 
 interface ReviewContext {
@@ -28,24 +27,6 @@ export const DeliveryReview = (context: ReviewContext) => {
     >
       {(close) => <DeliveryDialog {...context} close={close} />}
     </CreateDialog>
-  )
-}
-
-export const TaskDeliveryEvidence = ({
-  task,
-  run,
-  state,
-  actions,
-}: Omit<ReviewContext, 'run'> & { run: Run | undefined }) => {
-  const { t } = useI18n()
-  const view = run ? deliveryReviewView(state, run) : undefined
-  if (!run || !view?.delivery) return <p className="muted">{t('执行完成后会在这里显示交付。')}</p>
-  return (
-    <section className="task-delivery-evidence">
-      <DeliveryHeading task={task} run={run} delivery={view.delivery} view={view} />
-      <DeliveryArtifacts delivery={view.delivery} run={run} cursor={state.cursor} />
-      <ChangeCard task={task} run={run} state={state} actions={actions} />
-    </section>
   )
 }
 

@@ -12,7 +12,7 @@ import {
 } from './notification-helpers'
 
 test(
-  '真实设置角色连接总览：精确角色配置入口/只读状态/旧渠道兼容，中英深色700不改角色版本',
+  '真实飞书连接入口：设置指向成员卡片，卡片查询只读状态并进入角色配置，旧渠道兼容，中英深色700不改角色版本',
   { timeout: 60000 },
   async () => {
     const fixture = await createFixture()
@@ -27,9 +27,11 @@ test(
         .getByRole('navigation', { name: '设置分类', exact: true })
         .getByRole('button', { name: '飞书连接', exact: true })
         .click()
-      const row = page.locator(`[data-settings-role-id="${role.id}"]`)
-      await row.getByRole('heading', { name: new RegExp(role.name) }).waitFor()
-      await row.getByRole('button', { name: '查看连接状态', exact: true }).click()
+      // 设置里不再列角色；飞书连接属于角色本身，从这里跳到成员卡片。
+      assert.equal(await page.locator('[data-settings-role-id]').count(), 0)
+      await page.getByRole('button', { name: '前往成员', exact: true }).click()
+      const row = page.locator(`[data-role-id="${role.id}"]`)
+      await row.locator('.role-channel-toggle').click()
       await row.getByText('未连接', { exact: true }).waitFor()
       assert.equal(await row.getByRole('button', { name: '连接角色渠道', exact: true }).count(), 0)
       const restoreSession = await page.evaluateHandle(() => {
@@ -43,7 +45,7 @@ test(
         })
         return () => Object.defineProperty(window, 'sessionStorage', descriptor)
       })
-      await row.getByRole('button', { name: '配置角色', exact: true }).click()
+      await row.getByRole('button', { name: `编辑角色配置 · ${role.name}`, exact: true }).click()
       const dialog = page.getByRole('dialog', { name: '编辑角色配置', exact: true })
       await dialog.waitFor()
       await dialog
@@ -82,7 +84,7 @@ test(
       await application
         .browserWindow(page)
         .then((native) => native.evaluate((window) => window.setContentSize(700, 820)))
-      await page.getByRole('region', { name: 'Role Feishu connections', exact: true }).waitFor()
+      await page.getByRole('region', { name: 'Feishu connection', exact: true }).waitFor()
       await page.screenshot({
         path: '.tmp/evidence/settings-connections-en-dark-700.png',
         fullPage: true,

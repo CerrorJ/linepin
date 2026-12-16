@@ -34,17 +34,15 @@ test(
       )
       await page.setViewportSize({ width: 700, height: 760 })
       await page.getByRole('button', { name: '任务现场', exact: true }).click()
-      await rail.getByRole('button', { name: /^交付 v/ }).click()
-      const deliveryTab = page.getByRole('tab', { name: '交付与验收', exact: true })
-      assert.equal(await deliveryTab.getAttribute('aria-selected'), 'true')
-      await page.waitForFunction(() => document.activeElement?.getAttribute('role') === 'tab')
-      assert.equal(
-        await deliveryTab.evaluate((element) => document.activeElement === element),
-        true,
-      )
+      // 交付详情从任务现场打开（对话里已无页签），关闭后焦点回到触发按钮。
+      await rail.getByRole('button', { name: '查看交付详情', exact: true }).click()
+      const latest = page.getByRole('dialog', { name: '交付与验收', exact: true })
+      await latest.waitFor()
+      await page.keyboard.press('Escape')
+      await latest.waitFor({ state: 'hidden' })
       await page.setViewportSize({ width: 1124, height: 741 })
-      await page.getByRole('tab', { name: '执行记录', exact: true }).click()
-      await page.locator(`[data-run-id="${fixture.firstId}"] > button`).click()
+      // 历次执行收进任务现场，点开即执行快照。
+      await rail.locator(`[data-run-id="${fixture.firstId}"] > button`).click()
       const history = page.getByRole('dialog', { name: '执行记录快照', exact: true })
       await history.getByText(fixture.firstId, { exact: true }).waitFor()
       assert.ok((await history.innerText()).includes('固定历史角色 · v1'))
@@ -59,7 +57,6 @@ test(
       await page.keyboard.press('Escape')
       await history.waitFor({ state: 'hidden' })
       assert.deepEqual(await snapshot(page), before)
-      await page.getByRole('tab', { name: '交付与验收', exact: true }).click()
       const card = await openDeliveryReview(page)
       await card.getByRole('button', { name: '要求修改', exact: true }).waitFor()
       await card.getByRole('button', { name: '接受', exact: true }).waitFor()

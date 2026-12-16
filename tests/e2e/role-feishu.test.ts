@@ -116,13 +116,13 @@ test(
       await page.screenshot({ path: '.tmp/evidence/role-feishu-zh-light.png' })
       await roleDialog(page).getByRole('button', { name: '保存表单草稿', exact: true }).click()
       await page
-        .locator(`[data-role-id="${role.id}"]`)
-        .getByText('飞书绑定已配置', { exact: true })
+        .locator(`[data-role-id="${role.id}"] .role-channel-toggle`)
+        .filter({ hasText: '飞书绑定已配置' })
         .waitFor()
       await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
       await page
-        .locator(`[data-role-id="${role.id}"]`)
-        .getByText('Feishu binding configured', { exact: true })
+        .locator(`[data-role-id="${role.id}"] .role-channel-toggle`)
+        .filter({ hasText: 'Feishu binding configured' })
         .waitFor()
       await openRoleEditor(page, role.id)
       await goRoleStep(page, 4)

@@ -197,9 +197,8 @@ export const createTask = async (
   criteria = 'hello.txt 内容恰好为 WEFTPILOT_M1_OK 和换行，不提交、不推送。',
 ) => {
   const form = await openTaskComposer(page)
-  await form.getByLabel('任务名称', { exact: true }).fill(title)
-  await page.getByLabel('任务目标', { exact: true }).fill(goal)
-  await page.getByLabel('验收条件', { exact: true }).fill(criteria)
+  // 新对话只有一个输入框：首行即任务名称，验收要求写进消息正文。
+  await form.getByLabel('任务目标', { exact: true }).fill(conversationText(title, goal, criteria))
   await page.getByRole('button', { name: '发送', exact: true }).click()
   // 发送即执行：等待原位检查结束（启动或出现阻塞卡片），由调用方断言结果。
   await page
@@ -228,8 +227,8 @@ export const openProjectComposer = async (page: Page, projectId?: string) => {
   return page.getByRole('region', { name: /^(新建对话|New chat)$/, exact: true })
 }
 
-export const openTaskComposer = async (page: Page) => {
-  const form = await openProjectComposer(page)
-  await form.locator('details summary').click()
-  return form
-}
+export const openTaskComposer = (page: Page) => openProjectComposer(page)
+
+/** 首行作为任务名称（内核取首行生成标题），正文带上目标与验收要求。 */
+export const conversationText = (title: string, goal: string, criteria?: string) =>
+  [title, goal, criteria ? `验收：${criteria}` : ''].filter(Boolean).join('\n')

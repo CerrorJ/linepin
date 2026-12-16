@@ -79,7 +79,7 @@ interface PageFrameProps extends PageContentProps {
 }
 
 const PageFrame = (props: PageFrameProps) => {
-  const { projectName, draftProjectId, settingsOpen, actions, configureRole, closeSettings } = props
+  const { projectName, draftProjectId, settingsOpen, actions, closeSettings } = props
   return (
     <main className="main-shell">
       <div className="workspace-primary" hidden={Boolean(draftProjectId) || settingsOpen}>
@@ -93,7 +93,10 @@ const PageFrame = (props: PageFrameProps) => {
         <div className="page-content">
           <SettingsPage
             actions={actions}
-            configureRole={configureRole}
+            openMembers={() => {
+              closeSettings()
+              props.navigate('roles')
+            }}
             openTask={props.openTask}
             close={closeSettings}
           />

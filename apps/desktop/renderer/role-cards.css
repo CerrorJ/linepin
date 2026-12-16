@@ -234,6 +234,79 @@
   font-size: 12px;
 }
 
+/* 飞书连接属于角色：卡片上一行文字按钮，展开后就地查询实时连接。 */
+.role-card-channel {
+  display: grid;
+  gap: 8px;
+  padding: 0 20px 10px;
+  background: var(--sidebar);
+}
+
+.role-card-channel .role-channel-status {
+  margin-top: 4px;
+  padding-top: 10px;
+  font-size: 12px;
+}
+
+.role-card-channel .role-channel-toggle {
+  justify-self: start;
+  min-height: 24px;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.role-card-channel .role-channel-toggle:hover:not(:disabled) {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+.role-card-actions > .role-archive {
+  margin-left: auto;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+}
+
+.role-card-actions > .role-archive:hover:not(:disabled) {
+  color: var(--error);
+  background: var(--error-bg);
+}
+
+.role-archive-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+  font-size: 12px;
+}
+
+.role-archive-confirm p {
+  flex-basis: 100%;
+  margin: 0 0 2px;
+  color: var(--muted);
+}
+
+.role-archive-confirm button {
+  min-height: 28px;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.role-archive-confirm .danger {
+  border-color: var(--error);
+  background: var(--error);
+  color: #fff;
+}
+
 .role-trial-record {
   display: flex;
   flex-wrap: wrap;

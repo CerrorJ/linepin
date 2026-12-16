@@ -26,7 +26,14 @@ export const TaskConversation = ({
     return (
       <>
         <SupplementMessages notes={notes} captured={captured} label={label} />
-        {run ? <ActiveRunPreview run={run} /> : <TeamRunPreviews taskId={task.id} state={state} />}
+        {run ? (
+          <>
+            <ActiveRunPreview run={run} />
+            <RunFailure run={run} />
+          </>
+        ) : (
+          <TeamRunPreviews taskId={task.id} state={state} />
+        )}
       </>
     )
   const before = notes.filter((note) => note.createdAt <= delivery.createdAt)
@@ -35,13 +42,34 @@ export const TaskConversation = ({
     <>
       <SupplementMessages notes={before} captured={captured} label={label} />
       <section className="task-agent-message">
-        <h3>
-          {run.roleSnapshot.name} · <CliIdentity cli={run.roleSnapshot.cli} />
-        </h3>
+        <AgentHeading run={run} />
         <p className="preserve-text">{delivery.answer}</p>
       </section>
       <SupplementMessages notes={after} captured={captured} label={label} />
     </>
+  )
+}
+
+/** 内置执行者的名称就是 CLI 名称，只显示一次。 */
+const AgentHeading = ({ run }: { run: Run }) => (
+  <h3>
+    {!run.roleSnapshot.builtin && <>{run.roleSnapshot.name} · </>}
+    <CliIdentity cli={run.roleSnapshot.cli} />
+  </h3>
+)
+
+/** 执行失败且没有交付时，在对话里直接说明原因；完整记录在任务现场的执行快照中。 */
+const RunFailure = ({ run }: { run: Run }) => {
+  const { t } = useI18n()
+  if (run.status !== 'failed') return null
+  return (
+    <section className="task-agent-message task-run-failure">
+      <AgentHeading run={run} />
+      <p role="alert">
+        {t('执行失败')}
+        {run.failureCode && ` · ${t(run.failureCode)}`}
+      </p>
+    </section>
   )
 }
 

@@ -94,11 +94,11 @@ const sendExecution = (
 
 type RoleLifecycleCommand = Extract<
   BusinessCommand,
-  { type: 'role.ensureBuiltin' | 'role.trial' | 'role.setEnabled' }
+  { type: 'role.ensureBuiltin' | 'role.trial' | 'role.setEnabled' | 'role.archive' }
 >
 
 const isRoleLifecycle = (command: BusinessCommand): command is RoleLifecycleCommand =>
-  ['role.ensureBuiltin', 'role.trial', 'role.setEnabled'].includes(command.type)
+  ['role.ensureBuiltin', 'role.trial', 'role.setEnabled', 'role.archive'].includes(command.type)
 
 const sendRoleLifecycle = (command: RoleLifecycleCommand, key: string): Promise<unknown> => {
   const api = workflow()
@@ -109,5 +109,7 @@ const sendRoleLifecycle = (command: RoleLifecycleCommand, key: string): Promise<
       return api.trialRole({ key, input: command })
     case 'role.setEnabled':
       return api.setRoleEnabled({ key, input: command })
+    case 'role.archive':
+      return api.archiveRole({ key, input: command })
   }
 }

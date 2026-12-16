@@ -1,27 +1,24 @@
 import type { Run, Task, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
+import type { WorkspaceActions } from './use-workspace'
 import { latestVersions } from './object-versions'
 import { useI18n } from './preferences'
 import { RunActivity } from './run-activity'
 import { latestTaskRun, taskStatusText } from './task-display'
 import { TeamActivity } from './team-activity'
-import { runDelivery } from './task-run-history'
+import { runDelivery, taskRuns } from './task-run-history'
+import { DeliveryReview } from './delivery-review'
+import { RunHistory } from './run-snapshot'
 import { CliIdentity } from './cli-identity'
 
 interface ExecutionRailProps {
   id: string
-  openDelivery: () => void
+  actions: WorkspaceActions
   task: Task
   state: WorkspaceSnapshot
   selectTask: (id: string) => void
 }
 
-export const TaskExecutionRail = ({
-  id,
-  task,
-  state,
-  selectTask,
-  openDelivery,
-}: ExecutionRailProps) => {
+export const TaskExecutionRail = ({ id, task, state, selectTask, actions }: ExecutionRailProps) => {
   const { t } = useI18n()
   const scope = task.parentTaskId ?? task.id
   const children = state.tasks.filter((item) => item.parentTaskId === scope)
@@ -58,7 +55,8 @@ export const TaskExecutionRail = ({
       )}
       <ExecutionEnvironment run={run} />
       {run && <RunActivity key={run.id} runId={run.id} cursor={state.cursor} />}
-      <ExecutionEvidence run={run} state={state} open={openDelivery} />
+      <ExecutionEvidence task={task} run={run} state={state} actions={actions} />
+      <RunHistory task={task} runs={taskRuns(state, task.id)} state={state} actions={actions} />
     </section>
   )
 }
@@ -122,25 +120,25 @@ const ExecutionEnvironment = ({ run }: { run: Run | undefined }) => {
   )
 }
 
+/** 最新交付在弹窗里看产物与验收记录；历次执行各自的交付从执行快照进入。 */
 const ExecutionEvidence = ({
+  task,
   run,
   state,
-  open,
+  actions,
 }: {
+  task: Task
   run: Run | undefined
   state: WorkspaceSnapshot
-  open: () => void
+  actions: WorkspaceActions
 }) => {
   const { t } = useI18n()
   const delivery = run ? runDelivery(state, run.id) : undefined
   return (
     <section className="task-environment">
       <h3>{t('交付证据')}</h3>
-      {delivery ? (
-        <button type="button" onClick={open}>
-          {t('交付 v')}
-          {delivery.version}
-        </button>
+      {run && delivery ? (
+        <DeliveryReview task={task} run={run} state={state} actions={actions} />
       ) : (
         <p className="muted">{t('执行完成后会在这里显示交付。')}</p>
       )}

@@ -1,8 +1,8 @@
+import { activeRoles } from './active-roles'
 import { useState } from 'react'
 import type { WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
-import { latestVersions } from './object-versions'
 import { RoleForm } from './role-form'
 import { RoleCard } from './role-card'
 import { BuiltinRoleCard } from './builtin-role-card'
@@ -35,7 +35,7 @@ export const RoleSetup = ({
   const { t } = useI18n()
   const [selected, setSelected] = useState(() => initialRoleId ?? readSelectedRole())
   const [opening, setOpening] = useState(false)
-  const roles = latestVersions(state.roles)
+  const roles = activeRoles(state)
   const copied = useCreatedRoleFocus(roles)
   const role = roles.find((item) => item.id === selected)
   const edit = (id: string) => {

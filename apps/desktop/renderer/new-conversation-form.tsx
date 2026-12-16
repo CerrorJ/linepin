@@ -1,7 +1,6 @@
 import type { RoleVersion } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
-import { TextField } from './form-fields'
 import { submitTask, TaskRoleSelect } from './task-create'
 import { useLaunchRequests } from './launch-requests'
 import { latestVersions } from './object-versions'
@@ -31,12 +30,7 @@ export const NewConversationForm = ({
     >
       <div className="new-conversation-box">
         <ConversationPrompt />
-        <details>
-          <summary>{t('名称与验收条件（可选）')}</summary>
-          <TextField label={t('任务名称')} name="title" optional />
-          <TextField label={t('验收条件')} name="criteria" multiline optional />
-          <small>{t('验收条件留空时，沿用首条消息的要求。')}</small>
-        </details>
+        {/* 名称取首行、验收沿用首条消息；需要更细的验收要求直接写进消息。 */}
         <div className="new-conversation-actions">
           <TaskRoleSelect roles={roles} teams={latestVersions(actions.state?.teams ?? [])} />
           <SendButton label={t('发送')} disabled={actions.busy || !roles.length} />

@@ -6,7 +6,7 @@ import { useI18n } from './preferences'
 import { formText } from './form-fields'
 
 /**
- * 新对话的创建与提交。一次对话就是一个任务：标题取首行、验收条件留空时沿用首条消息，
+ * 新对话的创建与提交。一次对话就是一个任务：标题取首行、验收条件沿用首条消息，
  * 不再关联需求版本（2026-12-16 用户确认“需求就是任务”）；内核的需求对象与已有关联保持不变。
  */
 /** 执行者选择按“内置 / 团队「X」/ 其他角色”分组；内置执行者显示 CLI 名称，其余附上所用 CLI。 */
@@ -52,13 +52,12 @@ export const submitTask = (
   const element = event.currentTarget
   const form = new FormData(element)
   const goal = formText(form, 'goal')
-  const title = formText(form, 'title')
   void actions
     .execute({
       type: 'task.create',
-      title: title || suggestedTitle(goal),
+      title: suggestedTitle(goal),
       goal,
-      acceptanceCriteria: formText(form, 'criteria') || goal,
+      acceptanceCriteria: goal,
       projectId,
       roleId: formText(form, 'role'),
       requirementRef: null,

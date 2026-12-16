@@ -4,7 +4,14 @@ import { mkdir, writeFile, readFile, rename } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { createFixture, launch, configure, snapshot, quit } from './workflow-helpers'
+import {
+  createFixture,
+  launch,
+  configure,
+  snapshot,
+  quit,
+  conversationText,
+} from './workflow-helpers'
 import { setDisplayPreferences, navigate, openProjectSettings } from './navigation-helpers'
 
 test(
@@ -70,10 +77,15 @@ test(
       await row.locator('.sidebar-project-open').click()
       const task = page.getByRole('region', { name: '新建对话', exact: true })
       assert.equal(await task.getByLabel('所属项目', { exact: true }).count(), 0)
-      await task.getByText('名称与验收条件（可选）', { exact: true }).click()
-      await task.getByLabel('任务名称', { exact: true }).fill('project-two-task')
-      await task.getByLabel('任务目标', { exact: true }).fill('不执行模型，仅检查绑定。')
-      await task.getByLabel('验收条件', { exact: true }).fill('项目ID与创建来源一致。')
+      await task
+        .getByLabel('任务目标', { exact: true })
+        .fill(
+          conversationText(
+            'project-two-task',
+            '不执行模型，仅检查绑定。',
+            '项目ID与创建来源一致。',
+          ),
+        )
       await task.getByRole('button', { name: '发送', exact: true }).click()
       await page.getByRole('heading', { name: 'project-two-task', exact: true }).waitFor()
       const after = await snapshot(page)

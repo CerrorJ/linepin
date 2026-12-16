@@ -71,6 +71,18 @@ const messages: Record<string, [string, string]> = {
     '内置执行者的配置固定，请复制为新角色后再修改',
     'Built-in executors cannot be changed. Copy one as a new role to edit it.',
   ],
+  ROLE_ARCHIVED: [
+    '该执行者已删除，不能再执行或修改',
+    'This executor was deleted and can no longer run or be edited.',
+  ],
+  ROLE_IN_TEAM: [
+    '该执行者仍在团队中，请先从团队里移除',
+    'This executor is still in a team. Remove it from the team first.',
+  ],
+  ROLE_RUN_ACTIVE: [
+    '该执行者有正在执行的任务，结束后再删除',
+    'This executor has a run in progress. Delete it after the run ends.',
+  ],
   CLI_DISCOVERY: [
     '未找到所选 CLI，请先安装并重启应用',
     'The selected CLI was not found. Install it, then restart the app.',

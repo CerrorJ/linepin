@@ -1,10 +1,10 @@
+import { activeRoles } from './active-roles'
 import type {
   RoleReadiness,
   RoleVersion,
   Run,
   WorkspaceSnapshot,
 } from '@linepin/agent-team-kernel/protocol'
-import { latestVersions } from './object-versions'
 
 export type ExecutorCli = 'claude' | 'codex'
 export const executorClis: ExecutorCli[] = ['claude', 'codex']
@@ -13,7 +13,7 @@ export const cliDisplayName: Record<ExecutorCli, string> = { claude: 'Claude Cod
 type ReadinessView = Pick<WorkspaceSnapshot, 'roles' | 'roleReadiness' | 'runs'>
 
 export const enabledRoles = (state: Pick<WorkspaceSnapshot, 'roles' | 'roleReadiness'>) =>
-  latestVersions(state.roles).filter((role) =>
+  activeRoles(state).filter((role) =>
     state.roleReadiness.some(
       (item) => item.roleId === role.id && item.roleVersion === role.version && item.enabled,
     ),

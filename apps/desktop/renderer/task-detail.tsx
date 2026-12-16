@@ -2,19 +2,15 @@ import { useId, useRef, useState, type ReactNode, type KeyboardEvent } from 'rea
 import type { Run, Task, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
-import { runLabel } from './task-status'
 import { taskStatusText } from './task-display'
-import { TaskDeliveryEvidence } from './delivery-review'
 import { ChangeCard } from './change-card'
 import { RunControls } from './run-controls'
 import { TaskExecutionRail } from './task-execution-rail'
-import { TaskRelations, RunInputs } from './task-relations'
+import { TaskRelations } from './task-relations'
 import { RunHumanRequests } from './human-request-card'
-import { RunHistory, RunFacts } from './run-snapshot'
 import { taskRuns } from './task-run-history'
 import { TaskConversation } from './task-conversation'
 import { TaskRunComposer } from './task-run-composer'
-import { TaskDetailPanel, TaskDetailTabs, useTaskDetailTabs } from './task-detail-tabs'
 import './task-review.css'
 import './task-workspace-detail.css'
 
@@ -27,28 +23,18 @@ interface TaskContext {
 
 export const TaskDetail = (context: TaskContext & { back: ReactNode }) => {
   const { task, state, actions, selectTask, back } = context
-  const tabs = useTaskDetailTabs()
+  const { t } = useI18n()
   const rail = useTaskRail()
-  const runs = taskRuns(state, task.id)
-  const run = runs.at(-1)
+  const run = taskRuns(state, task.id).at(-1)
   return (
     <article className="task-detail" data-rail-open={rail.open} onKeyDown={rail.escape}>
       <div className="task-detail-main">
-        <TaskDetailHead task={task} run={run} tabs={tabs} back={back} rail={rail} />
-        <TaskDetailPanel tab="conversation" state={tabs}>
+        <TaskDetailHead task={task} run={run} back={back} rail={rail} />
+        {/* 对话即任务现场：执行记录与交付详情收进右侧面板，不再分页签。 */}
+        <section className="task-detail-content" aria-label={t('对话')}>
           <TaskConversationBody {...context} run={run} />
-        </TaskDetailPanel>
-        <TaskDetailPanel tab="delivery" state={tabs}>
-          {tabs.selected === 'delivery' && (
-            <TaskDeliveryEvidence task={task} run={run} state={state} actions={actions} />
-          )}
-        </TaskDetailPanel>
-        <TaskDetailPanel tab="runs" state={tabs}>
-          {run && <CurrentRun run={run} />}
-          {run && <RunInputs run={run} state={state} />}
-          <RunHistory task={task} runs={runs} state={state} actions={actions} />
-        </TaskDetailPanel>
-        <footer className="task-compose-dock" hidden={tabs.selected !== 'conversation'}>
+        </section>
+        <footer className="task-compose-dock">
           <TaskRunComposer task={task} state={state} actions={actions} />
         </footer>
       </div>
@@ -56,12 +42,8 @@ export const TaskDetail = (context: TaskContext & { back: ReactNode }) => {
         task={task}
         state={state}
         selectTask={selectTask}
+        actions={actions}
         id={rail.id}
-        openDelivery={() => {
-          rail.dismiss()
-          tabs.select('delivery')
-          requestAnimationFrame(() => document.getElementById(tabs.tabId('delivery'))?.focus())
-        }}
       />
     </article>
   )
@@ -91,13 +73,11 @@ const useTaskRail = () => {
 const TaskDetailHead = ({
   task,
   run,
-  tabs,
   back,
   rail,
 }: {
   task: Task
   run: Run | undefined
-  tabs: ReturnType<typeof useTaskDetailTabs>
   back: ReactNode
   rail: ReturnType<typeof useTaskRail>
 }) => {
@@ -123,7 +103,6 @@ const TaskDetailHead = ({
         </div>
       </div>
       <h1>{task.title}</h1>
-      <TaskDetailTabs state={tabs} />
     </div>
   )
 }
@@ -150,35 +129,19 @@ const TaskConversationBody = ({
   )
 }
 
-const CurrentRun = ({ run }: { run: Run }) => {
-  const { t } = useI18n()
-  return (
-    <section className="current-run">
-      <h3>
-        {t('当前执行')} · {t('第')}
-        {run.attempt}
-        {t('次 ·')}
-        {t(runLabel(run))}
-      </h3>
-      {run.failureCode && (
-        <p role="alert">
-          {t('失败原因：')}
-          {run.failureCode}
-        </p>
-      )}
-      <RunFacts run={run} />
-    </section>
-  )
-}
-
 const TaskGoals = ({ task }: { task: Task }) => {
   const { t } = useI18n()
   return (
     <section className="task-goals task-owner-message">
       <h3>{t('任务目标')}</h3>
       <p className="preserve-text">{task.goal}</p>
-      <h3>{t('验收条件')}</h3>
-      <p className="preserve-text">{task.acceptanceCriteria}</p>
+      {/* 未单独填写验收条件时内核沿用目标原文，此时不重复显示。 */}
+      {task.acceptanceCriteria.trim() !== task.goal.trim() && (
+        <>
+          <h3>{t('验收条件')}</h3>
+          <p className="preserve-text">{task.acceptanceCriteria}</p>
+        </>
+      )}
     </section>
   )
 }

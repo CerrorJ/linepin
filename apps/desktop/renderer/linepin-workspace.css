@@ -288,6 +288,107 @@
   color: var(--text);
 }
 
+.task-run-failure p {
+  margin: 0;
+  color: var(--error);
+  overflow-wrap: anywhere;
+}
+
+/* 执行中的工具步骤：一行一步，状态图标 + 动作 + 等宽细节，细节过长省略。 */
+.run-steps {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 10px;
+}
+
+.run-steps ol {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.run-steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 3px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.run-steps li[data-state='running'] {
+  color: var(--text);
+}
+
+.run-step-label {
+  flex: none;
+}
+
+.run-steps code {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.run-step-icon {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-inline: 1px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+
+.run-steps li[data-state='running'] .run-step-icon {
+  background: transparent;
+  border: 1.5px solid var(--line-strong);
+  border-top-color: var(--status-active);
+  animation: run-step-spin 0.8s linear infinite;
+}
+
+.run-steps li[data-state='failed'] .run-step-icon {
+  background: var(--error);
+}
+
+.run-steps-more {
+  justify-self: start;
+  min-height: 22px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.run-steps-more:hover:not(:disabled) {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+.run-steps-more:disabled {
+  cursor: default;
+}
+
+@keyframes run-step-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .run-steps li[data-state='running'] .run-step-icon {
+    animation: none;
+  }
+}
+
 /* 右侧执行现场栏 */
 .task-execution-rail {
   align-self: stretch;
@@ -490,26 +591,6 @@
 .new-conversation-box textarea[name='goal']:focus-visible {
   outline: none;
   box-shadow: none;
-}
-
-.new-conversation-box summary {
-  width: fit-content;
-  color: var(--subtle);
-  font-size: 12px;
-  padding: 2px 0;
-}
-
-.new-conversation-box summary:hover {
-  color: var(--text);
-}
-
-.new-conversation-box details > label {
-  margin-block: 10px;
-}
-
-.new-conversation-box small {
-  color: var(--subtle);
-  font-size: 11px;
 }
 
 .new-conversation-actions {

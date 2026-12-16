@@ -29,12 +29,12 @@ const closeAndRestoreFocus = (close: () => void) => {
 
 export const SettingsPage = ({
   actions,
-  configureRole,
+  openMembers,
   openTask,
   close,
 }: {
   actions: WorkspaceActions
-  configureRole: (id: string) => void
+  openMembers: () => void
   openTask: (id: string) => void
   close: () => void
 }) => {
@@ -62,7 +62,7 @@ export const SettingsPage = ({
         <SettingsContent
           section={section}
           actions={actions}
-          configureRole={configureRole}
+          openMembers={openMembers}
           openTask={openTask}
         />
       </div>
@@ -86,12 +86,12 @@ const GeneralSettings = () => {
 const SettingsContent = ({
   section,
   actions,
-  configureRole,
+  openMembers,
   openTask,
 }: {
   section: (typeof sections)[number]
   actions: WorkspaceActions
-  configureRole: (id: string) => void
+  openMembers: () => void
   openTask: (id: string) => void
 }) => (
   <div className="settings-content">
@@ -105,7 +105,7 @@ const SettingsContent = ({
     )}
     {section === '模型配置' && <ModelSetup actions={actions} />}
     {section === '飞书连接' && (
-      <SettingsRoleConnections actions={actions} configureRole={configureRole} />
+      <SettingsRoleConnections actions={actions} openMembers={openMembers} />
     )}
     {section === '通知与后台' && <NotificationSettings />}
     {section === '数据与备份' && <BackupPanel />}

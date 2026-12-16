@@ -186,38 +186,6 @@
   overflow-wrap: anywhere;
 }
 
-.task-detail-tabs {
-  display: flex;
-  align-items: stretch;
-  gap: clamp(12px, 2vw, 22px);
-  border-bottom: 1px solid var(--line);
-}
-
-.task-detail-tabs button {
-  min-height: 36px;
-  padding: 8px 2px 9px;
-  white-space: nowrap;
-  background: transparent;
-  box-shadow: none;
-  color: var(--muted);
-  border: 0;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.task-detail-tabs button[aria-selected='true'] {
-  color: var(--emphasis);
-  border-bottom-color: var(--emphasis);
-  font-weight: 600;
-}
-
-.task-detail-tabs button:hover:not(:disabled) {
-  background: transparent;
-  color: var(--text);
-}
-
 .selected-task-workspace .task-detail-content {
   overflow: auto;
   min-height: 0;
@@ -287,6 +255,25 @@
 .task-environment p,
 .task-environment button {
   font-size: 12px;
+}
+
+/* 历次执行收进右侧面板：紧凑列表，点开即执行快照（含输入、活动和该次交付）。 */
+.task-execution-rail .run-history {
+  margin: 14px 0 0;
+  padding-top: 14px;
+}
+
+.task-execution-rail .run-history-row > button {
+  padding: 8px 6px;
+  border-radius: 6px;
+  border-bottom: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.task-execution-rail .run-history-row > button:hover:not(:disabled) {
+  background: var(--surface-hover);
 }
 
 .task-environment dl {
