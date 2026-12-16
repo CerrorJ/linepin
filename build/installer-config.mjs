@@ -12,7 +12,7 @@ export const installerConfiguration = ({ output, appDirectory, icons, validation
   npmRebuild: false,
   forceCodeSigning: false,
   publish: null,
-  artifactName: '${productName}-${version}-${os}-${arch}.${ext}',
+  artifactName: `${validation ? 'LinepinValidation' : 'Linepin'}-\${version}-\${os}-\${arch}.\${ext}`,
   win: {
     target: ['nsis'],
     icon: `${icons}/icon.ico`,

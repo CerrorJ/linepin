@@ -1,4 +1,4 @@
-import type { BusinessCommand, PreflightInput } from '@weftpilot/agent-team-kernel/protocol'
+import type { BusinessCommand, PreflightInput } from '@linepin/agent-team-kernel/protocol'
 
 /** 页面只携带内核预检的原始意图与指纹；不根据最新快照静默替换确认版本。 */
 export const confirmedPreflightCommand = (

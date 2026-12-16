@@ -4,13 +4,14 @@ import {
   handshakeSchema,
   responseSchema,
   type KernelHandshake,
+  requestSchema,
   type KernelRequest,
   type KernelResponse,
   type BusinessCommand,
   type PreflightInput,
   type TaskTimelineInput,
   type CliCheckInput,
-} from '@weftpilot/agent-team-kernel/protocol'
+} from '@linepin/agent-team-kernel/protocol'
 
 export interface KernelTransport {
   send(message: KernelRequest): void
@@ -145,6 +146,18 @@ export class KernelClient {
 
   roleFeishu(input: RoleFeishuInput): Promise<unknown> {
     return this.sendRequest({ ...input, protocolVersion: 1, requestId: randomUUID() })
+  }
+
+  pairFeishu(
+    input:
+      | { method: 'feishu.pair.start'; name: string }
+      | {
+          method: 'feishu.pair.status' | 'feishu.pair.credentials' | 'feishu.pair.cancel'
+          id: string
+        },
+  ): Promise<unknown> {
+    const request = requestSchema.parse({ ...input, protocolVersion: 1, requestId: randomUUID() })
+    return this.sendRequest(request)
   }
 
   private sendRequest(request: KernelRequest, timeoutMs = 30_000): Promise<unknown> {

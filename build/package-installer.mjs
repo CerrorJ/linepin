@@ -71,7 +71,7 @@ async function assembleInstaller() {
   )
   const appDirectory = await mkdtemp(join(tmpdir(), 'weftpilot-installer-app-'))
   const icons = resolve(`.kernel/installer-icons-${operationId}`)
-  await prepareApp({ appDirectory, icons, metadata, version, validation, kernel })
+  await prepareApp({ appDirectory, icons, version, validation, kernel })
   const { build } = await import('electron-builder')
   const config = nativeBuildConfiguration({ output, appDirectory, icons, validation, kernel })
   const artifacts = await build({ projectDir: appDirectory, config, publish: 'never' })
@@ -127,7 +127,7 @@ function assemblyProvenance({ operationId, sourceCommit, version, kernel }) {
   }
 }
 
-async function prepareApp({ appDirectory, icons, metadata, version, validation, kernel }) {
+async function prepareApp({ appDirectory, icons, version, validation, kernel }) {
   await mkdir(appDirectory, { recursive: true })
   await cp('dist', join(appDirectory, 'dist'), {
     recursive: true,
@@ -135,7 +135,8 @@ async function prepareApp({ appDirectory, icons, metadata, version, validation, 
   })
   await copyLockedKernel(appDirectory, kernel)
   const appMetadata = {
-    name: validation ? 'weftpilot-validation' : metadata.name,
+    // 已有安装器的系统名称用于升级与卸载；npm 包名与系统身份独立。
+    name: validation ? 'weftpilot-validation' : 'weftpilot',
     productName: validation ? 'WeftPilotValidation' : 'WeftPilot',
     version,
     description: 'Linepin · 拾线 — 本机 AI 开发工作台',

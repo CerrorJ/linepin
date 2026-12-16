@@ -3,7 +3,7 @@ import {
   businessCommandSchema,
   feishuCredentialBindingSchema,
   type FeishuCredentialBinding,
-} from '@weftpilot/agent-team-kernel/protocol'
+} from '@linepin/agent-team-kernel/protocol'
 import type { FeishuVault } from './feishu-vault'
 
 /** 明文只在宿主密文桥接中消费；配置CAS失败保留密文，便于同命令键对账重试。 */

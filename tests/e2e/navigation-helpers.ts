@@ -35,11 +35,12 @@ export const setDisplayPreferences = async (
 
 export const openSettingsPage = async (
   page: Page,
-  section: 'kernel' | 'models' | 'feishu',
+  section: 'kernel' | 'models' | 'feishu' | 'backup',
 ): Promise<void> => {
   await navigate(page, /^(设置|Settings)$/)
   const names = {
-    kernel: /^(内核信息|Kernel)$/,
+    kernel: /^(关于与诊断|About & diagnostics)$/,
+    backup: /^(数据与备份|Data & backups)$/,
     models: /^(模型配置|Model profile)$/,
     feishu: /^(飞书连接|Feishu connection)$/,
   }
@@ -47,6 +48,8 @@ export const openSettingsPage = async (
     .getByRole('navigation', { name: /^(设置分类|Settings sections)$/ })
     .getByRole('button', { name: names[section], exact: true })
     .click()
+  if (section === 'kernel')
+    await page.getByText(/^(详细诊断与报告|Technical details and report)$/).click()
   if (section === 'feishu') await page.locator('.legacy-feishu summary').click()
 }
 

@@ -3,7 +3,7 @@ import {
   businessCommandSchema,
   credentialBindingSchema,
   type BusinessCommand,
-} from '@weftpilot/agent-team-kernel/protocol'
+} from '@linepin/agent-team-kernel/protocol'
 import type { ModelVault } from './model-vault'
 import { parseInput } from './input-validation'
 

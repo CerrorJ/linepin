@@ -1,10 +1,9 @@
-import type { ModelProfile, RoleVersion } from '@weftpilot/agent-team-kernel/protocol'
+import type { ModelProfile, RoleVersion } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 import { CreateDialog } from './create-dialog'
 import { useRoleWizard, type RoleWizard } from './use-role-wizard'
 import { RoleWizardFields, roleSteps } from './role-wizard-fields'
-import { roleDraftStorage } from './role-draft-storage'
 import './role-wizard.css'
 
 interface RoleContext {
@@ -55,7 +54,7 @@ const RoleWizardForm = ({
         name="baseVersion"
         value={wizard.base?.version ?? wizard.initial.baseVersion}
       />
-      <RoleStepIndicator step={wizard.step} />
+      {!wizard.saved && <RoleStepIndicator step={wizard.step} />}
       <RoleDraftStatus
         wizard={wizard}
         currentVersion={wizard.currentRole?.version ?? 0}
@@ -83,7 +82,7 @@ const RoleWizardForm = ({
 /** 原生表单的隐式提交也不能绕过最后一步的明确保存。 */
 const submitRoleStep = (event: React.FormEvent<HTMLFormElement>, wizard: RoleWizard) => {
   event.preventDefault()
-  if (wizard.step === 5) void wizard.save(event)
+  if (wizard.step === 1 && !wizard.saved) void wizard.save(event)
 }
 
 const RoleStepIndicator = ({ step }: { step: number }) => {
@@ -110,19 +109,17 @@ const RoleDraftStatus = ({
   resetDraft: () => void
 }) => {
   const { t } = useI18n()
-  const version = wizard.saved?.version ?? wizard.base?.version ?? 0
+  const version = (wizard.saved ?? wizard.base)?.version ?? 0
+  const stale = wizard.baseMissing || currentVersion > version
+  const { volatile } = wizard
+  if (!volatile && !stale) return null
   return (
     <div className="role-draft-status">
-      {roleDraftStorage.volatile() && (
-        <p role="alert">{t('本窗口草稿暂存于内存，重载或退出后无法恢复。')}</p>
-      )}
-      <p className="field-note">
-        {t('配置版本')} · {version || t('待保存')}
-      </p>
+      {volatile && <p role="alert">{t('本窗口草稿暂存于内存，重载或退出后无法恢复。')}</p>}
       {wizard.baseMissing && (
         <p role="alert">{t('草稿对应的角色版本不可用，不能保存或试运行；表单仍保留。')}</p>
       )}
-      {(wizard.baseMissing || currentVersion > version) && (
+      {stale && (
         <>
           <p>{t('共享配置已经更新。保留当前表单不会覆盖新版本；可明确放弃表单并重新载入。')}</p>
           <button type="button" onClick={resetDraft}>
@@ -148,10 +145,10 @@ const RoleWizardFooter = ({
     <footer className="role-wizard-footer">
       <button
         type="button"
-        disabled={busy || wizard.step === 0}
-        onClick={() => wizard.changeStep(wizard.step - 1)}
+        disabled={busy || (wizard.step === 0 && !wizard.saved)}
+        onClick={() => wizard.changeStep(wizard.saved ? 1 : wizard.step - 1)}
       >
-        {t('上一步')}
+        {t(wizard.saved ? '返回编辑' : '上一步')}
       </button>
       <button
         type="button"
@@ -171,7 +168,7 @@ const RoleWizardFooter = ({
 
 const RoleWizardForward = ({ wizard, busy }: { wizard: RoleWizard; busy: boolean }) => {
   const { t } = useI18n()
-  return wizard.step < 5 ? (
+  return wizard.step === 0 && !wizard.saved ? (
     <button
       key="next"
       type="button"

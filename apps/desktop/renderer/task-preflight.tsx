@@ -1,4 +1,4 @@
-import type { PreflightInput, Project, Task } from '@weftpilot/agent-team-kernel/protocol'
+import type { PreflightInput, Project, Task } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { CreateDialog } from './create-dialog'
 import { useI18n } from './preferences'

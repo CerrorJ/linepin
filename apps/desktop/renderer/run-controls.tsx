@@ -1,5 +1,5 @@
 import { useI18n } from './preferences'
-import type { Run, Task, Project } from '@weftpilot/agent-team-kernel/protocol'
+import type { Run, Task, Project } from '@linepin/agent-team-kernel/protocol'
 import { TaskPreflightButton } from './task-preflight'
 import type { WorkspaceActions } from './use-workspace'
 interface ControlsContext {

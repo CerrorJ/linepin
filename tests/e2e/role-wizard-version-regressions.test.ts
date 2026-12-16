@@ -2,7 +2,13 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Page } from 'playwright'
 import { createFixture, launch, configure, snapshot, quit } from './workflow-helpers'
-import { openRoleEditor, goRoleStep, roleDialog, saveRoleEditor } from './role-helpers'
+import {
+  openRoleEditor,
+  goRoleStep,
+  roleDialog,
+  saveRoleEditor,
+  openModelProfiles,
+} from './role-helpers'
 
 const saveModelVersion = (page: Page, version: number, id?: string) =>
   page.evaluate(
@@ -39,6 +45,7 @@ test(
       await openRoleEditor(page, original.id)
       await goRoleStep(page, 1)
       const selector = roleDialog(page).getByRole('combobox', { name: '模型配置', exact: true })
+      await openModelProfiles(page)
       await selector.selectOption(`${model.id}@2`)
       await saveModelVersion(page, 3, model.id)
       await selector
@@ -137,14 +144,11 @@ test(
       const page = await configure(application, fixture.repository)
       await openRoleEditor(page)
       await page.getByLabel('角色名称', { exact: true }).fill('新建身份验证')
-      await page.getByLabel('角色标识', { exact: true }).fill('new-identity-role')
       await page.getByLabel('职责', { exact: true }).fill('保留同一逻辑角色。')
       await goRoleStep(page, 5)
       await page.getByRole('button', { name: '保存角色配置', exact: true }).click()
       await roleDialog(page).locator('.role-health').waitFor()
-      const original = (await snapshot(page)).roles.find(
-        (role) => role.slug === 'new-identity-role',
-      )!
+      const original = (await snapshot(page)).roles.find((role) => role.name === '新建身份验证')!
       await goRoleStep(page, 0)
       await page.getByLabel('角色名称', { exact: true }).fill('保存后旧草稿')
       await page.evaluate(
@@ -178,7 +182,7 @@ test(
       await goRoleStep(page, 2)
       await page.getByRole('button', { name: '去技能市场', exact: true }).click()
       await page.getByRole('button', { name: '返回角色配置', exact: true }).click()
-      await roleDialog(page).locator('[data-role-step="2"]').waitFor({ state: 'visible' })
+      await roleDialog(page).locator('[data-role-step="1"]').waitFor({ state: 'visible' })
       await goRoleStep(page, 0)
       assert.equal(
         await page.getByLabel('角色名称', { exact: true }).inputValue(),
@@ -215,6 +219,7 @@ test('明确切换CLI后关闭重开，草稿不带回旧引擎的模型引用',
     const model = (await snapshot(page)).models[0]!
     await openRoleEditor(page, original.id)
     await goRoleStep(page, 1)
+    await openModelProfiles(page)
     await page
       .getByRole('combobox', { name: '模型配置', exact: true })
       .selectOption(`${model.id}@1`)
@@ -225,10 +230,7 @@ test('明确切换CLI后关闭重开，草稿不带回旧引擎的模型引用',
       await page.getByRole('combobox', { name: 'CLI', exact: true }).inputValue(),
       'claude',
     )
-    assert.equal(
-      await page.getByRole('combobox', { name: '模型配置', exact: true }).inputValue(),
-      '',
-    )
+    assert.equal(await page.getByRole('combobox', { name: '模型', exact: true }).inputValue(), '')
     assert.deepEqual((await snapshot(page)).roles, [original])
     await page.getByRole('button', { name: '取消', exact: true }).click()
     await quit(application)

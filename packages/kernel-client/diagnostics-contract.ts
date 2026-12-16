@@ -1,8 +1,5 @@
 import { z } from 'zod'
-import {
-  handshakeSchema,
-  environmentDiagnosticsSchema,
-} from '@weftpilot/agent-team-kernel/protocol'
+import { handshakeSchema, environmentDiagnosticsSchema } from '@linepin/agent-team-kernel/protocol'
 
 export const diagnosticReportSchema = z
   .object({

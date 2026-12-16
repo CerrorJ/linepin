@@ -1,4 +1,4 @@
-import type { CliCheckInput, CliUsage } from '@weftpilot/agent-team-kernel/protocol'
+import type { CliCheckInput, CliUsage } from '@linepin/agent-team-kernel/protocol'
 import { useI18n } from './preferences'
 import { cliCheckLabels } from './role-environment'
 import type { useCliCheck } from './use-cli-check'

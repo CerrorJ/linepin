@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type ReactNode, type KeyboardEvent } from 'react'
-import type { Run, Task, WorkspaceSnapshot } from '@weftpilot/agent-team-kernel/protocol'
+import type { Run, Task, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 import { runLabel } from './task-status'

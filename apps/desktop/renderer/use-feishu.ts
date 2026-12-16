@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { feishuStatusSchema } from '@weftpilot/agent-team-kernel/protocol'
+import { feishuStatusSchema } from '@linepin/agent-team-kernel/protocol'
 import type { z } from 'zod'
 import { workflow } from './desktop-api'
 

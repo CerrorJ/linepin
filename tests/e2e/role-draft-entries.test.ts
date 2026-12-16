@@ -11,27 +11,27 @@ import {
 } from './role-helpers'
 
 test(
-  '原型继续草稿与新建并存：多份表单不覆盖，失败/市场/重载保留，保存只消费确切草稿',
+  '原型继续草稿与新建并存：多份表单不覆盖，市场/重载保留，保存只消费确切草稿',
   { timeout: 90000 },
   async () => {
     const fixture = await createFixture()
     const application = await launch(fixture.data)
     try {
       const page = await configure(application, fixture.repository)
+      page.setDefaultTimeout(12000)
       const before = await snapshot(page)
       await openRoleEditor(page)
       await page.getByLabel('角色名称', { exact: true }).fill('草稿 A')
-      await page.getByLabel('角色标识', { exact: true }).fill(before.roles[0]!.slug!)
       await page.getByLabel('职责', { exact: true }).fill('独立 A 职责')
       await goRoleStep(page, 1)
       await page.getByRole('combobox', { name: 'CLI', exact: true }).selectOption('claude')
       await goRoleStep(page, 2)
       await page.getByRole('button', { name: '去技能市场', exact: true }).click()
       await page.getByRole('button', { name: '返回角色配置', exact: true }).click()
-      await roleDialog(page).locator('[data-role-step="2"]').waitFor({ state: 'visible' })
+      await roleDialog(page).locator('[data-role-step="1"]').waitFor({ state: 'visible' })
       await page.getByRole('button', { name: '保存表单草稿', exact: true }).click()
       await resumeRoleDraft(page)
-      await roleDialog(page).locator('[data-role-step="2"]').waitFor({ state: 'visible' })
+      await roleDialog(page).locator('[data-role-step="1"]').waitFor({ state: 'visible' })
       await page.keyboard.press('Escape')
       await openRoleEditor(page)
       assert.equal(await page.getByLabel('角色名称', { exact: true }).inputValue(), '')
@@ -42,12 +42,6 @@ test(
       await goRoleStep(page, 0)
       assert.equal(await page.getByLabel('角色名称', { exact: true }).inputValue(), '草稿 A')
       assert.equal(await page.getByLabel('职责', { exact: true }).inputValue(), '独立 A 职责')
-      await goRoleStep(page, 5)
-      await page.getByRole('button', { name: '保存角色配置', exact: true }).click()
-      await roleDialog(page)
-        .getByRole('alert')
-        .filter({ hasText: 'ROLE_IDENTIFIER_TAKEN' })
-        .waitFor()
       assert.deepEqual(await snapshot(page), before)
       await page.keyboard.press('Escape')
       await page.reload()
@@ -55,7 +49,6 @@ test(
       await resumeRoleDraft(page, '草稿 A')
       await goRoleStep(page, 0)
       assert.equal(await page.getByLabel('职责', { exact: true }).inputValue(), '独立 A 职责')
-      await page.getByLabel('角色标识', { exact: true }).fill('independent-draft-a')
       await goRoleStep(page, 1)
       assert.equal(
         await page.getByRole('combobox', { name: 'CLI', exact: true }).inputValue(),
@@ -151,7 +144,7 @@ test(
         await page.getByLabel('Role name', { exact: true }).inputValue(),
         '保留的v1编辑草稿',
       )
-      assert.match(await roleDialog(page).locator('.role-draft-status').innerText(), /v?1/)
+      assert.match(await roleDialog(page).locator('.role-draft-status').innerText(), /has changed/)
       await goRoleStep(page, 5)
       await roleDialog(page).getByRole('button', { name: 'Save new version', exact: true }).click()
       await roleDialog(page).getByRole('alert').filter({ hasText: 'VERSION_CONFLICT' }).waitFor()

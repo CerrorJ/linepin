@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { test } from 'node:test'
-import type { RoleVersion } from '@weftpilot/agent-team-kernel/protocol'
+import type { RoleVersion } from '@linepin/agent-team-kernel/protocol'
 import { initialRoleDraft, readRoleDraft, roleDraftKey } from '../apps/desktop/renderer/role-draft'
 
 test('角色表单草稿绑定编辑起始版本；读最新配置不能静默覆盖旧草稿，旧格式补充缺省但不写存储', () => {

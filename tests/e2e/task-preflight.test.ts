@@ -132,9 +132,9 @@ test(
         'git',
         [
           '-c',
-          'user.name=WeftPilot Test',
+          'user.name=Linepin Test',
           '-c',
-          'user.email=test@weftpilot.invalid',
+          'user.email=test@linepin.invalid',
           'commit',
           '--allow-empty',
           '-m',

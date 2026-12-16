@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import type { BusinessCommand, TeamVersion } from '@weftpilot/agent-team-kernel/protocol'
+import type { BusinessCommand, TeamVersion } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { formText } from './form-fields'
 

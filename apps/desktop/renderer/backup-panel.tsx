@@ -9,10 +9,12 @@ export const BackupPanel = () => {
     <section className="setup-section backup-panel" aria-labelledby="backup-heading">
       <h2 id="backup-heading">{t('工作台数据备份')}</h2>
       <p>{t('备份业务历史、交付记录与技能版本。项目代码请单独备份。')}</p>
-      <p className="field-note">
-        {t('不包含项目仓库、执行目录、系统凭据或 CLI 登录。新设备需重新配置项目位置与凭据。')}
-      </p>
-      <p>{t('请先结束所有任务、人工等待和技能安装；状态待确认的执行必须先核对。')}</p>
+      <details>
+        <summary>{t('备份范围')}</summary>
+        <p>
+          {t('不包含项目仓库、执行目录、系统凭据或 CLI 登录。新设备需重新配置项目位置与凭据。')}
+        </p>
+      </details>
       {backup.busy && <p role="status">{t('正在核对和处理数据，请保持应用运行…')}</p>}
       {backup.error && (
         <p role="alert" className="error">
@@ -24,7 +26,7 @@ export const BackupPanel = () => {
           {t('创建工作台备份')}
         </button>
         <button disabled={backup.busy} onClick={() => void backup.select()}>
-          {t('选择并检查备份')}
+          {t('从备份恢复')}
         </button>
         {backup.error && backup.canChooseAgain && (
           <button disabled={backup.busy} onClick={() => void backup.create(true)}>

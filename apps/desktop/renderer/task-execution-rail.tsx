@@ -1,4 +1,4 @@
-import type { Run, Task, WorkspaceSnapshot } from '@weftpilot/agent-team-kernel/protocol'
+import type { Run, Task, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import { latestVersions } from './object-versions'
 import { useI18n } from './preferences'
 import { RunActivity } from './run-activity'

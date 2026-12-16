@@ -1,5 +1,5 @@
 import { useRef, useState, type RefObject } from 'react'
-import type { RoleVersion } from '@weftpilot/agent-team-kernel/protocol'
+import type { RoleVersion } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { clearRoleDraft } from './role-draft'
 import { saveRoleConfiguration } from './role-submission'

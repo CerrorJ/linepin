@@ -1,4 +1,4 @@
-import type { Task } from '@weftpilot/agent-team-kernel/protocol'
+import type { Task } from '@linepin/agent-team-kernel/protocol'
 import { useI18n } from './preferences'
 
 /** 只统计明确的子任务验收，不把事件数、CLI输出或执行成功当作完成百分比。 */

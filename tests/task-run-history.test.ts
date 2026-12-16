@@ -6,7 +6,7 @@ import {
   type Task,
   type Delivery,
   type Acceptance,
-} from '@weftpilot/agent-team-kernel/protocol'
+} from '@linepin/agent-team-kernel/protocol'
 import {
   deliveryReviewView,
   taskRuns,

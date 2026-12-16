@@ -5,10 +5,18 @@ import { PageHeading } from './page-heading'
 import { ModelSetup } from './model-setup'
 import { SettingsRoleConnections } from './settings-role-connections'
 import { NotificationSettings } from './notification-settings'
+import { BackupPanel } from './backup-panel'
 import { DiagnosticsPanel } from './diagnostics'
 import './settings-runtime.css'
 
-const sections = ['通用设置', '模型配置', '飞书连接', '通知与后台', '内核信息'] as const
+const sections = [
+  '通用设置',
+  '模型配置',
+  '飞书连接',
+  '通知与后台',
+  '数据与备份',
+  '关于与诊断',
+] as const
 const closeAndRestoreFocus = (close: () => void) => {
   close()
   requestAnimationFrame(() =>
@@ -58,7 +66,8 @@ export const SettingsPage = ({
             <SettingsRoleConnections actions={actions} configureRole={configureRole} />
           )}
           {section === '通知与后台' && <NotificationSettings />}
-          {section === '内核信息' && <DiagnosticsPanel />}
+          {section === '数据与备份' && <BackupPanel />}
+          {section === '关于与诊断' && <DiagnosticsPanel />}
         </div>
       </div>
     </section>

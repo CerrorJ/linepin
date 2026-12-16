@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react'
-import type { Delivery, Run, Task } from '@weftpilot/agent-team-kernel/protocol'
+import type { Delivery, Run, Task } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 import { SubmissionError } from './submission-error'

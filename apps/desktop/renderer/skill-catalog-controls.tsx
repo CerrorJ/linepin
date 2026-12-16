@@ -1,4 +1,4 @@
-import type { SkillSource } from '@weftpilot/agent-team-kernel/protocol'
+import type { SkillSource } from '@linepin/agent-team-kernel/protocol'
 import { latestVersions } from './object-versions'
 import { useI18n } from './preferences'
 import { skillSourceLabel } from './skill-source-label'

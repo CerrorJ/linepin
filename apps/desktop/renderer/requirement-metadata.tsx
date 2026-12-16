@@ -2,7 +2,7 @@ import {
   requirementPrioritySchema,
   requirementStageSchema,
   type RequirementVersion,
-} from '@weftpilot/agent-team-kernel/protocol'
+} from '@linepin/agent-team-kernel/protocol'
 import { useI18n } from './preferences'
 
 const priorityLabels: Record<NonNullable<RequirementVersion['priority']>, string> = {

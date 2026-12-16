@@ -1,4 +1,4 @@
-import type { Run, Task, Delivery, WorkspaceSnapshot } from '@weftpilot/agent-team-kernel/protocol'
+import type { Run, Task, Delivery, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 import { CreateDialog } from './create-dialog'

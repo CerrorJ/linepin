@@ -1,4 +1,4 @@
-import type { Run } from '@weftpilot/agent-team-kernel/protocol'
+import type { Run } from '@linepin/agent-team-kernel/protocol'
 import { useI18n } from './preferences'
 
 /** 只呈现该次执行的快照，旧记录缺省时不能展示当前项目冒充历史依据。 */

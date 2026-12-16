@@ -5,7 +5,7 @@ import { readFile, writeFile, mkdir, readdir, cp } from 'node:fs/promises'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
-import { backupManifestSchema } from '@weftpilot/agent-team-kernel/protocol'
+import { backupManifestSchema } from '@linepin/agent-team-kernel/protocol'
 import { maintenanceStatusSchema } from '../../packages/kernel-client/maintenance-contract'
 import {
   createFixture,
@@ -46,7 +46,7 @@ test(
       }, secret)
       const original = await snapshot(page)
       assert.equal(original.models.length, 1)
-      await openSettingsPage(page, 'kernel')
+      await openSettingsPage(page, 'backup')
       await pickDirectory(application, fixture.directory)
       await page.getByRole('button', { name: '创建工作台备份', exact: true }).click()
       await page.getByText('备份已完成并核对摘要', { exact: true }).waitFor()
@@ -69,7 +69,7 @@ test(
           input: {
             expectedVersion: 0,
             name: '备份之后新增',
-            repository: 'https://github.com/CerrorJ/weftpilot',
+            repository: 'https://github.com/CerrorJ/linepin',
             commit: 'a'.repeat(40),
           },
         }),
@@ -80,7 +80,7 @@ test(
         predicate: (state) => state.skillSources.length === 1,
       })
       await pickDirectory(application, backupDirectory)
-      await page.getByRole('button', { name: '选择并检查备份', exact: true }).click()
+      await page.getByRole('button', { name: '从备份恢复', exact: true }).click()
       await page.getByRole('heading', { name: '已核对的恢复预览', exact: true }).waitFor()
       await page.getByRole('button', { name: '恢复到新工作台', exact: true }).click()
       assert.equal(
@@ -91,12 +91,10 @@ test(
       )
       await page.locator('.backup-consent input').check()
       await page.getByRole('button', { name: '恢复到新工作台', exact: true }).click()
-      await page
-        .getByRole('heading', { name: '让团队，开始推进。', exact: true })
-        .waitFor({ timeout: 20000 })
       const restored = await waitForSnapshot({
         page,
         timeout: 20000,
+        restoring: true,
         predicate: (state) => state.skillSources.length === 0,
       })
       assert.deepEqual(restored.projects, original.projects)
@@ -124,7 +122,7 @@ test(
       // preload IPC可早于React首次渲染就绪；仍须精确验证重启后的主题值。
       await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark')
       assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark')
-      await openSettingsPage(page, 'kernel')
+      await openSettingsPage(page, 'backup')
       await page
         .getByText('This workspace was restored from a backup. Previous data is retained.', {
           exact: true,
@@ -134,7 +132,7 @@ test(
       await cp(backupDirectory, invalid, { recursive: true })
       await writeFile(join(invalid, 'kernel.sqlite'), 'corrupted synthetic database')
       await pickDirectory(application, invalid)
-      await page.getByRole('button', { name: 'Choose and inspect backup', exact: true }).click()
+      await page.getByRole('button', { name: 'Restore from backup', exact: true }).click()
       await page.getByRole('alert').filter({ hasText: 'BACKUP_DIGEST_MISMATCH' }).waitFor()
       assert.equal(
         maintenanceStatusSchema.parse(
@@ -144,7 +142,7 @@ test(
       )
       assert.deepEqual((await snapshot(page)).models, original.models)
       await pickDirectory(application, backupDirectory)
-      await page.getByRole('button', { name: 'Choose and inspect backup', exact: true }).click()
+      await page.getByRole('button', { name: 'Restore from backup', exact: true }).click()
       await page.getByRole('heading', { name: 'Verified restore preview', exact: true }).waitFor()
       await writeFile(
         join(backupDirectory, 'backup.json'),
@@ -183,13 +181,13 @@ test(
     try {
       let page = await configure(application, fixture.repository)
       page.setDefaultTimeout(12000)
-      await openSettingsPage(page, 'kernel')
+      await openSettingsPage(page, 'backup')
       await pickDirectory(application, fixture.directory)
       await page.getByRole('button', { name: '创建工作台备份', exact: true }).click()
       await page.getByText('备份已完成并核对摘要', { exact: true }).waitFor()
       const backupDirectory = await page.locator('.backup-result code').innerText()
       await pickDirectory(application, backupDirectory)
-      await page.getByRole('button', { name: '选择并检查备份', exact: true }).click()
+      await page.getByRole('button', { name: '从备份恢复', exact: true }).click()
       await page.getByRole('heading', { name: '已核对的恢复预览', exact: true }).waitFor()
       await page.locator('.backup-consent input').check()
       await page.getByRole('button', { name: '恢复到新工作台', exact: true }).click()

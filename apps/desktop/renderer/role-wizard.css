@@ -117,6 +117,13 @@
   min-height: 66px;
 }
 
+.role-model-catalog {
+  min-inline-size: 0;
+  margin-inline: 0;
+  padding: 0;
+  border: 0;
+}
+
 .role-wizard [data-role-step] > .form-pair {
   align-items: start;
 }
@@ -241,4 +248,16 @@
   flex-wrap: wrap;
   padding-block: 6px;
   overflow-wrap: anywhere;
+}
+
+.role-wizard .role-optional {
+  border-top: 1px solid var(--line);
+  margin-block: 14px;
+  padding-top: 10px;
+}
+
+.role-wizard .role-optional > summary {
+  cursor: pointer;
+  font-weight: 600;
+  margin-bottom: 10px;
 }

@@ -1,4 +1,4 @@
-import type { Run, Task } from '@weftpilot/agent-team-kernel/protocol'
+import type { Run, Task } from '@linepin/agent-team-kernel/protocol'
 
 export const taskLabels: Record<Task['status'], string> = {
   ready: '待执行',

@@ -1,4 +1,4 @@
-import type { Run, WorkspaceSnapshot } from '@weftpilot/agent-team-kernel/protocol'
+import type { Run, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import { useI18n } from './preferences'
 import { CliIdentity } from './cli-identity'
 import { TeamTimeline } from './team-timeline'

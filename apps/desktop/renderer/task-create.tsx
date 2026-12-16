@@ -1,9 +1,5 @@
 import { useState } from 'react'
-import type {
-  Project,
-  RoleVersion,
-  RequirementVersion,
-} from '@weftpilot/agent-team-kernel/protocol'
+import type { Project, RoleVersion, RequirementVersion } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 import { TextField, formText } from './form-fields'

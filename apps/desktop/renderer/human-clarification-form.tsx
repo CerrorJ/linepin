@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { HumanRequest, HumanDecision } from '@weftpilot/agent-team-kernel/protocol'
+import type { HumanRequest, HumanDecision } from '@linepin/agent-team-kernel/protocol'
 import { useI18n } from './preferences'
 
 type Clarification = Extract<HumanRequest['payload'], { kind: 'clarification' }>['request']

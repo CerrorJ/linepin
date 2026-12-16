@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { HumanDecision } from '@weftpilot/agent-team-kernel/protocol'
+import type { HumanDecision } from '@linepin/agent-team-kernel/protocol'
 import { useI18n } from './preferences'
 
 export const RejectionForm = ({

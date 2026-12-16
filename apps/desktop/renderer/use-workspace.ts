@@ -3,7 +3,7 @@ import {
   workspaceSnapshotSchema,
   type BusinessCommand,
   type WorkspaceSnapshot,
-} from '@weftpilot/agent-team-kernel/protocol'
+} from '@linepin/agent-team-kernel/protocol'
 import { workflow } from './desktop-api'
 import { sendCommand } from './command-sender'
 import { secretSubmissions } from './secret-submissions'

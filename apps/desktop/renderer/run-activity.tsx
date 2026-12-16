@@ -1,5 +1,5 @@
 ﻿import { useEffect, useState } from 'react'
-import { activitySchema, type Activity } from '@weftpilot/agent-team-kernel/protocol'
+import { activitySchema, type Activity } from '@linepin/agent-team-kernel/protocol'
 import { useI18n } from './preferences'
 import { workflow } from './desktop-api'
 

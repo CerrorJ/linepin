@@ -4,7 +4,7 @@ import type {
   WorkspaceSnapshot,
   TeamVersion,
   RoleVersion,
-} from '@weftpilot/agent-team-kernel/protocol'
+} from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { latestVersions } from './object-versions'
 import { useI18n } from './preferences'

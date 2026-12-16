@@ -1,5 +1,5 @@
 ﻿import { useI18n } from './preferences'
-import type { Task, WorkspaceSnapshot } from '@weftpilot/agent-team-kernel/protocol'
+import type { Task, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import type { TaskBrowser } from './use-task-browser'
 import { TaskDetail } from './task-detail'

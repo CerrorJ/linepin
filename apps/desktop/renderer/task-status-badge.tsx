@@ -1,4 +1,4 @@
-import type { Run, Task } from '@weftpilot/agent-team-kernel/protocol'
+import type { Run, Task } from '@linepin/agent-team-kernel/protocol'
 import { useI18n } from './preferences'
 import { runNeedsRecovery } from './task-views'
 import { taskStatusText } from './task-display'

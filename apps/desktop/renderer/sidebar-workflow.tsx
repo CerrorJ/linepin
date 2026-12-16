@@ -1,4 +1,4 @@
-import type { Project, Task, WorkspaceSnapshot } from '@weftpilot/agent-team-kernel/protocol'
+import type { Project, Task, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import { taskGroups } from './task-views'
 import { useI18n } from './preferences'
 import { CreationMark } from './creation-mark'

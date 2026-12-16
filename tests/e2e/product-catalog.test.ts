@@ -6,7 +6,13 @@ import {
   openProjectChats,
 } from './navigation-helpers'
 import { openTeamEditor, waitTeamCard } from './team-helpers'
-import { openRoleEditor, goRoleStep, saveRoleEditor, waitRoleCard } from './role-helpers'
+import {
+  openRoleEditor,
+  goRoleStep,
+  saveRoleEditor,
+  waitRoleCard,
+  openModelProfiles,
+} from './role-helpers'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createFixture, launch, quit, configure, snapshot } from './workflow-helpers'
@@ -31,6 +37,7 @@ test(
       await openRoleEditor(page, (await snapshot(page)).roles[0]!.id)
       await goRoleStep(page, 1)
       const modelId = (await snapshot(page)).models[0]!.id
+      await openModelProfiles(page)
       await page
         .getByRole('combobox', { name: '模型配置', exact: true })
         .selectOption(`${modelId}@1`)

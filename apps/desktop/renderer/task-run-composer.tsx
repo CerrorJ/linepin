@@ -4,7 +4,7 @@ import {
   taskSupplementLength,
   type Task,
   type WorkspaceSnapshot,
-} from '@weftpilot/agent-team-kernel/protocol'
+} from '@linepin/agent-team-kernel/protocol'
 import { useI18n } from './preferences'
 import { modelRefKey, taskModelOptions } from './task-model-options'
 import type { WorkspaceActions } from './use-workspace'

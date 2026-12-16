@@ -12,6 +12,7 @@ type Settings = ReturnType<typeof useNotificationSettings>
 export const NotificationSettings = () => {
   const settings = useNotificationSettings()
   const { t } = useI18n()
+  const changed = hasNewerPreferences(settings)
   return (
     <section className="notification-settings" aria-label={t('通知与后台')}>
       <h2>{t('通知与后台')}</h2>
@@ -21,25 +22,28 @@ export const NotificationSettings = () => {
           {t(settings.error)}
         </p>
       )}
-      {settings.draft &&
-        settings.status &&
-        settings.draft.version !== settings.status.preferences.version && (
-          <p className="field-note">
-            {t('通知偏好已在其他操作中更新，当前输入保留；重新载入会替换当前输入。')}
-          </p>
-        )}
+      {changed && (
+        <p className="field-note">
+          {t('通知偏好已在其他操作中更新，当前输入保留；重新载入会替换当前输入。')}
+        </p>
+      )}
       {!settings.status || !settings.draft ? (
         <p role="status">{t(settings.error ? '本机通知设置未载入' : '正在读取本机通知设置…')}</p>
       ) : (
         <NotificationPreferencesForm settings={settings} />
       )}
-      <button disabled={settings.busy} onClick={() => void settings.perform('reload')}>
-        {t('重新载入偏好')}
-      </button>
+      {(settings.error || changed) && (
+        <button disabled={settings.busy} onClick={() => void settings.perform('reload')}>
+          {t('重新载入偏好')}
+        </button>
+      )}
       <p className="field-note">{t('关闭窗口后继续运行；从托盘或系统菜单完全退出。')}</p>
     </section>
   )
 }
+
+const hasNewerPreferences = ({ draft, status }: Settings) =>
+  draft && status && draft.version !== status.preferences.version
 
 const NotificationPreferencesForm = ({ settings }: { settings: Settings }) => {
   const { t } = useI18n()
@@ -88,11 +92,6 @@ const NotificationReadout = ({ settings }: { settings: Settings }) => {
   const { t, language } = useI18n()
   const status = settings.status
   if (!status) return null
-  const observation = {
-    starting: '正在建立通知基线',
-    watching: '正在观察内核变化',
-    unavailable: '通知观察暂不可用',
-  }
   const states = {
     requested: '已提交系统通知请求',
     shown: '系统已确认通知',
@@ -100,9 +99,9 @@ const NotificationReadout = ({ settings }: { settings: Settings }) => {
   }
   const kinds = { human: '澄清或审批', review: '交付验收', failure: '执行失败', test: '测试通知' }
   return (
-    <div className="notification-readout">
-      <p>{t(status.supported ? '当前系统支持通知接口' : '当前系统不支持通知接口')}</p>
-      <p role="status">{t(observation[status.observation])}</p>
+    <details className="notification-readout">
+      <summary>{t('通知排查')}</summary>
+      {!status.supported && <p>{t('当前系统不支持通知接口')}</p>}
       {status.last && (
         <p role="status">
           {t(kinds[status.last.kind])} · {t(states[status.last.state])} ·{' '}
@@ -119,11 +118,8 @@ const NotificationReadout = ({ settings }: { settings: Settings }) => {
         {t('发送测试通知')}
       </button>
       <p className="field-note">
-        {t('同类变化合并提醒，不补发启动前历史待办；系统权限、勿扰和安装状态会影响显示。')}
-      </p>
-      <p className="field-note">
         {t('通知只含固定提示，不包含任务正文。点击后打开对应任务，不自动批准或验收。')}
       </p>
-    </div>
+    </details>
   )
 }

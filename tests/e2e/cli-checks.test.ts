@@ -19,6 +19,9 @@ for (const english of [false, true])
         }
         await openRoleEditor(page, before.roles[0]!.id)
         await goRoleStep(page, 1)
+        await roleDialog(page)
+          .getByText(english ? 'CLI diagnostics' : 'CLI 诊断', { exact: true })
+          .click()
         const panel = roleDialog(page).getByRole('region', {
           name: english ? 'Separate CLI checks' : 'CLI分项检查',
           exact: true,
@@ -28,12 +31,9 @@ for (const english of [false, true])
           2,
         )
         await panel
-          .getByText(
-            english
-              ? 'Unverified. Save, then run a real trial in the final step.'
-              : '尚未验证；保存后在最后一步真实试运行',
-            { exact: true },
-          )
+          .getByText(english ? 'Unverified. Save to run a trial.' : '尚未验证，保存后可试运行', {
+            exact: true,
+          })
           .waitFor()
         await roleDialog(page)
           .getByRole('combobox', { name: 'CLI', exact: true })
@@ -75,6 +75,7 @@ test(
       const before = await snapshot(page)
       await openRoleEditor(page, before.roles[0]!.id)
       await goRoleStep(page, 1)
+      await roleDialog(page).getByText('CLI 诊断', { exact: true }).click()
       const panel = roleDialog(page).getByRole('region', { name: 'CLI分项检查', exact: true })
       for (const cli of ['codex', 'claude']) {
         await roleDialog(page).getByRole('combobox', { name: 'CLI', exact: true }).selectOption(cli)
@@ -90,6 +91,17 @@ test(
           .filter({ hasText: 'CLI报告已登录（未验证服务调用）' })
           .waitFor()
         assert.equal(await panel.locator('time').count(), 2)
+        const dialog = roleDialog(page)
+        await dialog.getByRole('button', { name: '读取 CLI 模型列表', exact: true }).click()
+        await dialog
+          .getByRole('combobox', { name: '模型', exact: true })
+          .locator('option')
+          .nth(2)
+          .waitFor({ state: 'attached' })
+        assert.equal(
+          await dialog.getByRole('combobox', { name: '模型', exact: true }).inputValue(),
+          '',
+        )
         assert.doesNotMatch(
           await panel.innerText(),
           /Logged in using|apiProvider|configDirectory|partialKey|@/,

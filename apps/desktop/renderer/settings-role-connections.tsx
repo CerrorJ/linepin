@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { RoleVersion } from '@weftpilot/agent-team-kernel/protocol'
+import type { RoleVersion } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { latestVersions } from './object-versions'
 import { useI18n } from './preferences'

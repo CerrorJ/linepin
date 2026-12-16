@@ -3,7 +3,7 @@ import {
   projectInspectionSchema,
   type Project,
   type ProjectInspection,
-} from '@weftpilot/agent-team-kernel/protocol'
+} from '@linepin/agent-team-kernel/protocol'
 import { workflow } from './desktop-api'
 
 type State =

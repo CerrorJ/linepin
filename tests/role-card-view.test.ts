@@ -5,7 +5,7 @@ import {
   roleVersionSchema,
   roleReadinessSchema,
   runSchema,
-} from '@weftpilot/agent-team-kernel/protocol'
+} from '@linepin/agent-team-kernel/protocol'
 import {
   roleCardStatus,
   roleTrialPassed,

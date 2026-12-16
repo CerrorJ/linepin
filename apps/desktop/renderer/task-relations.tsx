@@ -1,4 +1,4 @@
-import type { Task, Run, WorkspaceSnapshot } from '@weftpilot/agent-team-kernel/protocol'
+import type { Task, Run, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import { useI18n } from './preferences'
 import { RunProjectContext } from './run-project-context'
 import { taskLabels } from './task-status'

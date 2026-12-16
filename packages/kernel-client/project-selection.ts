@@ -3,6 +3,7 @@ import { z } from 'zod'
 const selectedFolder = z
   .object({
     ticket: z.string().uuid(),
+    git: z.boolean().default(true),
     directory: z.string().min(1),
     name: z.string().min(1),
     defaultBranch: z.string(),

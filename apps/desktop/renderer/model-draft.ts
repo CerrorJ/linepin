@@ -1,4 +1,4 @@
-import type { ModelProfile } from '@weftpilot/agent-team-kernel/protocol'
+import type { ModelProfile } from '@linepin/agent-team-kernel/protocol'
 import type { ModelSubmission } from '../../../packages/kernel-client/bridge-contract'
 import { formText } from './form-fields'
 

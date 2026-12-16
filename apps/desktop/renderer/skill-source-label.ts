@@ -1,4 +1,4 @@
-import type { SkillSource } from '@weftpilot/agent-team-kernel/protocol'
+import type { SkillSource } from '@linepin/agent-team-kernel/protocol'
 
 /** 同名来源仍是不同身份；短ID放在前面，避免窄控件截断后看不出所选来源。 */
 export const skillSourceLabel = (source: SkillSource, sources: SkillSource[]): string => {

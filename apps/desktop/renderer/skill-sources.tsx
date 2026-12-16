@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { SkillSource } from '@weftpilot/agent-team-kernel/protocol'
+import type { SkillSource } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 import { TextField, formText } from './form-fields'

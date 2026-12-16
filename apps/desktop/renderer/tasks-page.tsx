@@ -1,4 +1,4 @@
-import type { Project, WorkspaceSnapshot } from '@weftpilot/agent-team-kernel/protocol'
+import type { Project, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import type { TaskBrowser } from './use-task-browser'
 import { TeamTaskCreate } from './team-task-create'

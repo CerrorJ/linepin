@@ -15,7 +15,12 @@ export const RoleWizardTrial = ({
   const { t } = useI18n()
   return (
     <>
-      <RoleConfigurationReview draft={wizard.preview} state={actions.state} />
+      {wizard.savedRole && (
+        <details className="role-optional">
+          <summary>{t('已保存的执行配置')}</summary>
+          <RoleConfigurationReview role={wizard.savedRole} state={actions.state} />
+        </details>
+      )}
       {!wizard.saved ? (
         <p>{t('先保存确切配置版本，再进行真实受控试运行。保存配置不会自动启用角色。')}</p>
       ) : wizard.savedRole && actions.state ? (

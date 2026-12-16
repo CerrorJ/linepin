@@ -1,4 +1,4 @@
-import type { FeishuBinding } from '@weftpilot/agent-team-kernel/protocol'
+import type { FeishuBinding } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 import { TextField, formText } from './form-fields'

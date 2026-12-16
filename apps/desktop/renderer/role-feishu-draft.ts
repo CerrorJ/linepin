@@ -1,9 +1,10 @@
 import { z } from 'zod'
-import type { RoleVersion } from '@weftpilot/agent-team-kernel/protocol'
+import type { RoleVersion } from '@linepin/agent-team-kernel/protocol'
 
 /** 草稿只含用户可见的应用身份，不保存Secret或密文引用。 */
 export const roleFeishuDraftFields = {
-  feishuMode: z.enum(['new', 'existing', 'none', 'inherit']).default('none'),
+  feishuMode: z.enum(['new', 'existing', 'none', 'inherit', 'paired']).default('none'),
+  feishuManual: z.boolean().optional(),
   feishuAppId: z.string().max(200).default(''),
   feishuTenantKey: z.string().max(200).default(''),
   feishuOwnerOpenId: z.string().max(200).default(''),

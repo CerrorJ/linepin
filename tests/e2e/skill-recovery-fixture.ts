@@ -1,11 +1,8 @@
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
-import { createKernel, type EmbeddedKernel } from '@weftpilot/agent-team-kernel/kernel'
-import {
-  workspaceSnapshotSchema,
-  type BusinessCommand,
-} from '@weftpilot/agent-team-kernel/protocol'
+import { createKernel, type EmbeddedKernel } from '@linepin/agent-team-kernel/kernel'
+import { workspaceSnapshotSchema, type BusinessCommand } from '@linepin/agent-team-kernel/protocol'
 import { createFixture } from './workflow-helpers'
 import { fixtureSkillDirectory, skillFixtureCommits } from './skill-helpers'
 
@@ -37,7 +34,7 @@ const seedRecovery = async (kernel: EmbeddedKernel) => {
     type: 'skill.source.save',
     expectedVersion: 0,
     name: '原固定来源',
-    repository: 'https://github.com/CerrorJ/weftpilot',
+    repository: 'https://github.com/CerrorJ/linepin',
     commit: skillFixtureCommits[0],
   })
   await command(kernel, {
@@ -52,7 +49,7 @@ const seedRecovery = async (kernel: EmbeddedKernel) => {
     id: source.id,
     expectedVersion: 1,
     name: '后来更新的来源',
-    repository: 'https://github.com/CerrorJ/weftpilot',
+    repository: 'https://github.com/CerrorJ/linepin',
     commit: skillFixtureCommits[1],
   })
   const unsafe = await command(kernel, {

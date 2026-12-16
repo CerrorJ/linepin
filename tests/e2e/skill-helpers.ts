@@ -18,9 +18,7 @@ export const importFixtureSkill = async (page: Page, version: 1 | 2 = 1) => {
     await page.getByRole('combobox', { name: '编辑来源', exact: true }).selectOption(source.id)
   }
   await page.getByLabel('来源名称', { exact: true }).fill('纬舟原创验收技能')
-  await page
-    .getByLabel('公共仓库地址', { exact: true })
-    .fill('https://github.com/CerrorJ/weftpilot')
+  await page.getByLabel('公共仓库地址', { exact: true }).fill('https://github.com/CerrorJ/linepin')
   await page
     .getByLabel('固定提交（40位 SHA）', { exact: true })
     .fill(skillFixtureCommits[version - 1]!)

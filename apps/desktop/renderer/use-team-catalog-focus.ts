@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { TeamVersion } from '@weftpilot/agent-team-kernel/protocol'
+import type { TeamVersion } from '@linepin/agent-team-kernel/protocol'
 
 /** 只在确切创建回执对应卡片出现时归焦；普通后台更新不抢当前键盘位置。 */
 export const useTeamCatalogFocus = (teams: TeamVersion[]) => {

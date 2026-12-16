@@ -4,7 +4,7 @@ import type {
   HumanRequest,
   Delivery,
   Acceptance,
-} from '@weftpilot/agent-team-kernel/protocol'
+} from '@linepin/agent-team-kernel/protocol'
 import { latestTaskRun } from '../../../packages/kernel-client/task-projection'
 
 export interface NotificationCandidate {

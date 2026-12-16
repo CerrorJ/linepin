@@ -3,7 +3,7 @@ import type {
   Task,
   TaskSupplement,
   WorkspaceSnapshot,
-} from '@weftpilot/agent-team-kernel/protocol'
+} from '@linepin/agent-team-kernel/protocol'
 import { TaskRunPreview, TeamRunPreviews } from './task-run-preview'
 import { CliIdentity } from './cli-identity'
 import { useI18n } from './preferences'

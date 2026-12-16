@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs'
 
 if (!existsSync('.kernel/package/artifact-lock.json'))
   throw new Error('请先运行 pnpm kernel:assemble')
-const alias = { '@weftpilot/agent-team-kernel/protocol': './.kernel/package/protocol.js' }
+const alias = { '@linepin/agent-team-kernel/protocol': './.kernel/package/protocol.js' }
 await mkdir('dist/renderer', { recursive: true })
 await build({
   entryPoints: ['apps/desktop/main/index.ts'],

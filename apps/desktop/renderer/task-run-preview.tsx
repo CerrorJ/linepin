@@ -4,7 +4,7 @@ import {
   type Run,
   type RunPreview,
   type WorkspaceSnapshot,
-} from '@weftpilot/agent-team-kernel/protocol'
+} from '@linepin/agent-team-kernel/protocol'
 import { CliIdentity } from './cli-identity'
 import { workflow } from './desktop-api'
 import { useI18n } from './preferences'

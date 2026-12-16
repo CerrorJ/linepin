@@ -1,4 +1,4 @@
-import type { Project, TaskPreflight, PreflightCheck } from '@weftpilot/agent-team-kernel/protocol'
+import type { Project, TaskPreflight, PreflightCheck } from '@linepin/agent-team-kernel/protocol'
 import { useI18n } from './preferences'
 import { SupplementSnapshot } from './task-conversation'
 

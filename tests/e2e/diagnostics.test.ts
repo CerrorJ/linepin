@@ -99,6 +99,7 @@ test(
         false,
       )
       await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
+      await page.getByText('Technical details and report', { exact: true }).click()
       await page.getByRole('heading', { name: 'Environment checks', exact: true }).waitFor()
       await application.evaluate(({ BrowserWindow }) => {
         BrowserWindow.getAllWindows()[0]?.setSize(700, 780)
@@ -109,7 +110,7 @@ test(
       )
       await mkdir('.tmp/evidence', { recursive: true })
       await page.screenshot({ path: '.tmp/evidence/m4-diagnostics-en-dark.png', fullPage: true })
-      await page.getByRole('combobox', { name: 'Appearance', exact: true }).selectOption('light')
+      await setDisplayPreferences(page, { theme: 'light' })
       assert.equal(
         await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
         true,

@@ -1,4 +1,4 @@
-import type { Task, Run, HumanRequest } from '@weftpilot/agent-team-kernel/protocol'
+import type { Task, Run, HumanRequest } from '@linepin/agent-team-kernel/protocol'
 
 export type TaskView = 'all' | 'running' | 'pending' | 'done'
 type Activity = Pick<Run, 'taskId' | 'attempt' | 'status' | 'processState'>

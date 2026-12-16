@@ -2,7 +2,7 @@ import type {
   SkillImport,
   SkillPackage,
   WorkspaceSnapshot,
-} from '@weftpilot/agent-team-kernel/protocol'
+} from '@linepin/agent-team-kernel/protocol'
 
 export interface SkillCatalogEntry {
   id: string

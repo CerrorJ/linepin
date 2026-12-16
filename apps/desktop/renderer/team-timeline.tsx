@@ -1,4 +1,4 @@
-import type { TaskTimelineEvent, WorkspaceSnapshot } from '@weftpilot/agent-team-kernel/protocol'
+import type { TaskTimelineEvent, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import { useLayoutEffect, useRef } from 'react'
 import { CreateDialog } from './create-dialog'
 import { CliIdentity } from './cli-identity'

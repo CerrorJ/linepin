@@ -38,7 +38,7 @@ test(
       await dialog.getByLabel('来源名称', { exact: true }).fill('固定来源 Original')
       await dialog
         .getByLabel('公共仓库地址', { exact: true })
-        .fill('https://github.com/CerrorJ/weftpilot')
+        .fill('https://github.com/CerrorJ/linepin')
       await dialog.getByLabel('固定提交（40位 SHA）', { exact: true }).fill('a'.repeat(40))
       await dialog.getByRole('button', { name: '添加来源', exact: true }).click()
       let state = await waitForSnapshot({

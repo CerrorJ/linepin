@@ -1,4 +1,4 @@
-import type { ModelProfile, Task, WorkspaceSnapshot } from '@weftpilot/agent-team-kernel/protocol'
+import type { ModelProfile, Task, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import { latestVersions } from './object-versions'
 
 export const modelRefKey = (model: Pick<ModelProfile, 'id' | 'version'>) =>

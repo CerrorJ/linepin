@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { test } from 'node:test'
-import type { Task, Run } from '@weftpilot/agent-team-kernel/protocol'
+import type { Task, Run } from '@linepin/agent-team-kernel/protocol'
 import { taskBoardColumns } from '../apps/desktop/renderer/task-board-columns'
 import { latestTaskRun, taskStatusText } from '../apps/desktop/renderer/task-display'
 

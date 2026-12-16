@@ -1,4 +1,4 @@
-import type { Project } from '@weftpilot/agent-team-kernel/protocol'
+import type { Project } from '@linepin/agent-team-kernel/protocol'
 import {
   isCopyableGitAddress,
   type ProjectGitCopyInput,

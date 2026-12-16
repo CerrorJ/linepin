@@ -5,7 +5,7 @@ import { z } from 'zod'
 import {
   feishuCredentialBindingSchema,
   type FeishuCredentialBinding,
-} from '@weftpilot/agent-team-kernel/protocol'
+} from '@linepin/agent-team-kernel/protocol'
 import type { SecretEncryption } from './model-vault'
 
 const payloadSchema = z

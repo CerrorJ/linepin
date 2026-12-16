@@ -3,13 +3,16 @@ import type {
   PreflightInput,
   TaskTimelineInput,
   CliCheckInput,
-} from '@weftpilot/agent-team-kernel/protocol'
+} from '@linepin/agent-team-kernel/protocol'
 import type { ProjectGitCopyInput } from './project-clipboard'
 
 type Input<T extends BusinessCommand['type']> = Omit<Extract<BusinessCommand, { type: T }>, 'type'>
 export type ModelSubmission = Input<'model.save'> & { secret?: string }
 export type FeishuSubmission = Input<'feishu.save'> & { secret?: string }
-export type RoleSubmission = Input<'role.save'> & { feishuSecret?: string }
+export type RoleSubmission = Input<'role.save'> & {
+  feishuSecret?: string
+  feishuPairingId?: string
+}
 interface Submission<T> {
   key: string
   input: T
@@ -60,6 +63,9 @@ export interface WorkflowBridge {
   connectRoleFeishu(input: { roleId: string; expectedRoleVersion: number }): Promise<unknown>
   disconnectRoleFeishu(input: { roleId: string }): Promise<unknown>
   roleFeishuStatus(input: { roleId: string }): Promise<unknown>
+  startRoleFeishuPair(name: string): Promise<unknown>
+  roleFeishuPairStatus(id: string): Promise<unknown>
+  cancelRoleFeishuPair(id: string): Promise<unknown>
   openFeishuConsole(): Promise<void>
   delivery(id: string): Promise<unknown>
   run(id: string): Promise<unknown>

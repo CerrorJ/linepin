@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { RoleVersion } from '@weftpilot/agent-team-kernel/protocol'
+import type { RoleVersion } from '@linepin/agent-team-kernel/protocol'
 import { initialRoleDraft, readRoleDraft } from './role-draft'
 import { roleDraftStorage } from './role-draft-storage'
 

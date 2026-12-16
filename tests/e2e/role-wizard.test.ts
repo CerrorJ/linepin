@@ -4,7 +4,7 @@ import { createFixture, launch, configure, snapshot, quit } from './workflow-hel
 import { openRoleEditor, goRoleStep, roleDialog } from './role-helpers'
 
 test(
-  '六步真实配置：技能市场往返保留、下一步不提交、确切保存后待试运行、返回修改新增版本',
+  '两步角色配置：技能市场往返保留、下一步不提交、确切保存后待试运行、返回修改新增版本',
   { timeout: 60000 },
   async () => {
     const fixture = await createFixture()
@@ -13,23 +13,20 @@ test(
       const page = await configure(application, fixture.repository)
       await openRoleEditor(page)
       await page.getByLabel('角色名称', { exact: true }).fill('六步配置角色')
-      await page.getByLabel('角色标识', { exact: true }).fill('wizard-test-role')
       await page.getByLabel('职责', { exact: true }).fill('完成已确认的需求。')
+      await roleDialog(page).getByText('角色工作要求', { exact: true }).click()
       await page.getByLabel('输入要求', { exact: true }).fill('明确输入')
       await page.getByLabel('交付要求', { exact: true }).fill('可追踪交付')
       await goRoleStep(page, 1)
       await page.getByRole('combobox', { name: 'CLI', exact: true }).selectOption('claude')
-      const environment = roleDialog(page).getByRole('region', { name: 'CLI分项检查', exact: true })
-      await environment.getByRole('button', { name: '读取版本', exact: true }).click()
-      // CI可没有CLI：检查结果有时间即可，不能将“不可用”冒充成功，也不能以版本读取启用角色。
-      await environment.locator('time').waitFor()
-      await environment.getByText('尚未验证；保存后在最后一步真实试运行', { exact: true }).waitFor()
+      await roleDialog(page).getByRole('combobox', { name: '模型', exact: true }).waitFor()
+      assert.equal(await roleDialog(page).getByLabel('配置版本', { exact: true }).count(), 0)
       await goRoleStep(page, 2)
       await page.getByRole('button', { name: '去技能市场', exact: true }).click()
       await page.getByRole('heading', { name: '技能中心', exact: true }).waitFor()
       assert.equal((await snapshot(page)).roles.length, 1)
       await page.getByRole('button', { name: '返回角色配置', exact: true }).click()
-      await roleDialog(page).locator('[data-role-step="2"]').waitFor({ state: 'visible' })
+      await roleDialog(page).locator('[data-role-step="1"]').waitFor({ state: 'visible' })
       await goRoleStep(page, 0)
       assert.equal(await page.getByLabel('角色名称', { exact: true }).inputValue(), '六步配置角色')
       assert.equal(await page.getByLabel('输入要求', { exact: true }).inputValue(), '明确输入')
@@ -51,12 +48,11 @@ test(
         await dialog.getByRole('button', { name: '启用角色', exact: true }).isDisabled(),
         true,
       )
-      const original = (await snapshot(page)).roles.find(
-        (role) => role.slug === 'wizard-test-role',
-      )!
+      const original = (await snapshot(page)).roles.find((role) => role.name === '六步配置角色')!
       assert.equal(original.maxConcurrency, 2)
       assert.equal(original.inputRequirements, '明确输入')
       await goRoleStep(page, 0)
+      await roleDialog(page).getByText('角色工作要求', { exact: true }).click()
       await page.getByLabel('输入要求', { exact: true }).fill('新的明确输入')
       await goRoleStep(page, 5)
       assert.equal((await snapshot(page)).roles.length, 2)

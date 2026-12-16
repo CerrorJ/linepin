@@ -1,12 +1,17 @@
-import type { CliCheckInput, CliCheckResult } from '@weftpilot/agent-team-kernel/protocol'
+import type { CliCheckInput, CliCheckResult } from '@linepin/agent-team-kernel/protocol'
 import type { ReactNode } from 'react'
 import { useI18n } from './preferences'
-import { useCliCheck } from './use-cli-check'
+import type { useCliCheck } from './use-cli-check'
 import './cli-checks.css'
 
-export const RoleEnvironment = ({ cli }: { cli: CliCheckInput['cli'] }) => {
+export const RoleEnvironment = ({
+  cli,
+  checks,
+}: {
+  cli: CliCheckInput['cli']
+  checks: ReturnType<typeof useCliCheck>
+}) => {
   const { t } = useI18n()
-  const checks = useCliCheck(cli)
   return (
     <section className="role-environment" aria-label={t('CLI分项检查')}>
       <h4>
@@ -15,7 +20,7 @@ export const RoleEnvironment = ({ cli }: { cli: CliCheckInput['cli'] }) => {
       <CliCheckFields checks={checks}>
         <div className="cli-check-row">
           <strong>{t('模型连接')}</strong>
-          <span>{t('尚未验证；保存后在最后一步真实试运行')}</span>
+          <span>{t('尚未验证，保存后可试运行')}</span>
         </div>
       </CliCheckFields>
       <p>{t('登录状态仅针对CLI默认环境，不证明凭据仍有效，也不代表当前模型配置已连通。')}</p>
@@ -88,6 +93,8 @@ const CliCheckRow = ({
 }
 
 export const cliCheckLabels: Record<CliCheckResult['code'], string> = {
+  CLI_MODELS_READ: '已读取 CLI 模型列表',
+  CLI_MODELS_UNAVAILABLE: '暂时无法读取列表，可使用 CLI 默认模型。',
   CLI_USAGE_READ: '已读取额度',
   CLI_USAGE_UNAVAILABLE: 'CLI 未提供额度',
   CLI_VERSION_READ: '已读取版本（未确认功能兼容性）',

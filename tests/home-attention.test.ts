@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { randomUUID } from 'node:crypto'
-import type { Task, Run } from '@weftpilot/agent-team-kernel/protocol'
+import type { Task, Run } from '@linepin/agent-team-kernel/protocol'
 import { taskGroups } from '../apps/desktop/renderer/task-views'
 
 const task = (status: Task['status'] = 'in_progress'): Task => ({

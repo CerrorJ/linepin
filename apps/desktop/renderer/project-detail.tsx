@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Project, WorkspaceSnapshot } from '@weftpilot/agent-team-kernel/protocol'
+import type { Project, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 import { PageHeading } from './page-heading'

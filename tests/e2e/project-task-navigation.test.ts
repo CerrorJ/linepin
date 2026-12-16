@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { mkdir } from 'node:fs/promises'
+import { access, mkdir } from 'node:fs/promises'
+import { join } from 'node:path'
 import { test } from 'node:test'
 import {
   configure,
@@ -88,5 +89,34 @@ test('项目内新建对话以项目ID归属，同名项目不会串会话', { t
     await application.close().catch(() => undefined)
     await first.cleanup()
     await second.cleanup()
+  }
+})
+
+test('普通本机文件夹可在真实项目弹窗中创建，且不初始化 Git', { timeout: 60000 }, async () => {
+  const fixture = await createFixture()
+  const folder = join(fixture.repository, 'plain-folder')
+  await mkdir(folder)
+  const application = await launch(fixture.data)
+  try {
+    const page = await configure(application, fixture.repository)
+    await navigate(page, '项目管理')
+    await application.evaluate(({ dialog }, path) => {
+      dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [path] })
+    }, folder)
+    await page.getByRole('button', { name: '新建项目', exact: true }).click()
+    const dialog = page.getByRole('dialog', { name: '新建项目', exact: true })
+    await dialog.getByRole('button', { name: '选择文件夹', exact: true }).click()
+    await dialog.getByText('普通文件夹', { exact: true }).waitFor()
+    await dialog.getByLabel('项目名称').fill('无 Git 工作台')
+    await dialog.getByRole('button', { name: '创建项目', exact: true }).click()
+    await dialog.waitFor({ state: 'detached' })
+    const project = (await snapshot(page)).projects.find((item) => item.name === '无 Git 工作台')
+    assert.equal(project?.gitAtRegistration, false)
+    assert.equal(project?.repositoryPath, folder)
+    await assert.rejects(access(join(folder, '.git')), { code: 'ENOENT' })
+    await quit(application)
+  } finally {
+    await application.close().catch(() => undefined)
+    await fixture.cleanup()
   }
 })

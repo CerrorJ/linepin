@@ -183,6 +183,7 @@ test(
       )
       await enabled.uncheck()
       await section.getByRole('button', { name: '保存通知偏好', exact: true }).click()
+      await section.getByText('通知排查', { exact: true }).click()
       await section.getByRole('button', { name: '发送测试通知', exact: true }).click()
       status = await notificationStatus(page)
       assert.equal(status.last?.kind, 'test')

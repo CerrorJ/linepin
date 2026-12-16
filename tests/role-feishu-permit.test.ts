@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { test } from 'node:test'
-import type { RoleVersion } from '@weftpilot/agent-team-kernel/protocol'
+import type { RoleVersion } from '@linepin/agent-team-kernel/protocol'
 import { initialRoleDraft } from '../apps/desktop/renderer/role-draft'
 import { roleFeishuSubmission } from '../apps/desktop/renderer/role-feishu-submission'
 

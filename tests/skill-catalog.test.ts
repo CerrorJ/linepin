@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { randomUUID } from 'node:crypto'
-import type { SkillImport, SkillPackage } from '@weftpilot/agent-team-kernel/protocol'
+import type { SkillImport, SkillPackage } from '@linepin/agent-team-kernel/protocol'
 import { skillCatalog, filterSkillCatalog } from '../apps/desktop/renderer/skill-catalog'
 
 const skill = (): SkillPackage => ({

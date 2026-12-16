@@ -38,7 +38,7 @@ test(
       await page.getByRole('combobox', { name: 'CLI', exact: true }).selectOption('claude')
       await goRoleStep(page, 3)
       await page
-        .getByRole('combobox', { name: '工具权限', exact: true })
+        .getByRole('combobox', { name: '允许角色做什么', exact: true })
         .selectOption('workspace-write')
       await saveRoleEditor(page)
       await activateSavedRole(

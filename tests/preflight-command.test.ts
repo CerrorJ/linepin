@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { test } from 'node:test'
-import { businessCommandSchema } from '@weftpilot/agent-team-kernel/protocol'
+import { businessCommandSchema } from '@linepin/agent-team-kernel/protocol'
 import { confirmedPreflightCommand } from '../apps/desktop/renderer/preflight-command'
 
 test('预检确认只携带原始意图、版本和内核摘要，重试保持Run身份且不变成续接', () => {

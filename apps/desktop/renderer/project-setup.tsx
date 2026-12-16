@@ -1,7 +1,7 @@
 import type { TaskEntry } from './navigation'
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { useI18n } from './preferences'
-import type { WorkspaceSnapshot } from '@weftpilot/agent-team-kernel/protocol'
+import type { WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { PageHeading } from './page-heading'
 import { ProjectCreate } from './project-create'
@@ -100,7 +100,7 @@ const ProjectCatalog = ({
       {!state.projects.length && (
         <section className="workspace-empty">
           <h2>{t('还没有项目')}</h2>
-          <p>{t('关联本机Git仓库，开始第一项真实工作。')}</p>
+          <p>{t('添加一个本机文件夹，开始组织项目工作。')}</p>
         </section>
       )}
     </>

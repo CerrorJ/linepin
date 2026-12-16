@@ -1,4 +1,4 @@
-import type { RoleVersion, WorkspaceSnapshot } from '@weftpilot/agent-team-kernel/protocol'
+import type { RoleVersion, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 import { RoleManagement } from './role-management'
@@ -20,7 +20,12 @@ export const RoleCard = ({ role, state, actions, edit, copied }: Context) => {
     ? `${profile.name} · v${profile.version}`
     : role.model || t('CLI 默认模型')
   return (
-    <article className="role-card" data-role-id={role.id} aria-label={role.name}>
+    <article
+      className="role-card"
+      data-role-id={role.id}
+      data-role-version={role.version}
+      aria-label={role.name}
+    >
       <button
         className="role-card-main"
         onClick={edit}
@@ -32,9 +37,6 @@ export const RoleCard = ({ role, state, actions, edit, copied }: Context) => {
           </span>
           <span className="role-card-identity">
             <strong>{role.name}</strong>
-            <span className="code">
-              {role.slug || role.id.slice(0, 8)} · v{role.version}
-            </span>
           </span>
           <EditMark />
         </span>
@@ -59,8 +61,7 @@ const RoleCardLifecycle = ({ role, state, actions, copied }: Omit<Context, 'edit
         <span className="muted">{t(roleChannelLabel(role))}</span>
       </div>
       <p className="role-card-permission">
-        {t(role.permission === 'read-only' ? '只读建议' : '受控执行')} · {t('并发上限')}{' '}
-        {role.maxConcurrency ?? 1}
+        {t(role.permission === 'read-only' ? '只读分析' : '允许修改项目文件')}
       </p>
       {roleHasActiveTrial(state, role.id) && (
         <p className="role-card-note">{t('有尚未结束的试运行，请在运行设置中核对。')}</p>

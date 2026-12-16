@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Project, RequirementVersion } from '@weftpilot/agent-team-kernel/protocol'
+import type { Project, RequirementVersion } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 import { CreateDialog } from './create-dialog'

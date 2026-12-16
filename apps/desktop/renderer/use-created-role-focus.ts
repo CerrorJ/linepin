@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { RoleVersion } from '@weftpilot/agent-team-kernel/protocol'
+import type { RoleVersion } from '@linepin/agent-team-kernel/protocol'
 
 /** 只响应本窗口明确复制的确切回执；其他渠道新增角色不能抢焦点。 */
 export const useCreatedRoleFocus = (roles: RoleVersion[]) => {

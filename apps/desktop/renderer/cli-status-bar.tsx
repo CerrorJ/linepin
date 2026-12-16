@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import type { CliCheckInput, WorkspaceSnapshot } from '@weftpilot/agent-team-kernel/protocol'
+import type { CliCheckInput, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import { useI18n } from './preferences'
 import { CliIdentity, cliNames } from './cli-identity'
 import { CliRuntimeDetail, type CliRuntimeContext } from './cli-runtime-detail'

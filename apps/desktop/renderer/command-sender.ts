@@ -1,4 +1,4 @@
-import type { BusinessCommand } from '@weftpilot/agent-team-kernel/protocol'
+import type { BusinessCommand } from '@linepin/agent-team-kernel/protocol'
 import { workflow } from './desktop-api'
 import { isSkillCommand, sendSkillCommand } from './skill-command-sender'
 

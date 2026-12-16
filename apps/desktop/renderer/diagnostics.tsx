@@ -1,7 +1,6 @@
 import { useI18n } from './preferences'
 import { useEffect, useState } from 'react'
 import { diagnosticPreviewSchema } from '../../../packages/kernel-client/diagnostics-contract'
-import { BackupPanel } from './backup-panel'
 import { EnvironmentPanel } from './environment-panel'
 type Diagnostics = ReturnType<typeof diagnosticPreviewSchema.parse>
 const useDiagnostics = () => {
@@ -32,8 +31,8 @@ export const DiagnosticsPanel = () => {
     <>
       <header>
         <div>
-          <h1>{t('本机工作台')}</h1>
-          <p>{t('查看执行内核的连接与运行环境。')}</p>
+          <h1>{t('关于与诊断')}</h1>
+          <p>{t('本机执行状态与故障排查。')}</p>
         </div>
         <button
           disabled={loading}
@@ -53,14 +52,18 @@ export const DiagnosticsPanel = () => {
             : t('正在连接内核…')}
       </div>
       {error && <p role="alert">{t(error)}</p>}
-      {diagnostics && !error && <KernelDetails diagnostics={diagnostics} />}
-      {diagnostics && !error && <EnvironmentPanel diagnostics={diagnostics} />}
-      <BackupPanel />
-      <section className="next-step">
-        <h2>{t('开始前')}</h2>
-        <p>{t('项目、角色和任务由同一内核管理。这里展示实际运行的版本及产物摘要。')}</p>
-        <p>{t('关闭窗口后，拾线保留在系统托盘。使用菜单中的“完全退出”结束内核。')}</p>
-      </section>
+      {diagnostics && !error && (
+        <>
+          <p>
+            {t('桌面版本')} {diagnostics.desktop.version}
+          </p>
+          <details>
+            <summary>{t('详细诊断与报告')}</summary>
+            <KernelDetails diagnostics={diagnostics} />
+            <EnvironmentPanel diagnostics={diagnostics} />
+          </details>
+        </>
+      )}
     </>
   )
 }

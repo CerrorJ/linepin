@@ -6,11 +6,8 @@ import {
   createKernel,
   type EmbeddedKernel,
   type KernelOptions,
-} from '@weftpilot/agent-team-kernel/kernel'
-import {
-  workspaceSnapshotSchema,
-  type BusinessCommand,
-} from '@weftpilot/agent-team-kernel/protocol'
+} from '@linepin/agent-team-kernel/kernel'
+import { workspaceSnapshotSchema, type BusinessCommand } from '@linepin/agent-team-kernel/protocol'
 import { createFixture } from './workflow-helpers'
 
 const issue = async (kernel: EmbeddedKernel, command: BusinessCommand) => {

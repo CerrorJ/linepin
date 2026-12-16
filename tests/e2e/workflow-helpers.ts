@@ -8,7 +8,7 @@ import { existsSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import { _electron as electron, type ElectronApplication, type Page } from 'playwright'
 import type {} from '../../apps/desktop/renderer/desktop-api'
-import type { WorkspaceSnapshot } from '@weftpilot/agent-team-kernel/protocol'
+import type { WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import {
   openRoleEditor,
   goRoleStep,
@@ -62,11 +62,17 @@ export const waitForSnapshot = async (options: {
   page: Page
   predicate: (state: WorkspaceSnapshot) => boolean
   timeout: number
+  restoring?: boolean
 }): Promise<WorkspaceSnapshot> => {
   const deadline = Date.now() + options.timeout
   while (Date.now() < deadline) {
-    const state = await snapshot(options.page)
-    if (options.predicate(state)) return state
+    try {
+      const state = await snapshot(options.page)
+      if (options.predicate(state)) return state
+    } catch (error) {
+      const switching = /MAINTENANCE_BUSY|Execution context was destroyed/.test(String(error))
+      if (!options.restoring || !switching) throw error
+    }
     await new Promise((resolve) => setTimeout(resolve, 150))
   }
   throw new Error('WORKSPACE_STATE_TIMEOUT')
@@ -98,9 +104,9 @@ export const createFixture = async () => {
     'git',
     [
       '-c',
-      'user.name=WeftPilot Test',
+      'user.name=Linepin Test',
       '-c',
-      'user.email=test@weftpilot.invalid',
+      'user.email=test@linepin.invalid',
       'commit',
       '--allow-empty',
       '-m',
@@ -142,7 +148,7 @@ export const configure = async (
     .getByLabel('职责', { exact: true })
     .fill('仅操作本任务的隔离工作目录；不访问网络或其他目录。')
   await goRoleStep(page, 3)
-  await page.getByLabel('工具权限').selectOption('workspace-write')
+  await page.getByLabel('允许角色做什么').selectOption('workspace-write')
   await saveRoleEditor(page)
   await waitRoleCard(page, '测试开发者', 1)
   if (options.activate) await activateRole(page)

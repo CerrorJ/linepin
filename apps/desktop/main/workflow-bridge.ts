@@ -6,7 +6,7 @@ import {
   taskTimelineInputSchema,
   cliCheckInputSchema,
   projectInspectionInputSchema,
-} from '@weftpilot/agent-team-kernel/protocol'
+} from '@linepin/agent-team-kernel/protocol'
 import type { KernelClient } from '../../../packages/kernel-client/client'
 import type { ModelVault } from './model-vault'
 import { prepareModelSubmission } from './model-submission'

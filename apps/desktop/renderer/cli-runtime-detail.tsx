@@ -4,7 +4,7 @@ import type {
   Run,
   Task,
   WorkspaceSnapshot,
-} from '@weftpilot/agent-team-kernel/protocol'
+} from '@linepin/agent-team-kernel/protocol'
 import { CliIdentity } from './cli-identity'
 import { useI18n } from './preferences'
 import { CliAccountUsage } from './cli-account-usage'

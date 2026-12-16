@@ -5,6 +5,7 @@ import {
   saveRoleEditor,
   openRoleManagement,
   waitRoleCard,
+  openModelProfiles,
 } from './role-helpers'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
@@ -62,6 +63,7 @@ test(
       await page.getByRole('button', { name: '角色管理', exact: true }).click()
       await openRoleEditor(page, (await snapshot(page)).roles[0]!.id)
       await goRoleStep(page, 1)
+      await openModelProfiles(page)
       await page
         .getByRole('combobox', { name: '模型配置', exact: true })
         .selectOption(`${initial.id}@1`)

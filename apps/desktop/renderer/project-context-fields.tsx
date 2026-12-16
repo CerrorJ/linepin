@@ -1,4 +1,4 @@
-import type { Project, TeamVersion } from '@weftpilot/agent-team-kernel/protocol'
+import type { Project, TeamVersion } from '@linepin/agent-team-kernel/protocol'
 import { useId } from 'react'
 import { useI18n } from './preferences'
 import { TextField } from './form-fields'

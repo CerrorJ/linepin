@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import type { Project } from '@weftpilot/agent-team-kernel/protocol'
+import type { Project } from '@linepin/agent-team-kernel/protocol'
 
 /** 仅本窗口创建的项目会自动打开；轮询及其他渠道变更不改变选择。 */
 export const useProjectCatalogSelection = (projects: Project[], initialProjectId = '') => {

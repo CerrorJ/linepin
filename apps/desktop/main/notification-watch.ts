@@ -1,4 +1,4 @@
-import { workspaceSnapshotSchema } from '@weftpilot/agent-team-kernel/protocol'
+import { workspaceSnapshotSchema } from '@linepin/agent-team-kernel/protocol'
 import type { KernelClient } from '../../../packages/kernel-client/client'
 import type {
   NotificationPreferences,

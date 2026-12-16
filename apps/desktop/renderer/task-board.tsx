@@ -1,4 +1,4 @@
-import type { Task, WorkspaceSnapshot } from '@weftpilot/agent-team-kernel/protocol'
+import type { Task, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import { useI18n } from './preferences'
 import { taskOwnerName } from './task-owner'
 import { latestTaskRun } from './task-display'
