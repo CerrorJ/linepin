@@ -34,8 +34,6 @@
 }
 
 .sidebar-workflow .sidebar-actions .sidebar-new-chat {
-  border: 1px solid var(--line);
-  background: var(--surface);
   color: var(--text);
 }
 
@@ -64,9 +62,10 @@
 
 .sidebar-recent .sidebar-show-all {
   min-height: 26px;
-  padding: 3px 8px 3px 24px;
+  padding: 3px 8px 3px 31px;
   color: var(--subtle);
   font-size: 12px;
+  font-weight: 400;
 }
 
 .sidebar-recent .sidebar-show-all:hover:not(:disabled) {
@@ -235,10 +234,4 @@
   background: var(--error-bg);
   color: var(--error);
   font-size: 12px;
-}
-
-.quick-task-heading-actions {
-  display: flex;
-  gap: 8px;
-  align-items: center;
 }

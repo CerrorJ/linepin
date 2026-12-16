@@ -24,9 +24,9 @@ export const TaskRoleSelect = ({
     return t('团队「N」').replace('N', group.teamName ?? '')
   }
   return (
-    <label>
-      {t('执行者')}
-      <select required name="role" aria-label={t('执行者')}>
+    <label className="task-role-select">
+      <span>{t('执行者')}</span>
+      <select required name="role" aria-label={t('执行者')} title={t('执行者')}>
         {!roles.length && <option value="">{t('请先创建角色')}</option>}
         {executorGroups(roles, teams).map((group) => (
           <optgroup key={`${group.kind}:${group.teamName ?? ''}`} label={groupLabel(group)}>

@@ -29,23 +29,44 @@ export const NewConversationForm = ({
       className="new-conversation-composer"
       onSubmit={(event) => submitTask(event, { actions, projectId }, created)}
     >
-      <ConversationPrompt />
-      <ExamplePrompts />
-      <details>
-        <summary>{t('名称与验收条件（可选）')}</summary>
-        <TextField label={t('任务名称')} name="title" optional />
-        <TextField label={t('验收条件')} name="criteria" multiline optional />
-        <small>{t('验收条件留空时，沿用首条消息的要求。')}</small>
-      </details>
-      <div className="new-conversation-actions">
-        <TaskRoleSelect roles={roles} teams={latestVersions(actions.state?.teams ?? [])} />
-        <button type="submit" className="primary" disabled={actions.busy || !roles.length}>
-          {t('发送')}
-        </button>
+      <div className="new-conversation-box">
+        <ConversationPrompt />
+        <details>
+          <summary>{t('名称与验收条件（可选）')}</summary>
+          <TextField label={t('任务名称')} name="title" optional />
+          <TextField label={t('验收条件')} name="criteria" multiline optional />
+          <small>{t('验收条件留空时，沿用首条消息的要求。')}</small>
+        </details>
+        <div className="new-conversation-actions">
+          <TaskRoleSelect roles={roles} teams={latestVersions(actions.state?.teams ?? [])} />
+          <SendButton label={t('发送')} disabled={actions.busy || !roles.length} />
+        </div>
       </div>
+      <ExamplePrompts />
     </form>
   )
 }
+
+/** 与对话内输入框一致的圆角图标按钮；文字作为可访问名称。 */
+const SendButton = ({ label, disabled }: { label: string; disabled: boolean }) => (
+  <button
+    type="submit"
+    className="new-conversation-send"
+    aria-label={label}
+    title={label}
+    disabled={disabled}
+  >
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true">
+      <path
+        d="M8 13V3m-4 4 4-4 4 4"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  </button>
+)
 
 const ConversationPrompt = () => {
   const { t } = useI18n()

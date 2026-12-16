@@ -64,6 +64,8 @@ export const englishProjects: Record<string, string> = {
   '这次想做什么？': 'What would you like to do?',
   还没有对话: 'No chats yet',
   '新建对话，开始处理这个项目。': 'Start a chat to work on this project.',
+  '描述要做的事，发送后立即开始执行。':
+    'Describe the task. It starts running as soon as you send it.',
   '验收条件留空时，沿用首条消息的要求。':
     'When left blank, the first message is used for acceptance.',
 

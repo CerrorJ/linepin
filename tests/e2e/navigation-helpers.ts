@@ -78,6 +78,8 @@ export const openSettingsPage = async (
 
 /** 人工请求与待处理事项都汇总在“需要你处理”页；项目不再有单独的待处理视图。 */
 export const openHumanPage = async (page: Page): Promise<void> => {
+  // 侧栏是 sticky：文档滚到中途时 Playwright 的“稳定”检查可能因滚动反复失败，先回到顶部。
+  await page.evaluate('window.scrollTo(0, 0)')
   await page.locator('.sidebar-attention').click()
   await page.getByRole('region', { name: /^(需要你处理|Needs you)$/, exact: true }).waitFor()
 }

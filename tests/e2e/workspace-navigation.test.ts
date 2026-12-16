@@ -56,7 +56,9 @@ test('待验收和数量归入所属项目，窄屏保留工作状态', { timeou
   try {
     const page = await application.firstWindow()
     const before = await snapshot(page)
-    await page.locator('.sidebar-project-row').getByText('1', { exact: true }).waitFor()
+    // 项目行不再重复显示数量角标；待处理数量由读屏描述和顶部“需要你处理”给出。
+    await page.locator('.sidebar-project-open[aria-description="待处理 1"]').waitFor()
+    assert.equal(await page.locator('.sidebar-project-row .navigation-count').count(), 0)
     await setDisplayPreferences(page, { language: 'en', theme: 'light' })
     // 待验收的对话在侧栏显示为“需要你处理”的橙色圆点，读屏读出同一状态。
     const item = page.locator(`[data-sidebar-task-id="${fixture.taskId}"]`)

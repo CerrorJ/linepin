@@ -56,8 +56,12 @@ const SidebarActions = ({
         className="sidebar-new-chat"
         aria-label={t('新对话')}
         title={t('新对话')}
-        disabled={Boolean(routing.draftProjectId)}
-        onClick={() => (target ? routing.openTaskCreate(target) : navigate('projects'))}
+        onClick={() => {
+          // 已在新对话页时不重复打开，只把焦点放回输入框，按钮保持可用而不显得失效。
+          if (routing.draftProjectId) return focusComposer()
+          if (target) routing.openTaskCreate(target)
+          else navigate('projects')
+        }}
       >
         <CreationMark />
         <span>{t('新对话')}</span>
@@ -123,3 +127,6 @@ const SidebarProjectsSection = ({
     </div>
   )
 }
+
+const focusComposer = () =>
+  document.querySelector<HTMLTextAreaElement>('.quick-task-page textarea[name="goal"]')?.focus()

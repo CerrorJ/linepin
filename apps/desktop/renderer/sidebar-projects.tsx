@@ -139,11 +139,6 @@ const SidebarProjectRow = ({ project, actions, routing, current, pending }: Proj
       >
         <NavigationIcon name="projects" />
         <span>{project.name}</span>
-        {pending > 0 && (
-          <small className="navigation-count" aria-hidden="true">
-            {pending}
-          </small>
-        )}
       </button>
       <SidebarProjectMenu project={project} actions={actions} />
     </div>

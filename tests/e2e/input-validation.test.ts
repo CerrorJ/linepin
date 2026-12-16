@@ -20,7 +20,6 @@ const locales = [
     goal: '任务目标',
     criteria: '验收条件',
     submit: '发送',
-    cancel: '取消',
     error: /请检查必填项/,
   },
   {
@@ -32,7 +31,6 @@ const locales = [
     goal: 'Goal',
     criteria: 'Acceptance criteria',
     submit: 'Send',
-    cancel: 'Cancel',
     error: /Check required fields/,
   },
 ]
@@ -84,12 +82,13 @@ for (const locale of locales) {
         assert.equal(await criteria.inputValue(), '拒绝时保留本次输入。')
         assert.equal((await snapshot(page)).tasks.length, 0)
         assert.equal((await snapshot(page)).runs.length, 0)
-        await dialog.getByRole('button', { name: locale.cancel, exact: true }).click()
+        // 新对话页没有“取消”按钮，Esc 离开。
+        await page.keyboard.press('Escape')
         await dialog.waitFor({ state: 'detached' })
         await openTaskComposer(page)
         await dialog.waitFor()
         assert.equal(await dialog.getByRole('alert').count(), 0, '新表单不能带入上次提交错误')
-        await dialog.getByRole('button', { name: locale.cancel, exact: true }).click()
+        await page.keyboard.press('Escape')
         await quit(application)
       } finally {
         await application.close().catch(() => undefined)

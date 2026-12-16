@@ -45,7 +45,9 @@ test('项目内新建对话以项目ID归属，同名项目不会串会话', { t
     const composer = page.getByRole('region', { name: '新建对话', exact: true })
     await composer.waitFor()
     assert.equal(await page.getByRole('group', { name: '项目视图' }).count(), 0)
-    await composer.getByRole('button', { name: '取消', exact: true }).click()
+    // 新对话页不再放“取消”按钮：Esc 离开，或直接点侧栏的其他对话。
+    await page.keyboard.press('Escape')
+    await composer.waitFor({ state: 'detached' })
     await page.locator('.sidebar-project-task').getByText('项目甲的会话', { exact: true }).click()
     await firstTask.waitFor()
 

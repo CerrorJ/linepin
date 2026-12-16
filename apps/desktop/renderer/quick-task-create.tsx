@@ -37,22 +37,10 @@ export const QuickTaskCreate = ({
         if (event.key === 'Escape') dismiss()
       }}
     >
-      <div className="section-heading">
+      <header className="quick-task-intro">
         <h1>{project.name}</h1>
-        <div className="quick-task-heading-actions">
-          {actions.state && actions.state.teams.length > 0 && (
-            <TeamTaskCreate
-              state={actions.state}
-              project={project}
-              actions={actions}
-              onCreated={created}
-            />
-          )}
-          <button type="button" onClick={dismiss}>
-            {t('取消')}
-          </button>
-        </div>
-      </div>
+        <p>{t('描述要做的事，发送后立即开始执行。')}</p>
+      </header>
       <div className="new-conversation-input">
         {attempted && actions.error && <QuickTaskError message={t(actions.error)} />}
         <ExecutorNotice actions={actions} openMembers={openMembers} />
@@ -62,6 +50,17 @@ export const QuickTaskCreate = ({
           actions={actions}
           saved={created}
         />
+        {actions.state && actions.state.teams.length > 0 && (
+          // 团队计划有自己的表单，不能嵌在输入框表单里，放在输入框下方。
+          <div className="quick-task-more">
+            <TeamTaskCreate
+              state={actions.state}
+              project={project}
+              actions={actions}
+              onCreated={created}
+            />
+          </div>
+        )}
       </div>
     </section>
   )
