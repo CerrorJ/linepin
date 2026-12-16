@@ -98,6 +98,11 @@ const ExecutionMember = ({
   )
 }
 
+const runBranch = (run: Run | undefined, t: (text: string) => string) => {
+  if (run?.workspaceMode === 'shared') return t('直接在项目文件夹执行')
+  return run?.executionBranch || t('待准备')
+}
+
 const ExecutionEnvironment = ({ run }: { run: Run | undefined }) => {
   const { t } = useI18n()
   return (
@@ -106,7 +111,7 @@ const ExecutionEnvironment = ({ run }: { run: Run | undefined }) => {
       <dl>
         <div>
           <dt>{t('分支')}</dt>
-          <dd title={run?.executionBranch}>{run?.executionBranch || t('待准备')}</dd>
+          <dd title={run?.executionBranch}>{runBranch(run, t)}</dd>
         </div>
         <div>
           <dt>{t('工作目录')}</dt>

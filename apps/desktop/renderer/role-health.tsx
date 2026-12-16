@@ -10,6 +10,7 @@ import { useI18n } from './preferences'
 import { RunActivity } from './run-activity'
 import { runLabel } from './task-status'
 import { roleHasActiveTrial, roleTrialPassed } from './role-card-view'
+import { AutoReadinessNote } from './auto-readiness-note'
 const labels: Record<RoleReadiness['state'], string> = {
   draft: '待试运行',
   trial_running: '试运行中',
@@ -54,6 +55,7 @@ export const RoleHealth = ({ role, state, actions }: Context) => {
           {t(readiness?.enabled ? '已启用' : '未启用')}
         </span>
       </div>
+      <AutoReadinessNote role={role} state={state} />
       <RoleTrialControls
         role={role}
         state={state}

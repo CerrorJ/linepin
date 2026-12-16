@@ -91,3 +91,20 @@
     flex-wrap: wrap;
   }
 }
+
+.execution-environment {
+  display: grid;
+  gap: 14px;
+}
+
+.execution-environment h2,
+.execution-environment > p {
+  margin: 0;
+}
+
+.execution-engine {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--background);
+}

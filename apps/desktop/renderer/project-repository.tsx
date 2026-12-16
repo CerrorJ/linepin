@@ -40,7 +40,7 @@ const InspectionStatus = ({
   if (state.status === 'loading') return <p role="status">{t('正在检查仓库…')}</p>
   if (state.status === 'error') return <p role="alert">{t(state.message)}</p>
   if (state.report.git.state === 'unavailable' && state.report.git.code === 'GIT_ROOT_REQUIRED')
-    return <p>{t('可以在本项目管理需求。初始化 Git 并提交后即可启动隔离执行。')}</p>
+    return <p>{t('普通文件夹项目直接在文件夹里执行：不建立隔离分支，交付不显示改动明细。')}</p>
   return state.report.git.state === 'unavailable' ? (
     <p role="alert">{t(state.report.git.code)}</p>
   ) : null

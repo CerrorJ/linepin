@@ -69,8 +69,6 @@ export const englishRedesign: Record<string, string> = {
   '试运行未通过，请到成员页查看': 'Trial failed. Open Members for details.',
   开始使用: 'Getting started',
   添加项目文件夹: 'Add a project folder',
-  '普通文件夹也可以；Git 仓库能让每次执行在独立分支里进行。':
-    'Any folder works. A Git repository lets each run happen on its own branch.',
   '在新对话里一键检测 Claude Code 与 Codex，自动试运行后即可使用。':
     'From a new chat, detect Claude Code and Codex in one click. They are ready after an automatic trial run.',
   发送第一条消息: 'Send your first message',
@@ -81,4 +79,26 @@ export const englishRedesign: Record<string, string> = {
     'Read this project and explain its structure and main modules',
   找出并修复一个失败的测试: 'Find and fix a failing test',
   为最近改动补充单元测试: 'Add unit tests for recent changes',
+  '添加项目后会自动试运行。': 'A trial run starts automatically once you add a project.',
+  '保存角色后自动试运行，通过即启用': 'Run a trial after saving a role and enable it if it passes',
+  '每次试运行会真实调用一次 CLI 与模型。': 'Each trial run makes a real call to the CLI and model.',
+  '检查本机 CLI 的版本、登录与用量，查看正在执行的任务。':
+    'Check the local CLIs for version, sign-in and usage, and see the tasks they are running.',
+  有执行正在进行: 'A run is in progress',
+  执行环境: 'Execution environment',
+  '保存后会自动试运行，通过即启用。':
+    'A trial runs automatically after saving and enables the role if it passes.',
+  '正在自动试运行，通过后自动启用。':
+    'Running an automatic trial. The role is enabled if it passes.',
+  '已自动启用。': 'Enabled automatically.',
+  '自动试运行未通过，请查看试运行记录后手动重试。':
+    'The automatic trial failed. Check the trial record and retry manually.',
+  '普通文件夹会直接在文件夹里执行；Git 仓库能让每次执行在独立分支里进行并显示改动。':
+    'Plain folders run directly in the folder. A Git repository runs each task on its own branch and shows the changes.',
+  '直接在项目文件夹中执行，没有改动明细，请在文件夹中查看结果。':
+    'Ran directly in the project folder, so there is no change list. Check the results in the folder.',
+  '普通文件夹：直接在项目文件夹中执行，不隔离改动':
+    'Plain folder: runs directly in the project folder without isolating changes',
+  直接在项目文件夹执行: 'Runs directly in the project folder',
+  执行方式: 'How it runs',
 }

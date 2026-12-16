@@ -24,6 +24,23 @@ export const PreflightSummary = ({
   )
 }
 
+const baselineRows = (
+  checked: TaskPreflight['project'],
+  project: Project | undefined,
+  t: (text: string) => string,
+) => {
+  const known = checked ?? project
+  const pending = t('待检查')
+  const commit = (value: string | undefined) => (value ? value.slice(0, 12) : pending)
+  return [
+    ['默认分支', known?.defaultBranch ?? '—'],
+    ['基准提交', commit(checked?.baselineCommit)],
+    ['项目当前分支', checked ? (checked.currentBranch ?? t('分离头指针')) : pending],
+    ['当前提交', commit(checked?.currentCommit)],
+    ['Git 地址', known?.gitUrl || t('本地仓库')],
+  ] as const
+}
+
 const PreflightRepository = ({
   checked,
   project,
@@ -32,16 +49,9 @@ const PreflightRepository = ({
   project: Project | undefined
 }) => {
   const { t } = useI18n()
-  const known = checked ?? project
-  const pending = t('待检查')
-  const commit = (value: string | undefined) => (value ? value.slice(0, 12) : pending)
-  const rows = [
-    ['默认分支', known?.defaultBranch ?? '—'],
-    ['基准提交', commit(checked?.baselineCommit)],
-    ['项目当前分支', checked ? (checked.currentBranch ?? t('分离头指针')) : pending],
-    ['当前提交', commit(checked?.currentCommit)],
-    ['Git 地址', known?.gitUrl || t('本地仓库')],
-  ] as const
+  if (checked?.workspaceMode === 'shared')
+    return <SharedFolderFacts path={checked.repositoryPath} />
+  const rows = baselineRows(checked, project, t)
   return (
     <div>
       <h4>{t('代码基线')}</h4>
@@ -52,6 +62,26 @@ const PreflightRepository = ({
             <dd className="code">{value}</dd>
           </div>
         ))}
+      </dl>
+    </div>
+  )
+}
+
+/** 普通文件夹没有基线和分支，只说明执行方式与目录。 */
+const SharedFolderFacts = ({ path }: { path: string }) => {
+  const { t } = useI18n()
+  return (
+    <div>
+      <h4>{t('执行方式')}</h4>
+      <dl>
+        <div>
+          <dt>{t('执行方式')}</dt>
+          <dd>{t('直接在项目文件夹执行')}</dd>
+        </div>
+        <div>
+          <dt>{t('工作目录')}</dt>
+          <dd className="code">{path}</dd>
+        </div>
       </dl>
     </div>
   )
@@ -117,6 +147,7 @@ const PreflightModel = ({ role }: { role: TaskPreflight['tasks'][number]['role']
 const checkLabels: Record<string, string> = {
   CONFIGURATION_READY: '角色已启用，任务与技能版本引用可用',
   GIT_BASELINE_READY: '仓库与默认分支检查通过，现有工作区干净',
+  SHARED_FOLDER_READY: '普通文件夹：直接在项目文件夹中执行，不隔离改动',
   QUEUE_AVAILABLE: '当前有可用执行槽位',
   DEPENDENCY_NOT_ACCEPTED: '等待上游任务人工验收',
   PROJECT_BUSY: '等待同项目执行结束',

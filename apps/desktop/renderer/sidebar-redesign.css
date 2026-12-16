@@ -177,3 +177,22 @@
     border-top: 0;
   }
 }
+
+.primary-navigation button {
+  position: relative;
+}
+
+.sidebar-running-dot {
+  width: 7px;
+  height: 7px;
+  margin-left: auto;
+  border-radius: 50%;
+}
+
+@media (max-width: 760px) {
+  .sidebar-running-dot {
+    position: absolute;
+    top: 7px;
+    right: 9px;
+  }
+}

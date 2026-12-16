@@ -164,48 +164,6 @@
   background: var(--status-complete);
 }
 
-/* 底部固定 CLI 状态栏：所有页面保持一致的 36px 高度 */
-.cli-status-bar {
-  position: sticky;
-  bottom: 0;
-  z-index: 6;
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  height: 36px;
-  min-height: 36px;
-  gap: 6px;
-  padding: 0 14px;
-  border-top: 1px solid var(--line);
-  background: var(--sidebar);
-  color: var(--muted);
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-  overflow-x: auto;
-}
-
-.cli-status-bar > span:first-child {
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--subtle);
-  padding-right: 4px;
-  white-space: nowrap;
-}
-
-.cli-status-item {
-  display: inline-flex;
-  align-items: center;
-  white-space: nowrap;
-  gap: 6px;
-  border-left: 1px solid var(--line);
-  padding-left: 8px;
-}
-
-.cli-status-item strong {
-  color: var(--text);
-  font-weight: 600;
-}
-
 .cli-identity {
   display: inline-flex;
   align-items: center;
@@ -225,13 +183,6 @@
 
 .cli-identity[data-cli='codex'] {
   --cli-glyph-color: light-dark(#5650a3, #b4aceb);
-}
-
-.cli-status-item i {
-  width: 6px;
-  height: 6px;
-  flex: none;
-  border-radius: 50%;
 }
 
 .cli-running-dot {
@@ -428,7 +379,7 @@
 
 /* 新建对话页：更舒展的桌面居中呼吸感 */
 .conversation-page {
-  min-height: calc(100dvh - 36px);
+  min-height: 100dvh;
   box-sizing: border-box;
 }
 

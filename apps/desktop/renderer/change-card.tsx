@@ -31,13 +31,23 @@ export const ChangeCard = ({ task, run, state, actions }: ChangeContext) => {
         <h3>{t('改动')}</h3>
         <span className="muted">{t('第 N 次执行').replace('N', String(run.attempt))}</span>
       </header>
-      {files.length ? <ChangedFiles files={files} /> : <p className="muted">{t('未修改文件')}</p>}
+      <ChangeSummary files={files} shared={run.workspaceMode === 'shared'} />
       <ReviewOutcome view={view} />
       {view.offerDecision && (
         <ReviewActions task={task} deliveryId={view.delivery.id} actions={actions} />
       )}
     </section>
   )
+}
+
+/** 普通文件夹直接在项目目录执行，内核不生成 diff；如实说明，不显示成“未修改文件”。 */
+const ChangeSummary = ({ files, shared }: { files: DiffFile[]; shared: boolean }) => {
+  const { t } = useI18n()
+  if (shared)
+    return (
+      <p className="muted">{t('直接在项目文件夹中执行，没有改动明细，请在文件夹中查看结果。')}</p>
+    )
+  return files.length ? <ChangedFiles files={files} /> : <p className="muted">{t('未修改文件')}</p>
 }
 
 const ChangedFiles = ({ files }: { files: DiffFile[] }) => {

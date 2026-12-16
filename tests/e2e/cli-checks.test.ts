@@ -1,4 +1,4 @@
-import { setDisplayPreferences } from './navigation-helpers'
+import { openSettingsPage, setDisplayPreferences } from './navigation-helpers'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createFixture, launch, configure, snapshot, quit } from './workflow-helpers'
@@ -109,8 +109,10 @@ test(
         assert.deepEqual(await snapshot(page), before)
       }
       await page.keyboard.press('Escape')
-      await page.getByRole('button', { name: 'Codex · 查看 CLI 状态', exact: true }).click()
-      const usage = page.getByRole('region', { name: '默认 CLI 账户额度', exact: true })
+      await openSettingsPage(page, 'runtime')
+      const usage = page
+        .locator('.execution-engine[data-cli="codex"]')
+        .getByRole('region', { name: '默认 CLI 账户额度', exact: true })
       await usage.getByRole('button', { name: '刷新额度' }).click()
       await usage
         .getByText(/已用 .*%/)

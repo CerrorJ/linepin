@@ -43,8 +43,8 @@ const messages: Record<string, [string, string]> = {
   ],
   PROJECT_SELECTION_BUSY: ['文件夹选择器已打开。', 'The folder picker is already open.'],
   GIT_ROOT_REQUIRED: [
-    '请选择有效 Git 仓库的根目录',
-    'Select the root directory of a valid Git repository.',
+    '此项目文件夹不是 Git 仓库，不能执行任务',
+    'This project folder is not a Git repository, so tasks cannot run.',
   ],
   GIT_UNAVAILABLE: [
     '未找到 Git，请安装并重启应用',

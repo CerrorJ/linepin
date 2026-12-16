@@ -4,8 +4,8 @@ export const englishProjects: Record<string, string> = {
   '选择本机文件夹，已有 Git 仓库会自动识别。':
     'Choose a local folder. Git repositories are detected automatically.',
   '添加一个本机文件夹，开始组织项目工作。': 'Add a local folder to organize project work.',
-  '可以在本项目管理需求。初始化 Git 并提交后即可启动隔离执行。':
-    'You can manage requirements here. Initialize Git and make a commit to run tasks in isolation.',
+  '普通文件夹项目直接在文件夹里执行：不建立隔离分支，交付不显示改动明细。':
+    'Plain-folder projects run directly in the folder: no isolated branch, and deliveries show no change list.',
   '固定项目上下文：': 'Pinned project context: ',
   '此执行未记录项目上下文快照。': 'This run has no recorded project context snapshot.',
   '本次项目未设置目标和描述。': 'This project had no goal or description set for this run.',

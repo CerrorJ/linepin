@@ -201,7 +201,7 @@ const ProjectExecutions = ({ project, state }: Pick<Context, 'project' | 'state'
                     <small>{state.tasks.find((task) => task.id === run.taskId)?.title}</small>
                   </td>
                   <td>
-                    <code>{run.executionBranch}</code>
+                    <code>{run.executionBranch || '—'}</code>
                   </td>
                   <td>
                     <code>{run.workDirectory}</code>

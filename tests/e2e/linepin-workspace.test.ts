@@ -10,7 +10,7 @@ import {
   snapshot,
 } from './workflow-helpers'
 import type { Page } from 'playwright'
-import { openProjectChats, setDisplayPreferences } from './navigation-helpers'
+import { openProjectChats, openSettingsPage, setDisplayPreferences } from './navigation-helpers'
 import { prepareTeamHandoffFixture } from './delivery-fixture'
 
 test(
@@ -77,18 +77,16 @@ test(
       assert.equal(await page.evaluate(() => document.body.scrollWidth <= innerWidth), true)
       await page.setViewportSize({ width: 1120, height: 820 })
 
-      const status = page.locator('.cli-status-bar')
-      await status.getByText('Claude Code', { exact: true }).waitFor()
-      await status.getByText('Codex', { exact: true }).waitFor()
-      assert.equal(await status.locator('.cli-identity svg').count(), 2)
-      assert.equal(await status.getByText('0 项执行中', { exact: true }).count(), 2)
-      await status.getByRole('button', { name: 'Claude Code · 查看 CLI 状态' }).click()
-      const cli = page.getByRole('dialog', { name: 'CLI 状态详情' })
-      const usage = cli.getByRole('region', { name: 'Claude 上次回传的额度' })
+      assert.equal(await page.locator('.cli-status-bar').count(), 0)
+      await openSettingsPage(page, 'runtime')
+      const environment = page.getByRole('region', { name: '执行环境', exact: true })
+      assert.equal(await environment.locator('.execution-engine .cli-identity svg').count(), 2)
+      const usage = environment.getByRole('region', { name: 'Claude 上次回传的额度' })
       await usage.getByRole('button', { name: '读取上次额度' }).click()
       await usage.getByRole('status').filter({ hasText: 'CLI 未提供额度' }).waitFor()
-      await page.keyboard.press('Escape')
-      await cli.waitFor({ state: 'hidden' })
+      await page
+        .getByRole('button', { name: /^(返回工作区|Back to workspace)$/, exact: true })
+        .click()
       const rejected = await page.evaluate(async () => {
         try {
           await window.weftpilot!.workflow.runPreview('not-a-run-id')

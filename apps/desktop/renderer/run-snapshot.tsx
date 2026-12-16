@@ -152,8 +152,8 @@ export const RunFacts = ({ run }: { run: Run }) => {
     ],
     ['开始时间', formatTime(run.startedAt, '尚未开始')],
     ['结束时间', formatTime(run.endedAt, '尚未结束')],
-    ['执行分支', run.executionBranch],
-    ['基准提交', run.baselineCommit],
+    ['执行分支', run.executionBranch || t('直接在项目文件夹执行')],
+    ['基准提交', run.baselineCommit || '—'],
     ['工作目录', run.workDirectory],
     ['进程状态', t(processLabels[run.processState])],
   ] as const

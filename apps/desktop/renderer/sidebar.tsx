@@ -8,10 +8,12 @@ export const Sidebar = ({
   page,
   navigate,
   workflow,
+  running,
 }: {
   page: NavigationId
   navigate: (page: NavigationId) => void
   workflow: ReactNode
+  running: boolean
 }) => {
   const { t } = useI18n()
   return (
@@ -36,6 +38,13 @@ export const Sidebar = ({
             >
               <NavigationIcon name={item.id} />
               <span>{t(item.label)}</span>
+              {item.id === 'settings' && running && (
+                <i
+                  className="cli-running-dot sidebar-running-dot"
+                  title={t('有执行正在进行')}
+                  aria-label={t('有执行正在进行')}
+                />
+              )}
             </button>
           ))}
         </div>

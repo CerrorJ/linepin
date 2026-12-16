@@ -57,11 +57,12 @@ export const setDisplayPreferences = async (
 
 export const openSettingsPage = async (
   page: Page,
-  section: 'kernel' | 'models' | 'feishu' | 'backup',
+  section: 'kernel' | 'models' | 'feishu' | 'backup' | 'runtime',
 ): Promise<void> => {
   await navigate(page, /^(设置|Settings)$/)
   const names = {
     kernel: /^(关于与诊断|About & diagnostics)$/,
+    runtime: /^(执行环境|Execution environment)$/,
     backup: /^(数据与备份|Data & backups)$/,
     models: /^(模型配置|Model profile)$/,
     feishu: /^(飞书连接|Feishu connection)$/,

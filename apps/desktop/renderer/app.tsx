@@ -5,6 +5,7 @@ import type { NavigationId, TaskEntry } from './navigation'
 import { useWorkspaceNavigation } from './use-workspace-navigation'
 import { Sidebar } from './sidebar'
 import { AttentionPage } from './attention-page'
+import { AutoReadinessRunner } from './auto-readiness-runner'
 import { CatalogPage, isCatalog, type RoleNavigation } from './catalog-pages'
 import { SettingsPage } from './settings-page'
 import { SkillPage } from './skill-page'
@@ -12,7 +13,6 @@ import { QuickTaskCreate } from './quick-task-create'
 import { useRoleNavigation } from './use-role-navigation'
 import { useNotificationNavigation } from './use-notification-navigation'
 import { SidebarWorkflow } from './sidebar-workflow'
-import { CliStatusBar } from './cli-status-bar'
 import { LaunchRequestsProvider } from './launch-requests'
 
 export const App = () => (
@@ -36,6 +36,7 @@ const AppShell = () => {
     <div className="workspace">
       <Sidebar
         page={sidebarPage(routing.settingsOpen, routing.draftProjectId, page)}
+        running={Boolean(actions.state?.runs.some((run) => run.processState === 'active'))}
         navigate={navigate}
         workflow={<SidebarWorkflow actions={actions} routing={routing} navigate={navigate} />}
       />
@@ -58,10 +59,9 @@ const AppShell = () => {
         configureRole={roles.configureRole}
         navigate={navigate}
       />
-      <CliStatusBar
-        state={actions.state}
-        snapshotAvailable={actions.snapshotAvailable}
-        openTask={openTask}
+      <AutoReadinessRunner
+        actions={actions}
+        projectId={routing.taskContext.projectId || routing.draftProjectId}
       />
     </div>
   )
@@ -89,7 +89,12 @@ const PageFrame = (props: PageFrameProps) => {
       {draftProjectId && <CreatePage {...props} projectId={draftProjectId} hidden={settingsOpen} />}
       {settingsOpen && (
         <div className="page-content">
-          <SettingsPage actions={actions} configureRole={configureRole} close={closeSettings} />
+          <SettingsPage
+            actions={actions}
+            configureRole={configureRole}
+            openTask={props.openTask}
+            close={closeSettings}
+          />
         </div>
       )}
     </main>

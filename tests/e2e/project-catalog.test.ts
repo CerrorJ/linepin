@@ -117,7 +117,9 @@ test(
       await rename(gitDirectory, savedGit)
       await page.getByRole('button', { name: '重新检查仓库', exact: true }).click()
       await page
-        .getByText('可以在本项目管理需求。初始化 Git 并提交后即可启动隔离执行。', { exact: true })
+        .getByText('普通文件夹项目直接在文件夹里执行：不建立隔离分支，交付不显示改动明细。', {
+          exact: true,
+        })
         .waitFor()
       assert.equal(await page.getByText('工作区干净', { exact: true }).count(), 0)
       await rename(savedGit, gitDirectory)

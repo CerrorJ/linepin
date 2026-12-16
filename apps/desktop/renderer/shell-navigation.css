@@ -6,7 +6,7 @@
 .sidebar {
   position: sticky;
   top: 0;
-  height: calc(100vh - 36px);
+  height: 100vh;
   padding: 18px 12px 12px;
   gap: 0;
 }
