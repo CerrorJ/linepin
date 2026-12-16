@@ -2,6 +2,7 @@
 import { activitySchema, type Activity } from '@linepin/agent-team-kernel/protocol'
 import { useI18n } from './preferences'
 import { workflow } from './desktop-api'
+import { activityLines } from './activity-lines'
 
 const useRunActivity = (runId: string, cursor: number) => {
   const [result, setResult] = useState<{ runId: string; items: Activity[] }>()
@@ -30,18 +31,21 @@ const useRunActivity = (runId: string, cursor: number) => {
 export const RunActivity = ({ runId, cursor }: { runId: string; cursor: number }) => {
   const { t, language } = useI18n()
   const { items, error } = useRunActivity(runId, cursor)
+  const lines = activityLines(items)
   return (
     <section className="activity">
       <h3>{t('执行日志')}</h3>
       {error && <p role="alert">{t(error)}</p>}
-      {!items.length && !error && <p className="muted">{t('执行日志尚未产生')}</p>}
+      {!lines.length && !error && <p className="muted">{t('执行日志尚未产生')}</p>}
       <ol>
-        {items.map((item) => (
-          <li key={item.sequence}>
-            <time dateTime={item.occurredAt}>
-              {new Date(item.occurredAt).toLocaleTimeString(language)}
+        {lines.map((line) => (
+          <li key={line.key}>
+            <time dateTime={line.occurredAt}>
+              {new Date(line.occurredAt).toLocaleTimeString(language)}
             </time>{' '}
-            {item.label}
+            {t(line.label)}
+            {line.tool && ` ${line.tool}`}
+            {line.count > 1 && <span className="activity-count"> ×{line.count}</span>}
           </li>
         ))}
       </ol>

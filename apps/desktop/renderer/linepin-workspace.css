@@ -463,10 +463,16 @@
   margin: 8px 0 0;
   max-height: 320px;
   overflow: auto;
-  padding-left: 18px;
+  padding-left: 0;
+  list-style: none;
   font-size: 12px;
   line-height: 1.65;
   overflow-wrap: anywhere;
+}
+
+.activity-count {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .task-execution-rail .team-activity {

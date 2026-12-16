@@ -152,4 +152,10 @@ export const englishRedesign: Record<string, string> = {
   '每位成员可以连接自己的飞书机器人：在成员卡片上查看连接，编辑成员时配置。':
     'Each member can connect its own Feishu bot. See the connection on the member card and set it up when editing the member.',
   前往成员: 'Go to members',
+  'CLI 已启动': 'CLI started',
+  'CLI 返回结果': 'CLI returned a result',
+  'CLI 报告错误': 'CLI reported an error',
+  'CLI 正在重试': 'CLI is retrying',
+  调用应用工具: 'Call app tool',
+  日志已达到保留上限: 'Log retention limit reached',
 }
