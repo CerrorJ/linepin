@@ -28,6 +28,7 @@ export interface WorkflowBridge {
   runPreview(id: string): Promise<unknown>
   inspectProject(input: { projectId: string }): Promise<unknown>
   copyProjectGitAddress(input: ProjectGitCopyInput): Promise<unknown>
+  openProjectFolder(input: { projectId: string }): Promise<unknown>
   preflight(input: PreflightInput): Promise<unknown>
   taskTimeline(input: TaskTimelineInput): Promise<unknown>
   checkCli(input: CliCheckInput): Promise<unknown>

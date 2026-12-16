@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { test } from 'node:test'
 import { createFixture, launch, quit, snapshot } from './workflow-helpers'
-import { navigate, openProjectChats, setDisplayPreferences } from './navigation-helpers'
+import { navigate, setDisplayPreferences } from './navigation-helpers'
 import { prepareDeliveryFixture } from './delivery-fixture'
 
 test('启动进入项目，侧栏只有项目内对话入口', { timeout: 60000 }, async () => {
@@ -58,9 +58,11 @@ test('待验收和数量归入所属项目，窄屏保留工作状态', { timeou
     const before = await snapshot(page)
     await page.locator('.sidebar-project-row').getByText('1', { exact: true }).waitFor()
     await setDisplayPreferences(page, { language: 'en', theme: 'light' })
-    await openProjectChats(page, before.projects[0]!.id)
-    await page.getByRole('button', { name: 'Needs your input', exact: true }).click()
-    await page.locator(`.task-table [data-task-id="${fixture.taskId}"]`).click()
+    // 待验收的对话在侧栏显示为“需要你处理”的橙色圆点，读屏读出同一状态。
+    const item = page.locator(`[data-sidebar-task-id="${fixture.taskId}"]`)
+    assert.equal(await item.getAttribute('data-state'), 'attention')
+    assert.equal(await item.getAttribute('aria-description'), 'Needs you')
+    await item.click()
     await page.getByRole('heading', { name: '受控历史任务', exact: true }).waitFor()
     await page.setViewportSize({ width: 700, height: 820 })
     assert.equal(

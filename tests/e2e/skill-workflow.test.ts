@@ -1,5 +1,5 @@
 import { openTaskComposer } from './workflow-helpers'
-import { setDisplayPreferences, openProjectChats } from './navigation-helpers'
+import { setDisplayPreferences } from './navigation-helpers'
 import { confirmPreflight } from './preflight-helpers'
 import { acceptDelivery } from './delivery-helpers'
 import assert from 'node:assert/strict'
@@ -214,7 +214,6 @@ for (const cli of ['codex', 'claude'] as const)
   )
 
 const createSkillTask = async (page: Page): Promise<string> => {
-  await openProjectChats(page)
   await openTaskComposer(page)
   await page.getByLabel('任务名称', { exact: true }).fill('真实技能资源验证')
   await page

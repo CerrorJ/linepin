@@ -24,12 +24,7 @@ export const useWorkspaceNavigation = () => {
     setSettingsOpen(false)
     setDraftProjectId((current) => current || projectId)
   }
-  const finishTaskCreate = (id: string) => {
-    if (page !== 'projects' || taskContext.projectId !== draftProjectId)
-      return enter('projects', draftProjectId, id)
-    setDraftProjectId('')
-    setEntry((current) => ({ ...current, created: { id, projectId: draftProjectId } }))
-  }
+  const finishTaskCreate = (id: string) => enter('projects', draftProjectId, id)
   return {
     page,
     entry,
@@ -43,6 +38,10 @@ export const useWorkspaceNavigation = () => {
     openTaskCreate,
     closeTaskCreate: () => setDraftProjectId(''),
     finishTaskCreate,
-    openProject: (id: string) => enter('projects', id),
+    // 项目没有单独的列表页：打开项目即开始该项目的新对话，正在写的草稿切到所选项目。
+    openProject: (projectId: string) => {
+      setSettingsOpen(false)
+      setDraftProjectId(projectId)
+    },
   }
 }

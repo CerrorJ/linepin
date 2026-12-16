@@ -84,11 +84,9 @@ const ProjectEntry = ({
   if (!state) return null
   const task = state.tasks.find((item) => item.id === entry.taskId)
   if (entry.taskId && !task) return <p role="status">{t('正在读取对话…')}</p>
-  const projectId = task?.projectId ?? entry.projectId
   return (
     <ProjectSetup
       key={entry.visit}
-      initialProjectId={projectId}
       entry={entry}
       state={state}
       actions={actions}

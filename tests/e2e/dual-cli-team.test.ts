@@ -1,4 +1,3 @@
-import { openProjectChats } from './navigation-helpers'
 import { confirmPreflight } from './preflight-helpers'
 import { openTeamEditor, waitTeamCard } from './team-helpers'
 import { acceptDelivery } from './delivery-helpers'
@@ -9,6 +8,7 @@ import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Page } from 'playwright'
+import { openConversation } from './navigation-helpers'
 import { openRoleEditor, goRoleStep, saveRoleEditor, activateSavedRole } from './role-helpers'
 import {
   createFixture,
@@ -17,6 +17,7 @@ import {
   snapshot,
   waitForSnapshot,
   quit,
+  openProjectComposer,
 } from './workflow-helpers'
 
 test(
@@ -62,7 +63,8 @@ test(
         .getByRole('button', { name: '创建团队', exact: true })
         .click()
       await waitTeamCard(page, '双 CLI 文件团队', 1)
-      await openProjectChats(page)
+      // 团队任务从项目的新对话页发起。
+      await openProjectComposer(page)
       await page.getByRole('button', { name: '创建团队任务', exact: true }).click()
       await page.getByRole('textbox', { name: '团队任务名称', exact: true }).fill('跨 CLI 文件交接')
       await page
@@ -122,7 +124,7 @@ test(
       assert.deepEqual(actualOutput, sourceFile)
       assert.deepEqual(secondRun.inputDeliveryIds, [sourceDelivery.id])
       assert.equal(downstream.tasks.find((task) => task.id === parent.id)?.status, 'in_review')
-      await page.locator(`[data-task-id="${parent.id}"]`).click()
+      await openConversation(page, parent.id)
       const rail = page.getByRole('region', { name: '任务现场', exact: true })
       await rail.getByRole('heading', { name: '团队执行动态' }).waitFor()
       await rail.getByRole('heading', { name: '已接收的交付' }).waitFor()

@@ -20,5 +20,4 @@ export interface TaskEntry {
   taskId: string
   projectId: string
   visit: number
-  created?: { id: string; projectId: string }
 }

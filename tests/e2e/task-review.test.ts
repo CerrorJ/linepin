@@ -1,4 +1,4 @@
-import { setDisplayPreferences, openProjectChats } from './navigation-helpers'
+import { setDisplayPreferences, openConversation } from './navigation-helpers'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { execFileSync } from 'node:child_process'
@@ -24,8 +24,7 @@ test(
     const application = await launch(fixture.data)
     try {
       const page = await application.firstWindow()
-      await openProjectChats(page)
-      await page.locator(`[data-task-id="${fixture.taskId}"]`).click()
+      await openConversation(page, fixture.taskId)
       const before = await snapshot(page)
       const rail = page.getByRole('region', { name: '任务现场', exact: true })
       await rail.getByRole('heading', { name: '交付证据', exact: true }).waitFor()
@@ -82,8 +81,7 @@ test(
     try {
       let page = await application.firstWindow()
       await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
-      await openProjectChats(page)
-      await page.locator(`[data-task-id="${fixture.taskId}"]`).click()
+      await openConversation(page, fixture.taskId)
       await page
         .locator('.task-agent-message')
         .getByText('CONTROLLED_DELIVERY_ONLY · 不代表真实CLI执行。', { exact: true })
@@ -102,8 +100,7 @@ test(
       await quit(application)
       application = await launch(fixture.data)
       page = await application.firstWindow()
-      await openProjectChats(page)
-      await page.locator(`[data-task-id="${fixture.taskId}"]`).click()
+      await openConversation(page, fixture.taskId)
       state = await snapshot(page)
       assert.equal(state.runs.filter((run) => run.taskId === fixture.taskId).length, 2)
       const restored = page.locator('.task-run-actions').getByRole('region', { name: 'Changes' })

@@ -18,6 +18,7 @@ import type { KernelController } from './kernel-controller'
 import { parseInput } from './input-validation'
 import { registerProjectPickerBridge } from './project-picker-bridge'
 import { registerProjectClipboardBridge } from './project-clipboard-bridge'
+import { registerProjectFolderBridge } from './project-folder-bridge'
 
 const submissionSchema = z
   .object({ key: z.string().uuid(), input: z.record(z.string(), z.unknown()) })
@@ -67,6 +68,7 @@ export const registerWorkflowBridge = (options: {
   }
   registerQueries({ ...options, assertSender })
   registerProjectClipboardBridge({ client: options.client, assertSender })
+  registerProjectFolderBridge({ client: options.client, assertSender })
   for (const [method, type] of Object.entries(commandTypes)) {
     ipcMain.handle(`workflow:${method}`, (event, raw: unknown) => {
       assertSender(event)

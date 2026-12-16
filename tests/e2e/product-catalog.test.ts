@@ -1,5 +1,5 @@
-import { openTaskComposer } from './workflow-helpers'
-import { setDisplayPreferences, openSettingsPage, openProjectChats } from './navigation-helpers'
+import { openProjectComposer, openTaskComposer } from './workflow-helpers'
+import { setDisplayPreferences, openSettingsPage } from './navigation-helpers'
 import { openTeamEditor, waitTeamCard } from './team-helpers'
 import {
   openRoleEditor,
@@ -61,7 +61,6 @@ test(
         .click()
       await waitTeamCard(page, '产品团队', 1)
 
-      await openProjectChats(page)
       await openTaskComposer(page)
       await page.getByRole('textbox', { name: '任务名称', exact: true }).fill('独立对话')
       await page.getByRole('textbox', { name: '任务目标', exact: true }).fill('实现功能')
@@ -72,8 +71,8 @@ test(
       await page.getByRole('heading', { name: '独立对话', exact: true }).waitFor()
       state = await snapshot(page)
       assert.equal(state.tasks.at(-1)?.requirementRef ?? null, null)
-      await page.getByRole('button', { name: '关闭详情', exact: true }).click()
-
+      // 团队任务从项目的新对话页发起。
+      await openProjectComposer(page)
       await page.getByRole('button', { name: '创建团队任务', exact: true }).click()
       await page.getByRole('textbox', { name: '团队任务名称', exact: true }).fill('依赖计划')
       await page.getByRole('textbox', { name: '团队目标', exact: true }).fill('两个角色步骤')
@@ -109,14 +108,8 @@ test(
       await blocked.getByRole('button', { name: '取消', exact: true }).click()
       assert.equal((await snapshot(page)).runs.length, 0)
       await setDisplayPreferences(page, { language: 'en' })
-      await openProjectChats(page, state.projects[0]!.id)
-      assert.equal(
-        await page
-          .getByRole('group', { name: 'Project views', exact: true })
-          .getByRole('button', { name: 'Requirements', exact: true })
-          .count(),
-        0,
-      )
+      // 项目没有单独的视图页签；侧栏圆点显示团队计划被拦下前的状态。
+      assert.equal(await page.getByRole('group', { name: 'Project views' }).count(), 0)
       assert.deepEqual(pageErrors, [])
       await quit(application)
     } finally {

@@ -8,7 +8,7 @@ import {
   quit,
   openTaskComposer,
 } from './workflow-helpers'
-import { setDisplayPreferences, openProjectChats } from './navigation-helpers'
+import { setDisplayPreferences } from './navigation-helpers'
 
 const locales = [
   {
@@ -49,7 +49,6 @@ for (const locale of locales) {
         if (locale.english) {
           await setDisplayPreferences(page, { language: 'en' })
         }
-        await openProjectChats(page)
         const dialog = await openTaskComposer(page)
         const name = dialog.getByRole('textbox', {
           name: locale.name,

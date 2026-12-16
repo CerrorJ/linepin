@@ -76,33 +76,31 @@ export const openSettingsPage = async (
   if (section === 'feishu') await page.locator('.legacy-feishu summary').click()
 }
 
-export const openHumanPage = async (page: Page, projectId?: string): Promise<void> => {
-  await openProjectChats(page, projectId)
-  await page.getByRole('button', { name: /^(待处理|Needs your input)$/, exact: true }).click()
+/** 人工请求与待处理事项都汇总在“需要你处理”页；项目不再有单独的待处理视图。 */
+export const openHumanPage = async (page: Page): Promise<void> => {
+  await page.locator('.sidebar-attention').click()
+  await page.getByRole('region', { name: /^(需要你处理|Needs you)$/, exact: true }).waitFor()
 }
 
-export const openProjectChats = async (page: Page, projectId?: string): Promise<void> => {
-  await openProject(page, projectId)
-  await projectView(page, /^(项目对话|Chats)$/).click()
-}
-
-const projectView = (page: Page, name: RegExp) =>
-  page
-    .getByRole('group', { name: /^(项目视图|Project views)$/ })
-    .getByRole('button', { name, exact: true })
-
-const openProject = async (page: Page, projectId?: string) => {
-  const sidebar = page.locator(
-    projectId ? `[data-sidebar-project-id="${projectId}"]` : '.sidebar-project',
-  )
-  const button = sidebar.first().locator('.sidebar-project-row button').first()
-  if (await button.isVisible()) {
-    await button.click()
-    return
+/** 侧栏就是对话列表：按任务 ID 打开对话，较早的对话先展开“显示全部”。 */
+export const openConversation = async (page: Page, taskId: string): Promise<void> => {
+  const item = page.locator(`[data-sidebar-task-id="${taskId}"]`)
+  if (!(await item.count())) {
+    const more = page.locator('.sidebar-show-all[aria-expanded="false"]')
+    for (const button of await more.all()) await button.click()
   }
-  await navigate(page, '项目管理')
-  const card = projectId
-    ? page.locator(`[data-project-id="${projectId}"] .project-card-main`)
-    : page.locator('.project-card-main').first()
-  await card.click()
+  await item.first().click()
+  await page.getByRole('complementary', { name: /^(任务详情|Task details)$/ }).waitFor()
+}
+
+/** 项目设置在侧栏项目的“⋯”菜单里，以对话框打开。 */
+export const openProjectSettings = async (page: Page, projectId?: string) => {
+  const row = projectId
+    ? page.locator(`[data-sidebar-project-id="${projectId}"]`)
+    : page.locator('.sidebar-project').first()
+  await row.locator('.sidebar-project-more').click()
+  await page.getByRole('menuitem', { name: /^(项目设置|Project settings)$/ }).click()
+  const dialog = page.getByRole('dialog', { name: /^(项目设置|Project settings)$/ })
+  await dialog.waitFor()
+  return dialog
 }

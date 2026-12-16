@@ -1,7 +1,7 @@
 import { openTaskComposer } from './workflow-helpers'
 import { confirmPreflight } from './preflight-helpers'
 import { acceptDelivery } from './delivery-helpers'
-import { setDisplayPreferences, openHumanPage, openProjectChats } from './navigation-helpers'
+import { setDisplayPreferences, openHumanPage, openConversation } from './navigation-helpers'
 import { assertHumanCrossPagePhase } from './human-cross-page-helpers'
 import {
   openRoleEditor,
@@ -98,12 +98,7 @@ for (const cli of ['codex', 'claude'] as const)
         )
         assert.equal(finished.tasks.find((item) => item.id === taskId)?.status, 'in_review')
         await assertHumanCrossPagePhase({ page, taskId, phase: 'review', cli })
-        await openProjectChats(page)
-        await page.getByRole('button', { name: 'All tasks', exact: true }).click()
-        await page
-          .locator('.task-table button')
-          .filter({ hasText: taskId.slice(0, 8) })
-          .click()
+        await openConversation(page, taskId)
         await acceptDelivery(page)
         await waitForSnapshot({
           page,
@@ -139,7 +134,6 @@ const configureClaude = async (page: Page) => {
 }
 
 const createHumanTask = async (page: Page, cli: 'codex' | 'claude'): Promise<string> => {
-  await openProjectChats(page)
   await openTaskComposer(page)
   await page.getByRole('textbox', { name: '任务名称', exact: true }).fill('真实人工澄清')
   const first =

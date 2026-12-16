@@ -10,7 +10,7 @@ import {
   quit,
   snapshot,
 } from './workflow-helpers'
-import { navigate, openProjectChats, setDisplayPreferences } from './navigation-helpers'
+import { navigate, setDisplayPreferences } from './navigation-helpers'
 
 test('项目内新建对话以项目ID归属，同名项目不会串会话', { timeout: 60000 }, async () => {
   const first = await createFixture()
@@ -32,7 +32,6 @@ test('项目内新建对话以项目ID归属，同名项目不会串会话', { t
     await projectForm.waitFor({ state: 'detached' })
     const projectB = (await snapshot(page)).projects.find((project) => project.id !== projectA.id)!
 
-    await openProjectChats(page, projectA.id)
     const firstDraft = await openProjectComposer(page, projectA.id)
     await firstDraft.getByLabel('任务目标').fill('项目甲的会话')
     assert.equal((await snapshot(page)).tasks.length, 0)
@@ -40,19 +39,13 @@ test('项目内新建对话以项目ID归属，同名项目不会串会话', { t
     const firstTask = page.getByRole('heading', { name: '项目甲的会话', exact: true })
     await firstTask.waitFor()
 
-    await page.getByRole('button', { name: '关闭详情', exact: true }).click()
-    await page.getByRole('button', { name: '返回项目列表', exact: true }).click()
+    // 项目没有单独的列表页：从项目目录点开项目即开始该项目的新对话。
+    await navigate(page, '项目管理')
     await page.locator(`[data-project-id="${projectB.id}"] .project-card-main`).click()
-    assert.equal(
-      await page.getByRole('button', { name: '概览', exact: true }).getAttribute('aria-pressed'),
-      'true',
-    )
-    await page.getByRole('button', { name: '返回项目列表', exact: true }).click()
-    await page.locator(`[data-project-id="${projectA.id}"] .project-card-main`).click()
-    assert.equal(
-      await page.getByRole('button', { name: '概览', exact: true }).getAttribute('aria-pressed'),
-      'true',
-    )
+    const composer = page.getByRole('region', { name: '新建对话', exact: true })
+    await composer.waitFor()
+    assert.equal(await page.getByRole('group', { name: '项目视图' }).count(), 0)
+    await composer.getByRole('button', { name: '取消', exact: true }).click()
     await page.locator('.sidebar-project-task').getByText('项目甲的会话', { exact: true }).click()
     await firstTask.waitFor()
 
@@ -77,13 +70,11 @@ test('项目内新建对话以项目ID归属，同名项目不会串会话', { t
     const sidebar = page.getByRole('navigation', { name: '主导航' })
     assert.equal(await sidebar.getByRole('button', { name: '任务', exact: true }).count(), 0)
     assert.equal(await sidebar.getByRole('button', { name: '发起任务', exact: true }).count(), 0)
-    await page.getByRole('button', { name: '关闭详情', exact: true }).click()
-    const table = page.locator('.task-table')
-    assert.equal(await table.getByText('项目乙的会话', { exact: true }).count(), 1)
-    assert.equal(await table.getByText('项目甲的会话', { exact: true }).count(), 0)
-    await openProjectChats(page, projectA.id)
-    assert.equal(await table.getByText('项目甲的会话', { exact: true }).count(), 1)
-    assert.equal(await table.getByText('项目乙的会话', { exact: true }).count(), 0)
+    // 侧栏按项目 ID 分组：同名项目各自只列自己的对话。
+    const titles = (projectId: string) =>
+      page.locator(`[data-sidebar-project-id="${projectId}"] .sidebar-project-task`).allInnerTexts()
+    assert.deepEqual(await titles(projectA.id), ['项目甲的会话'])
+    assert.deepEqual(await titles(projectB.id), ['项目乙的会话'])
     await quit(application)
   } finally {
     await application.close().catch(() => undefined)

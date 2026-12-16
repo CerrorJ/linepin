@@ -1,14 +1,12 @@
 import assert from 'node:assert/strict'
 import type { Page } from 'playwright'
-import { openProjectChats } from './navigation-helpers'
+import { openHumanPage } from './navigation-helpers'
 import { snapshot } from './workflow-helpers'
 
 /** 拒绝/过期仍提醒失败，停止不再提醒；所有入口只读投影同一UUID。 */
 export const assertNegativeViews = async (page: Page, taskIds: string[]) => {
   const before = await snapshot(page)
-  const projectId = before.tasks.find((task) => task.id === taskIds[0])?.projectId
-  await openProjectChats(page, projectId)
-  await page.getByRole('button', { name: /^(待处理|Needs your input)$/, exact: true }).click()
+  await openHumanPage(page)
   const attention = page.locator('.task-table')
   for (const [index, taskId] of taskIds.entries()) {
     const card = attention.locator('tr').filter({ has: page.locator(`[data-task-id="${taskId}"]`) })
@@ -21,33 +19,10 @@ export const assertNegativeViews = async (page: Page, taskIds: string[]) => {
         .waitFor()
     }
   }
-  await openProjectChats(page, projectId)
-  await page.getByRole('button', { name: /^(全部任务|All tasks)$/, exact: true }).click()
-  await page.getByRole('button', { name: /^(看板视图|Board view)$/, exact: true }).click()
-  const ended = page.getByRole('region', { name: /^(已结束|Ended)$/, exact: true })
+  // 拒绝与过期在侧栏是红色“上次执行未成功”，主动停止不提醒（灰色未开始）。
   for (const [index, taskId] of taskIds.entries()) {
-    const card = ended.locator(`[data-task-id="${taskId}"]`)
-    await card.waitFor()
-    await card
-      .locator('.task-status')
-      .filter({
-        hasText: index === 2 ? /^(已停止|Stopped)$/ : /^(失败|Failed)$/,
-      })
-      .waitFor()
-    assert.equal(await page.locator(`.task-board [data-task-id="${taskId}"]`).count(), 1)
-    assert.equal(await card.getByRole('progressbar').count(), 0)
-  }
-  await page.getByRole('button', { name: /^(列表视图|List view)$/, exact: true }).click()
-  for (const [index, taskId] of taskIds.entries()) {
-    const row = page.locator('.task-table tr').filter({
-      has: page.locator(`[data-task-id="${taskId}"]`),
-    })
-    await row
-      .locator('.task-status')
-      .filter({
-        hasText: index === 2 ? /^(已停止|Stopped)$/ : /^(失败|Failed)$/,
-      })
-      .waitFor()
+    const item = page.locator(`[data-sidebar-task-id="${taskId}"]`)
+    await item.and(page.locator(`[data-state="${index === 2 ? 'idle' : 'failed'}"]`)).waitFor()
   }
   assert.deepEqual(await snapshot(page), before)
 }

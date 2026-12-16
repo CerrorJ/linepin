@@ -5,7 +5,7 @@ import {
   setDisplayPreferences,
   navigate,
   openSettingsPage,
-  openProjectChats,
+  openConversation,
 } from './navigation-helpers'
 import { openRoleEditor, saveRoleEditor, waitRoleCard } from './role-helpers'
 
@@ -77,18 +77,18 @@ test('真实待执行任务负责人读取最新角色名称，旧版本配置�
   try {
     const page = await configure(application, fixture.repository)
     await createTask(page, '只保存任务，不调用CLI。', '负责人版本验证')
-    await page.getByRole('button', { name: '关闭详情', exact: true }).click()
     const state = await snapshot(page)
     const original = state.roles[0]!
-    const row = page.locator('.task-table tbody tr').filter({ hasText: '负责人版本验证' })
-    assert.equal(await row.locator('td').last().innerText(), original.name)
+    // 尚未执行的对话在“执行成员”里读取角色当前名称。
+    const members = page.locator('.execution-members')
+    await members.getByText(original.name).first().waitFor()
     await navigate(page, '角色管理')
     await openRoleEditor(page, original.id)
     await page.getByRole('textbox', { name: '角色名称', exact: true }).fill('新名称开发者')
     await saveRoleEditor(page)
     await waitRoleCard(page, '新名称开发者', 2)
-    await openProjectChats(page)
-    await row.locator('td').last().getByText('新名称开发者', { exact: true }).waitFor()
+    await openConversation(page, state.tasks[0]!.id)
+    await members.getByText('新名称开发者').first().waitFor()
     const after = await snapshot(page)
     assert.deepEqual(
       after.roles.find((role) => role.id === original.id && role.version === 1),

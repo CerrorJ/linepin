@@ -12,6 +12,7 @@ import { launchIntent } from '../apps/desktop/renderer/preflight-command'
 import { composerMode } from '../apps/desktop/renderer/composer-mode'
 import { enabledRoles, readinessStep } from '../apps/desktop/renderer/default-executors'
 import { missingBuiltins } from '../apps/desktop/renderer/builtin-executors'
+import { sidebarTaskStates } from '../apps/desktop/renderer/sidebar-task-state'
 
 const diff = [
   'diff --git a/src/csv.ts b/src/csv.ts',
@@ -64,7 +65,10 @@ const task = (status: Task['status'], purpose?: Task['purpose']): Task => ({
   ...(purpose ? { purpose } : {}),
 })
 
-const runOf = (owner: Task, status: 'succeeded' | 'failed' | 'running') =>
+const runOf = (
+  owner: Task,
+  status: 'succeeded' | 'failed' | 'running' | 'stopped' | 'waiting_input',
+) =>
   runSchema.parse({
     id: randomUUID(),
     version: 6,
@@ -183,4 +187,32 @@ test('内置执行者只按内置标记去重；自建角色就绪按试运行�
   )
   assert.equal(readinessStep(view([readiness('ready', true, passed.id)], [passed]), role), 'ready')
   assert.equal(enabledRoles(view([readiness('ready', true)])).length, 1)
+})
+
+test('侧栏圆点：失败标红、待验收与待回答标橙、运行中、已完成与主动停止', () => {
+  const failed = task('ready')
+  const review = task('in_review')
+  const running = task('in_progress')
+  const done = task('done')
+  const stopped = task('ready')
+  const waiting = task('ready')
+  const runs = [
+    runOf(failed, 'failed'),
+    runOf(review, 'succeeded'),
+    runOf(running, 'running'),
+    runOf(done, 'succeeded'),
+    runOf(stopped, 'stopped'),
+    runOf(waiting, 'waiting_input'),
+  ]
+  const states = sidebarTaskStates({
+    tasks: [failed, review, running, done, stopped, waiting],
+    runs,
+    humanRequests: [{ taskId: waiting.id, status: 'pending' }],
+  } as unknown as WorkspaceSnapshot)
+  assert.equal(states.get(failed.id), 'failed')
+  assert.equal(states.get(review.id), 'attention')
+  assert.equal(states.get(running.id), 'running')
+  assert.equal(states.get(done.id), 'done')
+  assert.equal(states.get(stopped.id), 'idle')
+  assert.equal(states.get(waiting.id), 'attention')
 })

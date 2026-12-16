@@ -1,4 +1,4 @@
-import { setDisplayPreferences, openProjectChats } from './navigation-helpers'
+import { setDisplayPreferences, openConversation } from './navigation-helpers'
 import { confirmPreflight, startExecution } from './preflight-helpers'
 import { openDeliveryReview, acceptDelivery, requestChanges } from './delivery-helpers'
 import assert from 'node:assert/strict'
@@ -42,8 +42,7 @@ test(
         '必须保留',
       )
       await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
-      await openProjectChats(page)
-      await page.getByRole('region', { name: /^(任务列表|Task list)$/, exact: true }).waitFor()
+      await openConversation(page, (await snapshot(page)).tasks[0]!.id)
       assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark')
       assert.equal(await page.locator('html').getAttribute('lang'), 'en')
       assert.equal(
@@ -57,18 +56,16 @@ test(
       await mkdir('.tmp/evidence', { recursive: true })
       await page.screenshot({ path: '.tmp/evidence/m1-english-dark.png' })
       await page.reload()
-      await openProjectChats(page)
-      await page.getByRole('region', { name: /^(任务列表|Task list)$/, exact: true }).waitFor()
+      await openConversation(page, (await snapshot(page)).tasks[0]!.id)
       assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark')
       await quit(application)
       application = await launch(fixture.data)
       const restored = await application.firstWindow()
-      await openProjectChats(restored)
-      await restored.getByRole('region', { name: /^(任务列表|Task list)$/, exact: true }).waitFor()
+      await openConversation(restored, (await snapshot(restored)).tasks[0]!.id)
       assert.equal((await snapshot(restored)).tasks.length, 1)
       assert.equal(await restored.locator('html').getAttribute('data-theme'), 'dark')
       await setDisplayPreferences(restored, { language: 'zh-CN', theme: 'system' })
-      await restored.getByRole('region', { name: /^(任务列表|Task list)$/, exact: true }).waitFor()
+      await restored.getByRole('complementary', { name: /^(任务详情|Task details)$/ }).waitFor()
       await restored.emulateMedia({ colorScheme: 'dark' })
       assert.equal(
         await restored.locator('body').evaluate((body) => getComputedStyle(body).color),

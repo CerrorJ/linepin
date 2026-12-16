@@ -10,7 +10,12 @@ import {
   snapshot,
 } from './workflow-helpers'
 import type { Page } from 'playwright'
-import { openProjectChats, openSettingsPage, setDisplayPreferences } from './navigation-helpers'
+import {
+  openHumanPage,
+  openSettingsPage,
+  setDisplayPreferences,
+  openConversation,
+} from './navigation-helpers'
 import { prepareTeamHandoffFixture } from './delivery-fixture'
 
 test(
@@ -103,15 +108,8 @@ test(
       assert.equal(state.tasks[0]?.acceptanceCriteria, goal)
       assert.equal(state.runs.length, 0)
 
-      await openProjectChats(page)
-      await page.getByRole('button', { name: '待处理', exact: true }).click()
+      await openHumanPage(page)
       await detail.waitFor({ state: 'detached' })
-      assert.equal(
-        await page
-          .getByRole('button', { name: '待处理', exact: true })
-          .getAttribute('aria-pressed'),
-        'true',
-      )
       await quit(application)
     } finally {
       await application.close().catch(() => undefined)
@@ -125,8 +123,7 @@ test('受控交接数据在真实父任务页显示两种 CLI 图标和固定上
   const application = await launch(fixture.data)
   try {
     const page = await application.firstWindow()
-    await openProjectChats(page)
-    await page.locator(`[data-task-id="${fixture.taskId}"]`).click()
+    await openConversation(page, fixture.taskId)
     const rail = page.getByRole('region', { name: '任务现场', exact: true })
     await rail.getByRole('heading', { name: '团队执行动态' }).waitFor()
     await rail.getByRole('heading', { name: '已接收的交付' }).waitFor()

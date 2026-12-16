@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { createFixture, launch, configure, snapshot, quit } from './workflow-helpers'
-import { setDisplayPreferences, navigate } from './navigation-helpers'
+import { setDisplayPreferences, navigate, openProjectSettings } from './navigation-helpers'
 
 test(
   '真实项目卡片：错误保留/确切创建回执/键盘返回，项目内任务绑定确切项目',
@@ -58,22 +58,16 @@ test(
         true,
       )
       await page.screenshot({ path: '.tmp/evidence/project-detail-long-wide-zh-light.png' })
-      await page
-        .getByRole('group', { name: '项目视图' })
-        .getByRole('button', { name: '概览' })
-        .click()
-      await page.getByText('工作区干净', { exact: true }).waitFor()
-      assert.ok((await page.locator('.project-facts').innerText()).includes(second.repository))
-      await page.getByRole('button', { name: '返回项目列表', exact: true }).click()
-      await page.waitForFunction(
-        (id) =>
-          document.activeElement?.closest('[data-project-id]')?.getAttribute('data-project-id') ===
-          id,
-        created.id,
-      )
+      // 仓库信息在项目设置里；项目目录的卡片点开即开始该项目的新对话。
+      const settings = await openProjectSettings(page, created.id)
+      await settings.getByText('工作区干净', { exact: true }).waitFor()
+      assert.ok((await settings.locator('.project-facts').innerText()).includes(second.repository))
+      await page.keyboard.press('Escape')
+      await settings.waitFor({ state: 'detached' })
+      await page.locator('.sidebar-projects-link').click()
       await card.click()
-      await page.getByText('工作区干净', { exact: true }).waitFor()
-      await row.getByRole('button', { name: `新建对话 · ${name}`, exact: true }).click()
+      await page.getByRole('region', { name: '新建对话', exact: true }).waitFor()
+      await row.locator('.sidebar-project-open').click()
       const task = page.getByRole('region', { name: '新建对话', exact: true })
       assert.equal(await task.getByLabel('所属项目', { exact: true }).count(), 0)
       await task.getByText('名称与验收条件（可选）', { exact: true }).click()
@@ -104,9 +98,9 @@ test(
     let application = await launch(fixture.data)
     try {
       const page = await configure(application, fixture.repository, { projectName: '设置' })
-      await navigate(page, '项目管理')
-      await page.locator('.project-card-main').click()
-      await page.getByText('工作区干净', { exact: true }).waitFor()
+      // 仓库检查在项目设置里（侧栏项目“⋯”菜单）。
+      let details = await openProjectSettings(page)
+      await details.getByText('工作区干净', { exact: true }).waitFor()
       const file = join(fixture.repository, 'existing-user-change.txt')
       await writeFile(file, 'retain existing bytes')
       execFileSync('git', ['checkout', '--detach'], { cwd: fixture.repository, stdio: 'ignore' })
@@ -125,26 +119,31 @@ test(
       await rename(savedGit, gitDirectory)
       await page.getByRole('button', { name: '重新检查仓库', exact: true }).click()
       await page.getByText('有未提交改动', { exact: true }).waitFor()
+      await page.keyboard.press('Escape')
+      await details.waitFor({ state: 'detached' })
       await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
       await page.setViewportSize({ width: 700, height: 860 })
-      await page.getByText('Uncommitted changes', { exact: true }).waitFor()
-      await page.getByText('Detached HEAD', { exact: true }).waitFor()
-      await page.getByRole('heading', { name: '设置', exact: true }).waitFor()
+      details = await openProjectSettings(page)
+      await details.getByText('Uncommitted changes', { exact: true }).waitFor()
+      await details.getByText('Detached HEAD', { exact: true }).waitFor()
+      // 用户的项目名不翻译。
+      assert.equal(await details.getByLabel('Project name', { exact: true }).inputValue(), '设置')
       assert.equal(
         await page.locator('body').evaluate((body) => body.scrollWidth <= innerWidth),
         true,
       )
       await page.screenshot({ path: '.tmp/evidence/project-detail-narrow-en-dark.png' })
-      await page.getByRole('button', { name: 'Back to projects', exact: true }).click()
+      await page.keyboard.press('Escape')
+      await details.waitFor({ state: 'detached' })
+      await navigate(page, 'Projects')
       await page.screenshot({ path: '.tmp/evidence/project-catalog-narrow-en-dark.png' })
       assert.equal(await readFile(file, 'utf8'), 'retain existing bytes')
       await quit(application)
       application = await launch(fixture.data)
       const restored = await application.firstWindow()
-      await navigate(restored, 'Projects')
-      await restored.locator('.project-card-main').click()
-      await restored.getByText('Uncommitted changes', { exact: true }).waitFor()
-      await restored.getByText('Detached HEAD', { exact: true }).waitFor()
+      const restoredDetails = await openProjectSettings(restored)
+      await restoredDetails.getByText('Uncommitted changes', { exact: true }).waitFor()
+      await restoredDetails.getByText('Detached HEAD', { exact: true }).waitFor()
       assert.equal(await restored.locator('html').getAttribute('data-theme'), 'dark')
       assert.equal((await snapshot(restored)).runs.length, 0)
       await quit(application)
@@ -201,11 +200,7 @@ test('本机克隆仓库先预览，再创建并读取真实 Git 信息', { time
     const project = state.projects[0]!
     assert.equal(project.defaultBranch, 'origin/main')
     assert.equal(project.repositoryPath, folder)
-    await page
-      .getByRole('group', { name: '项目视图' })
-      .getByRole('button', { name: '概览' })
-      .click()
-    const facts = page.locator('.project-facts')
+    const facts = (await openProjectSettings(page, project.id)).locator('.project-facts')
     await facts.getByText('工作区干净', { exact: true }).waitFor()
     await facts.getByText('feature', { exact: true }).waitFor()
     assert.match(await facts.innerText(), /[a-f0-9]{40}/)

@@ -14,6 +14,7 @@ const workflow: WorkflowBridge = {
   runPreview: (id) => ipcRenderer.invoke('workflow:runPreview', id),
   inspectProject: (input) => ipcRenderer.invoke('workflow:inspectProject', input),
   copyProjectGitAddress: (input) => ipcRenderer.invoke('workflow:copyProjectGitAddress', input),
+  openProjectFolder: (input) => ipcRenderer.invoke('workflow:openProjectFolder', input),
   preflight: (input) => ipcRenderer.invoke('workflow:preflight', input),
   taskTimeline: (input) => ipcRenderer.invoke('workflow:taskTimeline', input),
   checkCli: (input) => ipcRenderer.invoke('workflow:checkCli', input),

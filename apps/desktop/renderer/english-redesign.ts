@@ -124,4 +124,9 @@ export const englishRedesign: Record<string, string> = {
     'A CLI found on this computer. Its setup is fixed, needs no trial run, and can run tasks right away.',
   '需要不同配置时，复制为新角色再修改。':
     'To use different settings, copy it as a new role and edit that.',
+  项目操作: 'Project actions',
+  在文件夹中打开: 'Open in folder',
+  无法打开项目文件夹: 'Could not open the project folder',
+  收起: 'Show less',
+  上次执行未成功: 'Last run did not succeed',
 }

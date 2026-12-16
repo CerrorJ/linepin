@@ -8,13 +8,16 @@ export const HumanPage = ({
   projectId,
 }: {
   actions: WorkspaceActions
-  projectId: string
+  /** 缺省时汇总全部项目，用于“需要你处理”页。 */
+  projectId?: string
 }) => {
   const { t } = useI18n()
   const [history, setHistory] = useState(false)
   const state = actions.state
   const scoped = new Set(
-    state?.tasks.filter((task) => task.projectId === projectId).map((task) => task.id),
+    state?.tasks
+      .filter((task) => !projectId || task.projectId === projectId)
+      .map((task) => task.id),
   )
   const requests = (state?.humanRequests ?? []).filter((request) => scoped.has(request.taskId))
   const visible = history ? requests : requests.filter((request) => request.status === 'pending')

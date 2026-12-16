@@ -7,7 +7,7 @@ import { setTimeout as pause } from 'node:timers/promises'
 import { test, type TestContext } from 'node:test'
 import type { ElectronApplication } from 'playwright'
 import { createFixture, launch, configure, snapshot, quit } from './workflow-helpers'
-import { setDisplayPreferences, navigate } from './navigation-helpers'
+import { setDisplayPreferences, navigate, openProjectSettings } from './navigation-helpers'
 
 const git = (repository: string, args: string[]) =>
   execFileSync('git', args, {
@@ -76,9 +76,9 @@ test(
       if (!(await requireClipboard(context, application, probe))) return
       const page = await configure(application, fixture.repository)
       const before = await snapshot(page)
-      await navigate(page, '项目管理')
-      await page.locator('.project-card-main').click()
-      await page.getByText('工作区干净', { exact: true }).waitFor()
+      // 仓库信息与复制按钮在项目设置对话框里（侧栏项目“⋯”菜单）。
+      const details = await openProjectSettings(page)
+      await details.getByText('工作区干净', { exact: true }).waitFor()
       const copy = page.getByRole('button', { name: '复制 Git 地址', exact: true })
       assert.equal(before.projects[0]?.gitUrl, address)
       assert.equal(JSON.stringify(before).includes('synthetic-secret'), false)
@@ -160,12 +160,11 @@ test(
       await creation.waitFor({ state: 'detached' })
       const before = await snapshot(page)
       const projectB = before.projects.find((project) => project.id !== projectA.id)!
-      await navigate(page, '项目管理')
-      await page.locator(`[data-project-id="${projectA.id}"] .project-card-main`).click()
-      await page.getByText('工作区干净', { exact: true }).waitFor()
       await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
       await page.setViewportSize({ width: 700, height: 860 })
       await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark')
+      const detailsA = await openProjectSettings(page, projectA.id)
+      await detailsA.getByText('Clean working tree', { exact: true }).waitFor()
       const copy = page.getByRole('button', { name: 'Copy Git address', exact: true })
       await copy.focus()
       await page.keyboard.press('Enter')
@@ -187,9 +186,11 @@ test(
       await holdReceipt(application, projectA.id)
       await copy.click()
       await waitReceipt(application)
-      await page.getByRole('button', { name: 'Back to projects', exact: true }).click()
-      await page.locator(`[data-project-id="${projectB.id}"] .project-card-main`).click()
-      await page.getByText('Clean working tree', { exact: true }).waitFor()
+      // 回执未到时切换到另一个项目的设置：迟到的回执不得显示在新项目上。
+      await page.keyboard.press('Escape')
+      await detailsA.waitFor({ state: 'detached' })
+      const detailsB = await openProjectSettings(page, projectB.id)
+      await detailsB.getByText('Clean working tree', { exact: true }).waitFor()
       await releaseReceipt(application)
       await snapshot(page)
       assert.equal(await page.getByText('Git address copied', { exact: true }).count(), 0)
@@ -224,9 +225,9 @@ test(
     try {
       const page = await configure(application, fixture.repository)
       const before = await snapshot(page)
-      await navigate(page, '项目管理')
-      await page.locator('.project-card-main').click()
-      await page.getByText('工作区干净', { exact: true }).waitFor()
+      // 仓库信息与复制按钮在项目设置对话框里（侧栏项目“⋯”菜单）。
+      const details = await openProjectSettings(page)
+      await details.getByText('工作区干净', { exact: true }).waitFor()
       assert.equal(before.projects[0]?.gitUrl, 'https://example.invalid/repository.git')
       assert.equal(JSON.stringify(before).includes('synthetic-secret'), false)
       await clipboardFailure(application, true)
@@ -237,9 +238,14 @@ test(
       await mkdir('.tmp/evidence', { recursive: true })
       await page.locator('.project-git-address').scrollIntoViewIfNeeded()
       await page.screenshot({ path: '.tmp/evidence/project-git-copy-unavailable-zh-light.png' })
+      // 对话框是模态的：先关闭再切换语言和主题，重新打开后再次复制失败。
+      await page.keyboard.press('Escape')
+      await details.waitFor({ state: 'detached' })
       await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
       await page.setViewportSize({ width: 700, height: 860 })
       await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark')
+      const english = await openProjectSettings(page)
+      await english.getByRole('button', { name: 'Copy Git address', exact: true }).click()
       await page.getByRole('alert').filter({ hasText: 'Copy could not be confirmed' }).waitFor()
       await page.locator('.project-git-address').scrollIntoViewIfNeeded()
       await page.screenshot({ path: '.tmp/evidence/project-git-copy-unavailable-en-dark.png' })

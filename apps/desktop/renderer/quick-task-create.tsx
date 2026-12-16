@@ -6,6 +6,7 @@ import { latestVersions } from './object-versions'
 import { NewConversationForm } from './new-conversation-form'
 import { ExecutorSetup } from './executor-setup'
 import { enabledRoles } from './default-executors'
+import { TeamTaskCreate } from './team-task-create'
 
 interface ConversationContext {
   project: Project
@@ -38,9 +39,19 @@ export const QuickTaskCreate = ({
     >
       <div className="section-heading">
         <h1>{project.name}</h1>
-        <button type="button" onClick={dismiss}>
-          {t('取消')}
-        </button>
+        <div className="quick-task-heading-actions">
+          {actions.state && actions.state.teams.length > 0 && (
+            <TeamTaskCreate
+              state={actions.state}
+              project={project}
+              actions={actions}
+              onCreated={created}
+            />
+          )}
+          <button type="button" onClick={dismiss}>
+            {t('取消')}
+          </button>
+        </div>
       </div>
       <div className="new-conversation-input">
         {attempted && actions.error && <QuickTaskError message={t(actions.error)} />}

@@ -1,0 +1,181 @@
+import { useState } from 'react'
+import type { Project, Task, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
+import { taskGroups } from './task-views'
+import { useI18n } from './preferences'
+import { NavigationIcon } from './navigation-icon'
+import type { WorkspaceActions } from './use-workspace'
+import type { useWorkspaceNavigation } from './use-workspace-navigation'
+import { sidebarStateLabels, sidebarTaskStates, type SidebarTaskState } from './sidebar-task-state'
+import { SidebarProjectMenu } from './sidebar-project-menu'
+
+type Routing = ReturnType<typeof useWorkspaceNavigation>
+
+/**
+ * 侧栏就是对话列表：每个项目下按时间列出对话，用圆点区分状态。
+ * 默认列最近几条，“显示全部”在原位展开，不再跳到单独的列表页。
+ */
+export const SidebarProjects = ({
+  state,
+  actions,
+  routing,
+  activeTask,
+  activeProjectId,
+}: {
+  state: WorkspaceSnapshot
+  actions: WorkspaceActions
+  routing: Routing
+  activeTask: string
+  activeProjectId: string
+}) => {
+  const { t } = useI18n()
+  if (!state.projects.length) return null
+  const recent = recentProjectTasks(state.tasks)
+  const pending = pendingByProject(taskGroups(state).pending)
+  const states = sidebarTaskStates(state)
+  return (
+    <section className="sidebar-recent" aria-label={t('项目')}>
+      {[...state.projects]
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+        .map((project) => (
+          <SidebarProject
+            key={project.id}
+            project={project}
+            tasks={recent.get(project.id) ?? []}
+            states={states}
+            actions={actions}
+            routing={routing}
+            activeTask={activeTask}
+            current={project.id === activeProjectId}
+            pending={pending.get(project.id) ?? 0}
+          />
+        ))}
+    </section>
+  )
+}
+
+const recentProjectTasks = (tasks: Task[]) => {
+  const groups = new Map<string, Task[]>()
+  const ordered = tasks
+    .filter((task) => task.purpose !== 'role_trial')
+    .sort((first, second) => second.createdAt.localeCompare(first.createdAt))
+  for (const task of ordered) {
+    const group = groups.get(task.projectId) ?? []
+    group.push(task)
+    groups.set(task.projectId, group)
+  }
+  return groups
+}
+
+const sidebarTaskLimit = 5
+
+/** 只列最近几条；当前打开的对话即使较早也保留在列表中，避免选中项消失。 */
+const visibleTasks = (tasks: Task[], activeTask: string, expanded: boolean) => {
+  if (expanded) return tasks
+  const recent = tasks.slice(0, sidebarTaskLimit)
+  const active = tasks.find((task) => task.id === activeTask)
+  return active && !recent.includes(active) ? [...recent, active] : recent
+}
+
+const pendingByProject = (tasks: Task[]) => {
+  const counts = new Map<string, number>()
+  for (const task of tasks) counts.set(task.projectId, (counts.get(task.projectId) ?? 0) + 1)
+  return counts
+}
+
+interface ProjectContext {
+  project: Project
+  tasks: Task[]
+  states: Map<string, SidebarTaskState>
+  actions: WorkspaceActions
+  routing: Routing
+  activeTask: string
+  current: boolean
+  pending: number
+}
+
+const SidebarProject = (context: ProjectContext) => {
+  const { t } = useI18n()
+  const { project, tasks, states, routing, activeTask } = context
+  const [expanded, setExpanded] = useState(false)
+  const activeConversation = tasks.some((task) => task.id === activeTask)
+  return (
+    <div className="sidebar-project" data-sidebar-project-id={project.id}>
+      <SidebarProjectRow {...context} current={context.current && !activeConversation} />
+      {visibleTasks(tasks, activeTask, expanded).map((task) => (
+        <SidebarProjectTask
+          key={task.id}
+          task={task}
+          state={states.get(task.id) ?? 'idle'}
+          active={activeTask === task.id}
+          open={routing.openTask}
+        />
+      ))}
+      {tasks.length > sidebarTaskLimit && (
+        <button
+          type="button"
+          className="sidebar-show-all"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((value) => !value)}
+        >
+          {expanded ? t('收起') : `${t('显示全部')} · ${tasks.length}`}
+        </button>
+      )}
+    </div>
+  )
+}
+
+/** 点项目名即开始该项目的新对话；项目设置与打开文件夹放在“⋯”菜单。 */
+const SidebarProjectRow = ({ project, actions, routing, current, pending }: ProjectContext) => {
+  const { t } = useI18n()
+  return (
+    <div className="sidebar-project-row">
+      <button
+        type="button"
+        className="sidebar-project-open"
+        title={`${t('新建对话')} · ${project.name}`}
+        aria-current={current ? 'page' : undefined}
+        aria-description={pending ? `${t('待处理')} ${pending}` : undefined}
+        onClick={() => routing.openProject(project.id)}
+      >
+        <NavigationIcon name="projects" />
+        <span>{project.name}</span>
+        {pending > 0 && (
+          <small className="navigation-count" aria-hidden="true">
+            {pending}
+          </small>
+        )}
+      </button>
+      <SidebarProjectMenu project={project} actions={actions} />
+    </div>
+  )
+}
+
+const SidebarProjectTask = ({
+  task,
+  state,
+  active,
+  open,
+}: {
+  task: Task
+  state: SidebarTaskState
+  active: boolean
+  open: (id: string) => void
+}) => {
+  const { t } = useI18n()
+  const label = t(sidebarStateLabels[state])
+  return (
+    <button
+      type="button"
+      className="sidebar-project-task"
+      data-sidebar-task-id={task.id}
+      data-state={state}
+      aria-current={active ? 'page' : undefined}
+      aria-description={label}
+      onClick={() => open(task.id)}
+      title={`${task.title} · ${label}`}
+    >
+      <i data-state={state} aria-hidden="true" />
+      <span>{task.title}</span>
+    </button>
+  )
+}

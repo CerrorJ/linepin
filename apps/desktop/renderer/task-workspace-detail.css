@@ -31,24 +31,14 @@
   background: var(--background);
 }
 
-.workspace:has(.workspace-primary:not([hidden]) .selected-task-workspace) .sidebar {
-  height: calc(100dvh - 36px);
-}
-
-.workspace:has(.workspace-primary:not([hidden]) .selected-task-workspace) .cli-status-bar {
-  height: 36px;
-  min-height: 36px;
-}
-
-.project-page:has(.selected-task-workspace),
-.project-detail:has(.selected-task-workspace) {
+.project-page:has(.selected-task-workspace) {
   display: flex;
   flex: 1;
   flex-direction: column;
   min-height: 0;
 }
 
-.project-detail:has(.selected-task-workspace) > .task-page-feedback {
+.project-page:has(.selected-task-workspace) > .task-page-feedback {
   padding: 8px 20px;
   border-bottom: 1px solid var(--line);
 }

@@ -3,6 +3,7 @@ import type { WorkspaceActions } from './use-workspace'
 import { PageHeading } from './page-heading'
 import { taskGroups } from './task-views'
 import { TaskTable } from './task-table'
+import { HumanPage } from './human-page'
 
 /** 跨项目汇总需要所有者决定的事项：待验收、待回答、待确认与状态待确认的执行。 */
 export const AttentionPage = ({
@@ -24,6 +25,7 @@ export const AttentionPage = ({
       ) : (
         <p className="empty-state">{t('没有需要你处理的事项')}</p>
       )}
+      <HumanPage actions={actions} />
     </section>
   )
 }

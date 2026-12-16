@@ -1,4 +1,3 @@
-import { openProjectChats } from './navigation-helpers'
 import assert from 'node:assert/strict'
 import { mkdtemp, mkdir, rm, realpath } from 'node:fs/promises'
 import { execFileSync } from 'node:child_process'
@@ -210,22 +209,21 @@ export const createTask = async (
   await page.locator('.inline-launch-progress').waitFor({ state: 'detached', timeout: 60000 })
 }
 
+/** 点侧栏项目名即开始该项目的新对话；没有侧栏项目时从项目目录的卡片进入。 */
 export const openProjectComposer = async (page: Page, projectId?: string) => {
   const sidebar = page.locator(
     projectId ? `[data-sidebar-project-id="${projectId}"]` : '.sidebar-project',
   )
   const current = sidebar.filter({ has: page.locator('[aria-current="page"]') }).first()
   const row = (await current.count()) ? current : sidebar.first()
-  const trigger = row.locator('.sidebar-project-create')
-  if (await trigger.isVisible()) {
-    await trigger.click()
-  } else {
-    const id = projectId ?? (await row.getAttribute('data-sidebar-project-id')) ?? undefined
-    await openProjectChats(page, id)
-    await page
-      .getByRole('main')
-      .getByRole('button', { name: /^(新建对话|New chat)$/ })
-      .click()
+  const trigger = row.locator('.sidebar-project-open')
+  if (await trigger.isVisible()) await trigger.click()
+  else {
+    await page.locator('.sidebar-projects-link').click()
+    const card = projectId
+      ? page.locator(`[data-project-id="${projectId}"] .project-card-main`)
+      : page.locator('.project-card-main').first()
+    await card.click()
   }
   return page.getByRole('region', { name: /^(新建对话|New chat)$/, exact: true })
 }

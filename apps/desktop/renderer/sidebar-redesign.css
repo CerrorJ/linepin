@@ -161,7 +161,7 @@
   display: none;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 580px) {
   .sidebar-workflow .sidebar-actions button {
     justify-content: center;
     padding: 9px;
@@ -189,10 +189,56 @@
   border-radius: 50%;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 580px) {
   .sidebar-running-dot {
     position: absolute;
     top: 7px;
     right: 9px;
   }
+}
+
+/* 项目“⋯”菜单：贴在按钮下方的小浮层，使用主题变量适配明暗主题。 */
+.sidebar-project-menu {
+  position: relative;
+}
+
+.sidebar-menu-popover {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  right: 0;
+  display: grid;
+  min-width: 152px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--input-background);
+  box-shadow: var(--shadow-sm);
+}
+
+.sidebar-recent .sidebar-menu-popover button {
+  min-height: 30px;
+  color: var(--text);
+  font-size: 12px;
+}
+
+.sidebar-menu-error {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 20;
+  width: max-content;
+  max-width: 180px;
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--error-bg);
+  color: var(--error);
+  font-size: 12px;
+}
+
+.quick-task-heading-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
 }
