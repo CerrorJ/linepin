@@ -3,7 +3,6 @@ import { humanErrors } from './human-errors'
 import { feishuErrors } from './feishu-errors'
 import { skillErrors } from './skill-errors'
 import { backupErrors } from './english-backup'
-import { diagnosticErrors } from './english-diagnostics'
 import { notificationErrors } from './english-settings-runtime'
 const messages: Record<string, [string, string]> = {
   ...notificationErrors,
@@ -36,7 +35,6 @@ const messages: Record<string, [string, string]> = {
   ...feishuErrors,
   ...skillErrors,
   ...backupErrors,
-  ...diagnosticErrors,
   PROJECT_SELECTION_STALE: [
     '仓库选择已失效，请重新选择文件夹。',
     'The folder selection expired. Choose the folder again.',

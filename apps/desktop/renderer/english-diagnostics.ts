@@ -43,20 +43,4 @@ export const englishDiagnostics: Record<string, string> = {
   未检测: 'Unchecked',
   程序可定位: 'Program located',
   未找到受支持入口: 'Supported executable not found',
-  诊断报告预览: 'Diagnostic report preview',
-  '仅导出以上版本、检查码、状态、数量和对象编号，不含本机路径、业务正文或凭据。':
-    'Exports only the versions, check codes, states, counts, and object IDs shown above. Excludes local paths, business content, and credentials.',
-  导出已预览报告: 'Export previewed report',
-  '正在导出…': 'Exporting…',
-  已导出: 'Exported',
-}
-export const diagnosticErrors: Record<string, [string, string]> = {
-  DIAGNOSTIC_PREVIEW_STALE: [
-    '诊断预览已过期，请重新检测后导出',
-    'The diagnostic preview expired. Run the checks again before exporting.',
-  ],
-  DIAGNOSTIC_EXPORT_FAILED: [
-    '诊断报告导出失败，原文件未替换，请改选可写位置',
-    'The diagnostic report could not be exported. The original file was not replaced. Choose a writable location.',
-  ],
 }

@@ -1,7 +1,7 @@
 import { useI18n } from './preferences'
 import { useEffect, useState } from 'react'
 import { diagnosticPreviewSchema } from '../../../packages/kernel-client/diagnostics-contract'
-import { DiagnosticExport, EnvironmentPanel } from './environment-panel'
+import { EnvironmentPanel } from './environment-panel'
 type Diagnostics = ReturnType<typeof diagnosticPreviewSchema.parse>
 const useDiagnostics = () => {
   const [diagnostics, setDiagnostics] = useState<Diagnostics>()
@@ -46,10 +46,9 @@ export const DiagnosticsPanel = () => {
         <>
           <DiagnosticsSummary diagnostics={diagnostics} />
           <details className="diagnostics-details">
-            <summary>{t('详细诊断与报告')}</summary>
+            <summary>{t('详细诊断')}</summary>
             <EnvironmentPanel diagnostics={diagnostics} />
             <KernelDetails diagnostics={diagnostics} />
-            <DiagnosticExport key={diagnostics.ticket} diagnostics={diagnostics} />
           </details>
         </>
       )}
@@ -57,7 +56,7 @@ export const DiagnosticsPanel = () => {
   )
 }
 
-/** 默认只回答两个问题：装的是哪个版本、本机环境是否正常；细节与报告收进“详细诊断”。 */
+/** 默认展示应用版本与本机检查摘要，技术明细按需展开。 */
 const DiagnosticsSummary = ({ diagnostics }: { diagnostics: Diagnostics }) => {
   const { t } = useI18n()
   const { checks, tools } = diagnostics.environment

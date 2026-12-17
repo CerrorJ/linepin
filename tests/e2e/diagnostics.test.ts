@@ -6,12 +6,31 @@ import { readFile, writeFile, readdir, mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
-import { _electron as electron } from 'playwright'
-import { diagnosticReportSchema } from '../../packages/kernel-client/diagnostics-contract'
+import { _electron as electron, type Page } from 'playwright'
+import {
+  diagnosticExportResultSchema,
+  diagnosticPreviewSchema,
+  diagnosticReportSchema,
+} from '../../packages/kernel-client/diagnostics-contract'
 import { createFixture, launch, configure, snapshot, quit } from './workflow-helpers'
 
+const readSupportReport = async (page: Page) => {
+  const preview = diagnosticPreviewSchema.parse(
+    await page.evaluate(() => window.weftpilot!.diagnostics()),
+  )
+  return { ticket: preview.ticket, report: diagnosticReportSchema.strip().parse(preview) }
+}
+
+const exportSupportReport = async (page: Page, ticket: string) =>
+  diagnosticExportResultSchema.parse(
+    await page.evaluate(
+      (ticket) => window.weftpilot!.exportDiagnostics({ ticket, language: 'zh-CN' }),
+      ticket,
+    ),
+  )
+
 test(
-  '真实诊断预览与原子导出：排除业务/路径/密钥、取消/拒绝/写失败、中英明暗700px',
+  '真实诊断页隐藏报告入口，内部导出保留脱敏、原子写入、取消和失败处理，并验证中英文明暗主题及700px窗口',
   { timeout: 60000 },
   async () => {
     const fixture = await createFixture()
@@ -45,20 +64,24 @@ test(
         false,
       )
       assert.equal(await page.getByTestId('source-commit').isVisible(), false)
-      await page.getByText('详细诊断与报告', { exact: true }).click()
+      await page.getByText('详细诊断', { exact: true }).click()
       await page.getByRole('heading', { name: '环境检查', exact: true }).waitFor()
-      await page.getByText('诊断报告预览', { exact: true }).click()
-      const preview = diagnosticReportSchema.parse(
-        JSON.parse(await page.locator('.diagnostic-export pre').innerText()),
-      )
-      assert.equal(preview.environment.authentication, 'unchecked')
       assert.equal(
-        preview.environment.checks.find((check) => check.id === 'database')?.state,
+        await page
+          .locator('.diagnostics-details')
+          .getByText(/报告|导出/)
+          .count(),
+        0,
+      )
+      const { ticket, report } = await readSupportReport(page)
+      assert.equal(report.environment.authentication, 'unchecked')
+      assert.equal(
+        report.environment.checks.find((check) => check.id === 'database')?.state,
         'passed',
       )
-      assert.equal(preview.environment.checks.find((check) => check.id === 'projects')?.count, 0)
+      assert.equal(report.environment.checks.find((check) => check.id === 'projects')?.count, 0)
       assert.deepEqual(
-        preview.environment.tools.map((tool) => tool.id),
+        report.environment.tools.map((tool) => tool.id),
         ['git', 'codex', 'claude'],
       )
       for (const excluded of [
@@ -67,38 +90,31 @@ test(
         'private-synthetic-model-name',
         before.roles[0]!.responsibility,
       ])
-        assert.equal(JSON.stringify(preview).includes(excluded), false)
+        assert.equal(JSON.stringify(report).includes(excluded), false)
       const output = join(fixture.directory, 'diagnostic-report.json')
       await writeFile(output, 'previous synthetic export')
       await application.evaluate(({ dialog }, filePath) => {
         dialog.showSaveDialog = async () => ({ canceled: false, filePath })
       }, output)
-      await page.getByRole('button', { name: '导出已预览报告', exact: true }).click()
-      await page.getByRole('status').filter({ hasText: '已导出' }).waitFor()
-      assert.deepEqual(JSON.parse(await readFile(output, 'utf8')), preview)
+      assert.deepEqual(await exportSupportReport(page, ticket), {
+        canceled: false,
+        fileName: 'diagnostic-report.json',
+      })
+      assert.deepEqual(JSON.parse(await readFile(output, 'utf8')), report)
       assert.deepEqual(await snapshot(page), before)
       await application.evaluate(({ dialog }) => {
         dialog.showSaveDialog = async () => ({ canceled: true, filePath: '' })
       })
-      await page.getByRole('button', { name: '导出已预览报告', exact: true }).click()
-      assert.deepEqual(JSON.parse(await readFile(output, 'utf8')), preview)
-      const stale = await page.evaluate(async () => {
-        try {
-          await window.weftpilot!.exportDiagnostics({
-            ticket: crypto.randomUUID(),
-            language: 'zh-CN',
-          })
-          return ''
-        } catch (error) {
-          return String(error)
-        }
-      })
-      assert.match(stale, /DIAGNOSTIC_PREVIEW_STALE/)
+      assert.deepEqual(await exportSupportReport(page, ticket), { canceled: true })
+      assert.deepEqual(JSON.parse(await readFile(output, 'utf8')), report)
+      await assert.rejects(
+        () => exportSupportReport(page, randomUUID()),
+        /DIAGNOSTIC_PREVIEW_STALE/,
+      )
       await application.evaluate(({ dialog }, filePath) => {
         dialog.showSaveDialog = async () => ({ canceled: false, filePath })
       }, fixture.directory)
-      await page.getByRole('button', { name: '导出已预览报告', exact: true }).click()
-      await page.getByRole('alert').filter({ hasText: 'DIAGNOSTIC_EXPORT_FAILED' }).waitFor()
+      await assert.rejects(() => exportSupportReport(page, ticket), /DIAGNOSTIC_EXPORT_FAILED/)
       assert.equal(
         (await readdir(fixture.directory)).some((file) =>
           file.startsWith('.weftpilot-diagnostic-'),
@@ -106,8 +122,15 @@ test(
         false,
       )
       await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
-      await page.getByText('Technical details and report', { exact: true }).click()
+      await page.getByText('Technical details', { exact: true }).click()
       await page.getByRole('heading', { name: 'Environment checks', exact: true }).waitFor()
+      assert.equal(
+        await page
+          .locator('.diagnostics-details')
+          .getByText(/report|export/i)
+          .count(),
+        0,
+      )
       await application.evaluate(({ BrowserWindow }) => {
         BrowserWindow.getAllWindows()[0]?.setSize(700, 780)
       })
@@ -149,7 +172,7 @@ test(
     try {
       const page = await application.firstWindow()
       await openSettingsPage(page, 'kernel')
-      await page.getByText('详细诊断与报告', { exact: true }).click()
+      await page.getByText('详细诊断', { exact: true }).click()
       await page.getByRole('heading', { name: '环境检查', exact: true }).waitFor()
       const result = await page.evaluate(() => window.weftpilot!.diagnostics())
       const report = diagnosticReportSchema.strip().parse(result)
@@ -196,13 +219,10 @@ test(
       application = await launch(fixture.data)
       const page = await application.firstWindow()
       await openSettingsPage(page, 'kernel')
-      await page.getByText('详细诊断与报告', { exact: true }).click()
+      await page.getByText('详细诊断', { exact: true }).click()
       await page.locator('[data-check="workspace-data"]').filter({ hasText: '检查失败' }).waitFor()
       await page.locator('[data-check="dependent-checks"]').filter({ hasText: '未检测' }).waitFor()
-      await page.getByText('诊断报告预览', { exact: true }).click()
-      const report = diagnosticReportSchema.parse(
-        JSON.parse(await page.locator('.diagnostic-export pre').innerText()),
-      )
+      const { ticket, report } = await readSupportReport(page)
       assert.equal(JSON.stringify(report).includes(damaged), false)
       assert.equal(
         report.environment.checks.find((check) => check.id === 'database')?.state,
@@ -216,8 +236,10 @@ test(
       await application.evaluate(({ dialog }, filePath) => {
         dialog.showSaveDialog = async () => ({ canceled: false, filePath })
       }, output)
-      await page.getByRole('button', { name: '导出已预览报告', exact: true }).click()
-      await page.getByRole('status').filter({ hasText: '已导出' }).waitFor()
+      assert.deepEqual(await exportSupportReport(page, ticket), {
+        canceled: false,
+        fileName: 'fault-report.json',
+      })
       assert.deepEqual(JSON.parse(await readFile(output, 'utf8')), report)
       await quit(application)
       const unchanged = new DatabaseSync(join(fixture.data, 'kernel/kernel.sqlite'), {

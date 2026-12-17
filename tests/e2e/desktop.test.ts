@@ -47,7 +47,7 @@ test(
     page.on('pageerror', (error) => {
       pageErrors.push(error.message)
     })
-    await page.getByText('详细诊断与报告', { exact: true }).click()
+    await page.getByText('详细诊断', { exact: true }).click()
     const lock = JSON.parse(await readFile('config/kernel-lock.json', 'utf8')) as {
       sourceCommit: string
     }

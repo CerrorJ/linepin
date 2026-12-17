@@ -1,9 +1,4 @@
-import { useState } from 'react'
-import {
-  diagnosticExportResultSchema,
-  diagnosticReportSchema,
-  type diagnosticPreviewSchema,
-} from '../../../packages/kernel-client/diagnostics-contract'
+import type { diagnosticPreviewSchema } from '../../../packages/kernel-client/diagnostics-contract'
 import { useI18n } from './preferences'
 import { diagnosticLabels, diagnosticStates } from './english-diagnostics'
 import './environment.css'
@@ -42,52 +37,5 @@ export const EnvironmentPanel = ({ diagnostics }: { diagnostics: Preview }) => {
       </ul>
       <p className="field-note">{t('只检查程序能否找到；登录状态在“执行环境”中检查。')}</p>
     </section>
-  )
-}
-
-export const DiagnosticExport = ({ diagnostics }: { diagnostics: Preview }) => {
-  const { t, language } = useI18n()
-  const [busy, setBusy] = useState(false)
-  const [result, setResult] = useState('')
-  const [error, setError] = useState('')
-  const exportReport = async () => {
-    setBusy(true)
-    setResult('')
-    setError('')
-    try {
-      const exported = diagnosticExportResultSchema.parse(
-        await window.weftpilot!.exportDiagnostics({ ticket: diagnostics.ticket, language }),
-      )
-      if (!exported.canceled) setResult(exported.fileName)
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'DIAGNOSTIC_EXPORT_FAILED')
-    } finally {
-      setBusy(false)
-    }
-  }
-  const report = diagnosticReportSchema.strip().parse(diagnostics)
-  return (
-    <div className="diagnostic-export">
-      <details>
-        <summary>{t('诊断报告预览')}</summary>
-        <pre>{JSON.stringify(report, null, 2)}</pre>
-      </details>
-      <p className="field-note">
-        {t('仅导出以上版本、检查码、状态、数量和对象编号，不含本机路径、业务正文或凭据。')}
-      </p>
-      <button disabled={busy} onClick={() => void exportReport()}>
-        {busy ? t('正在导出…') : t('导出已预览报告')}
-      </button>
-      {result && (
-        <p role="status">
-          {t('已导出')} · {result}
-        </p>
-      )}
-      {error && (
-        <p role="alert" className="error">
-          {t(error)}
-        </p>
-      )}
-    </div>
   )
 }
