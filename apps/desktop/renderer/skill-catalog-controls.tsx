@@ -2,7 +2,7 @@ import type { SkillSource } from '@linepin/agent-team-kernel/protocol'
 import { latestVersions } from './object-versions'
 import { useI18n } from './preferences'
 import { skillSourceLabel } from './skill-source-label'
-import { marketPresets } from './skill-market-presets'
+import { marketSources } from './skill-market-sources'
 
 export interface SkillCatalogFilter {
   installed: boolean
@@ -66,21 +66,34 @@ const SkillSourceFilter = ({
   change: (id: string) => void
 }) => {
   const { t } = useI18n()
+  const saved = latestVersions(sources).filter(
+    (source) =>
+      !marketSources.some(
+        (preset) =>
+          preset.id === source.id && preset.repository === source.repository.toLowerCase(),
+      ),
+  )
   return (
     <label className="skill-catalog-source">
       <span className="visually-hidden">{t('筛选技能源')}</span>
       <select value={selected} onChange={(event) => change(event.target.value)}>
         <option value="">{t('全部来源')}</option>
-        {marketPresets.map((preset) => (
-          <option key={preset.id} value={preset.repository}>
-            {preset.name}
-          </option>
-        ))}
-        {latestVersions(sources).map((source) => (
-          <option key={source.id} value={source.id}>
-            {skillSourceLabel(source, latestVersions(sources))}
-          </option>
-        ))}
+        <optgroup label={t('公开来源')}>
+          {marketSources.map((source) => (
+            <option key={source.id} value={source.repository}>
+              {t(source.label ?? source.name)}
+            </option>
+          ))}
+        </optgroup>
+        {saved.length > 0 && (
+          <optgroup label={t('已添加的来源')}>
+            {saved.map((source) => (
+              <option key={source.id} value={source.id}>
+                {skillSourceLabel(source, saved)}
+              </option>
+            ))}
+          </optgroup>
+        )}
       </select>
     </label>
   )

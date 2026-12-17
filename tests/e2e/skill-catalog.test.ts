@@ -25,13 +25,18 @@ test(
   async () => {
     const fixture = await createFixture()
     const codexHome = join(fixture.directory, 'synthetic codex home')
-    const skill = join(codexHome, 'skills', 'synthetic-local-skill')
-    await mkdir(skill, { recursive: true })
-    await writeFile(
-      join(skill, 'SKILL.md'),
-      '---\nname: synthetic-local-skill\ndescription: Synthetic local skill description.\n---\nPrivate instruction body.',
-    )
-    const application = await launch(fixture.data, { CODEX_HOME: codexHome })
+    const claudeHome = join(fixture.directory, 'synthetic claude home')
+    const manifest =
+      '---\nname: synthetic-local-skill\ndescription: Synthetic local skill description.\n---\nPrivate instruction body.'
+    for (const home of [codexHome, claudeHome]) {
+      const skill = join(home, 'skills', 'synthetic-local-skill')
+      await mkdir(skill, { recursive: true })
+      await writeFile(join(skill, 'SKILL.md'), manifest)
+    }
+    const application = await launch(fixture.data, {
+      CODEX_HOME: codexHome,
+      CLAUDE_CONFIG_DIR: claudeHome,
+    })
     try {
       const page = await configure(application, fixture.repository)
       await page.locator('.primary-navigation [data-page="skills"]').click()
@@ -39,14 +44,55 @@ test(
       await page.getByRole('heading', { name: 'Skill Creator', exact: true }).waitFor()
       assert.equal(await page.locator('[data-catalog-id]').count(), 0)
       const market = page.getByRole('combobox', { name: '筛选技能源', exact: true })
+      assert.equal(await market.locator('optgroup').first().locator('option').count(), 5)
+      assert.equal(await page.locator('[data-market-preset]').count(), 82)
+      assert.equal(await page.locator('[data-market-preset] .skill-card-description').count(), 82)
+      await mkdir('.tmp/evidence', { recursive: true })
+      await page.screenshot({ path: '.tmp/evidence/skill-market-public-sources.png' })
+      await market.selectOption({ label: 'OpenAI Plugins' })
+      assert.equal(await page.locator('[data-market-preset]').count(), 12)
+      await page.getByRole('heading', { name: 'Build a ChatGPT App', exact: true }).waitFor()
+      const supabase = page.locator('[data-market-preset="plugins/supabase/skills/supabase"]')
+      await supabase.getByRole('button', { name: '查看详情', exact: true }).click()
+      const marketDetail = page.getByRole('dialog', { name: '市场技能详情', exact: true })
+      await marketDetail
+        .getByText('使用 Supabase 数据库、身份认证、存储及边缘函数。', { exact: true })
+        .waitFor()
+      await marketDetail.getByText('MIT', { exact: true }).waitFor()
+      const beforeDownload = await snapshot(page)
+      assert.deepEqual(beforeDownload.skillSources, [])
+      assert.deepEqual(beforeDownload.skillImports, [])
+      await page.screenshot({ path: '.tmp/evidence/skill-market-detail.png' })
+      await page.keyboard.press('Escape')
+      await marketDetail.waitFor({ state: 'detached' })
+      await market.selectOption({ label: 'Superpowers' })
+      assert.equal(await page.locator('[data-market-preset]').count(), 13)
+      await page.getByRole('heading', { name: 'Systematic Debugging', exact: true }).waitFor()
+      await page.getByRole('searchbox', { name: '搜索技能', exact: true }).fill('Systematic')
+      assert.equal(await page.locator('[data-market-preset]').count(), 1)
+      await page.getByRole('searchbox', { name: '搜索技能', exact: true }).fill('')
       await market.selectOption({ label: 'Anthropic' })
+      assert.equal(await page.locator('[data-market-preset]').count(), 17)
+      await page.getByRole('heading', { name: 'PowerPoint Presentations', exact: true }).waitFor()
       assert.equal(await page.getByRole('heading', { name: 'OpenAI Docs', exact: true }).count(), 0)
       await page.getByRole('button', { name: '本机技能', exact: true }).click()
       await page.getByText('synthetic-local-skill', { exact: true }).waitFor()
+      await page.getByText('Codex · Claude Code', { exact: true }).waitFor()
+      const refresh = page.getByRole('button', { name: '重新扫描', exact: true })
+      assert.equal(await refresh.locator('svg').count(), 1)
+      assert.equal(await refresh.innerText(), '')
       await page.getByText('Synthetic local skill description.', { exact: true }).waitFor()
       assert.equal(await page.getByText('Private instruction body.', { exact: true }).count(), 0)
       assert.equal(await page.locator('[data-market-preset]').count(), 0)
       assert.equal((await snapshot(page)).skillSources.length, 0)
+      await page.screenshot({ path: '.tmp/evidence/local-skills-refresh.png' })
+      await writeFile(
+        join(claudeHome, 'skills', 'synthetic-local-skill', 'SKILL.md'),
+        manifest + '\nNew instruction.',
+      )
+      await refresh.click()
+      await page.getByText('synthetic-local-skill', { exact: true }).nth(1).waitFor()
+      assert.equal(await page.getByText('Codex · Claude Code', { exact: true }).count(), 0)
       await page.getByRole('button', { name: '开源市场', exact: true }).click()
       await page.getByRole('searchbox', { name: '搜索技能', exact: true }).fill('NO_SUCH_SKILL')
       await page.getByText('没有找到匹配的技能', { exact: true }).waitFor()
@@ -135,7 +181,23 @@ test(
       await application
         .browserWindow(page)
         .then((window) => window.evaluate((native) => native.setSize(700, 820)))
-      await page.getByRole('searchbox', { name: 'Search skills', exact: true }).fill(randomUUID())
+      await page
+        .getByRole('combobox', { name: 'Filter skill source', exact: true })
+        .selectOption({ label: 'OpenAI Plugins' })
+      const englishSearch = page.getByRole('searchbox', { name: 'Search skills', exact: true })
+      await englishSearch.fill('connection settings')
+      const postgres = page.locator(
+        '[data-market-preset="plugins/supabase/skills/supabase-postgres-best-practices"]',
+      )
+      await postgres.getByRole('button', { name: 'View details', exact: true }).click()
+      const englishDetail = page.getByRole('dialog', {
+        name: 'Marketplace skill details',
+        exact: true,
+      })
+      await englishDetail.getByText(/Review and tune Postgres queries/).waitFor()
+      await page.keyboard.press('Escape')
+      await englishDetail.waitFor({ state: 'detached' })
+      await englishSearch.fill(randomUUID())
       await page.getByText('No matching skills', { exact: true }).waitFor()
       await page.screenshot({ path: '.tmp/evidence/skill-catalog-en-dark-700.png' })
       assert.equal(
@@ -152,6 +214,7 @@ test(
 
 for (const [provider, title, name] of [
   ['OpenAI', 'OpenAI Docs', 'openai-docs'],
+  ['OpenAI Plugins', 'Supabase', 'supabase'],
   ['Anthropic', 'Skill Creator', 'skill-creator'],
 ] as const)
   test(
@@ -163,8 +226,14 @@ for (const [provider, title, name] of [
       try {
         const page = await configure(application, fixture.repository)
         await page.locator('.primary-navigation [data-page="skills"]').click()
-        const card = page.locator('[data-market-preset]').filter({ hasText: title })
-        await card.getByRole('button', { name: '下载预览', exact: true }).click()
+        const card = page.locator('[data-market-preset]').filter({
+          has: page.getByRole('heading', { name: title, exact: true }),
+        })
+        await card.getByRole('button', { name: '查看详情', exact: true }).click()
+        await page
+          .getByRole('dialog', { name: '市场技能详情', exact: true })
+          .getByRole('button', { name: '下载预览', exact: true })
+          .click()
         const preview = await waitForSnapshot({
           page,
           timeout: 60000,
@@ -176,7 +245,10 @@ for (const [provider, title, name] of [
         const item = preview.skillImports[0]!
         assert.equal(item.state, 'preview_ready', item.failureCode ?? '下载未完成')
         assert.equal(item.package?.name, name)
-        assert.match(item.package?.licenseText ?? '', /Apache License/)
+        assert.match(
+          item.package?.licenseText ?? '',
+          name === 'supabase' ? /MIT License|Permission is hereby granted/i : /Apache License/,
+        )
         assert.equal(preview.skills.length, 0)
         const record = page.locator(`[data-import-id="${item.id}"]`)
         await record.getByRole('checkbox').check()

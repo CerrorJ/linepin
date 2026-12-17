@@ -3,6 +3,7 @@ import type { WorkspaceActions } from './use-workspace'
 import { CreateDialog } from './create-dialog'
 import { SkillImports, SkillPreview, SkillAvailability } from './skill-versions'
 import { useI18n } from './preferences'
+import { marketPresetForEntry } from './skill-market-sources'
 
 export const SkillCatalogDetail = ({
   entry,
@@ -55,6 +56,7 @@ const SkillCatalogContent = ({
           <code>{entry.directory}</code>
         </dd>
       </dl>
+      <MarketSkillSummary entry={entry} />
       {entry.imported ? (
         <SkillImports
           imports={[entry.imported]}
@@ -68,4 +70,11 @@ const SkillCatalogContent = ({
       {entry.installed && <SkillAvailability skill={entry.installed} actions={actions} />}
     </div>
   )
+}
+
+const MarketSkillSummary = ({ entry }: { entry: SkillCatalogEntry }) => {
+  const { language } = useI18n()
+  const summary = marketPresetForEntry(entry)?.summary
+  if (!summary || (language === 'en' && entry.package)) return null
+  return <p>{summary[language === 'en' ? 1 : 0]}</p>
 }

@@ -155,6 +155,30 @@
   margin: 0;
 }
 
+.local-skill-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.local-skill-refresh {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: var(--muted);
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.local-skill-refresh:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--surface-hover);
+  border-color: transparent;
+}
+
 .local-skill-list {
   margin: 14px 0 0;
   padding: 0;

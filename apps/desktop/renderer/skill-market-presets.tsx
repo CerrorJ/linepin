@@ -3,63 +3,30 @@ import type { WorkspaceActions } from './use-workspace'
 import type { SkillCatalogEntry } from './skill-catalog'
 import { useI18n } from './preferences'
 import { NavigationIcon } from './navigation-icon'
+import type { MarketPreset, MarketSource } from './skill-market-sources'
+import { latestVersions } from './object-versions'
 
-// 仅内置已核对许可证的条目，下载与激活仍走内核的固定提交和摘要核验。
-export const marketPresets = [
-  {
-    id: 'b08d3541-e8a9-41cd-8598-2993fc5d8e06',
-    name: 'OpenAI',
-    title: 'OpenAI Docs',
-    description: '查询 OpenAI 官方文档与 API 用法。',
-    repository: 'https://github.com/openai/skills',
-    commit: '49f948faa9258a0c61caceaf225e179651397431',
-    directory: 'skills/.curated/openai-docs',
-  },
-  {
-    id: 'f96f9e36-e274-41ac-a44c-d5191edccf94',
-    name: 'Anthropic',
-    title: 'Skill Creator',
-    description: '创建、测试和改进技能。',
-    repository: 'https://github.com/anthropics/skills',
-    commit: 'c82f95bc9d46711013adb11f692bcd915f559ce0',
-    directory: 'skills/skill-creator',
-  },
-] as const
-
-type Preset = (typeof marketPresets)[number]
-
-const sameSource = (source: SkillCatalogEntry['source'], preset: Preset) =>
+const sameSource = (source: SkillCatalogEntry['source'], preset: MarketSource) =>
   source.repository.toLowerCase() === preset.repository && source.commit === preset.commit
 
-export const useMarketPresets = (actions: WorkspaceActions, select: (id: string) => void) => {
+export const useMarketPresets = (actions: WorkspaceActions) => {
   const active = useRef(false)
   const [loading, setLoading] = useState(false)
-  const request = async (preset: Preset) => {
+  const request = async (preset: MarketPreset) => {
     if (active.current || actions.busy) return
     active.current = true
     setLoading(true)
     try {
-      const existing = actions.state?.skillSources.find((source) => sameSource(source, preset))
-      const licensePath = `${preset.directory}/LICENSE.txt`
-      const result =
-        existing ??
-        (await actions.execute({
-          type: 'skill.source.save',
-          id: preset.id,
-          expectedVersion: 0,
-          name: preset.name,
-          repository: preset.repository,
-          commit: preset.commit,
-        }))
-      if (!result) return
+      const source = await resolveSource(actions, preset.source)
+      if (!source) return
       const preview = await actions.execute({
         type: 'skill.import',
-        sourceId: result.id,
-        sourceVersion: existing?.version ?? 1,
+        sourceId: source.id,
+        sourceVersion: source.version,
         directory: preset.directory,
-        licensePath,
+        licensePath: preset.licensePath,
       })
-      if (preview) select(preview.id)
+      return preview?.id
     } finally {
       active.current = false
       setLoading(false)
@@ -68,41 +35,48 @@ export const useMarketPresets = (actions: WorkspaceActions, select: (id: string)
   return { request, loading }
 }
 
-export const matchesMarketPreset = (preset: Preset, entries: SkillCatalogEntry[]) =>
-  entries.some(
-    (item) =>
-      sameSource(item.source, preset) &&
-      item.directory === preset.directory &&
-      (item.imported?.licensePath ?? item.package?.licensePath) ===
-        `${preset.directory}/LICENSE.txt`,
-  )
+/** 一个仓库快照供多项技能复用；目录升级时追加来源版本，旧预览仍使用当时的提交。 */
+const resolveSource = async (actions: WorkspaceActions, preset: MarketSource) => {
+  const sources = actions.state?.skillSources ?? []
+  const existing = sources.find((source) => sameSource(source, preset))
+  if (existing) return existing
+  const current = latestVersions(sources).find((source) => source.id === preset.id)
+  const expectedVersion = current?.version ?? 0
+  const result = await actions.execute({
+    type: 'skill.source.save',
+    id: preset.id,
+    expectedVersion,
+    name: preset.name,
+    repository: preset.repository,
+    commit: preset.commit,
+  })
+  return result && { id: result.id, version: expectedVersion + 1 }
+}
 
 export const MarketPresetCard = ({
   preset,
   select,
-  disabled,
 }: {
-  preset: Preset
+  preset: MarketPreset
   select: () => void
-  disabled: boolean
 }) => {
-  const { t } = useI18n()
+  const { t, language } = useI18n()
   return (
-    <article className="skill-catalog-card" data-market-preset={preset.id}>
+    <article className="skill-catalog-card" data-market-preset={preset.directory}>
       <div className="skill-card-heading">
         <span className="skill-catalog-icon">
           <NavigationIcon name="skills" />
         </span>
         <div>
           <h2>{preset.title}</h2>
-          <small>{preset.name}</small>
+          <small>{t(preset.source.label ?? preset.source.name)}</small>
         </div>
       </div>
-      <p className="skill-card-description">{t(preset.description)}</p>
+      <p className="skill-card-description">{preset.summary[language === 'en' ? 1 : 0]}</p>
       <div className="skill-card-bottom">
-        <small>Apache-2.0</small>
-        <button type="button" disabled={disabled} onClick={select}>
-          {t('下载预览')}
+        <small>{preset.license}</small>
+        <button type="button" onClick={select}>
+          {t('查看详情')}
         </button>
       </div>
     </article>

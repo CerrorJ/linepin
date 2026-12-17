@@ -11,12 +11,7 @@ import { SkillCatalogCard } from './skill-catalog-card'
 import { SkillCatalogDetail } from './skill-catalog-detail'
 import { restoreSkillCatalogFocus } from './skill-catalog-focus'
 import { LocalSkillInventory } from './local-skill-inventory'
-import {
-  marketPresets,
-  matchesMarketPreset,
-  MarketPresetCard,
-  useMarketPresets,
-} from './skill-market-presets'
+import { MarketSkillResults } from './market-skill-results'
 import './skills.css'
 import './skill-catalog.css'
 
@@ -104,53 +99,6 @@ const LocalSkillResults = ({
       )}
       <LocalSkillInventory query={query} />
     </>
-  )
-}
-
-const MarketSkillResults = ({
-  entries,
-  filter,
-  select,
-  actions,
-}: {
-  entries: SkillCatalogEntry[]
-  filter: SkillCatalogFilter
-  select: (id: string) => void
-  actions: WorkspaceActions
-}) => {
-  const { t } = useI18n()
-  const { request, loading } = useMarketPresets(actions, select)
-  const search = filter.query.trim().toLocaleLowerCase()
-  const presets = marketPresets.filter(
-    (preset) =>
-      (!filter.source || filter.source === preset.repository) &&
-      !matchesMarketPreset(preset, entries) &&
-      [preset.title, preset.name, t(preset.description), preset.directory]
-        .join(' ')
-        .toLocaleLowerCase()
-        .includes(search),
-  )
-  const visible = filterSkillCatalog(entries, filter)
-  if (!presets.length && !visible.length)
-    return (
-      <section className="empty-state">
-        <h2>{t('没有找到匹配的技能')}</h2>
-      </section>
-    )
-  return (
-    <div className="skill-catalog-grid">
-      {presets.map((preset) => (
-        <MarketPresetCard
-          key={preset.id}
-          preset={preset}
-          disabled={loading || actions.busy}
-          select={() => void request(preset)}
-        />
-      ))}
-      {visible.map((item) => (
-        <SkillCatalogCard key={item.id} entry={item} open={() => select(item.id)} />
-      ))}
-    </div>
   )
 }
 

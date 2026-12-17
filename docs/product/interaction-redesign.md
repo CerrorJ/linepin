@@ -446,7 +446,9 @@ D:\code\report · main                       （路径只在这里出现一次�
 - 新对话只有一个输入框（2026-12-16）：去掉“名称与验收条件”，名称取首行，验收沿用消息；对话开头不再重复显示与目标相同的验收条件。
 - 设置精简（2026-12-17）：移除设置中的飞书连接、通知排查和 CLI 账户额度。使用 CLI 账户时自动读取当前 CLI 提供的模型选项，也可使用默认模型或手动输入。自定义接口填写其模型标识。“关于与诊断”默认展示应用版本和本机检查摘要，检查明细、内核版本和诊断报告可按需展开。
 - 对话删除（2026-12-17）：通过侧栏对话的“⋯”菜单确认删除。团队对话与子任务一并从侧栏和待办移除。执行仍在排队、运行、等待人工处理或进程状态待确认时须先处理。执行记录和项目文件保留。
-- 技能（2026-12-17）：本机技能显示拾线已安装项，并盘点用户级 Codex、Claude Code 及共享技能目录，展示现有技能的名称和描述。开源市场提供固定提交的 [OpenAI Docs](https://github.com/openai/skills/blob/49f948faa9258a0c61caceaf225e179651397431/skills/.curated/openai-docs/LICENSE.txt) 和 [Skill Creator](https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/skill-creator/LICENSE.txt) 作为起始条目，两项均为 Apache-2.0。用户可以添加公共仓库来源，下载后先预览并核对许可证，再确认安装。
+- 技能（2026-12-17）：本机技能显示拾线已安装项，并盘点用户级 Codex、Claude Code 及共享技能目录，展示现有技能的名称和描述。开源市场预置 82 项技能，来自 [OpenAI Plugins](https://github.com/openai/plugins/tree/b81fd9eb0c96f5cfa06cab4479560bdec4c52592/plugins)、[Anthropic Skills](https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0/skills)、[Superpowers](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills)、[Matt Pocock Skills](https://github.com/mattpocock/skills/tree/0cf239c83ccd814b53e8d526dd7bef0e9a49aca3/skills) 及 [OpenAI Skills 历史目录](https://github.com/openai/skills/tree/49f948faa9258a0c61caceaf225e179651397431/skills/.curated)。目录可按来源筛选，随应用版本更新。每项固定提交和许可文件，按需下载预览，核对后确认安装。用户也可以添加其他公共仓库来源。
+- 本机技能刷新（2026-12-17）：通过“本机发现”旁的刷新图标重新扫描。同一目录的安装链接合并显示，同名副本在文件和内容可核对为一致时合并，保留各来源。同名不同内容分别显示。
+- 市场技能卡片和详情可直接浏览中英文用途摘要、发布来源和许可证。下载预览后可核对完整的上游技能说明、许可证原文和文件清单。
 - 对话排版参照桌面端聊天（2026-12-17）：我的消息是右侧无标签浅色气泡；执行者回复去掉卡片边框，只留一行小标题；执行失败用一句人话说明原因（失败码留在执行快照），“重新执行”作为次级按钮紧跟其下；标题与状态合成一行的会话标题栏。
 
 尚未完成：
