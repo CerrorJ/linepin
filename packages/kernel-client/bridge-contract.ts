@@ -20,6 +20,7 @@ interface Submission<T> {
 
 /** 页面只接触命名业务操作；项目目录来自系统对话框，不接受任意文件路径。 */
 export interface WorkflowBridge {
+  localSkills(): Promise<unknown>
   createBackup(input: { key: string; language: 'zh-CN' | 'en' }): Promise<unknown>
   selectBackup(language: 'zh-CN' | 'en'): Promise<unknown>
   restoreBackup(ticket: string): Promise<unknown>
@@ -53,6 +54,7 @@ export interface WorkflowBridge {
   createTeamTask(input: Submission<Input<'team.createTask'>>): Promise<unknown>
   startTeam(input: Submission<Input<'team.start'>>): Promise<unknown>
   createTask(input: Submission<Input<'task.create'>>): Promise<unknown>
+  archiveTask(input: Submission<Input<'task.archive'>>): Promise<unknown>
   updateTaskRunInput(input: Submission<Input<'task.updateRunInput'>>): Promise<unknown>
   startRun(input: Submission<Input<'run.start'>>): Promise<unknown>
   stopRun(input: Submission<Input<'run.stop'>>): Promise<unknown>

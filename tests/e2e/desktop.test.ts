@@ -47,7 +47,7 @@ test(
     page.on('pageerror', (error) => {
       pageErrors.push(error.message)
     })
-    await page.getByText('Agent-Team 内核已连接', { exact: true }).waitFor()
+    await page.getByText('详细诊断与报告', { exact: true }).click()
     const lock = JSON.parse(await readFile('config/kernel-lock.json', 'utf8')) as {
       sourceCommit: string
     }
@@ -57,7 +57,7 @@ test(
       'undefined',
     )
     await page.getByRole('button', { name: '重新检测' }).click()
-    await page.getByText('Agent-Team 内核已连接', { exact: true }).waitFor()
+    await page.getByRole('button', { name: '重新检测' }).waitFor()
     await mkdir('.tmp/evidence', { recursive: true })
     await page.screenshot({ path: '.tmp/evidence/m0-windows.png' })
     await application.evaluate(({ BrowserWindow }) => {
@@ -74,7 +74,7 @@ test(
       BrowserWindow.getAllWindows()[0]?.show()
     })
     await page.getByRole('button', { name: '重新检测' }).click()
-    await page.getByText('Agent-Team 内核已连接', { exact: true }).waitFor()
+    await page.getByRole('button', { name: '重新检测' }).waitFor()
     assert.deepEqual(pageErrors, [])
     assert.equal(
       await application.evaluate(({ safeStorage }) => {

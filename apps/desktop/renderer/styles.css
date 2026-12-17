@@ -388,6 +388,13 @@ textarea[aria-invalid='true']:focus-visible {
   align-content: start;
 }
 
+.cli-model-catalog {
+  min-inline-size: 0;
+  margin-inline: 0;
+  padding: 0;
+  border: 0;
+}
+
 .field-note {
   font-size: 12px;
   line-height: 1.5;

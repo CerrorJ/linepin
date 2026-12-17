@@ -1,5 +1,11 @@
 /** 2026-12 交互改版新增或补齐的界面文案；用户输入、日志和交付原文不翻译。 */
 export const englishRedesign: Record<string, string> = {
+  对话操作: 'Conversation actions',
+  删除对话: 'Delete conversation',
+  '对话将从列表移除。执行记录和项目文件会保留。':
+    'The conversation will be removed from the list. Run history and project files are kept.',
+  '团队对话及其子任务将从列表移除。执行记录和项目文件会保留。':
+    'The team conversation and its subtasks will be removed from the list. Run history and project files are kept.',
   发送: 'Send',
   CLI默认模型: 'CLI default model',
   模型: 'Model',
@@ -82,8 +88,8 @@ export const englishRedesign: Record<string, string> = {
   '添加项目后会自动试运行。': 'A trial run starts automatically once you add a project.',
   '保存角色后自动试运行，通过即启用': 'Run a trial after saving a role and enable it if it passes',
   '每次试运行会真实调用一次 CLI 与模型。': 'Each trial run makes a real call to the CLI and model.',
-  '检查本机 CLI 的版本、登录与用量，查看正在执行的任务。':
-    'Check the local CLIs for version, sign-in and usage, and see the tasks they are running.',
+  '检查本机 CLI 的版本和登录状态，查看正在执行的任务。':
+    'Check local CLI versions and sign-in status, and see active runs.',
   有执行正在进行: 'A run is in progress',
   执行环境: 'Execution environment',
   '保存后会自动试运行，通过即启用。':

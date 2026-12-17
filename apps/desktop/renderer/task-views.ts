@@ -19,7 +19,7 @@ export const taskGroups = (state: {
   const pending = new Set(
     state.humanRequests.filter((item) => item.status === 'pending').map((item) => item.taskId),
   )
-  const tasks = state.tasks.filter((item) => item.purpose !== 'role_trial')
+  const tasks = state.tasks.filter((item) => !item.archivedAt && item.purpose !== 'role_trial')
   const views = new Map(tasks.map((task) => [task.id, taskView(task, runs.get(task.id), pending)]))
   for (const task of tasks) {
     groups.all.push(task)

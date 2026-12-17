@@ -4,7 +4,6 @@ export const englishSettingsRuntime: Record<string, string> = {
   详细诊断与报告: 'Technical details and report',
   备份范围: 'What backups include',
   从备份恢复: 'Restore from backup',
-  '本机执行状态与故障排查。': 'Local execution status and troubleshooting.',
   通知与后台: 'Notifications & background',
   '在需要你介入时提醒。默认关闭本机通知，任务状态仍由内核维护。':
     'Get reminders when you are needed. Local notifications start disabled; the kernel owns task state.',

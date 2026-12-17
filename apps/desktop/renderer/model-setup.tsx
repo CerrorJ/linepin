@@ -42,21 +42,13 @@ const ModelForm = ({
   actions: WorkspaceActions
 }) => {
   const { t } = useI18n()
-  const fields = profile ?? { name: '', cli: 'codex', model: '', reasoningEffort: '' }
   return (
     <form onSubmit={(event) => submitModel(event, profile, actions)}>
-      <TextField label={t('配置名称')} name="name" value={fields.name} />
+      <TextField label={t('配置名称')} name="name" value={profile?.name ?? ''} />
       <ModelProviderFields profile={profile} />
-      <TextField
-        label={t('模型标识（可选）')}
-        name="model"
-        value={fields.model}
-        optional
-        placeholder={t('留空使用 CLI 默认模型')}
-      />
       <label>
         {t('推理强度')}
-        <select name="effort" defaultValue={fields.reasoningEffort}>
+        <select name="effort" defaultValue={profile?.reasoningEffort ?? ''}>
           {['', 'low', 'medium', 'high', 'xhigh', 'max'].map((value) => (
             <option key={value} value={value}>
               {value || t('CLI 默认')}

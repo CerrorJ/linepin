@@ -7,7 +7,6 @@ import type {
 } from '@linepin/agent-team-kernel/protocol'
 import { CliIdentity } from './cli-identity'
 import { useI18n } from './preferences'
-import { CliAccountUsage } from './cli-account-usage'
 import { CliCheckFields } from './role-environment'
 import type { useCliCheck } from './use-cli-check'
 import { runLabel } from './task-status'
@@ -68,8 +67,6 @@ export const CliRuntimeDetail = ({
           <p className="muted">{t('当前没有在途执行')}</p>
         ) : null}
       </section>
-      {/* Claude CLI 不主动提供额度，只有 Codex 能按需读取账户额度。 */}
-      {cli === 'codex' && <CliAccountUsage checks={checks} />}
       <section aria-label={t('CLI分项检查')}>
         <h4>{t('CLI分项检查')}</h4>
         <p className="muted">{t('登录检查使用此 CLI 的默认账户。')}</p>

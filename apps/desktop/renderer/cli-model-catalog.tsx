@@ -2,7 +2,7 @@ import { useId, useState } from 'react'
 import type { useCliCheck } from './use-cli-check'
 import { useI18n } from './preferences'
 
-export const RoleModelCatalog = ({
+export const CliModelCatalog = ({
   model,
   disabled,
   checks,
@@ -17,7 +17,7 @@ export const RoleModelCatalog = ({
   const failed = errorCheck === 'models' || Boolean(results.models && !models.length)
   const showRead = !disabled && !models.length
   return (
-    <fieldset className="field-group role-model-catalog" disabled={disabled}>
+    <fieldset className="field-group cli-model-catalog" disabled={disabled}>
       <ModelPicker model={model} models={models} describedBy={showRead ? list : undefined} />
       {showRead && (
         <ModelStatus

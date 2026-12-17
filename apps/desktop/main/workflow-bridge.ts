@@ -39,6 +39,7 @@ const commandTypes = {
   createTeamTask: 'team.createTask',
   startTeam: 'team.start',
   createTask: 'task.create',
+  archiveTask: 'task.archive',
   updateTaskRunInput: 'task.updateRunInput',
   startRun: 'run.start',
   stopRun: 'run.stop',
@@ -98,6 +99,10 @@ const registerQueries = (options: {
   ipcMain.handle('workflow:snapshot', (event) => {
     options.assertSender(event)
     return options.client().request('workspace.snapshot')
+  })
+  ipcMain.handle('workflow:localSkills', (event) => {
+    options.assertSender(event)
+    return options.client().request('workspace.localSkills')
   })
   ipcMain.handle('workflow:preflight', (event, raw: unknown) => {
     options.assertSender(event)

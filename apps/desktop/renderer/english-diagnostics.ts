@@ -16,12 +16,13 @@ export const diagnosticStates: Record<string, string> = {
 }
 export const englishDiagnostics: Record<string, string> = {
   通过: 'Passed',
-  版本: 'Version',
-  内核: 'Kernel',
+  应用版本: 'App version',
+  内核版本: 'Kernel version',
   本机环境: 'This computer',
   'N 项需要检查，展开详细诊断查看':
     'N items need attention. Open the technical details to review them.',
-  全部检查通过: 'All checks passed',
+  '正在检查本机环境…': 'Checking this computer…',
+  未发现问题: 'No issues found',
   版本信息: 'Version details',
   内核源提交: 'Kernel source commit',
   '只检查程序能否找到；登录状态在“执行环境”中检查。':

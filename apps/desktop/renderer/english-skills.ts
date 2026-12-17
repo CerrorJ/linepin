@@ -1,4 +1,19 @@
 export const englishSkills: Record<string, string> = {
+  开源市场: 'Open-source marketplace',
+  本机技能: 'Local skills',
+  本机发现: 'Found on this computer',
+  拾线已安装: 'Installed in Linepin',
+  共享技能目录: 'Shared skills directory',
+  重新扫描: 'Scan again',
+  '读取用户级技能目录。各 CLI 仍按自己的配置加载技能。':
+    'Scans user-level skill directories. Each CLI loads skills according to its own configuration.',
+  '正在扫描本机技能…': 'Scanning for local skills…',
+  '本机技能读取失败，请重试。': 'Could not read local skills. Try again.',
+  没有找到匹配的本机技能: 'No matching local skills',
+  未发现本机技能: 'No local skills found',
+  下载预览: 'Download preview',
+  '查询 OpenAI 官方文档与 API 用法。': 'Look up official OpenAI documentation and API usage.',
+  '创建、测试和改进技能。': 'Create, test, and improve skills.',
   '创建新下载记录并保留本次失败；下载后仍需核对内容与许可证。':
     'Create a new download record and keep this failure. Review the content and license again before installation.',
   '新下载记录已创建，本次失败保持原状。':

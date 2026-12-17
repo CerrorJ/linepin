@@ -17,11 +17,11 @@ import {
 } from './role-helpers'
 import { prepareElectronTest } from './electron-test-session'
 
-export const launch = async (data: string) => {
+export const launch = async (data: string, env: NodeJS.ProcessEnv = {}) => {
   const executablePath = process.env.WEFTPILOT_PACKAGED_EXE
   const application = await electron.launch({
     ...(executablePath ? { executablePath, args: [] } : { args: ['.'] }),
-    env: { ...process.env, WEFTPILOT_TEST_DATA: data },
+    env: { ...process.env, ...env, WEFTPILOT_TEST_DATA: data },
   })
   return prepareElectronTest(application)
 }

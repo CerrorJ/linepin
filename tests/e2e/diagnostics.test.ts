@@ -39,6 +39,13 @@ test(
       )
       const before = await snapshot(page)
       await openSettingsPage(page, 'kernel')
+      await page.getByText('应用版本', { exact: true }).waitFor()
+      assert.equal(
+        await page.getByRole('heading', { name: '环境检查', exact: true }).isVisible(),
+        false,
+      )
+      assert.equal(await page.getByTestId('source-commit').isVisible(), false)
+      await page.getByText('详细诊断与报告', { exact: true }).click()
       await page.getByRole('heading', { name: '环境检查', exact: true }).waitFor()
       await page.getByText('诊断报告预览', { exact: true }).click()
       const preview = diagnosticReportSchema.parse(
@@ -142,6 +149,7 @@ test(
     try {
       const page = await application.firstWindow()
       await openSettingsPage(page, 'kernel')
+      await page.getByText('详细诊断与报告', { exact: true }).click()
       await page.getByRole('heading', { name: '环境检查', exact: true }).waitFor()
       const result = await page.evaluate(() => window.weftpilot!.diagnostics())
       const report = diagnosticReportSchema.strip().parse(result)
@@ -158,6 +166,12 @@ test(
         'Codex CLI\n未找到受支持入口',
       )
       assert.deepEqual((await snapshot(page)).runs, [])
+      await openSettingsPage(page, 'models')
+      await page.getByText('暂时无法读取列表，可使用 CLI 默认模型。', { exact: true }).waitFor()
+      const picker = page.getByRole('combobox', { name: '模型', exact: true })
+      assert.equal(await picker.inputValue(), '')
+      await picker.selectOption('$custom')
+      await page.getByRole('textbox', { name: '模型名称', exact: true }).fill('manual-model')
       await quit(application)
     } finally {
       await application.close().catch(() => undefined)
@@ -182,7 +196,7 @@ test(
       application = await launch(fixture.data)
       const page = await application.firstWindow()
       await openSettingsPage(page, 'kernel')
-      await page.getByText('Agent-Team 内核已连接', { exact: true }).waitFor()
+      await page.getByText('详细诊断与报告', { exact: true }).click()
       await page.locator('[data-check="workspace-data"]').filter({ hasText: '检查失败' }).waitFor()
       await page.locator('[data-check="dependent-checks"]').filter({ hasText: '未检测' }).waitFor()
       await page.getByText('诊断报告预览', { exact: true }).click()

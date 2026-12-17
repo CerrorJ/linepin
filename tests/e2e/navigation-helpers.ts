@@ -70,8 +70,6 @@ export const openSettingsPage = async (
     .getByRole('navigation', { name: /^(设置分类|Settings sections)$/ })
     .getByRole('button', { name: names[section], exact: true })
     .click()
-  if (section === 'kernel')
-    await page.getByText(/^(详细诊断与报告|Technical details and report)$/).click()
 }
 
 /** 人工请求与待处理事项都汇总在“需要你处理”页；项目不再有单独的待处理视图。 */

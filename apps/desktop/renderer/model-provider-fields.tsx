@@ -1,15 +1,25 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { ModelProfile } from '@linepin/agent-team-kernel/protocol'
 import { useI18n } from './preferences'
+import { CliModelCatalog } from './cli-model-catalog'
+import { TextField } from './form-fields'
+import { useCliCheck } from './use-cli-check'
 
 export const ModelProviderFields = ({ profile }: { profile: ModelProfile | undefined }) => {
   const { t } = useI18n()
-  const [custom, setCustom] = useState(!!profile && profile.provider !== 'cli-managed')
+  const [cli, setCli] = useState<ModelProfile['cli']>(profile?.cli ?? 'codex')
+  const savedWithCustomProvider = !!profile && profile.provider !== 'cli-managed'
+  const [custom, setCustom] = useState(savedWithCustomProvider)
+  const model = profile?.cli === cli && custom === savedWithCustomProvider ? profile.model : ''
   return (
     <>
       <label>
         {t('兼容 CLI')}
-        <select name="cli" defaultValue={profile?.cli ?? 'codex'}>
+        <select
+          name="cli"
+          value={cli}
+          onChange={(event) => setCli(event.target.value === 'claude' ? 'claude' : 'codex')}
+        >
           <option value="codex">Codex</option>
           <option value="claude">Claude Code</option>
         </select>
@@ -25,9 +35,32 @@ export const ModelProviderFields = ({ profile }: { profile: ModelProfile | undef
           <option value="custom">{t('自定义接口与密钥')}</option>
         </select>
       </label>
-      {custom && <CustomProviderFields profile={profile} />}
+      {custom ? (
+        <>
+          <CustomProviderFields profile={profile} />
+          <TextField
+            key={cli}
+            label={t('模型标识（可选）')}
+            name="model"
+            value={model}
+            optional
+            placeholder={t('留空使用 CLI 默认模型')}
+          />
+        </>
+      ) : (
+        <AccountModelCatalog key={cli} cli={cli} model={model} />
+      )}
     </>
   )
+}
+
+const AccountModelCatalog = ({ cli, model }: { cli: ModelProfile['cli']; model: string }) => {
+  const checks = useCliCheck(cli)
+  const { check } = checks
+  useEffect(() => {
+    void check('models')
+  }, [check])
+  return <CliModelCatalog model={model} disabled={false} checks={checks} />
 }
 
 const CustomProviderFields = ({ profile }: { profile: ModelProfile | undefined }) => {

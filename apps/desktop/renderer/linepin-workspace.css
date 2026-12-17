@@ -60,7 +60,8 @@
   margin-top: 10px;
 }
 
-.sidebar-project-row {
+.sidebar-project-row,
+.sidebar-task-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 26px;
   gap: 2px;
@@ -110,6 +111,9 @@
 }
 
 .sidebar-project-row:hover .sidebar-project-more,
+.sidebar-task-row:hover .sidebar-project-more,
+.sidebar-task-row:focus-within .sidebar-project-more,
+.sidebar-task-row:has([aria-current='page']) .sidebar-project-more,
 .sidebar-recent .sidebar-project-more[aria-expanded='true'],
 .sidebar-recent .sidebar-project-more:hover:not(:disabled),
 .sidebar-recent .sidebar-project-more:focus-visible {
@@ -121,6 +125,31 @@
 .sidebar-recent .sidebar-project-task {
   font-size: 13px;
   font-weight: 400;
+}
+
+.sidebar-task-row:has([aria-current='page']) {
+  border-radius: var(--radius-sm);
+  background: var(--selected);
+}
+
+.sidebar-recent .sidebar-menu-popover .sidebar-delete-item {
+  color: var(--error);
+}
+
+.sidebar-task-row .sidebar-menu-popover {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
+.create-dialog .danger {
+  color: var(--error);
+  border-color: var(--error);
+}
+
+@media (pointer: coarse) {
+  .sidebar-task-row .sidebar-project-more {
+    opacity: 1;
+  }
 }
 
 .sidebar-recent .sidebar-project-task i {

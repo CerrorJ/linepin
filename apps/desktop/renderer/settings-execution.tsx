@@ -6,7 +6,7 @@ import './cli-runtime-detail.css'
 
 const engines = ['claude', 'codex'] as const
 
-/** 设置中的执行环境：每个CLI的在途执行、版本/登录检查与用量，原底部状态栏的详情移到这里。 */
+/** 按 CLI 展示在途执行、版本和登录检查。 */
 export const ExecutionEnvironment = ({
   state,
   snapshotAvailable,
@@ -21,7 +21,7 @@ export const ExecutionEnvironment = ({
   return (
     <section className="execution-environment" aria-label={t('执行环境')}>
       <h2>{t('执行环境')}</h2>
-      <p className="muted">{t('检查本机 CLI 的版本、登录与用量，查看正在执行的任务。')}</p>
+      <p className="muted">{t('检查本机 CLI 的版本和登录状态，查看正在执行的任务。')}</p>
       {engines.map((cli) => (
         <EngineCard
           key={cli}

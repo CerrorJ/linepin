@@ -40,9 +40,8 @@ test(
       await waitRoleCard(page, '测试开发者', 2)
       await openSettingsPage(page, 'models')
       await page.getByRole('combobox', { name: '编辑模型配置', exact: true }).selectOption(modelId)
-      await page
-        .getByRole('textbox', { name: '模型标识（可选）', exact: true })
-        .fill('synthetic-model-v2')
+      await page.getByRole('combobox', { name: '模型', exact: true }).selectOption('$custom')
+      await page.getByRole('textbox', { name: '模型名称', exact: true }).fill('synthetic-model-v2')
       await page.getByRole('button', { name: '保存新版本', exact: true }).click()
       await page
         .getByRole('option', { name: '版本模型 · v2', exact: true })

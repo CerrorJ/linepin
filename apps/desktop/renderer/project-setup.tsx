@@ -29,7 +29,7 @@ export const ProjectSetup = ({
   openTaskCreate: (projectId: string) => void
   setTaskContext: (context: { projectId: string; taskId: string }) => void
 }) => {
-  const task = state.tasks.find((item) => item.id === entry.taskId)
+  const task = state.tasks.find((item) => item.id === entry.taskId && !item.archivedAt)
   useLayoutEffect(() => {
     if (!task) setTaskContext({ projectId: '', taskId: '' })
   }, [task, setTaskContext])

@@ -77,6 +77,8 @@ const sendExecution = (
   switch (command.type) {
     case 'task.create':
       return api.createTask({ key, input: command })
+    case 'task.archive':
+      return api.archiveTask({ key, input: command })
     case 'run.start':
       return api.startRun({ key, input: command })
     case 'run.stop':

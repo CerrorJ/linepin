@@ -117,13 +117,6 @@
   min-height: 66px;
 }
 
-.role-model-catalog {
-  min-inline-size: 0;
-  margin-inline: 0;
-  padding: 0;
-  border: 0;
-}
-
 .role-wizard [data-role-step] > .form-pair {
   align-items: start;
 }

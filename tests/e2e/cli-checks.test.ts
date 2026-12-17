@@ -56,6 +56,12 @@ for (const english of [false, true])
         assert.match(rejected, /INPUT_INVALID/)
         assert.deepEqual(await snapshot(page), before)
         await page.keyboard.press('Escape')
+        await openSettingsPage(page, 'runtime')
+        await page.locator('.execution-engine[data-cli="codex"]').waitFor()
+        assert.equal(
+          await page.getByRole('button', { name: /^(刷新额度|Refresh limits)$/ }).count(),
+          0,
+        )
         await quit(application)
       } finally {
         await application.close().catch(() => undefined)
@@ -65,7 +71,7 @@ for (const english of [false, true])
   )
 
 test(
-  '实际包CLI分项：真实Codex/Claude版本和登录命令，返回来源时间但不创建Run或改就绪',
+  '真实 Codex/Claude 版本、登录和模型列表，查看设置自动读取且不创建 Run',
   { timeout: 120000, skip: process.env.WEFTPILOT_REAL_CLI_CHECKS !== '1' },
   async () => {
     const fixture = await createFixture()
@@ -109,31 +115,28 @@ test(
         assert.deepEqual(await snapshot(page), before)
       }
       await page.keyboard.press('Escape')
-      await openSettingsPage(page, 'runtime')
-      const usage = page
-        .locator('.execution-engine[data-cli="codex"]')
-        .getByRole('region', { name: '默认 CLI 账户额度', exact: true })
-      await usage.getByRole('button', { name: '刷新额度' }).click()
-      await usage
-        .getByText(/已用 .*%/)
-        .first()
-        .waitFor()
-      await usage.getByText(/数据时间/).waitFor()
-      const reported = await page.evaluate(async () => {
-        const result = await window.weftpilot!.workflow.checkCli({ cli: 'codex', check: 'usage' })
-        return (result as { usage?: { windows: { usedPercent: number }[] } }).usage?.windows
-      })
-      assert.ok(reported?.length)
-      const displayed = await usage
-        .locator('meter')
-        .evaluateAll((items) => items.map((item) => (item as HTMLMeterElement).value))
-      assert.deepEqual(
-        displayed,
-        reported.map((window) => window.usedPercent),
-      )
-
+      await openSettingsPage(page, 'models')
+      const picker = page.getByRole('combobox', { name: '模型', exact: true })
+      const account = page.getByRole('combobox', { name: '兼容 CLI', exact: true })
+      const listed = picker.locator('option:not([value=""]):not([value="$custom"])')
+      for (const cli of ['codex', 'claude']) {
+        await account.selectOption(cli)
+        await listed.first().waitFor({ state: 'attached' })
+        assert.equal(await picker.inputValue(), '')
+      }
       assert.deepEqual(await snapshot(page), before)
-      await page.keyboard.press('Escape')
+      const model = await listed.first().getAttribute('value')
+      assert.ok(model)
+      await picker.selectOption(model)
+      await page.getByRole('textbox', { name: '配置名称', exact: true }).fill('自动读取模型')
+      await page.getByRole('button', { name: '创建模型配置', exact: true }).click()
+      await page.getByRole('option', { name: '自动读取模型 · v1', exact: true }).waitFor({
+        state: 'attached',
+      })
+      const after = await snapshot(page)
+      assert.equal(after.models.at(-1)?.model, model)
+      assert.equal(after.models.at(-1)?.cli, 'claude')
+      assert.deepEqual(after.runs, before.runs)
       await quit(application)
     } finally {
       await application.close().catch(() => undefined)

@@ -30,10 +30,7 @@ export const DiagnosticsPanel = () => {
   return (
     <>
       <header>
-        <div>
-          <h1>{t('关于与诊断')}</h1>
-          <p>{t('本机执行状态与故障排查。')}</p>
-        </div>
+        <h2>{t('关于与诊断')}</h2>
         <button
           disabled={loading}
           onClick={() => {
@@ -43,14 +40,7 @@ export const DiagnosticsPanel = () => {
           {loading ? t('正在连接…') : t('重新检测')}
         </button>
       </header>
-      <div role="status" className={`connection ${error ? 'error' : ''}`}>
-        <span className="status-dot" />
-        {error
-          ? t('连接中断 · 状态待确认')
-          : diagnostics
-            ? t('Agent-Team 内核已连接')
-            : t('正在连接内核…')}
-      </div>
+      {!diagnostics && !error && <p role="status">{t('正在检查本机环境…')}</p>}
       {error && <p role="alert">{t(error)}</p>}
       {diagnostics && !error && (
         <>
@@ -70,24 +60,30 @@ export const DiagnosticsPanel = () => {
 /** 默认只回答两个问题：装的是哪个版本、本机环境是否正常；细节与报告收进“详细诊断”。 */
 const DiagnosticsSummary = ({ diagnostics }: { diagnostics: Diagnostics }) => {
   const { t } = useI18n()
+  const { checks, tools } = diagnostics.environment
+  const checkProblems = checks.filter(
+    (check) => check.state === 'attention' || check.state === 'failed',
+  ).length
+  // 两种 CLI 可任选其一，缺少未使用的 CLI 无需提示为故障。
+  const gitMissing = tools.some((tool) => tool.id === 'git' && !tool.found)
+  const executionMissing = !tools.some((tool) => tool.id !== 'git' && tool.found)
   const problems =
-    diagnostics.environment.checks.filter((check) => ['attention', 'failed'].includes(check.state))
-      .length + (diagnostics.credentialsAvailable ? 0 : 1)
+    checkProblems +
+    Number(gitMissing) +
+    Number(executionMissing) +
+    Number(!diagnostics.credentialsAvailable)
   return (
     <dl className="diagnostics-summary">
       <div>
-        <dt>{t('版本')}</dt>
-        <dd>
-          {t('桌面')} {diagnostics.desktop.version} · {t('内核')}{' '}
-          {diagnostics.handshake.kernelVersion}
-        </dd>
+        <dt>{t('应用版本')}</dt>
+        <dd>{diagnostics.desktop.version}</dd>
       </div>
       <div>
         <dt>{t('本机环境')}</dt>
-        <dd className={problems ? 'check-attention' : undefined}>
+        <dd role="status" className={problems ? 'check-attention' : undefined}>
           {problems
             ? t('N 项需要检查，展开详细诊断查看').replace('N', String(problems))
-            : t('全部检查通过')}
+            : t('未发现问题')}
         </dd>
       </div>
     </dl>
@@ -100,6 +96,10 @@ const KernelDetails = ({ diagnostics }: { diagnostics: Diagnostics }) => {
     <section aria-labelledby="kernel-heading" className="details">
       <h2 id="kernel-heading">{t('版本信息')}</h2>
       <dl>
+        <div>
+          <dt>{t('内核版本')}</dt>
+          <dd>{handshake.kernelVersion}</dd>
+        </div>
         <div>
           <dt>{t('内核源提交')}</dt>
           <dd className="code" data-testid="source-commit">

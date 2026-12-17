@@ -7,6 +7,7 @@ import type { WorkspaceActions } from './use-workspace'
 import type { useWorkspaceNavigation } from './use-workspace-navigation'
 import { sidebarStateLabels, sidebarTaskStates, type SidebarTaskState } from './sidebar-task-state'
 import { SidebarProjectMenu } from './sidebar-project-menu'
+import { SidebarTaskDelete } from './sidebar-task-delete'
 
 type Routing = ReturnType<typeof useWorkspaceNavigation>
 
@@ -29,8 +30,9 @@ export const SidebarProjects = ({
 }) => {
   const { t } = useI18n()
   if (!state.projects.length) return null
-  const recent = recentProjectTasks(state.tasks)
-  const pending = pendingByProject(taskGroups(state).pending)
+  const groups = taskGroups(state)
+  const recent = recentProjectTasks(groups.all)
+  const pending = pendingByProject(groups.pending)
   const states = sidebarTaskStates(state)
   return (
     <section className="sidebar-recent" aria-label={t('项目')}>
@@ -55,9 +57,9 @@ export const SidebarProjects = ({
 
 const recentProjectTasks = (tasks: Task[]) => {
   const groups = new Map<string, Task[]>()
-  const ordered = tasks
-    .filter((task) => task.purpose !== 'role_trial')
-    .sort((first, second) => second.createdAt.localeCompare(first.createdAt))
+  const ordered = [...tasks].sort((first, second) =>
+    second.createdAt.localeCompare(first.createdAt),
+  )
   for (const task of ordered) {
     const group = groups.get(task.projectId) ?? []
     group.push(task)
@@ -95,7 +97,7 @@ interface ProjectContext {
 
 const SidebarProject = (context: ProjectContext) => {
   const { t } = useI18n()
-  const { project, tasks, states, routing, activeTask } = context
+  const { project, tasks, states, routing, activeTask, actions } = context
   const [expanded, setExpanded] = useState(false)
   const activeConversation = tasks.some((task) => task.id === activeTask)
   return (
@@ -108,6 +110,7 @@ const SidebarProject = (context: ProjectContext) => {
           state={states.get(task.id) ?? 'idle'}
           active={activeTask === task.id}
           open={routing.openTask}
+          actions={actions}
         />
       ))}
       {tasks.length > sidebarTaskLimit && (
@@ -145,32 +148,33 @@ const SidebarProjectRow = ({ project, actions, routing, current, pending }: Proj
   )
 }
 
-const SidebarProjectTask = ({
-  task,
-  state,
-  active,
-  open,
-}: {
+interface SidebarTaskContext {
   task: Task
   state: SidebarTaskState
   active: boolean
   open: (id: string) => void
-}) => {
+  actions: WorkspaceActions
+}
+
+const SidebarProjectTask = ({ task, state, active, open, actions }: SidebarTaskContext) => {
   const { t } = useI18n()
   const label = t(sidebarStateLabels[state])
   return (
-    <button
-      type="button"
-      className="sidebar-project-task"
-      data-sidebar-task-id={task.id}
-      data-state={state}
-      aria-current={active ? 'page' : undefined}
-      aria-description={label}
-      onClick={() => open(task.id)}
-      title={`${task.title} · ${label}`}
-    >
-      <i data-state={state} aria-hidden="true" />
-      <span>{task.title}</span>
-    </button>
+    <div className="sidebar-task-row">
+      <button
+        type="button"
+        className="sidebar-project-task"
+        data-sidebar-task-id={task.id}
+        data-state={state}
+        aria-current={active ? 'page' : undefined}
+        aria-description={label}
+        onClick={() => open(task.id)}
+        title={`${task.title} · ${label}`}
+      >
+        <i data-state={state} aria-hidden="true" />
+        <span>{task.title}</span>
+      </button>
+      {!task.parentTaskId && <SidebarTaskDelete task={task} actions={actions} />}
+    </div>
   )
 }

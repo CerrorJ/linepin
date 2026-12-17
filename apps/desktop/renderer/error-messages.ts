@@ -102,6 +102,8 @@ const messages: Record<string, [string, string]> = {
   ],
   NOT_FOUND: ['对象不存在', 'The requested object does not exist.'],
   RUN_ACTIVE: ['当前执行尚未结束', 'The current run has not ended.'],
+  TASK_ARCHIVED: ['对话已删除', 'This conversation has been deleted.'],
+  TASK_ARCHIVE_LINKED: ['请从所属团队对话删除', 'Delete this from the parent team conversation.'],
   TASK_NOT_READY: [
     '任务尚不可执行，请先处理当前交付',
     'Review the current delivery before starting again.',

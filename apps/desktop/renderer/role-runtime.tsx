@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { ModelProfile, RoleVersion } from '@linepin/agent-team-kernel/protocol'
 import type { RoleDraft } from './role-draft'
 import { useI18n } from './preferences'
-import { RoleModelCatalog } from './role-model-catalog'
+import { CliModelCatalog } from './cli-model-catalog'
 import { latestVersions } from './object-versions'
 import { useCliCheck } from './use-cli-check'
 import { RoleEnvironment } from './role-environment'
@@ -58,7 +58,7 @@ const RoleModelFields = ({
   const options = roleModelOptions(role, models, profile).filter((item) => item.cli === cli)
   return (
     <>
-      <RoleModelCatalog
+      <CliModelCatalog
         model={draft.cli === cli ? draft.model : ''}
         disabled={!!profile}
         checks={checks}

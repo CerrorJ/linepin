@@ -80,6 +80,7 @@ export class KernelClient {
       | 'kernel.diagnostics'
       | 'kernel.shutdown'
       | 'workspace.snapshot'
+      | 'workspace.localSkills'
       | 'feishu.connect'
       | 'feishu.disconnect'
       | 'feishu.status',

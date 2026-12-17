@@ -1,7 +1,8 @@
 import { setDisplayPreferences } from './navigation-helpers'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { test } from 'node:test'
 import type { Page } from 'playwright'
 import {
@@ -19,20 +20,36 @@ const openSources = async (page: Page) => {
 }
 
 test(
-  '真实技能目录空态/筛选/来源版本CAS不造安装，弹窗Esc焦点及中英文深色700px',
+  '真实技能市场与本机盘点、筛选及来源版本 CAS，弹窗焦点及中英文深色 700px',
   { timeout: 90000 },
   async () => {
     const fixture = await createFixture()
-    const application = await launch(fixture.data)
+    const codexHome = join(fixture.directory, 'synthetic codex home')
+    const skill = join(codexHome, 'skills', 'synthetic-local-skill')
+    await mkdir(skill, { recursive: true })
+    await writeFile(
+      join(skill, 'SKILL.md'),
+      '---\nname: synthetic-local-skill\ndescription: Synthetic local skill description.\n---\nPrivate instruction body.',
+    )
+    const application = await launch(fixture.data, { CODEX_HOME: codexHome })
     try {
       const page = await configure(application, fixture.repository)
       await page.locator('.primary-navigation [data-page="skills"]').click()
-      await page.getByRole('heading', { name: '从一个可信来源开始', exact: true }).waitFor()
+      await page.getByRole('heading', { name: 'OpenAI Docs', exact: true }).waitFor()
+      await page.getByRole('heading', { name: 'Skill Creator', exact: true }).waitFor()
       assert.equal(await page.locator('[data-catalog-id]').count(), 0)
-      await page.getByRole('button', { name: /^已安装/ }).click()
-      await page.getByRole('heading', { name: '尚未安装技能', exact: true }).waitFor()
+      const market = page.getByRole('combobox', { name: '筛选技能源', exact: true })
+      await market.selectOption({ label: 'Anthropic' })
+      assert.equal(await page.getByRole('heading', { name: 'OpenAI Docs', exact: true }).count(), 0)
+      await page.getByRole('button', { name: '本机技能', exact: true }).click()
+      await page.getByText('synthetic-local-skill', { exact: true }).waitFor()
+      await page.getByText('Synthetic local skill description.', { exact: true }).waitFor()
+      assert.equal(await page.getByText('Private instruction body.', { exact: true }).count(), 0)
+      assert.equal(await page.locator('[data-market-preset]').count(), 0)
+      assert.equal((await snapshot(page)).skillSources.length, 0)
+      await page.getByRole('button', { name: '开源市场', exact: true }).click()
       await page.getByRole('searchbox', { name: '搜索技能', exact: true }).fill('NO_SUCH_SKILL')
-      await page.getByRole('heading', { name: '没有找到匹配的技能', exact: true }).waitFor()
+      await page.getByText('没有找到匹配的技能', { exact: true }).waitFor()
       await page.getByRole('searchbox', { name: '搜索技能', exact: true }).fill('')
       const dialog = await openSources(page)
       await dialog.getByLabel('来源名称', { exact: true }).fill('固定来源 Original')
@@ -119,7 +136,7 @@ test(
         .browserWindow(page)
         .then((window) => window.evaluate((native) => native.setSize(700, 820)))
       await page.getByRole('searchbox', { name: 'Search skills', exact: true }).fill(randomUUID())
-      await page.getByRole('heading', { name: 'No matching skills', exact: true }).waitFor()
+      await page.getByText('No matching skills', { exact: true }).waitFor()
       await page.screenshot({ path: '.tmp/evidence/skill-catalog-en-dark-700.png' })
       assert.equal(
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
@@ -132,3 +149,51 @@ test(
     }
   },
 )
+
+for (const [provider, title, name] of [
+  ['OpenAI', 'OpenAI Docs', 'openai-docs'],
+  ['Anthropic', 'Skill Creator', 'skill-creator'],
+] as const)
+  test(
+    `预置 ${provider} 来源可直接下载真实固定版本，预览后才安装`,
+    { timeout: 90000, skip: process.env.WEFTPILOT_REAL_SKILLS !== '1' },
+    async () => {
+      const fixture = await createFixture()
+      const application = await launch(fixture.data)
+      try {
+        const page = await configure(application, fixture.repository)
+        await page.locator('.primary-navigation [data-page="skills"]').click()
+        const card = page.locator('[data-market-preset]').filter({ hasText: title })
+        await card.getByRole('button', { name: '下载预览', exact: true }).click()
+        const preview = await waitForSnapshot({
+          page,
+          timeout: 60000,
+          predicate: (current) =>
+            current.skillImports.some(
+              (item) => item.state === 'preview_ready' || item.state === 'failed',
+            ),
+        })
+        const item = preview.skillImports[0]!
+        assert.equal(item.state, 'preview_ready', item.failureCode ?? '下载未完成')
+        assert.equal(item.package?.name, name)
+        assert.match(item.package?.licenseText ?? '', /Apache License/)
+        assert.equal(preview.skills.length, 0)
+        const record = page.locator(`[data-import-id="${item.id}"]`)
+        await record.getByRole('checkbox').check()
+        await record.getByRole('button', { name: '确认安装此版本', exact: true }).click()
+        await waitForSnapshot({
+          page,
+          timeout: 10000,
+          predicate: (current) =>
+            current.skills.some((entry) => entry.id === item.id && entry.available),
+        })
+        await page.keyboard.press('Escape')
+        await page.getByRole('button', { name: '本机技能', exact: true }).click()
+        await page.locator(`[data-catalog-id="${item.id}"]`).waitFor()
+        await quit(application)
+      } finally {
+        await application.close().catch(() => undefined)
+        await fixture.cleanup()
+      }
+    },
+  )

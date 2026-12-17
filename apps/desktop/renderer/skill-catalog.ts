@@ -49,7 +49,11 @@ export const filterSkillCatalog = (
   const query = filter.query.trim().toLocaleLowerCase()
   return entries.filter((entry) => {
     if (filter.installed && !entry.installed?.available) return false
-    if (filter.source && entry.source.id !== filter.source) return false
+    if (
+      filter.source &&
+      ![entry.source.id, entry.source.repository.toLowerCase()].includes(filter.source)
+    )
+      return false
     return [
       entry.package?.name,
       entry.package?.description,

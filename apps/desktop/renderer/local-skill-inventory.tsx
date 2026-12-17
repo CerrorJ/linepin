@@ -1,0 +1,82 @@
+import { useEffect, useState } from 'react'
+import { localSkillsSchema, type LocalSkill } from '@linepin/agent-team-kernel/protocol'
+import { workflow } from './desktop-api'
+import { useI18n } from './preferences'
+
+const sourceLabels: Record<LocalSkill['source'], string> = {
+  agents: '共享技能目录',
+  codex: 'Codex',
+  claude: 'Claude Code',
+}
+
+export const LocalSkillInventory = ({ query }: { query: string }) => {
+  const { t } = useI18n()
+  const { items, failed, loading, refresh } = useLocalSkills()
+  const search = query.trim().toLocaleLowerCase()
+  const visible = items?.filter((item) =>
+    [item.name, item.description, t(sourceLabels[item.source])]
+      .join(' ')
+      .toLocaleLowerCase()
+      .includes(search),
+  )
+  return (
+    <section className="local-skill-inventory" aria-label={t('本机发现')}>
+      <div className="skill-card-heading">
+        <h2>{t('本机发现')}</h2>
+        <button type="button" disabled={loading} onClick={refresh}>
+          {t('重新扫描')}
+        </button>
+      </div>
+      <p className="field-note">{t('读取用户级技能目录。各 CLI 仍按自己的配置加载技能。')}</p>
+      {loading && <p role="status">{t('正在扫描本机技能…')}</p>}
+      {failed && <p role="alert">{t('本机技能读取失败，请重试。')}</p>}
+      {visible &&
+        (visible.length ? (
+          <LocalSkillList items={visible} />
+        ) : (
+          <p>{t(search ? '没有找到匹配的本机技能' : '未发现本机技能')}</p>
+        ))}
+    </section>
+  )
+}
+
+const useLocalSkills = () => {
+  const [items, setItems] = useState<LocalSkill[]>()
+  const [failed, setFailed] = useState(false)
+  const [scan, setScan] = useState(0)
+  useEffect(() => {
+    let current = true
+    void (async () => {
+      try {
+        const skills = localSkillsSchema.parse(await workflow().localSkills())
+        if (current) setItems(skills)
+      } catch {
+        if (current) setFailed(true)
+      }
+    })()
+    return () => {
+      current = false
+    }
+  }, [scan])
+  const refresh = () => {
+    setItems(undefined)
+    setFailed(false)
+    setScan((current) => current + 1)
+  }
+  return { items, failed, loading: !items && !failed, refresh }
+}
+
+const LocalSkillList = ({ items }: { items: LocalSkill[] }) => {
+  const { t } = useI18n()
+  return (
+    <ul className="local-skill-list">
+      {items.map((item) => (
+        <li key={`${item.source}:${item.name}`}>
+          <strong>{item.name}</strong>
+          <small>{t(sourceLabels[item.source])}</small>
+          {item.description && <p>{item.description}</p>}
+        </li>
+      ))}
+    </ul>
+  )
+}
