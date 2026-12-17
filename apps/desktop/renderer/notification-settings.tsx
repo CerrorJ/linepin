@@ -37,7 +37,6 @@ export const NotificationSettings = () => {
           {t('重新载入偏好')}
         </button>
       )}
-      <p className="field-note">{t('关闭窗口后继续运行；从托盘或系统菜单完全退出。')}</p>
     </section>
   )
 }
@@ -83,43 +82,6 @@ const NotificationPreferencesForm = ({ settings }: { settings: Settings }) => {
       <button className="primary" disabled={settings.busy}>
         {t('保存通知偏好')}
       </button>
-      <NotificationReadout settings={settings} />
     </form>
-  )
-}
-
-const NotificationReadout = ({ settings }: { settings: Settings }) => {
-  const { t, language } = useI18n()
-  const status = settings.status
-  if (!status) return null
-  const states = {
-    requested: '已提交系统通知请求',
-    shown: '系统已确认通知',
-    failed: '系统通知未能显示',
-  }
-  const kinds = { human: '澄清或审批', review: '交付验收', failure: '执行失败', test: '测试通知' }
-  return (
-    <details className="notification-readout">
-      <summary>{t('通知排查')}</summary>
-      {!status.supported && <p>{t('当前系统不支持通知接口')}</p>}
-      {status.last && (
-        <p role="status">
-          {t(kinds[status.last.kind])} · {t(states[status.last.state])} ·{' '}
-          <time dateTime={status.last.at}>
-            {new Date(status.last.at).toLocaleString(language === 'en' ? 'en-US' : 'zh-CN')}
-          </time>
-        </p>
-      )}
-      <button
-        type="button"
-        disabled={settings.busy || !status.supported}
-        onClick={() => void settings.perform('test')}
-      >
-        {t('发送测试通知')}
-      </button>
-      <p className="field-note">
-        {t('通知只含固定提示，不包含任务正文。点击后打开对应任务，不自动批准或验收。')}
-      </p>
-    </details>
   )
 }

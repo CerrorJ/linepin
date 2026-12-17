@@ -1,11 +1,3 @@
-.settings-open-members {
-  margin-top: 12px;
-}
-.legacy-feishu {
-  margin-top: 32px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
-}
 .notification-settings > p {
   color: var(--muted);
   font-size: 12px;
@@ -39,20 +31,6 @@
   font-size: 12px;
   color: var(--muted);
   padding: 0 8px;
-}
-.notification-readout {
-  margin-top: 24px;
-  border-top: 1px solid var(--line);
-  padding-top: 18px;
-}
-.notification-readout p {
-  font-size: 12px;
-  line-height: 1.8;
-  margin-bottom: 12px;
-  overflow-wrap: anywhere;
-}
-.notification-readout .field-note {
-  color: var(--muted);
 }
 .execution-environment {
   display: grid;

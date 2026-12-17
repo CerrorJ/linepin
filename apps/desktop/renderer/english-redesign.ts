@@ -149,13 +149,25 @@ export const englishRedesign: Record<string, string> = {
   调用外部工具: 'Call external tool',
   进行中: 'In progress',
   完成: 'Done',
-  '每位成员可以连接自己的飞书机器人：在成员卡片上查看连接，编辑成员时配置。':
-    'Each member can connect its own Feishu bot. See the connection on the member card and set it up when editing the member.',
-  前往成员: 'Go to members',
   'CLI 已启动': 'CLI started',
   'CLI 返回结果': 'CLI returned a result',
   'CLI 报告错误': 'CLI reported an error',
   'CLI 正在重试': 'CLI is retrying',
   调用应用工具: 'Call app tool',
   日志已达到保留上限: 'Log retention limit reached',
+  '可在任务现场查看执行日志。': 'See the run log under Task details.',
+  'CLI 没有正常完成这次执行。': 'The CLI did not finish this run normally.',
+  'CLI 已结束，但返回的结果无法识别。': 'The CLI finished, but its result could not be read.',
+  'CLI 输出超过保留上限，执行已中止。':
+    'The CLI output exceeded the retention limit, so the run stopped.',
+  '任务内容没有完整交给 CLI。': 'The task was not fully passed to the CLI.',
+  '找不到这个 CLI，请安装后重启应用。': 'This CLI was not found. Install it, then restart the app.',
+  'CLI 尚未登录，请先在终端登录。': 'The CLI is not signed in. Sign in from a terminal first.',
+  'CLI 实际使用的模型与配置不一致。': 'The CLI used a different model than configured.',
+  '无法确认执行进程是否已经结束。': 'Could not confirm whether the run process has ended.',
+  '当前配置包含尚不支持的能力。': 'This configuration includes an unsupported capability.',
+  '项目文件夹不可用，请确认它仍然存在。':
+    'The project folder is unavailable. Make sure it still exists.',
+  '该执行者已删除。': 'This executor was deleted.',
+  '这次执行没有完成。': 'This run did not finish.',
 }

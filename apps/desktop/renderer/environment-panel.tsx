@@ -16,14 +16,6 @@ export const EnvironmentPanel = ({ diagnostics }: { diagnostics: Preview }) => {
   return (
     <section className="setup-section environment-panel" aria-labelledby="environment-heading">
       <h2 id="environment-heading">{t('环境检查')}</h2>
-      <p>
-        {t('桌面版本')} {diagnostics.desktop.version} · Electron {diagnostics.desktop.electron} ·
-        Chromium {diagnostics.desktop.chromium}
-      </p>
-      <p>{t('只读检查，不启动任务、不读取登录文件，也不会自动修复数据。')}</p>
-      <p className="field-note">
-        {t('检查时间')} · {environment.checkedAt}
-      </p>
       <ul className="environment-checks">
         {environment.checks.map((check) => (
           <li key={check.id} data-check={check.id}>
@@ -48,15 +40,12 @@ export const EnvironmentPanel = ({ diagnostics }: { diagnostics: Preview }) => {
           </li>
         ))}
       </ul>
-      <p>
-        {t('CLI 版本与认证未检测；请在角色页面进行真实试运行。历史就绪数量不代表当前认证有效。')}
-      </p>
-      <DiagnosticExport key={diagnostics.ticket} diagnostics={diagnostics} />
+      <p className="field-note">{t('只检查程序能否找到；登录状态在“执行环境”中检查。')}</p>
     </section>
   )
 }
 
-const DiagnosticExport = ({ diagnostics }: { diagnostics: Preview }) => {
+export const DiagnosticExport = ({ diagnostics }: { diagnostics: Preview }) => {
   const { t, language } = useI18n()
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState('')

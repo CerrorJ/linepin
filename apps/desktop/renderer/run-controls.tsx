@@ -38,7 +38,12 @@ export const RunControls = ({ task, run, actions, project }: ControlsContext) =>
     )
   return (
     <div className="run-controls">
-      <button className="primary" disabled={actions.busy} onClick={launch.request}>
+      {/* 首次执行是主动作；失败后的重试跟在失败说明下面，用次级按钮，不抢对话的视觉重心。 */}
+      <button
+        className={run ? undefined : 'primary'}
+        disabled={actions.busy}
+        onClick={launch.request}
+      >
         {t(run ? '重新执行' : '开始执行')}
       </button>
     </div>

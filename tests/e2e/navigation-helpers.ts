@@ -57,7 +57,7 @@ export const setDisplayPreferences = async (
 
 export const openSettingsPage = async (
   page: Page,
-  section: 'kernel' | 'models' | 'feishu' | 'backup' | 'runtime',
+  section: 'kernel' | 'models' | 'backup' | 'runtime',
 ): Promise<void> => {
   await navigate(page, /^(设置|Settings)$/)
   const names = {
@@ -65,7 +65,6 @@ export const openSettingsPage = async (
     runtime: /^(执行环境|Execution environment)$/,
     backup: /^(数据与备份|Data & backups)$/,
     models: /^(模型配置|Model profile)$/,
-    feishu: /^(飞书连接|Feishu connection)$/,
   }
   await page
     .getByRole('navigation', { name: /^(设置分类|Settings sections)$/ })
@@ -73,7 +72,6 @@ export const openSettingsPage = async (
     .click()
   if (section === 'kernel')
     await page.getByText(/^(详细诊断与报告|Technical details and report)$/).click()
-  if (section === 'feishu') await page.locator('.legacy-feishu summary').click()
 }
 
 /** 人工请求与待处理事项都汇总在“需要你处理”页；项目不再有单独的待处理视图。 */

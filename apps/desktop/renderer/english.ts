@@ -203,11 +203,8 @@ export const english: Record<string, string> = {
     'Projects, roles and tasks share one kernel. These are the running version and artifact digest.',
   '关闭窗口后，拾线保留在系统托盘。使用菜单中的“完全退出”结束内核。':
     'Closing the window keeps Linepin in the system tray. Use Quit in the app menu to stop the kernel.',
-  内核运行信息: 'Kernel runtime',
-  内核版本: 'Kernel version',
   '协议 / 数据版本': 'Protocol / data version',
   源提交: 'Source commit',
-  产物摘要: 'Artifact digest',
   运行环境: 'Runtime',
   系统凭据存储: 'System credential storage',
   可用: 'Available',

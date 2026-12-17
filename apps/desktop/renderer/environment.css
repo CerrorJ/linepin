@@ -35,3 +35,13 @@
   border-radius: 0.5rem;
   font-size: 0.8rem;
 }
+.diagnostics-summary {
+  margin-top: 4px;
+}
+.diagnostics-details {
+  margin-top: 12px;
+}
+.diagnostics-details > section,
+.diagnostics-details > .diagnostic-export {
+  margin-top: 20px;
+}

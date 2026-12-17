@@ -51,7 +51,7 @@ export const useNotificationSettings = () => {
     error,
     busy,
     setDraft,
-    perform: (operation: 'save' | 'reload' | 'test') =>
+    perform: (operation: 'save' | 'reload') =>
       performNotification({ ...context, setDraft }, operation, draft),
   }
 }
@@ -90,7 +90,7 @@ const useNotificationPolling = (context: NotificationContext) => {
 
 const performNotification = async (
   context: NotificationContext,
-  operation: 'save' | 'reload' | 'test',
+  operation: 'save' | 'reload',
   draft: NotificationPreferences | undefined,
 ) => {
   if (context.operating.current) return
@@ -105,11 +105,11 @@ const performNotification = async (
       if (!draft) throw new Error('NOTIFICATION_UNAVAILABLE')
       const { version, ...options } = draft
       result = await bridge().save({ ...options, expectedVersion: version })
-    } else result = await (operation === 'test' ? bridge().test() : bridge().status())
+    } else result = await bridge().status()
     const status = notificationStatusSchema.parse(result)
     if (context.generation.current !== mounted) return
     context.setStatus(status)
-    if (operation !== 'test') context.setDraft(status.preferences)
+    context.setDraft(status.preferences)
   } catch (reason) {
     if (context.generation.current === mounted) context.setError(message(reason))
   } finally {

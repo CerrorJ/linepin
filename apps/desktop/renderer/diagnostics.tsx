@@ -1,7 +1,7 @@
 import { useI18n } from './preferences'
 import { useEffect, useState } from 'react'
 import { diagnosticPreviewSchema } from '../../../packages/kernel-client/diagnostics-contract'
-import { EnvironmentPanel } from './environment-panel'
+import { DiagnosticExport, EnvironmentPanel } from './environment-panel'
 type Diagnostics = ReturnType<typeof diagnosticPreviewSchema.parse>
 const useDiagnostics = () => {
   const [diagnostics, setDiagnostics] = useState<Diagnostics>()
@@ -54,29 +54,57 @@ export const DiagnosticsPanel = () => {
       {error && <p role="alert">{t(error)}</p>}
       {diagnostics && !error && (
         <>
-          <p>
-            {t('桌面版本')} {diagnostics.desktop.version}
-          </p>
-          <details>
+          <DiagnosticsSummary diagnostics={diagnostics} />
+          <details className="diagnostics-details">
             <summary>{t('详细诊断与报告')}</summary>
-            <KernelDetails diagnostics={diagnostics} />
             <EnvironmentPanel diagnostics={diagnostics} />
+            <KernelDetails diagnostics={diagnostics} />
+            <DiagnosticExport key={diagnostics.ticket} diagnostics={diagnostics} />
           </details>
         </>
       )}
     </>
   )
 }
+
+/** 默认只回答两个问题：装的是哪个版本、本机环境是否正常；细节与报告收进“详细诊断”。 */
+const DiagnosticsSummary = ({ diagnostics }: { diagnostics: Diagnostics }) => {
+  const { t } = useI18n()
+  const problems =
+    diagnostics.environment.checks.filter((check) => ['attention', 'failed'].includes(check.state))
+      .length + (diagnostics.credentialsAvailable ? 0 : 1)
+  return (
+    <dl className="diagnostics-summary">
+      <div>
+        <dt>{t('版本')}</dt>
+        <dd>
+          {t('桌面')} {diagnostics.desktop.version} · {t('内核')}{' '}
+          {diagnostics.handshake.kernelVersion}
+        </dd>
+      </div>
+      <div>
+        <dt>{t('本机环境')}</dt>
+        <dd className={problems ? 'check-attention' : undefined}>
+          {problems
+            ? t('N 项需要检查，展开详细诊断查看').replace('N', String(problems))
+            : t('全部检查通过')}
+        </dd>
+      </div>
+    </dl>
+  )
+}
 const KernelDetails = ({ diagnostics }: { diagnostics: Diagnostics }) => {
   const { t } = useI18n()
-  const { handshake, artifactSha256, credentialsAvailable } = diagnostics
+  const { handshake, desktop, credentialsAvailable } = diagnostics
   return (
     <section aria-labelledby="kernel-heading" className="details">
-      <h2 id="kernel-heading">{t('内核运行信息')}</h2>
+      <h2 id="kernel-heading">{t('版本信息')}</h2>
       <dl>
         <div>
-          <dt>{t('内核版本')}</dt>
-          <dd>{handshake.kernelVersion}</dd>
+          <dt>{t('内核源提交')}</dt>
+          <dd className="code" data-testid="source-commit">
+            {handshake.sourceCommit}
+          </dd>
         </div>
         <div>
           <dt>{t('协议 / 数据版本')}</dt>
@@ -85,19 +113,10 @@ const KernelDetails = ({ diagnostics }: { diagnostics: Diagnostics }) => {
           </dd>
         </div>
         <div>
-          <dt>{t('源提交')}</dt>
-          <dd className="code" data-testid="source-commit">
-            {handshake.sourceCommit}
-          </dd>
-        </div>
-        <div>
-          <dt>{t('产物摘要')}</dt>
-          <dd className="code">{artifactSha256}</dd>
-        </div>
-        <div>
           <dt>{t('运行环境')}</dt>
           <dd>
-            Node {handshake.runtime.node} · {handshake.runtime.platform} / {handshake.runtime.arch}
+            Node {handshake.runtime.node} · Electron {desktop.electron} ·{' '}
+            {handshake.runtime.platform} / {handshake.runtime.arch}
           </dd>
         </div>
         <div>

@@ -80,9 +80,12 @@ test(
       await openSettingsPage(page, 'runtime')
       const environment = page.getByRole('region', { name: '执行环境', exact: true })
       assert.equal(await environment.locator('.execution-engine .cli-identity svg').count(), 2)
-      const usage = environment.getByRole('region', { name: 'Claude 上次回传的额度' })
-      await usage.getByRole('button', { name: '读取上次额度' }).click()
-      await usage.getByRole('status').filter({ hasText: 'CLI 未提供额度' }).waitFor()
+      // Claude CLI 不主动提供额度，执行环境里不再展示空的额度区块。
+      const claudeDetail = environment.locator('.cli-runtime-detail', {
+        has: page.locator('h3 .cli-identity[data-cli="claude"]'),
+      })
+      await claudeDetail.waitFor()
+      assert.equal(await claudeDetail.getByRole('region', { name: '默认 CLI 账户额度' }).count(), 0)
       await page
         .getByRole('button', { name: /^(返回工作区|Back to workspace)$/, exact: true })
         .click()

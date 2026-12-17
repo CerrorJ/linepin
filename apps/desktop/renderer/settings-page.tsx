@@ -3,7 +3,6 @@ import type { WorkspaceActions } from './use-workspace'
 import { useI18n, AppearanceSettings } from './preferences'
 import { PageHeading } from './page-heading'
 import { ModelSetup } from './model-setup'
-import { SettingsRoleConnections } from './settings-role-connections'
 import { NotificationSettings } from './notification-settings'
 import { BackupPanel } from './backup-panel'
 import { DiagnosticsPanel } from './diagnostics'
@@ -15,7 +14,6 @@ const sections = [
   '通用设置',
   '执行环境',
   '模型配置',
-  '飞书连接',
   '通知与后台',
   '数据与备份',
   '关于与诊断',
@@ -29,12 +27,10 @@ const closeAndRestoreFocus = (close: () => void) => {
 
 export const SettingsPage = ({
   actions,
-  openMembers,
   openTask,
   close,
 }: {
   actions: WorkspaceActions
-  openMembers: () => void
   openTask: (id: string) => void
   close: () => void
 }) => {
@@ -59,12 +55,7 @@ export const SettingsPage = ({
             </button>
           ))}
         </nav>
-        <SettingsContent
-          section={section}
-          actions={actions}
-          openMembers={openMembers}
-          openTask={openTask}
-        />
+        <SettingsContent section={section} actions={actions} openTask={openTask} />
       </div>
     </section>
   )
@@ -86,12 +77,10 @@ const GeneralSettings = () => {
 const SettingsContent = ({
   section,
   actions,
-  openMembers,
   openTask,
 }: {
   section: (typeof sections)[number]
   actions: WorkspaceActions
-  openMembers: () => void
   openTask: (id: string) => void
 }) => (
   <div className="settings-content">
@@ -104,9 +93,6 @@ const SettingsContent = ({
       />
     )}
     {section === '模型配置' && <ModelSetup actions={actions} />}
-    {section === '飞书连接' && (
-      <SettingsRoleConnections actions={actions} openMembers={openMembers} />
-    )}
     {section === '通知与后台' && <NotificationSettings />}
     {section === '数据与备份' && <BackupPanel />}
     {section === '关于与诊断' && <DiagnosticsPanel />}

@@ -108,14 +108,15 @@
 }
 
 .task-detail-head {
-  padding: 16px var(--task-gutter) 0;
+  padding: 14px var(--task-gutter) 12px;
+  border-bottom: 1px solid var(--line);
   background: var(--background);
 }
 
 .task-detail-meta {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   min-height: 24px;
   gap: 8px;
   color: var(--muted);
@@ -178,12 +179,19 @@
 }
 
 .task-detail-head h1 {
-  margin: 8px 0 10px;
-  font-size: clamp(20px, 2.3vw, 24px);
-  font-weight: 650;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-  overflow-wrap: anywhere;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.task-detail-stage {
+  flex-shrink: 0;
 }
 
 .selected-task-workspace .task-detail-content {
@@ -202,9 +210,19 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-top: 18px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
+  margin-top: 14px;
+}
+
+/* 失败后的“重新执行”紧跟失败说明，与说明文字左对齐（图标 16px + 间距 8px）。 */
+.task-detail .task-run-failure ~ .task-run-actions {
+  margin-top: -6px;
+  padding-left: 24px;
+}
+
+.task-detail .task-run-actions:not(:has(.primary)) button {
+  min-height: 28px;
+  padding: 4px 12px;
+  font-size: 12px;
 }
 
 .task-detail .task-run-actions .run-controls {

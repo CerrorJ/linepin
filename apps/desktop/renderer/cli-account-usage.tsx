@@ -1,20 +1,14 @@
-import type { CliCheckInput, CliUsage } from '@linepin/agent-team-kernel/protocol'
+import type { CliUsage } from '@linepin/agent-team-kernel/protocol'
 import { useI18n } from './preferences'
 import { cliCheckLabels } from './role-environment'
 import type { useCliCheck } from './use-cli-check'
 
-export const CliAccountUsage = ({
-  cli,
-  checks,
-}: {
-  cli: CliCheckInput['cli']
-  checks: ReturnType<typeof useCliCheck>
-}) => {
+/** 只有 Codex 能按需读取默认账户额度；Claude CLI 不主动提供，因此不展示。 */
+export const CliAccountUsage = ({ checks }: { checks: ReturnType<typeof useCliCheck> }) => {
   const { t, language } = useI18n()
   const result = checks.results.usage
   const usage = result?.usage
-  const isClaude = cli === 'claude'
-  const title = t(isClaude ? 'Claude 上次回传的额度' : '默认 CLI 账户额度')
+  const title = t('默认 CLI 账户额度')
   const blocked = Object.values(checks.results).some((item) => item?.processState === 'uncertain')
   return (
     <section aria-label={title}>
@@ -25,7 +19,7 @@ export const CliAccountUsage = ({
           disabled={checks.busy || blocked}
           onClick={() => void checks.check('usage')}
         >
-          {t(isClaude ? '读取上次额度' : '刷新额度')}
+          {t('刷新额度')}
         </button>
       </div>
       {usage ? (
@@ -38,7 +32,6 @@ export const CliAccountUsage = ({
       ) : (
         <p className="muted" role="status">
           {t(result ? cliCheckLabels[result.code] : '尚未检查')}
-          {isClaude && ' · ' + t('额度随默认账户执行回传')}
         </p>
       )}
     </section>

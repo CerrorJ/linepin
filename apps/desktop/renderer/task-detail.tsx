@@ -84,7 +84,9 @@ const TaskDetailHead = ({
   const { t } = useI18n()
   return (
     <div className="task-detail-head">
+      {/* 标题与状态同一行，像桌面端会话标题栏，不再单独占一大块。 */}
       <div className="task-detail-meta">
+        <h1>{task.title}</h1>
         <span className="task-detail-stage" data-status={task.status} data-run-status={run?.status}>
           {t(taskStatusText(task, run))}
         </span>
@@ -102,7 +104,6 @@ const TaskDetailHead = ({
           {back}
         </div>
       </div>
-      <h1>{task.title}</h1>
     </div>
   )
 }
@@ -132,8 +133,7 @@ const TaskConversationBody = ({
 const TaskGoals = ({ task }: { task: Task }) => {
   const { t } = useI18n()
   return (
-    <section className="task-goals task-owner-message">
-      <h3>{t('任务目标')}</h3>
+    <section className="task-goals task-owner-message" aria-label={t('任务目标')}>
       <p className="preserve-text">{task.goal}</p>
       {/* 未单独填写验收条件时内核沿用目标原文，此时不重复显示。 */}
       {task.acceptanceCriteria.trim() !== task.goal.trim() && (

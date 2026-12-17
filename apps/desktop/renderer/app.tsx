@@ -91,15 +91,7 @@ const PageFrame = (props: PageFrameProps) => {
       {draftProjectId && <CreatePage {...props} projectId={draftProjectId} hidden={settingsOpen} />}
       {settingsOpen && (
         <div className="page-content">
-          <SettingsPage
-            actions={actions}
-            openMembers={() => {
-              closeSettings()
-              props.navigate('roles')
-            }}
-            openTask={props.openTask}
-            close={closeSettings}
-          />
+          <SettingsPage actions={actions} openTask={props.openTask} close={closeSettings} />
         </div>
       )}
     </main>

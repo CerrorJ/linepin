@@ -42,7 +42,7 @@ test('启动进入项目，侧栏只有项目内对话入口', { timeout: 60000 
     await page.getByRole('button', { name: '新建项目', exact: true }).waitFor()
     await navigate(page, '设置')
     await page.getByRole('button', { name: '通知与后台' }).click()
-    await page.getByText('关闭窗口后继续运行；从托盘或系统菜单完全退出。').waitFor()
+    await page.getByRole('region', { name: '通知与后台', exact: true }).waitFor()
     await quit(application)
   } finally {
     await application.close().catch(() => undefined)

@@ -216,55 +216,60 @@
   background: var(--subtle);
 }
 
-/* 对话消息气泡 */
+/*
+ * 对话消息：参照桌面端聊天的写法——我的消息是右侧无标签的浅色气泡；
+ * 执行者的回复不加卡片边框，直接作为正文排在左侧，只用一行小标题标明是谁。
+ */
 .task-owner-message {
   width: fit-content;
-  min-width: min(260px, 100%);
-  max-width: min(560px, 88%);
-  margin-block: 14px;
+  max-width: min(560px, 85%);
+  margin-block: 16px;
   margin-left: auto;
-  padding: 13px 16px;
-  border-radius: var(--radius-lg);
+  padding: 10px 14px;
+  border-radius: 16px;
   background: var(--surface);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow-xs);
   overflow-wrap: anywhere;
 }
 
 .task-owner-message h3 {
-  margin: 0 0 4px;
+  margin: 10px 0 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.03em;
   color: var(--muted);
 }
 
-.task-owner-message p + h3 {
-  margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px solid var(--line);
-}
-
 .task-owner-message p {
+  margin: 0;
   color: var(--text);
-  font-size: 13px;
+  font-size: 13.5px;
   line-height: 1.65;
 }
 
+.task-message-meta {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--subtle);
+}
+
 .task-agent-message {
-  margin-block: 16px;
-  padding: 14px 16px;
-  border-radius: var(--radius-lg);
-  background: var(--input-background);
-  border: 1px solid var(--line);
+  margin-block: 18px;
   overflow-wrap: anywhere;
 }
 
+.task-agent-message > p {
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--text);
+}
+
 .task-agent-message h3 {
-  margin: 0 0 8px;
+  margin: 0 0 6px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--emphasis);
+  color: var(--muted);
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -289,9 +294,31 @@
 }
 
 .task-run-failure p {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
   margin: 0;
-  color: var(--error);
+  padding: 0;
+  background: none;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--text);
   overflow-wrap: anywhere;
+}
+
+.task-run-failure svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  fill: none;
+  stroke: var(--error);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.task-run-failure-hint {
+  color: var(--muted);
 }
 
 /* 执行中的工具步骤：一行一步，状态图标 + 动作 + 等宽细节，细节过长省略。 */
