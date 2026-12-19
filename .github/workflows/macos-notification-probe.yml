@@ -24,19 +24,10 @@ jobs:
           version: 12.3.4
       - run: pnpm install --frozen-lockfile
       - run: node node_modules/electron/install.js
-      - name: Validate fixed private kernel access
-        id: kernel-pin
+      - name: Assemble locked public Agent-Team kernel
         env:
-          AGENT_TEAM_READ_TOKEN: ${{ secrets.AGENT_TEAM_READ_TOKEN }}
-        run: node build/ci-kernel-pin.mjs
-      - uses: actions/checkout@v4
-        with:
-          repository: CerrorJ/Agent-Team
-          ref: ${{ steps.kernel-pin.outputs.commit }}
-          token: ${{ secrets.AGENT_TEAM_READ_TOKEN }}
-          path: .kernel/source
-          persist-credentials: false
-      - run: pnpm kernel:assemble
+          GIT_TERMINAL_PROMPT: '0'
+        run: pnpm kernel:assemble
       - name: Build original package without signing credentials
         id: package
         run: pnpm package

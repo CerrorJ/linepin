@@ -162,25 +162,15 @@ Run历史/交付验收增量已完成本机独立Tester/Reviewer：固定Run快�
 
 ### 历史阶段基线（不代表当前锁定）
 
-最新CI进展：用户已配置专用只读凭据，`fix/native-pnpm-launch`源码`34bfa29`的[双平台CI](https://github.com/CerrorJ/linepin/actions/runs/39915331008)已全部通过。修复原生pnpm启动、测试临时路径别名、规范化pnpm12工具链锁及主题初始化等待。两平台各21项单测、6项装配回归、开发/实际打包Electron各9通过11显式跳过；Windows NSIS与macOS ARM64 DMG/ZIP装配均成功。见[CI修复记录](ci-native-pnpm.md)。下文历史“缺凭据/CI未通过”描述不再代表当前状态；用户设备、真实CLI和macOS安装升级等剩余验收仍保留。
+历史CI进展（私有阶段）：当时已配置专用只读凭据，`fix/native-pnpm-launch`源码`34bfa29`的[双平台CI](https://github.com/CerrorJ/linepin/actions/runs/39915331008)已全部通过。修复原生pnpm启动、测试临时路径别名、规范化pnpm12工具链锁及主题初始化等待。两平台各21项单测、6项装配回归、开发/实际打包Electron各9通过11显式跳过；Windows NSIS与macOS ARM64 DMG/ZIP装配均成功。见[CI修复记录](ci-native-pnpm.md)。下文历史“缺凭据/CI未通过”描述不再代表当前状态；用户设备、真实CLI和macOS安装升级等剩余验收仍保留。
 
 M0本机原生与打包、M1真实闭环、M2双CLI团队已完成Windows限定范围的独立验收；M3人工处理和飞书本机适配也通过。远端桌面CI仍缺跨仓凭证，真实飞书租户、自定义模型成功路径和macOS原生仍待验证，不将局部通过扩写为完整跨平台通过。
 M4技能版本、真实双CLI技能交付、备份恢复、只读诊断与预览导出已接入并分别经Tester/Reviewer通过；当前桌面锁定`0.5.8/2d347d1/schema7`。备份桌面关联`b9ad0e9`，诊断关联`1b5b845`；补审关闭SQLite触发器P1、盘根P2、恢复退出竞争及坏业务JSON无法导出报告P2。参见[M4诊断记录](m4-diagnostics.md)、[备份记录](m4-backup.md)、[技能记录](m4-skills.md)。Windows未签名NSIS验证身份安装/升级/卸载经开发者与独立Tester分别真实通过，默认用户目录、运行中拒绝、升级保持密文/偏好及卸载保留均核对；安装器Reviewer最终APPROVE，正式身份本地候选从干净`bf85620`构建、摘要及默认原生9项通过，未覆盖安装正式环境。参见[M4安装器记录](m4-installers.md)及[统一发行交接](release-readiness.md)。M4整体仍因macOS原生等外部条件未完成。
 全流程支持中英文及浅色/深色/跟随系统，偏好经重启验证。下文各节为按时间保留的阶段记录，当前状态以本节及各增量文档最新记录为准。
 
-## 跨仓CI历史阻塞（已解决）
+## 跨仓 CI 读取
 
-通过当前开发设备的正常 Git 认证只读核对 API 后，确认拾线为 public、Agent-Team 为 private；没有改变可见性。
-内核自身 Windows/macOS CI 已通过：[Embedded kernel](https://github.com/CerrorJ/Agent-Team/actions/runs/39798905100)。
-桌面两平台 CI 在拉取内核时失败：[Desktop](https://github.com/CerrorJ/linepin/actions/runs/39798943330)，错误为缺少 GitHub 跨仓读取身份。
-这不是 macOS 编译通过或业务执行证据，不能据此跳过 M0 门槛。
-
-已准备专用凭据接线：CI 先检查 `AGENT_TEAM_READ_TOKEN`，再按完整锁定提交 checkout 私有内核，`persist-credentials: false`；装配发现目标提交已存在时不重复联网，仍校验产物 SHA-256。
-缺少凭据时明确阻塞，不回退到其他代码或模拟内核。接线经独立 Reviewer 审查通过。
-
-需要仓库所有者在拾线的 [Actions secrets](https://github.com/CerrorJ/linepin/settings/secrets/actions) 配置 `AGENT_TEAM_READ_TOKEN`，只授予读取 CerrorJ/Agent-Team Contents 的权限，或提供已有 GitHub App 的等价只读授权。
-不要将令牌发到聊天或提交仓库。本机 Git 认证只用于本机正常访问，没有复制到 CI，也没有从其他设备复制登录文件。
-凭据到位后重跑两平台 Desktop CI，继续修复实际失败，验收 M0 后再推进 M1。
+2026-12-19 复核 GitHub 可见性与匿名 Git 读取，Agent-Team 已公开。旧版[桌面 CI](https://github.com/CerrorJ/linepin/actions/runs/50471723875)在携带专用凭据检出时失败。Desktop 和 macOS 通知探针现统一运行本机相同的装配脚本，按锁定提交构建并校验 SHA-256，无需配置跨仓 Secret。此前私有阶段的[修复记录](ci-native-pnpm.md)仅供追溯。
 
 ## 工作区保护
 

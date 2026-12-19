@@ -4,7 +4,9 @@
 
 ## 已确认的凭据结果
 
-用户在GitHub配置专用只读`AGENT_TEAM_READ_TOKEN`后，手动重跑[Desktop第19次运行的attempt2](https://github.com/CerrorJ/linepin/actions/runs/39876903946/attempts/2)。Windows和macOS均通过`Validate private kernel access`与`Checkout locked Agent-Team kernel`，因此“缺少私有内核CI读取权限”已解决。不记录或读取令牌内容，不扩大权限，不复制本机Git凭据。
+以下为私有阶段的历史记录。2026-12-19 起 CI 已直接读取公开仓库，无需跨仓令牌。
+
+当时配置只读凭据后，手动重跑[Desktop第19次运行的attempt2](https://github.com/CerrorJ/linepin/actions/runs/39876903946/attempts/2)。Windows和macOS均通过`Validate private kernel access`与`Checkout locked Agent-Team kernel`，因此“缺少私有内核CI读取权限”已解决。不记录或读取令牌内容，不扩大权限，不复制本机Git凭据。
 
 此次CI整体尚未通过：macOS arm64在`kernel:assemble`将pnpm 12的无扩展名Mach-O可执行文件交给Node解释，抛出`SyntaxError: Invalid or unexpected token`。Windows已通过内核装配、strict/lint/format与20项单测，随后因默认矩阵fail-fast被取消，不能将取消项记为通过。
 

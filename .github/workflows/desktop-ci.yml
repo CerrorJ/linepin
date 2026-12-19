@@ -3,6 +3,8 @@ on:
   push:
     branches: [main, 'feat/**', 'fix/**']
   pull_request:
+permissions:
+  contents: read
 jobs:
   desktop:
     timeout-minutes: 30
@@ -25,20 +27,10 @@ jobs:
           version: 12.3.4
       - run: pnpm install --frozen-lockfile
       - run: node node_modules/electron/install.js
-      - name: Validate private kernel access
-        id: kernel-pin
+      - name: Assemble locked public Agent-Team kernel
         env:
-          AGENT_TEAM_READ_TOKEN: ${{ secrets.AGENT_TEAM_READ_TOKEN }}
-        run: node build/ci-kernel-pin.mjs
-      - name: Checkout locked Agent-Team kernel
-        uses: actions/checkout@v4
-        with:
-          repository: CerrorJ/Agent-Team
-          ref: ${{ steps.kernel-pin.outputs.commit }}
-          token: ${{ secrets.AGENT_TEAM_READ_TOKEN }}
-          path: .kernel/source
-          persist-credentials: false
-      - run: pnpm kernel:assemble
+          GIT_TERMINAL_PROMPT: '0'
+        run: pnpm kernel:assemble
       - name: Verify locked kernel regressions
         run: pnpm --dir .kernel/source test
       - run: pnpm typecheck

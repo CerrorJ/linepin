@@ -4,9 +4,11 @@ import { existsSync } from 'node:fs'
 import { readFile, mkdir, writeFile, rename, rm } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { pnpmInvocation } from './pnpm-invocation.mjs'
+import { validateKernelPin } from './kernel-pin.mjs'
 import { assertKernelSource } from './kernel-source-state.mjs'
 
 const lock = JSON.parse(await readFile('config/kernel-lock.json', 'utf8'))
+validateKernelPin(lock)
 const root = resolve('.kernel')
 const source = resolve(root, 'source')
 const run = (command, args, cwd) =>
@@ -16,14 +18,14 @@ const runPnpm = (args) => run(pnpm.command, [...pnpm.prefix, ...args], source)
 await mkdir(root, { recursive: true })
 if (!existsSync(`${source}/.git`)) run('git', ['clone', lock.repository, source], root)
 assertKernelSource(source)
-// CI 通过有范围的 checkout 提供私有源码，不保存 token；已有固定对象时无需再联网。
+// CI 和本机使用同一公开仓库。固定提交可能尚未合入主线，只按完整提交取回。
 try {
   execFileSync('git', ['cat-file', '-e', `${lock.sourceCommit}^{commit}`], {
     cwd: source,
     stdio: 'ignore',
   })
 } catch {
-  run('git', ['fetch', 'origin', lock.sourceCommit], source)
+  run('git', ['fetch', lock.repository, lock.sourceCommit], source)
 }
 run('git', ['checkout', '--detach', lock.sourceCommit], source)
 if (execFileSync('git', ['status', '--porcelain'], { cwd: source, encoding: 'utf8' }).trim()) {

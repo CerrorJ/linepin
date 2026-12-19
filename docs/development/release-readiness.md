@@ -79,7 +79,7 @@ Run历史增量已推送`18465bdeb7d29c92caeed6d014613a0e2e5c7e63`，其[双平�
 
 ## 可复现检查
 
-新设备须获得正常私有内核Git读取权限；不复制其他设备登录文件。已知依赖使用Node24.18.0、pnpm12.3.4，Electron42.0.0内嵌Node24.15.0。
+新设备须可通过 HTTPS 访问公开的 Agent-Team 仓库；不复制其他设备登录文件。已知依赖使用Node24.18.0、pnpm12.3.4，Electron42.0.0内嵌Node24.15.0。
 
 ```powershell
 pnpm install --frozen-lockfile
@@ -104,7 +104,7 @@ Windows安装器与本地发行材料独立Reviewer最终APPROVE，无待修复P
 
 ## 外部条件到位后的顺序
 
-1. 仅在GitHub Actions Secret配置只读`AGENT_TEAM_READ_TOKEN`，再重跑桌面Windows/macOS CI；不要在聊天、Git或公开日志提供令牌。
+1. 运行桌面 Windows/macOS CI，检查公开内核固定提交和打包摘要。无需跨仓令牌。
 2. 在专用开发飞书应用与本机连接表单中完成权限/事件/卡片核对，验证重复、过期、跨渠道决定；不切换既有在线服务。
 3. 用专用有效自定义模型凭据验证成功执行；合成401拒绝不算成功。
 4. 在macOS实际设备执行原生启动、Keychain、双CLI、进程停止、备份恢复、安装与升级，逐项记录硬件/架构/系统与结果。

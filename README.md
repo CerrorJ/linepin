@@ -6,7 +6,7 @@
 
 ## 当前阶段
 
-架构基线为 v0.2，已按 2026-10-22 用户指令进入正式开发。桌面主线已接入 Electron/React、真实 Agent-Team 内核、项目任务与交付验收、对象版本和双 CLI 团队闭环。M3人工处理与飞书本机连接经独立验证，真实租户待专用凭据；M4技能、备份恢复、诊断及Windows验证安装器的真实闭环已验证，整体尚未封板。私有内核CI读取已解决，原型首增量`6d3d288`的[Windows/macOS CI](https://github.com/CerrorJ/linepin/actions/runs/40077244639)全绿，含真实开发/打包Electron运行及本机安装包装配；macOS用户设备、真实CLI、实际安装升级等仍待验收。阶段进度、关联提交、证据和限制见 [开发交接](docs/development/progress.md)。
+架构基线为 v0.2，已按 2026-10-22 用户指令进入正式开发。桌面主线已接入 Electron/React、真实 Agent-Team 内核、项目任务与交付验收、对象版本和双 CLI 团队闭环。M3人工处理与飞书本机连接经独立验证，真实租户待专用凭据；M4技能、备份恢复、诊断及Windows验证安装器的真实闭环已验证，整体尚未封板。原型首增量`6d3d288`的[Windows/macOS CI](https://github.com/CerrorJ/linepin/actions/runs/40077244639)全绿，含真实开发/打包Electron运行及本机安装包装配；macOS用户设备、真实CLI、实际安装升级等仍待验收。阶段进度、关联提交、证据和限制见 [开发交接](docs/development/progress.md)。
 
 **Agent-Team 是唯一内核；Linepin 消费固定提交与摘要的产物。项目、角色、Run、调度、Git、CLI 和验收均在内核维护，桌面只消费协议。界面支持中英文、浅色/深色/跟随系统，并保存本机偏好。**
 
@@ -56,7 +56,7 @@ pnpm dev
 
 `pnpm kernel:assemble` 在隔离缓存中检出锁定内核、冻结安装、构建并校验 tarball 摘要，无需相邻源码目录。`pnpm package` 构建当前系统的全新应用目录；`pnpm package:installer`从干净提交装配本机未签名安装器，`pnpm release:verify <输出目录>`校验实际摘要。签名、公证和公开发布未授权。完整检查和打包验收命令见开发交接与[安装器记录](docs/development/m4-installers.md)。
 
-当前 Agent-Team 为私有仓库，新设备须单独获得正常 Git 读取授权。CI 使用专用 `AGENT_TEAM_READ_TOKEN` Secret，不继承开发设备登录状态。
+[Agent-Team](https://github.com/CerrorJ/Agent-Team) 已公开。本机、Desktop CI 和 macOS 通知探针均通过 HTTPS 匿名读取，无需配置跨仓令牌。装配前校验固定仓库地址、完整提交和摘要格式，构建后比对产物 SHA-256。读取失败时检查网络和锁定提交，禁止改用浮动分支。
 
 在 Linepin 仓库中，可用独立工作树查看固定的原型快照。
 
