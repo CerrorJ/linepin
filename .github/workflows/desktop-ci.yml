@@ -57,6 +57,10 @@ jobs:
           test -n "$signature"
           mkdir -p .tmp/evidence
           cp "$signature" .tmp/evidence/notification-platform-package.json
+          # CI 直接启动包内二进制，首次通知前先向 Launch Services 登记该应用。
+          # 不更改通知授权，不重试或覆盖首次系统回执。
+          /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister \
+            "${WEFTPILOT_PACKAGED_EXE%/Contents/MacOS/WeftPilot}"
           pnpm exec tsx --tsconfig tsconfig.runtime.json tests/native/notification-platform-probe.ts
       - run: pnpm test:e2e
       - name: Packaged application (Windows)
