@@ -40,11 +40,11 @@ test(
       await page.getByRole('heading', { name: '对齐原型的第一项任务', exact: true }).waitFor()
       await page
         .locator('.sidebar-project')
-        .getByRole('button', { name: /另一项任务/ })
+        .getByRole('button', { name: '另一项任务', exact: true })
         .click()
       await page.getByRole('heading', { name: '另一项任务', exact: true }).waitFor()
       // “⋯”菜单：Esc 关闭并把焦点还给按钮；项目设置以对话框打开。
-      const more = page.locator('.sidebar-project-more').first()
+      const more = page.locator('.sidebar-project-row .sidebar-project-more')
       await more.click()
       const menu = page.getByRole('menu')
       await menu.getByRole('menuitem', { name: '在文件夹中打开' }).waitFor()
