@@ -7,6 +7,16 @@ import { mkdtemp, mkdir, writeFile, rm, realpath } from 'node:fs/promises'
 import { join, dirname, basename } from 'node:path'
 import { tmpdir } from 'node:os'
 
+test('安装包、系统应用标识和验证环境使用独立的 Linepin 身份', () => {
+  const paths = { output: 'output', appDirectory: 'app', icons: 'icons' }
+  const app = installerConfiguration(paths)
+  const validation = installerConfiguration({ ...paths, validation: true })
+  assert.equal(app.productName, 'Linepin')
+  assert.equal(app.appId, 'io.linepin.desktop')
+  assert.equal(validation.productName, 'LinepinValidation')
+  assert.equal(validation.appId, 'io.linepin.desktop.validation')
+})
+
 test('本地安装构建不继承签名/发布/模型/飞书秘密，明确禁用签名发现', () => {
   const environment = installerEnvironment({
     PATH: 'synthetic-path',

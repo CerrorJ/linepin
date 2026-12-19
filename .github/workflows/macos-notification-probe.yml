@@ -34,25 +34,25 @@ jobs:
       - name: Prepare one isolated copy for both observations
         id: copy
         run: |
-          original="$(find "$PWD/release" -type d -name WeftPilot.app -print -quit)"
+          original="$(find "$PWD/release" -type d -name Linepin.app -print -quit)"
           test -n "$original"
-          probe_dir="$(mktemp -d "$RUNNER_TEMP/weftpilot-native-probe.XXXXXX")"
-          ditto "$original" "$probe_dir/WeftPilot.app"
+          probe_dir="$(mktemp -d "$RUNNER_TEMP/linepin-native-probe.XXXXXX")"
+          ditto "$original" "$probe_dir/Linepin.app"
           mkdir -p .tmp/evidence
-          (cd "$probe_dir/WeftPilot.app/Contents/Resources/app/dist" && find . -type f -exec shasum -a 256 {} \; | sort) > .tmp/evidence/notification-platform-payload-before.txt
+          (cd "$probe_dir/Linepin.app/Contents/Resources/app/dist" && find . -type f -exec shasum -a 256 {} \; | sort) > .tmp/evidence/notification-platform-payload-before.txt
           # 原始材料可能含Electron上游签名，先记录实际身份/有效性，不用“unsigned”标签代替观察。
-          if codesign -dv --verbose=4 "$probe_dir/WeftPilot.app" 2>&1 | sed "s|$probe_dir|<probe>|g" > .tmp/evidence/notification-platform-signature-before.txt; then
+          if codesign -dv --verbose=4 "$probe_dir/Linepin.app" 2>&1 | sed "s|$probe_dir|<probe>|g" > .tmp/evidence/notification-platform-signature-before.txt; then
             echo 'inspection_exit=0' >> .tmp/evidence/notification-platform-signature-before.txt
           else
             echo "inspection_exit=$?" >> .tmp/evidence/notification-platform-signature-before.txt
           fi
-          if codesign --verify --deep --strict --verbose=2 "$probe_dir/WeftPilot.app" 2>&1 | sed "s|$probe_dir|<probe>|g" > .tmp/evidence/notification-platform-verification-before.txt; then
+          if codesign --verify --deep --strict --verbose=2 "$probe_dir/Linepin.app" 2>&1 | sed "s|$probe_dir|<probe>|g" > .tmp/evidence/notification-platform-verification-before.txt; then
             echo 'verification_exit=0' >> .tmp/evidence/notification-platform-verification-before.txt
           else
             echo "verification_exit=$?" >> .tmp/evidence/notification-platform-verification-before.txt
           fi
-          echo "WEFTPILOT_PROBE_APP=$probe_dir/WeftPilot.app" >> "$GITHUB_ENV"
-          echo "WEFTPILOT_PROBE_EXE=$probe_dir/WeftPilot.app/Contents/MacOS/WeftPilot" >> "$GITHUB_ENV"
+          echo "WEFTPILOT_PROBE_APP=$probe_dir/Linepin.app" >> "$GITHUB_ENV"
+          echo "WEFTPILOT_PROBE_EXE=$probe_dir/Linepin.app/Contents/MacOS/Linepin" >> "$GITHUB_ENV"
       - name: Observe original unsigned notification
         run: |
           export WEFTPILOT_PACKAGED_EXE="$WEFTPILOT_PROBE_EXE"

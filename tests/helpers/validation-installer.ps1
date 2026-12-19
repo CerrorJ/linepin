@@ -8,7 +8,7 @@ $resolvedDirectory = [System.IO.Path]::GetFullPath($InstallDirectory)
 if ($resolvedDirectory.Contains('"')) { throw '验收路径包含非法引号' }
 if ($Action -eq 'uninstall') {
   $resolvedExecutable = (Get-Item -LiteralPath $Executable).FullName
-  if ($resolvedExecutable -ne (Join-Path $resolvedDirectory 'Uninstall WeftPilotValidation.exe')) {
+  if ($resolvedExecutable -ne (Join-Path $resolvedDirectory 'Uninstall LinepinValidation.exe')) {
     throw '拒绝卸载验收目录以外的应用'
   }
   # NSIS原卸载器会自复制并丢失子进程退出码；按官方方式显式复制并使用_?=。

@@ -2,8 +2,8 @@ import { resolve } from 'node:path'
 
 /** 本地未签名装配；签名、公证和公开更新渠道必须另行授权配置。 */
 export const installerConfiguration = ({ output, appDirectory, icons, validation = false }) => ({
-  appId: validation ? 'io.weftpilot.desktop.validation' : 'io.weftpilot.desktop',
-  productName: validation ? 'WeftPilotValidation' : 'WeftPilot',
+  appId: validation ? 'io.linepin.desktop.validation' : 'io.linepin.desktop',
+  productName: validation ? 'LinepinValidation' : 'Linepin',
   directories: { app: appDirectory, output, buildResources: icons },
   // 独立FileSet避免主目录默认排除d.ts；锁定内核的类型与许可也是完整产物的一部分。
   files: ['package.json', { from: 'dist', to: 'dist', filter: ['**/*'] }],

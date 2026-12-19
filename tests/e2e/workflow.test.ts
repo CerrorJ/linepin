@@ -27,7 +27,7 @@ test(
         name: app.getName(),
         userData: app.getPath('userData'),
       }))
-      assert.equal(identity.name, identity.packaged ? 'weftpilot' : 'weftpilot-development')
+      assert.equal(identity.name, identity.packaged ? 'Linepin' : 'Linepin-development')
       assert.equal(identity.userData, fixture.data, '开发身份不能覆盖显式测试目录')
       const page = await configure(application, fixture.repository)
       // 仓库检查先于执行者就绪：先放入未提交文件，发送后原位阻止并保留文件。

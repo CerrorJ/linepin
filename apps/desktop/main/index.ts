@@ -22,10 +22,10 @@ let feishuVault: FeishuVault | undefined
 const root = __dirname
 const rendererUrl = pathToFileURL(join(root, 'renderer/index.html')).href
 // userData隔离不等于系统Keychain隔离；开发态不复用已打包应用的系统凭据名称。
-if (!app.isPackaged) app.setName('weftpilot-development')
+if (!app.isPackaged) app.setName('Linepin-development')
 const userDataOverride =
   process.env.WEFTPILOT_TEST_DATA ||
-  (!app.isPackaged ? join(app.getPath('appData'), 'weftpilot-development') : undefined)
+  (!app.isPackaged ? join(app.getPath('appData'), 'Linepin-development') : undefined)
 if (userDataOverride) app.setPath('userData', userDataOverride)
 const ownsInstance = app.requestSingleInstanceLock()
 if (!ownsInstance) app.quit()
@@ -164,9 +164,9 @@ if (ownsInstance)
       // 与NSIS正式/隔离验证安装器的有限身份一致，不注册额外协议或修改系统通知设置。
       if (process.platform === 'win32')
         app.setAppUserModelId(
-          app.getName() === 'weftpilot-validation'
-            ? 'io.weftpilot.desktop.validation'
-            : 'io.weftpilot.desktop',
+          app.getName() === 'LinepinValidation'
+            ? 'io.linepin.desktop.validation'
+            : 'io.linepin.desktop',
         )
       const encryption = {
         available: () => safeStorage.isEncryptionAvailable(),

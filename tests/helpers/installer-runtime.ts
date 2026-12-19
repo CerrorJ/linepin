@@ -8,7 +8,7 @@ import { z } from 'zod'
 
 const execute = promisify(execFile)
 const registryPath =
-  'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\bc4ac491-53bb-5b76-859b-e0506a33e933'
+  'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\6a2daa5d-8e3b-55fa-8e01-bca19add4502'
 const registryPaths = [
   registryPath,
   registryPath.replace('HKCU:', 'HKLM:'),
@@ -26,7 +26,7 @@ const artifactSchema = z.object({
 })
 const manifestSchema = z.object({
   formatVersion: z.literal(1),
-  appId: z.literal('io.weftpilot.desktop.validation'),
+  appId: z.literal('io.linepin.desktop.validation'),
   validation: z.literal(true),
   signing: z.literal('unsigned'),
   platform: z.literal('win32'),
@@ -48,13 +48,13 @@ export const validationProfileDirectory = async (): Promise<string> => {
     { windowsHide: true },
   )
   assert.ok(stdout.trim())
-  return join(stdout.trim(), 'WeftPilotValidation')
+  return join(stdout.trim(), 'LinepinValidation')
 }
 
 export const validationArtifact = async (manifestPath: string) => {
   const manifest = manifestSchema.parse(JSON.parse(await readFile(manifestPath, 'utf8')))
   const installer = manifest.artifacts.find((file) =>
-    /^(?:Linepin|WeftPilot)Validation-[\d.]+-win-(x64|arm64)\.exe$/.test(file.file),
+    /^LinepinValidation-[\d.]+-win-(x64|arm64)\.exe$/.test(file.file),
   )
   assert.ok(installer)
   const path = join(dirname(manifestPath), installer.file)
@@ -90,7 +90,7 @@ export const assertValidationProcessAbsent = async (): Promise<void> => {
       '-NoProfile',
       '-NonInteractive',
       '-Command',
-      "$ErrorActionPreference='Stop'; @(Get-CimInstance Win32_Process -Filter \"Name='WeftPilotValidation.exe'\").Count",
+      "$ErrorActionPreference='Stop'; @(Get-CimInstance Win32_Process -Filter \"Name='LinepinValidation.exe'\").Count",
     ],
     { windowsHide: true },
   )

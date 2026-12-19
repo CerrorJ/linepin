@@ -2,9 +2,17 @@
 
 2026-10-31，从83006e常规CI的两项Mac失败继续。专用通知对照证明有效的应用级ad-hoc签名可令该runner通知failed→shown，但不证明Keychain历史根因已关闭。运行内核保持`73b4498966954b64b1d622ba50fb983a3e62ce2f / 0.13.1 / protocol1 / schema12 / 143文件`，归档SHA-256 `d9ce0b501f1d025559a6888d882b6fb9db8b0335eee2d009f44111312d1a402d`。
 
-## 2026-12-19 目录包身份
+## 2026-12-19 当前应用身份
 
-工作区的 npm 包名为 `linepin`。构建脚本在 `.kernel/desktop-app/package.json` 中单独固定 Electron 目录包的名称为 `weftpilot`，避免改名导致默认数据和系统凭据切到另一身份。此约定同样适用于 Windows 目录包。界面仍显示 Linepin · 拾线。
+npm 包名为 `linepin`，根目录 `package.json` 的 `productName` 为 `Linepin`。目录包和安装包的应用名、可执行文件名、系统标识、通知及默认数据目录统一使用新身份。工作区目录名不影响应用身份。
+
+| 用途       | Electron 应用名       | 打包标识                        |
+| ---------- | --------------------- | ------------------------------- |
+| 桌面应用   | `Linepin`             | `io.linepin.desktop`            |
+| 验证安装包 | `LinepinValidation`   | `io.linepin.desktop.validation` |
+| 源码开发   | `Linepin-development` | 不生成安装包                    |
+
+不自动导入旧数据或凭据。显式测试目录优先。以下为历史验证记录，旧身份不再用于构建。
 
 ## 实际改动
 

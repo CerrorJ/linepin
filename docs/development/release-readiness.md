@@ -96,7 +96,7 @@ pnpm dev
 ```
 
 构建安装器必须是干净提交且使用新输出目录；`pnpm package:installer`不发布、不签名。随后执行`pnpm release:verify <输出目录>`。已有失败目录不能覆盖。
-验证实际打包程序时，将`WEFTPILOT_PACKAGED_EXE`设为该新输出中`win-unpacked/WeftPilot.exe`再运行`pnpm test:e2e`；各默认用例创建独立测试数据，不使用正式用户数据。
+验证实际打包程序时，将`WEFTPILOT_PACKAGED_EXE`设为该新输出中`win-unpacked/Linepin.exe`再运行`pnpm test:e2e`；各默认用例创建独立测试数据，不使用正式用户数据。
 
 本轮内核109/109、桌面20/20、装配策略3/3通过；strict/lint/format及构建通过。开发与正式身份本地候选的默认原生E2E均为9通过/11显式跳过；有调用成本或需特定条件的CLI/来源/安装器测试另按各阶段记录真实运行，未将跳过项计为通过。独立NSIS1/1加已安装应用agent-browser实看通过。
 

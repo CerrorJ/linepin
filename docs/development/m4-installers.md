@@ -26,7 +26,7 @@ pnpm package:installer --validation --validation-version 0.0.1
 pnpm package:installer --validation --validation-version 0.0.2
 ```
 
-验收安装器为`io.weftpilot.desktop.validation / WeftPilotValidation`，与正常产品的appId/程序名/注册项分开。
+验收安装器为`io.linepin.desktop.validation / LinepinValidation`，与正常产品的appId/程序名/注册项分开。
 合成版本号只允许用于此身份；绝不以验收安装器覆盖现有正式应用。
 Windows按用户安装、无需提权、不自动启动、不建桌面快捷方式，卸载保留用户数据。
 安装与卸载的运行检查覆盖默认强杀逻辑：只定位程序，不发终止信号；存在或不能确定不存在时退出码32，要求从应用菜单完全退出后重试。
