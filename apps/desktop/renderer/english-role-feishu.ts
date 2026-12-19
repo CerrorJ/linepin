@@ -30,8 +30,8 @@ export const englishRoleFeishu: Record<string, string> = {
     'Saving does not confirm platform authorization. Verify capabilities, permissions, events, publication and real callbacks separately.',
   '配置已有新版本，请关闭后选择当前版本再连接。':
     'A newer configuration exists. Close this view and choose the current version before connecting.',
-  '历史执行保留原绑定；断开不删除任务，也不撤销在途网络请求或平台应用。':
-    'Past runs retain their bindings. Disconnecting preserves tasks, in-flight requests and platform apps.',
+  '项目话题群在项目设置中关联。断开会暂停共用此机器人的项目同步，已在途的消息仍可能送达。':
+    'Link a topic group in Project settings. Disconnecting pauses sync for projects using this bot. Messages in transit may still arrive.',
   '当前提供控制台辅助流程。扫码注册尚未接入，创建后仍需核验权限、发布与回调。':
     'Use the console setup guide. QR registration is not integrated yet. Verify permissions, publication and callbacks after creation.',
 }

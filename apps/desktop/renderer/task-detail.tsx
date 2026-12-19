@@ -1,3 +1,4 @@
+import { ConversationTopic } from './conversation-topic'
 import { useId, useRef, useState, type ReactNode, type KeyboardEvent } from 'react'
 import type { Run, Task, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
@@ -91,6 +92,7 @@ const TaskDetailHead = ({
           {t(taskStatusText(task, run))}
         </span>
         <div className="task-detail-tools">
+          <ConversationTopic key={task.id} task={task} />
           <button
             type="button"
             className="task-rail-shortcut"

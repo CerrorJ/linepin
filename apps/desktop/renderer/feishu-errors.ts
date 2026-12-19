@@ -1,4 +1,13 @@
 export const feishuErrors: Record<string, [string, string]> = {
+  FEISHU_GROUP_INVALID: [
+    '请检查群 ID、话题模式、机器人入群状态和读取群信息权限。',
+    'Check the chat ID, topic mode, bot membership and chat read permission.',
+  ],
+  FEISHU_GROUP_UNCERTAIN: [
+    '建群结果待核对。请先在飞书确认，如已建群请用群 ID 关联。',
+    'Check Feishu before retrying. If the group exists, link it by chat ID.',
+  ],
+  FEISHU_GROUP_IN_USE: ['该群已关联其他项目。', 'This group is already linked to another project.'],
   FEISHU_APP_IN_USE: [
     '该飞书应用已属于其他角色或工作空间连接，请使用独立应用',
     'This Feishu app belongs to another role or workspace channel. Use a dedicated app.',

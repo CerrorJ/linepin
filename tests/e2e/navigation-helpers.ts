@@ -96,7 +96,7 @@ export const openProjectSettings = async (page: Page, projectId?: string) => {
   const row = projectId
     ? page.locator(`[data-sidebar-project-id="${projectId}"]`)
     : page.locator('.sidebar-project').first()
-  await row.locator('.sidebar-project-more').click()
+  await row.locator('.sidebar-project-row .sidebar-project-more').click()
   await page.getByRole('menuitem', { name: /^(项目设置|Project settings)$/ }).click()
   const dialog = page.getByRole('dialog', { name: /^(项目设置|Project settings)$/ })
   await dialog.waitFor()

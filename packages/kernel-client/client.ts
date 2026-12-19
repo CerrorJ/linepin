@@ -11,6 +11,8 @@ import {
   type PreflightInput,
   type TaskTimelineInput,
   type CliCheckInput,
+  type ProjectFeishuInput,
+  projectFeishuStatusSchema,
 } from '@linepin/agent-team-kernel/protocol'
 
 export interface KernelTransport {
@@ -143,6 +145,14 @@ export class KernelClient {
 
   maintenance(input: MaintenanceInput): Promise<unknown> {
     return this.sendRequest({ ...input, protocolVersion: 1, requestId: randomUUID() }, 180_000)
+  }
+
+  async projectFeishu(input: ProjectFeishuInput) {
+    const raw = await this.sendRequest(
+      { protocolVersion: 1, requestId: randomUUID(), method: 'feishu.project', input },
+      90000,
+    )
+    return projectFeishuStatusSchema.parse(raw)
   }
 
   roleFeishu(input: RoleFeishuInput): Promise<unknown> {
