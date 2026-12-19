@@ -46,9 +46,5 @@ await writeFile('dist/THIRD-PARTY-NOTICES.txt', notices.join('\n\n'))
 const metadata = JSON.parse(await readFile('package.json', 'utf8'))
 await mkdir('.kernel/desktop-app', { recursive: true })
 await cp('dist', '.kernel/desktop-app/dist', { recursive: true })
-// 工作区包名随品牌更新，Electron 打包身份保持与既有数据目录和系统凭据一致。
-await writeFile(
-  '.kernel/desktop-app/package.json',
-  JSON.stringify({ ...metadata, name: 'weftpilot' }, null, 2) + '\n',
-)
+await cp('package.json', '.kernel/desktop-app/package.json')
 console.log(`桌面构建完成 ${metadata.version}`)

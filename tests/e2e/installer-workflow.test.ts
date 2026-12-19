@@ -30,12 +30,12 @@ test(
     assert.notEqual(first.manifest.version, second.manifest.version)
     const fixture = await createFixture()
     const directory = join(fixture.directory, '安装 # Windows')
-    const executablePath = join(directory, 'WeftPilotValidation.exe')
+    const executablePath = join(directory, 'LinepinValidation.exe')
     const data = await validationProfileDirectory()
     await assert.rejects(access(data), { code: 'ENOENT' }, '已有验收profile不能接管或读取')
     await mkdir(data)
     const owner = randomUUID()
-    const ownerFile = join(data, '.weftpilot-validation-owner')
+    const ownerFile = join(data, '.linepin-validation-owner')
     await writeFile(ownerFile, owner, { flag: 'wx', mode: 0o600 })
     await writeFile(
       join(fixture.directory, 'validation-profile-owner.json'),
@@ -87,10 +87,7 @@ test(
       const before = await snapshot(page)
       await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
       assert.equal(await setup(second.path, 'install'), 32)
-      assert.equal(
-        await setup(join(directory, 'Uninstall WeftPilotValidation.exe'), 'uninstall'),
-        32,
-      )
+      assert.equal(await setup(join(directory, 'Uninstall LinepinValidation.exe'), 'uninstall'), 32)
       assert.equal(
         await application.evaluate(({ app }) => app.getVersion()),
         first.manifest.version,
@@ -138,10 +135,7 @@ test(
         'kernel.stopped',
       )
       database.close()
-      assert.equal(
-        await setup(join(directory, 'Uninstall WeftPilotValidation.exe'), 'uninstall'),
-        0,
-      )
+      assert.equal(await setup(join(directory, 'Uninstall LinepinValidation.exe'), 'uninstall'), 0)
       assert.equal(await validationRegistration(), null)
       await assert.rejects(access(executablePath))
       await access(join(data, 'kernel/kernel.sqlite'))

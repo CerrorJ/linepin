@@ -27,7 +27,7 @@ export const releaseManifestSchema = z
     signing: z.literal('unsigned'),
     nativeValidation: z.literal('pending'),
     createdAt: z.string().datetime(),
-    appId: z.enum(['io.weftpilot.desktop', 'io.weftpilot.desktop.validation']),
+    appId: z.enum(['io.linepin.desktop', 'io.linepin.desktop.validation']),
     artifacts: z
       .array(
         z
@@ -46,7 +46,7 @@ export const releaseManifestSchema = z
   })
   .strict()
   .superRefine((manifest, context) => {
-    const appId = manifest.validation ? 'io.weftpilot.desktop.validation' : 'io.weftpilot.desktop'
+    const appId = manifest.validation ? 'io.linepin.desktop.validation' : 'io.linepin.desktop'
     const names = manifest.artifacts.map((artifact) => artifact.file)
     if (
       manifest.appId !== appId ||
@@ -58,7 +58,7 @@ export const releaseManifestSchema = z
 
 export type ReleaseManifest = z.infer<typeof releaseManifestSchema>
 
-/** 同一清单的文件须使用同一品牌前缀，既有发布物仍可按原清单校验。 */
+/** 发行清单只接受与当前 Linepin 应用身份匹配的文件。 */
 const validArtifactNames = (manifest: ReleaseManifest, names: string[]): boolean => {
   const windows = manifest.platform === 'win32'
   const platform = windows ? 'win' : 'mac'
@@ -66,11 +66,9 @@ const validArtifactNames = (manifest: ReleaseManifest, names: string[]): boolean
     ? ['.exe', '.exe.blockmap']
     : ['.dmg', '.zip', '.dmg.blockmap', '.zip.blockmap']
   const variant = manifest.validation ? 'Validation' : ''
-  return ['Linepin', 'WeftPilot'].some((brand) => {
-    const prefix = `${brand}${variant}-${manifest.version}-${platform}-${manifest.arch}`
-    const allowed = new Set(suffixes.map((suffix) => prefix + suffix))
-    return names.every((file) => allowed.has(file)) && names.includes(prefix + suffixes[0])
-  })
+  const prefix = `Linepin${variant}-${manifest.version}-${platform}-${manifest.arch}`
+  const allowed = new Set(suffixes.map((suffix) => prefix + suffix))
+  return names.every((file) => allowed.has(file)) && names.includes(prefix + suffixes[0])
 }
 
 /** 仅验证本地装配材料，不执行安装器，也不将摘要一致当作签名或来源信任。 */

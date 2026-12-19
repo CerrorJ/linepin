@@ -69,7 +69,7 @@ async function assembleInstaller() {
     JSON.stringify({ ...context, phase: 'preparing' }, null, 2),
     { flag: 'wx', flush: true },
   )
-  const appDirectory = await mkdtemp(join(tmpdir(), 'weftpilot-installer-app-'))
+  const appDirectory = await mkdtemp(join(tmpdir(), 'linepin-installer-app-'))
   const icons = resolve(`.kernel/installer-icons-${operationId}`)
   await prepareApp({ appDirectory, icons, version, validation, kernel })
   const { build } = await import('electron-builder')
@@ -136,8 +136,8 @@ async function prepareApp({ appDirectory, icons, version, validation, kernel }) 
   await copyLockedKernel(appDirectory, kernel)
   const appMetadata = {
     // 已有安装器的系统名称用于升级与卸载；npm 包名与系统身份独立。
-    name: validation ? 'weftpilot-validation' : 'weftpilot',
-    productName: validation ? 'WeftPilotValidation' : 'WeftPilot',
+    name: validation ? 'linepin-validation' : 'linepin',
+    productName: validation ? 'LinepinValidation' : 'Linepin',
     version,
     description: 'Linepin · 拾线 — 本机 AI 开发工作台',
     main: 'dist/main.cjs',

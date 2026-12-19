@@ -49,7 +49,7 @@ jobs:
           ELECTRON_DEBUG_NOTIFICATIONS: '1'
           ELECTRON_ENABLE_LOGGING: '1'
         run: |
-          export WEFTPILOT_PACKAGED_EXE="$(find "$PWD/release" -path '*/WeftPilot.app/Contents/MacOS/WeftPilot' -print -quit)"
+          export WEFTPILOT_PACKAGED_EXE="$(find "$PWD/release" -path '*/Linepin.app/Contents/MacOS/Linepin' -print -quit)"
           test -n "$WEFTPILOT_PACKAGED_EXE"
           export WEFTPILOT_PROBE_MODE=adhoc
           export WEFTPILOT_PROBE_REQUIRE_SHOWN=1
@@ -60,7 +60,7 @@ jobs:
           # CI 直接启动包内二进制，首次通知前先向 Launch Services 登记该应用。
           # 不更改通知授权，不重试或覆盖首次系统回执。
           /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister \
-            "${WEFTPILOT_PACKAGED_EXE%/Contents/MacOS/WeftPilot}"
+            "${WEFTPILOT_PACKAGED_EXE%/Contents/MacOS/Linepin}"
           pnpm exec tsx --tsconfig tsconfig.runtime.json tests/native/notification-platform-probe.ts
       - run: pnpm test:e2e
       - name: Packaged application (Windows)
@@ -69,7 +69,7 @@ jobs:
         shell: pwsh
         run: |
           "started_at=$([DateTime]::UtcNow.ToString('o'))" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-          $env:WEFTPILOT_PACKAGED_EXE = (Resolve-Path release/WeftPilot-win32-x64/WeftPilot.exe).Path
+          $env:WEFTPILOT_PACKAGED_EXE = (Resolve-Path release/Linepin-win32-x64/Linepin.exe).Path
           $env:WEFTPILOT_E2E_LIFECYCLE = '1'
           $env:WEFTPILOT_E2E_RELEASE_INSPECTOR = '1'
           pnpm test:e2e
@@ -87,7 +87,7 @@ jobs:
       - name: Packaged application (macOS)
         if: runner.os == 'macOS'
         run: |
-          export WEFTPILOT_PACKAGED_EXE="$(find "$PWD/release" -path '*/WeftPilot.app/Contents/MacOS/WeftPilot' -print -quit)"
+          export WEFTPILOT_PACKAGED_EXE="$(find "$PWD/release" -path '*/Linepin.app/Contents/MacOS/Linepin' -print -quit)"
           test -n "$WEFTPILOT_PACKAGED_EXE"
           # 同名应用共享系统Keychain，独立userData不隔离它；先串行排除跨测试进程竞争。
           # 仍使用真实safeStorage，任何不可用照常失败，不使用mock-keychain或明文回退。
@@ -96,7 +96,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $env:WEFTPILOT_PACKAGED_EXE = (Resolve-Path release/WeftPilot-win32-x64/WeftPilot.exe).Path
+          $env:WEFTPILOT_PACKAGED_EXE = (Resolve-Path release/Linepin-win32-x64/Linepin.exe).Path
           $env:WEFTPILOT_REAL_SKILLS = '1'
           $env:WEFTPILOT_E2E_LIFECYCLE = '1'
           $env:WEFTPILOT_E2E_RELEASE_INSPECTOR = '1'
@@ -104,7 +104,7 @@ jobs:
       - name: Verify public skill sources in macOS package
         if: runner.os == 'macOS'
         run: |
-          export WEFTPILOT_PACKAGED_EXE="$(find "$PWD/release" -path '*/WeftPilot.app/Contents/MacOS/WeftPilot' -print -quit)"
+          export WEFTPILOT_PACKAGED_EXE="$(find "$PWD/release" -path '*/Linepin.app/Contents/MacOS/Linepin' -print -quit)"
           test -n "$WEFTPILOT_PACKAGED_EXE"
           export WEFTPILOT_REAL_SKILLS=1
           # 只下载本仓原创MIT技能的固定公共提交，不调用CLI模型、不传GitHub或飞书凭据。

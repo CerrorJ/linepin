@@ -25,7 +25,7 @@ const fixtureManifest = () => ({
   signing: 'unsigned',
   nativeValidation: 'pending',
   createdAt: new Date().toISOString(),
-  appId: 'io.weftpilot.desktop.validation',
+  appId: 'io.linepin.desktop.validation',
   artifacts: [
     {
       file: 'LinepinValidation-0.0.1-win-x64.exe',
@@ -39,9 +39,10 @@ test('发行输入拒绝路径遍历、重复文件和身份/平台/版本混淆
   const valid = fixtureManifest()
   assert.equal(releaseManifestSchema.safeParse(valid).success, true)
   const previous = { ...valid.artifacts[0]!, file: 'WeftPilotValidation-0.0.1-win-x64.exe' }
-  assert.equal(releaseManifestSchema.safeParse({ ...valid, artifacts: [previous] }).success, true)
   for (const modified of [
-    { ...valid, appId: 'io.weftpilot.desktop' },
+    { ...valid, artifacts: [previous] },
+    { ...valid, appId: 'io.weftpilot.desktop.validation' },
+    { ...valid, appId: 'io.linepin.desktop' },
     { ...valid, version: '0.0.2' },
     { ...valid, platform: 'darwin' },
     { ...valid, protocolVersion: 2 },

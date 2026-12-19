@@ -22,7 +22,7 @@ foreach ($taskEvent in $taskEvents) {
   foreach ($taskData in $taskXml.Event.EventData.Data) {
     $taskFields[$taskData.Name] = $taskData.InnerText
   }
-  if ($taskFields.AppName -notin @('WeftPilot.exe', 'electron.exe')) { continue }
+  if ($taskFields.AppName -notin @('Linepin.exe', 'electron.exe')) { continue }
   $taskReports += [pscustomobject]@{
     time = $taskEvent.TimeCreated.ToUniversalTime().ToString('o')
     app = $taskFields.AppName
