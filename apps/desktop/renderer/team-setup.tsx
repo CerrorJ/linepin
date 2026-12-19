@@ -1,4 +1,5 @@
-import type { WorkspaceSnapshot } from '@weftpilot/agent-team-kernel/protocol'
+import { activeRoles } from './active-roles'
+import type { WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 import { latestVersions } from './object-versions'
@@ -20,9 +21,9 @@ export const TeamSetup = ({
   const selection = useTeamCatalogFocus(teams)
   return (
     <div className="team-page" ref={selection.root}>
-      <PageHeading title="团队管理" description="选好成员，定义由谁负责、如何协作。">
+      <PageHeading title="团队" description="选好成员，定义由谁负责、如何协作。">
         <TeamEditor
-          roles={latestVersions(state.roles)}
+          roles={activeRoles(state)}
           actions={actions}
           saved={(team) => selection.created(team.id)}
         />

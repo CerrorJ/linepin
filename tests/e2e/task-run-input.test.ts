@@ -1,10 +1,17 @@
-import { openProjectChats } from './navigation-helpers'
+import { openConversation } from './navigation-helpers'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Page } from 'playwright'
 import { prepareDeliveryFixture } from './delivery-fixture'
-import { checkAcceptanceCriteria, openDeliveryReview } from './delivery-helpers'
-import { launch, quit, snapshot } from './workflow-helpers'
+import { openDeliveryReview } from './delivery-helpers'
+import {
+  configure,
+  createFixture,
+  launch,
+  openProjectComposer,
+  quit,
+  snapshot,
+} from './workflow-helpers'
 
 const saveProfiles = (page: Page) =>
   page.evaluate(async () => {
@@ -25,54 +32,79 @@ const saveProfiles = (page: Page) =>
   })
 
 const openTask = async (page: Page, taskId: string) => {
-  await openProjectChats(page)
-  await page.locator(`[data-task-id="${taskId}"]`).click()
+  await openConversation(page, taskId)
   return page.getByRole('form', { name: '下次执行输入' })
 }
 
 test(
-  '实际窗口的任务补充和模型选择可重启恢复，并进入下一次执行预检',
-  { timeout: 60000 },
+  '启动被阻止后取消：补充和模型选择保存给下次执行，可重启恢复且不创建 Run',
+  { timeout: 90000 },
   async () => {
-    const fixture = await prepareDeliveryFixture()
+    const fixture = await createFixture()
     let application = await launch(fixture.data)
     try {
-      let page = await application.firstWindow()
+      let page = await configure(application, fixture.repository)
       await saveProfiles(page)
+      const form = await openProjectComposer(page)
+      await form.getByLabel('任务目标').fill('核对 CSV 字段')
+      await form.getByRole('button', { name: '发送', exact: true }).click()
+      const blocked = page.getByRole('region', { name: '暂时无法开始' })
+      await blocked.getByRole('alert').filter({ hasText: '还没有试运行' }).waitFor()
+      await blocked.getByRole('button', { name: '取消', exact: true }).click()
+      await page.locator('.run-controls').getByRole('button', { name: '开始执行' }).waitFor()
       const before = await snapshot(page)
+      const taskId = before.tasks[0]!.id
       const profile = before.models.find((item) => item.cli === 'codex')!
       const expected = `${profile.id}@${profile.version}`
-      let composer = await openTask(page, fixture.taskId)
+      let composer = page.getByRole('form', { name: '下次执行输入' })
       const picker = composer.getByRole('combobox', { name: '下次执行模型' })
       await picker.selectOption(expected)
       assert.equal(await picker.getByText(/受控 claude 配置/).count(), 0)
       const note = '下次核对当前项目的 CSV 字段。'
-      await composer.getByRole('textbox', { name: '补充给下次执行' }).fill(note)
+      await composer.getByRole('textbox', { name: '补充要求，下次执行时带上' }).fill(note)
       await composer.getByRole('button', { name: '保存给下次' }).click()
       await composer.getByRole('status').filter({ hasText: '已保存给下次执行' }).waitFor()
       await page.locator('.task-supplement-message').getByText(note, { exact: true }).waitFor()
-      await page
-        .locator('.task-supplement-message')
-        .getByText('供后续执行', { exact: true })
-        .waitFor()
-      assert.deepEqual((await snapshot(page)).runs, before.runs)
+      assert.equal((await snapshot(page)).runs.length, 0)
 
       await quit(application)
       application = await launch(fixture.data)
       page = await application.firstWindow()
-      composer = await openTask(page, fixture.taskId)
+      composer = await openTask(page, taskId)
       assert.equal(await composer.getByRole('combobox').inputValue(), expected)
       await page.locator('.task-supplement-message').getByText(note, { exact: true }).waitFor()
-      const delivery = await openDeliveryReview(page)
-      await checkAcceptanceCriteria(delivery)
-      await delivery.getByRole('textbox', { name: '验收备注 / 退回原因' }).fill('验证下次输入预检')
-      await delivery.getByRole('button', { name: '退回并保留原因' }).click()
-      await page.getByRole('button', { name: '创建新 Run 重试' }).click()
-      const preflight = page.getByRole('dialog', { name: '执行前检查' })
-      await preflight.getByText('codex-controlled-model', { exact: true }).waitFor()
-      await preflight.locator('.preflight-member summary').click()
-      await preflight.getByText(note, { exact: true }).waitFor()
-      await preflight.getByRole('button', { name: '取消', exact: true }).click()
+      assert.equal((await snapshot(page)).runs.length, 0)
+      await quit(application)
+    } finally {
+      await application.close().catch(() => undefined)
+      await fixture.cleanup()
+    }
+  },
+)
+
+test(
+  '待决定的交付：输入框切换为要求修改，改动卡片提供接受与要求修改',
+  { timeout: 60000 },
+  async () => {
+    const fixture = await prepareDeliveryFixture()
+    const application = await launch(fixture.data)
+    try {
+      const page = await application.firstWindow()
+      const before = await snapshot(page)
+      const composer = await openTask(page, fixture.taskId)
+      await composer.getByRole('textbox', { name: '说明要修改什么' }).waitFor()
+      assert.equal(await composer.getByRole('combobox').isDisabled(), true)
+      assert.equal(
+        await composer.getByRole('button', { name: '要求修改并重新执行' }).isDisabled(),
+        true,
+      )
+      const card = await openDeliveryReview(page)
+      await card.getByRole('button', { name: '要求修改' }).click()
+      assert.equal(
+        await composer.getByRole('textbox').evaluate((node) => node === document.activeElement),
+        true,
+      )
+      await card.getByRole('button', { name: '接受' }).waitFor()
       assert.deepEqual((await snapshot(page)).runs, before.runs)
       await quit(application)
     } finally {

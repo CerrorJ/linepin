@@ -46,29 +46,32 @@ export const releaseManifestSchema = z
   })
   .strict()
   .superRefine((manifest, context) => {
-    const name = manifest.validation ? 'WeftPilotValidation' : 'WeftPilot'
     const appId = manifest.validation ? 'io.weftpilot.desktop.validation' : 'io.weftpilot.desktop'
-    const platform = manifest.platform === 'win32' ? 'win' : 'mac'
-    const prefix = `${name}-${manifest.version}-${platform}-${manifest.arch}`
-    const suffixes =
-      manifest.platform === 'win32'
-        ? ['.exe', '.exe.blockmap']
-        : ['.dmg', '.zip', '.dmg.blockmap', '.zip.blockmap']
-    const allowed = new Set(suffixes.map((suffix) => prefix + suffix))
     const names = manifest.artifacts.map((artifact) => artifact.file)
-    const installerPresent = names.includes(
-      prefix + (manifest.platform === 'win32' ? '.exe' : '.dmg'),
-    )
     if (
       manifest.appId !== appId ||
       new Set(names).size !== names.length ||
-      !installerPresent ||
-      names.some((file) => !allowed.has(file))
+      !validArtifactNames(manifest, names)
     )
       context.addIssue({ code: 'custom', message: '发行身份、平台、版本或文件集合不一致' })
   })
 
 export type ReleaseManifest = z.infer<typeof releaseManifestSchema>
+
+/** 同一清单的文件须使用同一品牌前缀，既有发布物仍可按原清单校验。 */
+const validArtifactNames = (manifest: ReleaseManifest, names: string[]): boolean => {
+  const windows = manifest.platform === 'win32'
+  const platform = windows ? 'win' : 'mac'
+  const suffixes = windows
+    ? ['.exe', '.exe.blockmap']
+    : ['.dmg', '.zip', '.dmg.blockmap', '.zip.blockmap']
+  const variant = manifest.validation ? 'Validation' : ''
+  return ['Linepin', 'WeftPilot'].some((brand) => {
+    const prefix = `${brand}${variant}-${manifest.version}-${platform}-${manifest.arch}`
+    const allowed = new Set(suffixes.map((suffix) => prefix + suffix))
+    return names.every((file) => allowed.has(file)) && names.includes(prefix + suffixes[0])
+  })
+}
 
 /** 仅验证本地装配材料，不执行安装器，也不将摘要一致当作签名或来源信任。 */
 export const verifyReleaseDirectory = async (directory: string): Promise<ReleaseManifest> => {

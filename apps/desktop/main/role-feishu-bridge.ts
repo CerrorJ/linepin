@@ -3,6 +3,7 @@ import { z } from 'zod'
 import type { KernelClient } from '../../../packages/kernel-client/client'
 import type { FeishuVault } from './feishu-vault'
 import { prepareRoleSubmission } from './role-submission'
+import { preparePairingInput, registerRoleFeishuPairBridge } from './role-feishu-pair-bridge'
 import { parseInput } from './input-validation'
 
 /** 角色渠道只暴露命名用例；认证上下文由宿主和内核控制，不接收任意API地址。 */
@@ -11,14 +12,20 @@ export const registerRoleFeishuBridge = (options: {
   client: () => KernelClient
   vault: () => FeishuVault
 }): void => {
+  registerRoleFeishuPairBridge(options)
   ipcMain.handle('workflow:saveRole', async (event, raw: unknown) => {
     options.assertSender(event)
     const input = parseInput(
       z.object({ key: z.string().uuid(), input: z.record(z.string(), z.unknown()) }).strict(),
       raw,
     )
-    const command = await prepareRoleSubmission({ ...input, vault: options.vault() })
-    return options.client().command(command, input.key)
+    const client = options.client()
+    const command = await prepareRoleSubmission({
+      key: input.key,
+      input: await preparePairingInput(client, input.input),
+      vault: options.vault(),
+    })
+    return client.command(command, input.key)
   })
   const queries = {
     connectRoleFeishu: 'feishu.role.connect',

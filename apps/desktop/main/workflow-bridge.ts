@@ -6,7 +6,7 @@ import {
   taskTimelineInputSchema,
   cliCheckInputSchema,
   projectInspectionInputSchema,
-} from '@weftpilot/agent-team-kernel/protocol'
+} from '@linepin/agent-team-kernel/protocol'
 import type { KernelClient } from '../../../packages/kernel-client/client'
 import type { ModelVault } from './model-vault'
 import { prepareModelSubmission } from './model-submission'
@@ -18,6 +18,7 @@ import type { KernelController } from './kernel-controller'
 import { parseInput } from './input-validation'
 import { registerProjectPickerBridge } from './project-picker-bridge'
 import { registerProjectClipboardBridge } from './project-clipboard-bridge'
+import { registerProjectFolderBridge } from './project-folder-bridge'
 
 const submissionSchema = z
   .object({ key: z.string().uuid(), input: z.record(z.string(), z.unknown()) })
@@ -31,11 +32,14 @@ const commandTypes = {
   uninstallSkill: 'skill.uninstall',
   saveRequirement: 'requirement.save',
   saveTeam: 'team.save',
+  ensureBuiltinRole: 'role.ensureBuiltin',
+  archiveRole: 'role.archive',
   trialRole: 'role.trial',
   setRoleEnabled: 'role.setEnabled',
   createTeamTask: 'team.createTask',
   startTeam: 'team.start',
   createTask: 'task.create',
+  archiveTask: 'task.archive',
   updateTaskRunInput: 'task.updateRunInput',
   startRun: 'run.start',
   stopRun: 'run.stop',
@@ -66,6 +70,7 @@ export const registerWorkflowBridge = (options: {
   }
   registerQueries({ ...options, assertSender })
   registerProjectClipboardBridge({ client: options.client, assertSender })
+  registerProjectFolderBridge({ client: options.client, assertSender })
   for (const [method, type] of Object.entries(commandTypes)) {
     ipcMain.handle(`workflow:${method}`, (event, raw: unknown) => {
       assertSender(event)
@@ -94,6 +99,10 @@ const registerQueries = (options: {
   ipcMain.handle('workflow:snapshot', (event) => {
     options.assertSender(event)
     return options.client().request('workspace.snapshot')
+  })
+  ipcMain.handle('workflow:localSkills', (event) => {
+    options.assertSender(event)
+    return options.client().request('workspace.localSkills')
   })
   ipcMain.handle('workflow:preflight', (event, raw: unknown) => {
     options.assertSender(event)

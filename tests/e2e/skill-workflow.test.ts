@@ -1,7 +1,7 @@
-import { openTaskComposer } from './workflow-helpers'
-import { setDisplayPreferences, openProjectChats } from './navigation-helpers'
+import { conversationText, openTaskComposer } from './workflow-helpers'
+import { setDisplayPreferences } from './navigation-helpers'
 import { confirmPreflight } from './preflight-helpers'
-import { openDeliveryReview, checkAcceptanceCriteria } from './delivery-helpers'
+import { acceptDelivery } from './delivery-helpers'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { readFile, mkdir, writeFile } from 'node:fs/promises'
@@ -52,7 +52,7 @@ test(
       await page.getByRole('heading', { name: '没有找到匹配的技能', exact: true }).waitFor()
       await page.getByRole('searchbox', { name: '搜索技能', exact: true }).fill(first.name)
       assert.equal(await page.locator('[data-catalog-id]').count(), 2)
-      await page.getByRole('button', { name: /^已安装/ }).click()
+      await page.getByRole('button', { name: '本机技能', exact: true }).click()
       assert.equal(await page.locator('[data-catalog-id]').count(), 2)
       const detail = await openSkillDetail(page, second.id)
       const changes = page
@@ -65,7 +65,7 @@ test(
       assert.equal(imports.find((item) => item.id === second.id)?.comparisonPackageId, first.id)
       assert.equal(imports.find((item) => item.id === first.id)?.comparisonPackageId, null)
       await detail.getByRole('button', { name: '关闭', exact: true }).click()
-      await page.getByRole('button', { name: '角色管理', exact: true }).click()
+      await page.locator('.primary-navigation [data-page="roles"]').click()
       await resumeRoleDraft(page)
       await goRoleStep(page, 0)
       assert.equal(
@@ -91,9 +91,9 @@ test(
       })
       const role = saved.roles.find((role) => role.name === '保留的角色草稿')!
       assert.deepEqual(role.skills, [{ id: first.id, digest: first.digest }])
-      await page.getByRole('button', { name: '技能中心', exact: true }).click()
+      await page.locator('.primary-navigation [data-page="skills"]').click()
       // 从角色页返回会重建技能页，默认是市场；明确切到已安装才测试触发卡片移除。
-      await page.getByRole('button', { name: /^已安装/ }).click()
+      await page.getByRole('button', { name: '本机技能', exact: true }).click()
       const uninstall = await openSkillDetail(page, first.id)
       await page
         .locator(`[data-skill-id="${first.id}"]`)
@@ -113,7 +113,7 @@ test(
       )
       await page.locator(`[data-catalog-id="${first.id}"]`).waitFor({ state: 'detached' })
       assert.equal(await page.locator(`[data-catalog-id="${second.id}"]`).count(), 1)
-      await page.getByRole('button', { name: '技能市场', exact: true }).click()
+      await page.getByRole('button', { name: '开源市场', exact: true }).click()
       await page
         .locator(`[data-catalog-id="${first.id}"]`)
         .getByText('已卸载，历史保留', { exact: true })
@@ -160,7 +160,7 @@ for (const cli of ['codex', 'claude'] as const)
       try {
         const page = await configure(application, fixture.repository)
         const skill = await importFixtureSkill(page)
-        await page.getByRole('button', { name: '角色管理', exact: true }).click()
+        await page.locator('.primary-navigation [data-page="roles"]').click()
         await openRoleEditor(page, (await snapshot(page)).roles[0]!.id)
         await goRoleStep(page, 1)
         await page.getByRole('combobox', { name: 'CLI', exact: true }).selectOption(cli)
@@ -170,7 +170,6 @@ for (const cli of ['codex', 'claude'] as const)
         await waitRoleCard(page, '测试开发者', 2)
         await activateSavedRole(page)
         const taskId = await createSkillTask(page)
-        await page.getByRole('button', { name: '开始真实执行', exact: true }).click()
         await confirmPreflight(page)
         const finished = await waitForSnapshot({
           page,
@@ -192,8 +191,7 @@ for (const cli of ['codex', 'claude'] as const)
         assert.match(delivery.diff, /weftpilot-skill-proof.txt/)
         assert.doesNotMatch(delivery.diff, /weftpilot-skills|SKILL.md|manifest.json/)
         assert.equal(finished.tasks.find((task) => task.id === taskId)?.status, 'in_review')
-        await checkAcceptanceCriteria(await openDeliveryReview(page))
-        await page.getByRole('button', { name: '验收通过', exact: true }).click()
+        await acceptDelivery(page)
         await waitForSnapshot({
           page,
           timeout: 10000,
@@ -216,18 +214,17 @@ for (const cli of ['codex', 'claude'] as const)
   )
 
 const createSkillTask = async (page: Page): Promise<string> => {
-  await openProjectChats(page)
   await openTaskComposer(page)
-  await page.getByLabel('任务名称', { exact: true }).fill('真实技能资源验证')
   await page
     .getByLabel('任务目标', { exact: true })
     .fill(
-      '按本角色固定安装的 weftpilot-verification 技能完成验证。实际读取技能说明和相邻资源，按说明写入项目根目录的 weftpilot-skill-proof.txt，然后结束。不要联网、提交或修改技能文件。',
+      conversationText(
+        '真实技能资源验证',
+        '按本角色固定安装的 weftpilot-verification 技能完成验证。实际读取技能说明和相邻资源，按说明写入项目根目录的 weftpilot-skill-proof.txt，然后结束。不要联网、提交或修改技能文件。',
+        '输出与固定版本技能 references/proof.txt 逐字节相同；执行成功后仍需人工验收。',
+      ),
     )
-  await page
-    .getByLabel('验收条件', { exact: true })
-    .fill('输出与固定版本技能 references/proof.txt 逐字节相同；执行成功后仍需人工验收。')
-  await page.getByRole('button', { name: '创建对话', exact: true }).click()
+  await page.getByRole('button', { name: '发送', exact: true }).click()
   await page.getByRole('heading', { name: '真实技能资源验证', exact: true }).waitFor()
   return (await snapshot(page)).tasks.find((task) => task.title === '真实技能资源验证')!.id
 }

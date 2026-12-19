@@ -13,7 +13,14 @@
   }
 }
 
+/* 侧栏就是对话列表，窗口最窄 700px 时仍完整显示；只有更窄的嵌入场景才收成图标栏。 */
 @media (max-width: 760px) {
+  .workspace {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 580px) {
   .workspace {
     grid-template-columns: 60px minmax(0, 1fr);
   }
@@ -39,6 +46,9 @@
     justify-content: center;
     padding: 9px;
   }
+}
+
+@media (max-width: 760px) {
   .topbar {
     padding: 0 16px;
     min-height: 46px;

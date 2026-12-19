@@ -12,7 +12,7 @@ import {
 } from './notification-helpers'
 
 test(
-  '真实设置角色连接总览：精确角色配置入口/只读状态/旧渠道兼容，中英深色700不改角色版本',
+  '真实飞书连接入口：设置不再有飞书分区，成员卡片查询只读状态并进入角色配置，中英深色700不改角色版本',
   { timeout: 60000 },
   async () => {
     const fixture = await createFixture()
@@ -22,14 +22,19 @@ test(
       await createTask(page, '只测试通知导航，不执行CLI。', '通知导航任务')
       const before = await snapshot(page)
       const role = before.roles[0]!
+      // 飞书连接属于成员本身：设置里没有飞书分区，直接在成员卡片上查看与配置。
       await navigate(page, '设置')
-      await page
-        .getByRole('navigation', { name: '设置分类', exact: true })
-        .getByRole('button', { name: '飞书连接', exact: true })
-        .click()
-      const row = page.locator(`[data-settings-role-id="${role.id}"]`)
-      await row.getByRole('heading', { name: new RegExp(role.name) }).waitFor()
-      await row.getByRole('button', { name: '查看连接状态', exact: true }).click()
+      assert.equal(
+        await page
+          .getByRole('navigation', { name: '设置分类', exact: true })
+          .getByRole('button', { name: '飞书连接', exact: true })
+          .count(),
+        0,
+      )
+      await page.getByRole('button', { name: '返回工作区', exact: true }).click()
+      await navigate(page, '角色管理')
+      const row = page.locator(`[data-role-id="${role.id}"]`)
+      await row.locator('.role-channel-toggle').click()
       await row.getByText('未连接', { exact: true }).waitFor()
       assert.equal(await row.getByRole('button', { name: '连接角色渠道', exact: true }).count(), 0)
       const restoreSession = await page.evaluateHandle(() => {
@@ -43,7 +48,7 @@ test(
         })
         return () => Object.defineProperty(window, 'sessionStorage', descriptor)
       })
-      await row.getByRole('button', { name: '配置角色', exact: true }).click()
+      await row.getByRole('button', { name: `编辑角色配置 · ${role.name}`, exact: true }).click()
       const dialog = page.getByRole('dialog', { name: '编辑角色配置', exact: true })
       await dialog.waitFor()
       await dialog
@@ -65,26 +70,15 @@ test(
       await restoreSession.dispose()
       await page.keyboard.press('Escape')
       await dialog.waitFor({ state: 'detached' })
-      await navigate(page, '设置')
-      await page
-        .getByRole('navigation', { name: '设置分类', exact: true })
-        .getByRole('button', { name: '飞书连接', exact: true })
-        .click()
-      await page.locator('.legacy-feishu summary').click()
-      await page.getByRole('textbox', { name: 'App ID', exact: true }).waitFor()
-      await page.locator('.legacy-feishu summary').click()
       await mkdir('.tmp/evidence', { recursive: true })
-      await page.screenshot({
-        path: '.tmp/evidence/settings-connections-zh-light.png',
-        fullPage: true,
-      })
+      await page.screenshot({ path: '.tmp/evidence/member-feishu-zh-light.png', fullPage: true })
       await configureEnglishDark(page)
       await application
         .browserWindow(page)
         .then((native) => native.evaluate((window) => window.setContentSize(700, 820)))
-      await page.getByRole('region', { name: 'Role Feishu connections', exact: true }).waitFor()
+      await row.locator('.role-channel-toggle').waitFor()
       await page.screenshot({
-        path: '.tmp/evidence/settings-connections-en-dark-700.png',
+        path: '.tmp/evidence/member-feishu-en-dark-700.png',
         fullPage: true,
       })
       assert.equal(
@@ -183,7 +177,8 @@ test(
       )
       await enabled.uncheck()
       await section.getByRole('button', { name: '保存通知偏好', exact: true }).click()
-      await section.getByRole('button', { name: '发送测试通知', exact: true }).click()
+      // 测试通知入口已从界面移除，仍经桥接验证系统通知链路。
+      await page.evaluate(() => window.weftpilot!.notifications.test())
       status = await notificationStatus(page)
       assert.equal(status.last?.kind, 'test')
       assert.ok(['requested', 'shown', 'failed'].includes(status.last.state))

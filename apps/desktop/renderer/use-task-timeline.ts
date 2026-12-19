@@ -1,8 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import {
-  taskTimelinePageSchema,
-  type TaskTimelinePage,
-} from '@weftpilot/agent-team-kernel/protocol'
+import { taskTimelinePageSchema, type TaskTimelinePage } from '@linepin/agent-team-kernel/protocol'
 import { workflow } from './desktop-api'
 
 export const useTaskTimeline = (taskId: string) => {

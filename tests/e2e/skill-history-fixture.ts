@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
-import { createKernel } from '@weftpilot/agent-team-kernel/kernel'
-import { skillPackageSchema, type SkillPackage } from '@weftpilot/agent-team-kernel/protocol'
+import { createKernel } from '@linepin/agent-team-kernel/kernel'
+import { skillPackageSchema, type SkillPackage } from '@linepin/agent-team-kernel/protocol'
 import { createFixture } from './workflow-helpers'
 
 /** 仅准备旧技能展示记录；无真实下载/安装或资源证明，禁止把本夹具用于Run。 */
@@ -46,7 +46,7 @@ const historySkill = (name: string): SkillPackage =>
       id: randomUUID(),
       version: 1,
       name: '受控历史来源',
-      repository: 'https://github.com/CerrorJ/weftpilot',
+      repository: 'https://github.com/CerrorJ/linepin',
       commit: 'a'.repeat(40),
       createdAt: new Date().toISOString(),
     },

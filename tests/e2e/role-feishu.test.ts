@@ -16,9 +16,13 @@ import {
 import { openRoleEditor, goRoleStep, roleDialog } from './role-helpers'
 import { holdRoleReceipt, releaseRoleReceipt, waitRoleReceipt } from './role-feishu-receipts'
 
+const openManualChannel = (page: Page) =>
+  roleDialog(page).getByRole('checkbox', { name: '手动连接（高级）', exact: true }).check()
+
 const fillChannel = async (page: Page, secret: string) => {
   const dialog = roleDialog(page)
-  await dialog.getByRole('radio', { name: '关联已有应用', exact: true }).check()
+  await dialog.getByRole('radio', { name: '关联飞书', exact: true }).check()
+  await openManualChannel(page)
   await dialog.getByLabel('App ID', { exact: true }).fill('cli_0123456789abcdef')
   await dialog.getByLabel('租户 Tenant Key', { exact: true }).fill('synthetic-tenant')
   await dialog.getByLabel('所有者 Open ID', { exact: true }).fill('ou_synthetic_owner')
@@ -37,7 +41,7 @@ const saveVersion = async (page: Page, version: number) => {
 }
 
 test(
-  '角色飞书真实宿主保存：三种入口、草稿不存密钥、系统密文、重启和中英明暗；不连接合成应用',
+  '角色飞书真实宿主保存：两种关联选项、草稿不存密钥、系统密文、重启和中英明暗；不连接合成应用',
   { timeout: 90000 },
   async () => {
     const fixture = await createFixture()
@@ -47,13 +51,11 @@ test(
       let page = await configure(application, fixture.repository)
       await openRoleEditor(page)
       await page.getByLabel('角色名称', { exact: true }).fill('渠道角色')
-      await page.getByLabel('角色标识', { exact: true }).fill('role-channel-ui')
       await page.getByLabel('职责', { exact: true }).fill('验证角色专属渠道；不连接真实租户。')
       await goRoleStep(page, 4)
-      await roleDialog(page).getByRole('radio', { name: '新建飞书机器人', exact: true }).check()
-      await roleDialog(page)
-        .getByText('当前提供控制台辅助创建；不会自动复制现有机器人或读取其密钥。', { exact: true })
-        .waitFor()
+      await roleDialog(page).getByRole('radio', { name: '关联飞书', exact: true }).check()
+      await roleDialog(page).getByRole('button', { name: '前往飞书授权', exact: true }).waitFor()
+      assert.equal(await roleDialog(page).getByLabel('App ID', { exact: true }).isVisible(), false)
       await fillChannel(page, secret)
       const drafts = await page.evaluate(() =>
         Object.keys(sessionStorage)
@@ -72,7 +74,7 @@ test(
         'cli_0123456789abcdef',
       )
       assert.equal(
-        await roleDialog(page).getByLabel('App Secret', { exact: true }).inputValue(),
+        await roleDialog(page).locator('input[name="roleFeishuSecret"]').inputValue(),
         '',
       )
       await roleDialog(page).getByLabel('App Secret', { exact: true }).fill(secret)
@@ -80,9 +82,9 @@ test(
       const state = await waitForSnapshot({
         page,
         timeout: 10000,
-        predicate: (value) => value.roles.some((role) => role.slug === 'role-channel-ui'),
+        predicate: (value) => value.roles.some((role) => role.name === '渠道角色'),
       })
-      const role = state.roles.find((item) => item.slug === 'role-channel-ui')!
+      const role = state.roles.find((item) => item.name === '渠道角色')!
       assert.ok(role.feishuBinding)
       assert.equal(role.feishuBinding.appId, 'cli_0123456789abcdef')
       assert.equal(JSON.stringify(state).includes(secret), false)
@@ -106,7 +108,7 @@ test(
       )
       await goRoleStep(page, 4)
       assert.equal(
-        await roleDialog(page).getByLabel('App Secret', { exact: true }).inputValue(),
+        await roleDialog(page).locator('input[name="roleFeishuSecret"]').inputValue(),
         '',
       )
       await page.setViewportSize({ width: 1124, height: 900 })
@@ -114,20 +116,18 @@ test(
       await page.screenshot({ path: '.tmp/evidence/role-feishu-zh-light.png' })
       await roleDialog(page).getByRole('button', { name: '保存表单草稿', exact: true }).click()
       await page
-        .locator(`[data-role-id="${role.id}"]`)
-        .getByText('飞书绑定已配置', { exact: true })
+        .locator(`[data-role-id="${role.id}"] .role-channel-toggle`)
+        .filter({ hasText: '飞书绑定已配置' })
         .waitFor()
       await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
       await page
-        .locator(`[data-role-id="${role.id}"]`)
-        .getByText('Feishu binding configured', { exact: true })
+        .locator(`[data-role-id="${role.id}"] .role-channel-toggle`)
+        .filter({ hasText: 'Feishu binding configured' })
         .waitFor()
       await openRoleEditor(page, role.id)
       await goRoleStep(page, 4)
       await page.setViewportSize({ width: 700, height: 860 })
-      await roleDialog(page)
-        .getByRole('radio', { name: 'Link an existing app', exact: true })
-        .waitFor()
+      await roleDialog(page).getByRole('radio', { name: 'Connect Feishu', exact: true }).waitFor()
       assert.equal(
         await page.locator('body').evaluate((body) => body.scrollWidth <= innerWidth),
         true,
@@ -190,9 +190,7 @@ test(
       const original = (await snapshot(page)).roles.find((role) => role.id === legacyId)!
       await openRoleEditor(page, original.id)
       await goRoleStep(page, 4)
-      await roleDialog(page)
-        .getByRole('radio', { name: '保留旧工作空间渠道', exact: true })
-        .waitFor()
+      await roleDialog(page).getByText('保留旧工作空间渠道', { exact: true }).waitFor()
       await fillChannel(page, secret)
       await page.evaluate(
         (role) =>
@@ -215,7 +213,7 @@ test(
       await roleDialog(page).getByRole('alert').filter({ hasText: 'VERSION_CONFLICT' }).waitFor()
       await goRoleStep(page, 4)
       assert.equal(
-        await roleDialog(page).getByLabel('App Secret', { exact: true }).inputValue(),
+        await roleDialog(page).locator('input[name="roleFeishuSecret"]').inputValue(),
         secret,
       )
       assert.deepEqual(
@@ -227,7 +225,7 @@ test(
         .click()
       await goRoleStep(page, 4)
       assert.equal(
-        await roleDialog(page).getByLabel('App Secret', { exact: true }).inputValue(),
+        await roleDialog(page).locator('input[name="roleFeishuSecret"]').inputValue(),
         '',
       )
       await fillChannel(page, secret)
@@ -253,7 +251,7 @@ test(
         null,
       )
       await goRoleStep(page, 4)
-      await roleDialog(page).getByRole('radio', { name: '暂不接入飞书', exact: true }).check()
+      await roleDialog(page).getByRole('radio', { name: '不关联飞书', exact: true }).check()
       await saveVersion(page, 4)
       const after = await snapshot(page)
       assert.equal(
@@ -329,7 +327,7 @@ test(
       assert.equal(await page.evaluate((value) => sessionStorage.getItem(value), key), draft)
       await goRoleStep(page, 4)
       assert.equal(
-        await roleDialog(page).getByLabel('App Secret', { exact: true }).inputValue(),
+        await roleDialog(page).locator('input[name="roleFeishuSecret"]').inputValue(),
         '',
       )
       await fillChannel(page, `synthetic-new-draft-${randomUUID()}`)

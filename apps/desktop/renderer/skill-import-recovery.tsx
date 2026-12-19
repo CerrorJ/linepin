@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import type { SkillImport } from '@weftpilot/agent-team-kernel/protocol'
+import type { SkillImport } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 

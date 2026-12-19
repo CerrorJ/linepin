@@ -1,4 +1,4 @@
-import type { Run, Task, WorkspaceSnapshot } from '@weftpilot/agent-team-kernel/protocol'
+import type { Run, Task, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { CreateDialog } from './create-dialog'
 import { useI18n } from './preferences'
@@ -43,7 +43,7 @@ export const RunSnapshotButton = ({
   return (
     <CreateDialog
       title="执行记录快照"
-      trigger={`${t('第')}${run.attempt}${t('次 ·')}${t(runLabel(run))} · ${run.id.slice(0, 8)}`}
+      trigger={`${t('第 N 次执行').replace('N', String(run.attempt))} · ${t(runLabel(run))} · ${run.id.slice(0, 8)}`}
       primary={false}
       closeIcon
       error=""
@@ -152,8 +152,8 @@ export const RunFacts = ({ run }: { run: Run }) => {
     ],
     ['开始时间', formatTime(run.startedAt, '尚未开始')],
     ['结束时间', formatTime(run.endedAt, '尚未结束')],
-    ['执行分支', run.executionBranch],
-    ['基准提交', run.baselineCommit],
+    ['执行分支', run.executionBranch || t('直接在项目文件夹执行')],
+    ['基准提交', run.baselineCommit || '—'],
     ['工作目录', run.workDirectory],
     ['进程状态', t(processLabels[run.processState])],
   ] as const

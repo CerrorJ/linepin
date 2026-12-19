@@ -1,4 +1,4 @@
-import type { RoleVersion, WorkspaceSnapshot } from '@weftpilot/agent-team-kernel/protocol'
+import type { RoleVersion, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import { useRoleFeishu } from './use-role-feishu'
 import { useI18n } from './preferences'
 

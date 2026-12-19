@@ -2,7 +2,8 @@ import type {
   SkillImport,
   SkillPackage,
   WorkspaceSnapshot,
-} from '@weftpilot/agent-team-kernel/protocol'
+} from '@linepin/agent-team-kernel/protocol'
+import { marketPresetForEntry } from './skill-market-sources'
 
 export interface SkillCatalogEntry {
   id: string
@@ -49,7 +50,11 @@ export const filterSkillCatalog = (
   const query = filter.query.trim().toLocaleLowerCase()
   return entries.filter((entry) => {
     if (filter.installed && !entry.installed?.available) return false
-    if (filter.source && entry.source.id !== filter.source) return false
+    if (
+      filter.source &&
+      ![entry.source.id, entry.source.repository.toLowerCase()].includes(filter.source)
+    )
+      return false
     return [
       entry.package?.name,
       entry.package?.description,
@@ -57,6 +62,7 @@ export const filterSkillCatalog = (
       entry.source.repository,
       entry.source.commit,
       entry.directory,
+      ...(marketPresetForEntry(entry)?.summary ?? []),
     ]
       .join(' ')
       .toLocaleLowerCase()

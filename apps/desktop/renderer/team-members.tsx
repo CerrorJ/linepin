@@ -1,4 +1,4 @@
-import type { TeamVersion, RoleVersion } from '@weftpilot/agent-team-kernel/protocol'
+import type { TeamVersion, RoleVersion } from '@linepin/agent-team-kernel/protocol'
 import { useI18n } from './preferences'
 
 /** 团队固定成员ID；名称及CLI来自当前角色资料，不能冒充过去Run的配置。 */

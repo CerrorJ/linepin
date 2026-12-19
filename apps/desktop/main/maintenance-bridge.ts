@@ -2,7 +2,7 @@ import { dialog, ipcMain, type BrowserWindow, type IpcMainInvokeEvent } from 'el
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
 import { z } from 'zod'
-import { backupInspectionSchema } from '@weftpilot/agent-team-kernel/protocol'
+import { backupInspectionSchema } from '@linepin/agent-team-kernel/protocol'
 import type { KernelController } from './kernel-controller'
 
 const languageSchema = z.enum(['zh-CN', 'en'])

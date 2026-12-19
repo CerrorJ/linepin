@@ -1,8 +1,9 @@
-import type { RoleVersion, WorkspaceSnapshot } from '@weftpilot/agent-team-kernel/protocol'
+import type { RoleVersion, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 import { RoleManagement } from './role-management'
 import { RoleCopy } from './role-copy'
+import { RoleArchive, RoleChannelToggle } from './role-card-extras'
 import { roleCardStatus, roleCardSkills, roleHasActiveTrial } from './role-card-view'
 
 interface Context {
@@ -20,7 +21,12 @@ export const RoleCard = ({ role, state, actions, edit, copied }: Context) => {
     ? `${profile.name} · v${profile.version}`
     : role.model || t('CLI 默认模型')
   return (
-    <article className="role-card" data-role-id={role.id} aria-label={role.name}>
+    <article
+      className="role-card"
+      data-role-id={role.id}
+      data-role-version={role.version}
+      aria-label={role.name}
+    >
       <button
         className="role-card-main"
         onClick={edit}
@@ -32,9 +38,6 @@ export const RoleCard = ({ role, state, actions, edit, copied }: Context) => {
           </span>
           <span className="role-card-identity">
             <strong>{role.name}</strong>
-            <span className="code">
-              {role.slug || role.id.slice(0, 8)} · v{role.version}
-            </span>
           </span>
           <EditMark />
         </span>
@@ -56,18 +59,18 @@ const RoleCardLifecycle = ({ role, state, actions, copied }: Omit<Context, 'edit
     <>
       <div className="role-card-footer">
         <span className="badge">{t(roleCardStatus(state, role))}</span>
-        <span className="muted">{t(roleChannelLabel(role))}</span>
+        <span>{t(role.permission === 'read-only' ? '只读分析' : '允许修改项目文件')}</span>
       </div>
-      <p className="role-card-permission">
-        {t(role.permission === 'read-only' ? '只读建议' : '受控执行')} · {t('并发上限')}{' '}
-        {role.maxConcurrency ?? 1}
-      </p>
       {roleHasActiveTrial(state, role.id) && (
         <p className="role-card-note">{t('有尚未结束的试运行，请在运行设置中核对。')}</p>
       )}
+      <div className="role-card-channel">
+        <RoleChannelToggle role={role} state={state} />
+      </div>
       <div className="role-card-actions">
         <RoleManagement role={role} state={state} actions={actions} />
         <RoleCopy role={role} actions={actions} copied={copied} />
+        {!role.builtin && <RoleArchive role={role} state={state} actions={actions} />}
       </div>
     </>
   )
@@ -93,13 +96,6 @@ const RoleSkillTags = ({ state, role }: Pick<Context, 'state' | 'role'>) => {
       )}
     </span>
   )
-}
-
-/** 卡片只投影配置维度；连接健康要在运行设置中实时查询，不能由绑定存在推断。 */
-const roleChannelLabel = (role: RoleVersion): string => {
-  if (role.feishuBinding === undefined) return '保留旧工作空间渠道'
-  if (role.feishuBinding === null) return '暂不接入飞书'
-  return role.feishuBinding.enabled ? '飞书绑定已配置' : '飞书绑定未启用'
 }
 
 const EditMark = () => (

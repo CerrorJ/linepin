@@ -1,4 +1,4 @@
-import { setDisplayPreferences } from './navigation-helpers'
+import { openSettingsPage, setDisplayPreferences } from './navigation-helpers'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createFixture, launch, configure, snapshot, quit } from './workflow-helpers'
@@ -19,6 +19,9 @@ for (const english of [false, true])
         }
         await openRoleEditor(page, before.roles[0]!.id)
         await goRoleStep(page, 1)
+        await roleDialog(page)
+          .getByText(english ? 'CLI diagnostics' : 'CLI 诊断', { exact: true })
+          .click()
         const panel = roleDialog(page).getByRole('region', {
           name: english ? 'Separate CLI checks' : 'CLI分项检查',
           exact: true,
@@ -28,12 +31,9 @@ for (const english of [false, true])
           2,
         )
         await panel
-          .getByText(
-            english
-              ? 'Unverified. Save, then run a real trial in the final step.'
-              : '尚未验证；保存后在最后一步真实试运行',
-            { exact: true },
-          )
+          .getByText(english ? 'Unverified. Save to run a trial.' : '尚未验证，保存后可试运行', {
+            exact: true,
+          })
           .waitFor()
         await roleDialog(page)
           .getByRole('combobox', { name: 'CLI', exact: true })
@@ -56,6 +56,12 @@ for (const english of [false, true])
         assert.match(rejected, /INPUT_INVALID/)
         assert.deepEqual(await snapshot(page), before)
         await page.keyboard.press('Escape')
+        await openSettingsPage(page, 'runtime')
+        await page.locator('.execution-engine[data-cli="codex"]').waitFor()
+        assert.equal(
+          await page.getByRole('button', { name: /^(刷新额度|Refresh limits)$/ }).count(),
+          0,
+        )
         await quit(application)
       } finally {
         await application.close().catch(() => undefined)
@@ -65,7 +71,7 @@ for (const english of [false, true])
   )
 
 test(
-  '实际包CLI分项：真实Codex/Claude版本和登录命令，返回来源时间但不创建Run或改就绪',
+  '真实 Codex/Claude 版本、登录和模型列表，查看设置自动读取且不创建 Run',
   { timeout: 120000, skip: process.env.WEFTPILOT_REAL_CLI_CHECKS !== '1' },
   async () => {
     const fixture = await createFixture()
@@ -75,6 +81,7 @@ test(
       const before = await snapshot(page)
       await openRoleEditor(page, before.roles[0]!.id)
       await goRoleStep(page, 1)
+      await roleDialog(page).getByText('CLI 诊断', { exact: true }).click()
       const panel = roleDialog(page).getByRole('region', { name: 'CLI分项检查', exact: true })
       for (const cli of ['codex', 'claude']) {
         await roleDialog(page).getByRole('combobox', { name: 'CLI', exact: true }).selectOption(cli)
@@ -90,6 +97,17 @@ test(
           .filter({ hasText: 'CLI报告已登录（未验证服务调用）' })
           .waitFor()
         assert.equal(await panel.locator('time').count(), 2)
+        const dialog = roleDialog(page)
+        await dialog.getByRole('button', { name: '读取 CLI 模型列表', exact: true }).click()
+        await dialog
+          .getByRole('combobox', { name: '模型', exact: true })
+          .locator('option')
+          .nth(2)
+          .waitFor({ state: 'attached' })
+        assert.equal(
+          await dialog.getByRole('combobox', { name: '模型', exact: true }).inputValue(),
+          '',
+        )
         assert.doesNotMatch(
           await panel.innerText(),
           /Logged in using|apiProvider|configDirectory|partialKey|@/,
@@ -97,29 +115,28 @@ test(
         assert.deepEqual(await snapshot(page), before)
       }
       await page.keyboard.press('Escape')
-      await page.getByRole('button', { name: 'Codex · 查看 CLI 状态', exact: true }).click()
-      const usage = page.getByRole('region', { name: '默认 CLI 账户额度', exact: true })
-      await usage.getByRole('button', { name: '刷新额度' }).click()
-      await usage
-        .getByText(/已用 .*%/)
-        .first()
-        .waitFor()
-      await usage.getByText(/数据时间/).waitFor()
-      const reported = await page.evaluate(async () => {
-        const result = await window.weftpilot!.workflow.checkCli({ cli: 'codex', check: 'usage' })
-        return (result as { usage?: { windows: { usedPercent: number }[] } }).usage?.windows
-      })
-      assert.ok(reported?.length)
-      const displayed = await usage
-        .locator('meter')
-        .evaluateAll((items) => items.map((item) => (item as HTMLMeterElement).value))
-      assert.deepEqual(
-        displayed,
-        reported.map((window) => window.usedPercent),
-      )
-
+      await openSettingsPage(page, 'models')
+      const picker = page.getByRole('combobox', { name: '模型', exact: true })
+      const account = page.getByRole('combobox', { name: '兼容 CLI', exact: true })
+      const listed = picker.locator('option:not([value=""]):not([value="$custom"])')
+      for (const cli of ['codex', 'claude']) {
+        await account.selectOption(cli)
+        await listed.first().waitFor({ state: 'attached' })
+        assert.equal(await picker.inputValue(), '')
+      }
       assert.deepEqual(await snapshot(page), before)
-      await page.keyboard.press('Escape')
+      const model = await listed.first().getAttribute('value')
+      assert.ok(model)
+      await picker.selectOption(model)
+      await page.getByRole('textbox', { name: '配置名称', exact: true }).fill('自动读取模型')
+      await page.getByRole('button', { name: '创建模型配置', exact: true }).click()
+      await page.getByRole('option', { name: '自动读取模型 · v1', exact: true }).waitFor({
+        state: 'attached',
+      })
+      const after = await snapshot(page)
+      assert.equal(after.models.at(-1)?.model, model)
+      assert.equal(after.models.at(-1)?.cli, 'claude')
+      assert.deepEqual(after.runs, before.runs)
       await quit(application)
     } finally {
       await application.close().catch(() => undefined)

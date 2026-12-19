@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
-import { roleFeishuStatusSchema } from '@weftpilot/agent-team-kernel/protocol'
+import { roleFeishuStatusSchema } from '@linepin/agent-team-kernel/protocol'
 import type { z } from 'zod'
 import { workflow } from './desktop-api'
 

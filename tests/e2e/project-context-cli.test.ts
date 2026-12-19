@@ -46,7 +46,6 @@ test(
         '固定项目上下文实测',
         'project-context.txt contains exactly the two UUID values from the fixed project context, in order, with a newline after each.',
       )
-      await page.getByRole('button', { name: '开始真实执行' }).click()
       await confirmPreflight(page)
       const terminal = await waitForSnapshot({
         page,
@@ -90,8 +89,7 @@ test(
         JSON.stringify((await snapshot(page)).runs.find((item) => item.id === run.id)),
         oldRun,
       )
-      await page.getByRole('tab', { name: '执行记录', exact: true }).click()
-      await page.locator(`[data-run-id="${run.id}"] button`).first().click()
+      await page.locator(`.task-execution-rail [data-run-id="${run.id}"] button`).first().click()
       const history = page.getByRole('dialog', { name: '执行记录快照', exact: true })
       const context = history.locator('.run-project-context')
       await context.locator('summary').click()

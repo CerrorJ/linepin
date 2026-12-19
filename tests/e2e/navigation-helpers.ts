@@ -1,7 +1,29 @@
 import type { Page } from 'playwright'
 
+/** 旧页面名映射到新侧栏：项目目录、成员（执行者/团队页签）、技能与设置。 */
+const pageAliases: Record<string, string> = {
+  项目管理: 'projects',
+  角色管理: 'roles',
+  团队管理: 'teams',
+  技能中心: 'skills',
+  Projects: 'projects',
+  Roles: 'roles',
+  Teams: 'teams',
+  Skills: 'skills',
+}
+
 export const navigate = async (page: Page, name: string | RegExp): Promise<void> => {
   const nav = page.getByRole('navigation', { name: /^(主导航|Main navigation)$/ })
+  const alias = typeof name === 'string' ? pageAliases[name] : undefined
+  if (alias === 'teams') {
+    await nav.locator('button[data-page="roles"]').click()
+    await page
+      .getByRole('group', { name: /^(成员|Members)$/ })
+      .getByRole('button', { name: /^(团队|Teams)$/ })
+      .click()
+    return
+  }
+  if (alias) return nav.locator(`button[data-page="${alias}"]`).first().click()
   await nav.getByRole('button', { name, exact: true }).and(nav.locator('button[data-page]')).click()
 }
 
@@ -35,53 +57,48 @@ export const setDisplayPreferences = async (
 
 export const openSettingsPage = async (
   page: Page,
-  section: 'kernel' | 'models' | 'feishu',
+  section: 'kernel' | 'models' | 'backup' | 'runtime',
 ): Promise<void> => {
   await navigate(page, /^(设置|Settings)$/)
   const names = {
-    kernel: /^(内核信息|Kernel)$/,
+    kernel: /^(关于与诊断|About & diagnostics)$/,
+    runtime: /^(执行环境|Execution environment)$/,
+    backup: /^(数据与备份|Data & backups)$/,
     models: /^(模型配置|Model profile)$/,
-    feishu: /^(飞书连接|Feishu connection)$/,
   }
   await page
     .getByRole('navigation', { name: /^(设置分类|Settings sections)$/ })
     .getByRole('button', { name: names[section], exact: true })
     .click()
-  if (section === 'feishu') await page.locator('.legacy-feishu summary').click()
 }
 
-export const openHumanPage = async (page: Page, projectId?: string): Promise<void> => {
-  await openProjectChats(page, projectId)
-  await page.getByRole('button', { name: /^(待处理|Needs your input)$/, exact: true }).click()
+/** 人工请求与待处理事项都汇总在“需要你处理”页；项目不再有单独的待处理视图。 */
+export const openHumanPage = async (page: Page): Promise<void> => {
+  // 侧栏是 sticky：文档滚到中途时 Playwright 的“稳定”检查可能因滚动反复失败，先回到顶部。
+  await page.evaluate('window.scrollTo(0, 0)')
+  await page.locator('.sidebar-attention').click()
+  await page.getByRole('region', { name: /^(需要你处理|Needs you)$/, exact: true }).waitFor()
 }
 
-export const openProjectChats = async (page: Page, projectId?: string): Promise<void> => {
-  await openProject(page, projectId)
-  await projectView(page, /^(项目对话|Chats)$/).click()
-}
-
-export const openProjectRequirements = async (page: Page, projectId: string): Promise<void> => {
-  await openProject(page, projectId)
-  await projectView(page, /^(需求|Requirements)$/).click()
-}
-
-const projectView = (page: Page, name: RegExp) =>
-  page
-    .getByRole('group', { name: /^(项目视图|Project views)$/ })
-    .getByRole('button', { name, exact: true })
-
-const openProject = async (page: Page, projectId?: string) => {
-  const sidebar = page.locator(
-    projectId ? `[data-sidebar-project-id="${projectId}"]` : '.sidebar-project',
-  )
-  const button = sidebar.first().locator('.sidebar-project-row button').first()
-  if (await button.isVisible()) {
-    await button.click()
-    return
+/** 侧栏就是对话列表：按任务 ID 打开对话，较早的对话先展开“显示全部”。 */
+export const openConversation = async (page: Page, taskId: string): Promise<void> => {
+  const item = page.locator(`[data-sidebar-task-id="${taskId}"]`)
+  if (!(await item.count())) {
+    const more = page.locator('.sidebar-show-all[aria-expanded="false"]')
+    for (const button of await more.all()) await button.click()
   }
-  await navigate(page, /^(项目管理|Projects)$/)
-  const card = projectId
-    ? page.locator(`[data-project-id="${projectId}"] .project-card-main`)
-    : page.locator('.project-card-main').first()
-  await card.click()
+  await item.first().click()
+  await page.getByRole('complementary', { name: /^(任务详情|Task details)$/ }).waitFor()
+}
+
+/** 项目设置在侧栏项目的“⋯”菜单里，以对话框打开。 */
+export const openProjectSettings = async (page: Page, projectId?: string) => {
+  const row = projectId
+    ? page.locator(`[data-sidebar-project-id="${projectId}"]`)
+    : page.locator('.sidebar-project').first()
+  await row.locator('.sidebar-project-more').click()
+  await page.getByRole('menuitem', { name: /^(项目设置|Project settings)$/ }).click()
+  const dialog = page.getByRole('dialog', { name: /^(项目设置|Project settings)$/ })
+  await dialog.waitFor()
+  return dialog
 }

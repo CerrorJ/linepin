@@ -2,7 +2,7 @@ import { z } from 'zod'
 import {
   businessCommandSchema,
   feishuCredentialBindingSchema,
-} from '@weftpilot/agent-team-kernel/protocol'
+} from '@linepin/agent-team-kernel/protocol'
 import type { FeishuVault } from './feishu-vault'
 
 /** 宿主先原子发布密文，再向内核提交纯引用；超时保留密文以便原命令幂等重试。 */

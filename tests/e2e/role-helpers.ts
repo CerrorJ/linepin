@@ -5,12 +5,20 @@ export const roleDialog = (page: Page) =>
     name: /^(创建角色|编辑角色配置|Create role|Edit role configuration)$/,
   })
 
+export const openModelProfiles = async (page: Page) => {
+  const summary = roleDialog(page).getByText(
+    /^(使用保存的模型配置|Use a saved model configuration)$/,
+  )
+  if (!(await summary.evaluate((element) => element.closest('details')?.open)))
+    await summary.click()
+}
+
 /** 用可见卡片的名称与版本等待真实回执投影，不再依赖已移除的快捷下拉。 */
 export const waitRoleCard = async (page: Page, name: string, version: number) => {
   const card = page.getByRole('article', { name, exact: true })
-  await card
-    .locator('.role-card-identity .code')
-    .filter({ hasText: new RegExp(` · v${version}$`) })
+  await page
+    .getByRole('article', { name, exact: true })
+    .and(page.locator(`[data-role-version="${version}"]`))
     .waitFor()
   return card
 }
@@ -47,7 +55,7 @@ export const activateSavedRole = async (page: Page, id?: string) => {
   await closeRoleManagement(page)
 }
 
-/** 测试走正式六步入口，不从隐藏字段或旧版平铺表单绕过用户流程。 */
+/** 测试走正式角色创建入口，不从隐藏字段或旧版平铺表单绕过用户流程。 */
 export const openRoleEditor = async (page: Page, id?: string) => {
   if (id) {
     await page
@@ -72,16 +80,23 @@ export const resumeRoleDraft = async (page: Page, name?: string) => {
 
 export const goRoleStep = async (page: Page, step: number) => {
   const dialog = roleDialog(page)
-  let current = Number(await dialog.locator('.role-steps li[aria-current] span').innerText()) - 1
-  while (current < step) {
-    await dialog.getByRole('button', { name: /^(下一步|Next)$/, exact: true }).click()
-    current++
+  const visible = dialog.locator('[data-role-step]:visible')
+  let current = Number(await visible.getAttribute('data-role-step'))
+  if (current === 2) {
+    await dialog.getByRole('button', { name: /^(返回编辑|Back to editing)$/, exact: true }).click()
+    current = 1
   }
-  while (current > step) {
-    await dialog.getByRole('button', { name: /^(上一步|Previous)$/, exact: true }).click()
-    current--
+  const target = step === 0 ? 0 : 1
+  if (current !== target) {
+    const label = target === 1 ? /^(下一步|Next)$/ : /^(上一步|Previous)$/
+    await dialog.getByRole('button', { name: label, exact: true }).click()
   }
-  await dialog.locator(`[data-role-step="${step}"]`).waitFor({ state: 'visible' })
+  await dialog.locator(`[data-role-step="${target}"]`).waitFor({ state: 'visible' })
+  const option = step === 2 ? 'skills' : step === 3 ? 'advanced' : step === 4 ? 'feishu' : undefined
+  if (option) {
+    const details = dialog.locator(`details[data-role-options="${option}"]`)
+    if ((await details.getAttribute('open')) === null) await details.locator('summary').click()
+  }
 }
 
 export const saveRoleEditor = async (page: Page) => {

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { mkdir } from 'node:fs/promises'
+import { access, mkdir } from 'node:fs/promises'
+import { join } from 'node:path'
 import { test } from 'node:test'
 import {
   configure,
@@ -9,7 +10,7 @@ import {
   quit,
   snapshot,
 } from './workflow-helpers'
-import { navigate, openProjectChats, setDisplayPreferences } from './navigation-helpers'
+import { navigate, setDisplayPreferences } from './navigation-helpers'
 
 test('项目内新建对话以项目ID归属，同名项目不会串会话', { timeout: 60000 }, async () => {
   const first = await createFixture()
@@ -31,27 +32,22 @@ test('项目内新建对话以项目ID归属，同名项目不会串会话', { t
     await projectForm.waitFor({ state: 'detached' })
     const projectB = (await snapshot(page)).projects.find((project) => project.id !== projectA.id)!
 
-    await openProjectChats(page, projectA.id)
     const firstDraft = await openProjectComposer(page, projectA.id)
     await firstDraft.getByLabel('任务目标').fill('项目甲的会话')
     assert.equal((await snapshot(page)).tasks.length, 0)
-    await firstDraft.getByRole('button', { name: '创建对话' }).click()
+    await firstDraft.getByRole('button', { name: '发送', exact: true }).click()
     const firstTask = page.getByRole('heading', { name: '项目甲的会话', exact: true })
     await firstTask.waitFor()
 
-    await page.getByRole('button', { name: '关闭详情', exact: true }).click()
-    await page.getByRole('button', { name: '返回项目列表', exact: true }).click()
+    // 项目没有单独的列表页：从项目目录点开项目即开始该项目的新对话。
+    await navigate(page, '项目管理')
     await page.locator(`[data-project-id="${projectB.id}"] .project-card-main`).click()
-    assert.equal(
-      await page.getByRole('button', { name: '概览', exact: true }).getAttribute('aria-pressed'),
-      'true',
-    )
-    await page.getByRole('button', { name: '返回项目列表', exact: true }).click()
-    await page.locator(`[data-project-id="${projectA.id}"] .project-card-main`).click()
-    assert.equal(
-      await page.getByRole('button', { name: '概览', exact: true }).getAttribute('aria-pressed'),
-      'true',
-    )
+    const composer = page.getByRole('region', { name: '新建对话', exact: true })
+    await composer.waitFor()
+    assert.equal(await page.getByRole('group', { name: '项目视图' }).count(), 0)
+    // 新对话页不再放“取消”按钮：Esc 离开，或直接点侧栏的其他对话。
+    await page.keyboard.press('Escape')
+    await composer.waitFor({ state: 'detached' })
     await page.locator('.sidebar-project-task').getByText('项目甲的会话', { exact: true }).click()
     await firstTask.waitFor()
 
@@ -66,7 +62,7 @@ test('项目内新建对话以项目ID归属，同名项目不会串会话', { t
     await setDisplayPreferences(page, { theme: 'dark' })
     assert.equal(await goal.inputValue(), '项目乙的会话')
     await page.screenshot({ path: '.tmp/evidence/linepin-project-new-chat-dark.png' })
-    await draft.getByRole('button', { name: '创建对话' }).click()
+    await draft.getByRole('button', { name: '发送', exact: true }).click()
     await page.getByRole('heading', { name: '项目乙的会话', exact: true }).waitFor()
     const state = await snapshot(page)
     assert.equal(state.tasks.length, 2)
@@ -76,17 +72,44 @@ test('项目内新建对话以项目ID归属，同名项目不会串会话', { t
     const sidebar = page.getByRole('navigation', { name: '主导航' })
     assert.equal(await sidebar.getByRole('button', { name: '任务', exact: true }).count(), 0)
     assert.equal(await sidebar.getByRole('button', { name: '发起任务', exact: true }).count(), 0)
-    await page.getByRole('button', { name: '关闭详情', exact: true }).click()
-    const table = page.locator('.task-table')
-    assert.equal(await table.getByText('项目乙的会话', { exact: true }).count(), 1)
-    assert.equal(await table.getByText('项目甲的会话', { exact: true }).count(), 0)
-    await openProjectChats(page, projectA.id)
-    assert.equal(await table.getByText('项目甲的会话', { exact: true }).count(), 1)
-    assert.equal(await table.getByText('项目乙的会话', { exact: true }).count(), 0)
+    // 侧栏按项目 ID 分组：同名项目各自只列自己的对话。
+    const titles = (projectId: string) =>
+      page.locator(`[data-sidebar-project-id="${projectId}"] .sidebar-project-task`).allInnerTexts()
+    assert.deepEqual(await titles(projectA.id), ['项目甲的会话'])
+    assert.deepEqual(await titles(projectB.id), ['项目乙的会话'])
     await quit(application)
   } finally {
     await application.close().catch(() => undefined)
     await first.cleanup()
     await second.cleanup()
+  }
+})
+
+test('普通本机文件夹可在真实项目弹窗中创建，且不初始化 Git', { timeout: 60000 }, async () => {
+  const fixture = await createFixture()
+  const folder = join(fixture.repository, 'plain-folder')
+  await mkdir(folder)
+  const application = await launch(fixture.data)
+  try {
+    const page = await configure(application, fixture.repository)
+    await navigate(page, '项目管理')
+    await application.evaluate(({ dialog }, path) => {
+      dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [path] })
+    }, folder)
+    await page.getByRole('button', { name: '新建项目', exact: true }).click()
+    const dialog = page.getByRole('dialog', { name: '新建项目', exact: true })
+    await dialog.getByRole('button', { name: '选择文件夹', exact: true }).click()
+    await dialog.getByText('普通文件夹', { exact: true }).waitFor()
+    await dialog.getByLabel('项目名称').fill('无 Git 工作台')
+    await dialog.getByRole('button', { name: '创建项目', exact: true }).click()
+    await dialog.waitFor({ state: 'detached' })
+    const project = (await snapshot(page)).projects.find((item) => item.name === '无 Git 工作台')
+    assert.equal(project?.gitAtRegistration, false)
+    assert.equal(project?.repositoryPath, folder)
+    await assert.rejects(access(join(folder, '.git')), { code: 'ENOENT' })
+    await quit(application)
+  } finally {
+    await application.close().catch(() => undefined)
+    await fixture.cleanup()
   }
 })

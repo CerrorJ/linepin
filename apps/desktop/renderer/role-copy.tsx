@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import type { RoleVersion } from '@weftpilot/agent-team-kernel/protocol'
+import type { RoleVersion } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { CreateDialog } from './create-dialog'
 import { TextField, formText } from './form-fields'

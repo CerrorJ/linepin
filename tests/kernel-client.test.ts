@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { KernelClient, type KernelTransport } from '../packages/kernel-client/client'
-import type { KernelRequest } from '@weftpilot/agent-team-kernel/protocol'
+import type { KernelRequest } from '@linepin/agent-team-kernel/protocol'
 
 const transport = () => {
   let listener: (input: unknown) => void = () => undefined

@@ -1,7 +1,6 @@
-import { openProjectChats } from './navigation-helpers'
 import { confirmPreflight } from './preflight-helpers'
 import { openTeamEditor, waitTeamCard } from './team-helpers'
-import { openDeliveryReview, checkAcceptanceCriteria } from './delivery-helpers'
+import { acceptDelivery } from './delivery-helpers'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { randomUUID } from 'node:crypto'
@@ -9,6 +8,7 @@ import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Page } from 'playwright'
+import { openConversation } from './navigation-helpers'
 import { openRoleEditor, goRoleStep, saveRoleEditor, activateSavedRole } from './role-helpers'
 import {
   createFixture,
@@ -17,6 +17,7 @@ import {
   snapshot,
   waitForSnapshot,
   quit,
+  openProjectComposer,
 } from './workflow-helpers'
 
 test(
@@ -38,7 +39,7 @@ test(
       await page.getByRole('combobox', { name: 'CLI', exact: true }).selectOption('claude')
       await goRoleStep(page, 3)
       await page
-        .getByRole('combobox', { name: '工具权限', exact: true })
+        .getByRole('combobox', { name: '允许角色做什么', exact: true })
         .selectOption('workspace-write')
       await saveRoleEditor(page)
       await activateSavedRole(
@@ -62,7 +63,8 @@ test(
         .getByRole('button', { name: '创建团队', exact: true })
         .click()
       await waitTeamCard(page, '双 CLI 文件团队', 1)
-      await openProjectChats(page)
+      // 团队任务从项目的新对话页发起。
+      await openProjectComposer(page)
       await page.getByRole('button', { name: '创建团队任务', exact: true }).click()
       await page.getByRole('textbox', { name: '团队任务名称', exact: true }).fill('跨 CLI 文件交接')
       await page
@@ -89,7 +91,6 @@ test(
         .getByRole('checkbox', { name: '子任务 1', exact: true })
         .check()
       await page.getByRole('button', { name: '保存团队计划', exact: true }).click()
-      await page.getByRole('button', { name: '开始真实执行', exact: true }).click()
       await confirmPreflight(page)
       const upstream = await waitForSnapshot({
         page,
@@ -109,8 +110,7 @@ test(
       assert.deepEqual(sourceFile, Buffer.from(`${tag}\n`))
       const sourceDelivery = upstream.deliveries.find((item) => item.runId === firstRun.id)!
       await page.locator('.sidebar-project button').filter({ hasText: '上游文件' }).click()
-      await checkAcceptanceCriteria(await openDeliveryReview(page))
-      await page.getByRole('button', { name: '验收通过', exact: true }).click()
+      await acceptDelivery(page)
       const downstream = await waitForSnapshot({
         page,
         timeout: 120000,
@@ -124,15 +124,14 @@ test(
       assert.deepEqual(actualOutput, sourceFile)
       assert.deepEqual(secondRun.inputDeliveryIds, [sourceDelivery.id])
       assert.equal(downstream.tasks.find((task) => task.id === parent.id)?.status, 'in_review')
-      await page.locator(`[data-task-id="${parent.id}"]`).click()
+      await openConversation(page, parent.id)
       const rail = page.getByRole('region', { name: '任务现场', exact: true })
       await rail.getByRole('heading', { name: '团队执行动态' }).waitFor()
       await rail.getByRole('heading', { name: '已接收的交付' }).waitFor()
       await rail.getByText('测试开发者 → Claude 文件开发者', { exact: true }).waitFor()
       assert.equal(await rail.locator('.execution-members .cli-identity svg').count(), 2)
       await page.locator('.sidebar-project button').filter({ hasText: '下游文件' }).click()
-      await checkAcceptanceCriteria(await openDeliveryReview(page))
-      await page.getByRole('button', { name: '验收通过', exact: true }).click()
+      await acceptDelivery(page)
       await waitForSnapshot({
         page,
         timeout: 10000,

@@ -3,13 +3,16 @@ import type {
   PreflightInput,
   TaskTimelineInput,
   CliCheckInput,
-} from '@weftpilot/agent-team-kernel/protocol'
+} from '@linepin/agent-team-kernel/protocol'
 import type { ProjectGitCopyInput } from './project-clipboard'
 
 type Input<T extends BusinessCommand['type']> = Omit<Extract<BusinessCommand, { type: T }>, 'type'>
 export type ModelSubmission = Input<'model.save'> & { secret?: string }
 export type FeishuSubmission = Input<'feishu.save'> & { secret?: string }
-export type RoleSubmission = Input<'role.save'> & { feishuSecret?: string }
+export type RoleSubmission = Input<'role.save'> & {
+  feishuSecret?: string
+  feishuPairingId?: string
+}
 interface Submission<T> {
   key: string
   input: T
@@ -17,6 +20,7 @@ interface Submission<T> {
 
 /** 页面只接触命名业务操作；项目目录来自系统对话框，不接受任意文件路径。 */
 export interface WorkflowBridge {
+  localSkills(): Promise<unknown>
   createBackup(input: { key: string; language: 'zh-CN' | 'en' }): Promise<unknown>
   selectBackup(language: 'zh-CN' | 'en'): Promise<unknown>
   restoreBackup(ticket: string): Promise<unknown>
@@ -25,6 +29,7 @@ export interface WorkflowBridge {
   runPreview(id: string): Promise<unknown>
   inspectProject(input: { projectId: string }): Promise<unknown>
   copyProjectGitAddress(input: ProjectGitCopyInput): Promise<unknown>
+  openProjectFolder(input: { projectId: string }): Promise<unknown>
   preflight(input: PreflightInput): Promise<unknown>
   taskTimeline(input: TaskTimelineInput): Promise<unknown>
   checkCli(input: CliCheckInput): Promise<unknown>
@@ -42,11 +47,14 @@ export interface WorkflowBridge {
   saveModel(input: Submission<ModelSubmission>): Promise<unknown>
   saveRequirement(input: Submission<Input<'requirement.save'>>): Promise<unknown>
   saveTeam(input: Submission<Input<'team.save'>>): Promise<unknown>
+  ensureBuiltinRole(input: Submission<Input<'role.ensureBuiltin'>>): Promise<unknown>
+  archiveRole(input: Submission<Input<'role.archive'>>): Promise<unknown>
   trialRole(input: Submission<Input<'role.trial'>>): Promise<unknown>
   setRoleEnabled(input: Submission<Input<'role.setEnabled'>>): Promise<unknown>
   createTeamTask(input: Submission<Input<'team.createTask'>>): Promise<unknown>
   startTeam(input: Submission<Input<'team.start'>>): Promise<unknown>
   createTask(input: Submission<Input<'task.create'>>): Promise<unknown>
+  archiveTask(input: Submission<Input<'task.archive'>>): Promise<unknown>
   updateTaskRunInput(input: Submission<Input<'task.updateRunInput'>>): Promise<unknown>
   startRun(input: Submission<Input<'run.start'>>): Promise<unknown>
   stopRun(input: Submission<Input<'run.stop'>>): Promise<unknown>
@@ -60,6 +68,9 @@ export interface WorkflowBridge {
   connectRoleFeishu(input: { roleId: string; expectedRoleVersion: number }): Promise<unknown>
   disconnectRoleFeishu(input: { roleId: string }): Promise<unknown>
   roleFeishuStatus(input: { roleId: string }): Promise<unknown>
+  startRoleFeishuPair(name: string): Promise<unknown>
+  roleFeishuPairStatus(id: string): Promise<unknown>
+  cancelRoleFeishuPair(id: string): Promise<unknown>
   openFeishuConsole(): Promise<void>
   delivery(id: string): Promise<unknown>
   run(id: string): Promise<unknown>

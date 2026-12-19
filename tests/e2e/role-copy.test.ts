@@ -81,7 +81,7 @@ test(
     let application = await launch(fixture.data)
     try {
       let page = await application.firstWindow()
-      await page.getByRole('button', { name: '角色管理', exact: true }).click()
+      await page.locator('.primary-navigation [data-page="roles"]').click()
       const before = await snapshot(page)
       const source = before.roles.find((role) => role.id === fixture.roleId)!
       await page
@@ -148,7 +148,7 @@ test(
       await quit(application)
       application = await launch(fixture.data)
       page = await application.firstWindow()
-      await page.getByRole('button', { name: '角色管理', exact: true }).click()
+      await page.locator('.primary-navigation [data-page="roles"]').click()
       await waitRoleCard(page, '独立配置副本', 1)
       const restored = await snapshot(page)
       assert.deepEqual(restored.roles, after.roles)

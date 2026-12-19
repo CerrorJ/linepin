@@ -1,4 +1,4 @@
-import type { HumanRequest } from '@weftpilot/agent-team-kernel/protocol'
+import type { HumanRequest } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 import { HumanRequestForm } from './human-request-form'

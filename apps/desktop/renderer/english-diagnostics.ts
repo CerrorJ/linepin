@@ -16,10 +16,18 @@ export const diagnosticStates: Record<string, string> = {
 }
 export const englishDiagnostics: Record<string, string> = {
   通过: 'Passed',
+  应用版本: 'App version',
+  内核版本: 'Kernel version',
+  本机环境: 'This computer',
+  'N 项需要检查，展开详细诊断查看':
+    'N items need attention. Open the technical details to review them.',
+  '正在检查本机环境…': 'Checking this computer…',
+  未发现问题: 'No issues found',
+  版本信息: 'Version details',
+  内核源提交: 'Kernel source commit',
+  '只检查程序能否找到；登录状态在“执行环境”中检查。':
+    'Only checks whether programs can be found. Check sign-in under Execution environment.',
   环境检查: 'Environment checks',
-  桌面版本: 'Desktop version',
-  '只读检查，不启动任务、不读取登录文件，也不会自动修复数据。':
-    'Read-only checks. No tasks are started, login files read, or data repaired automatically.',
   检查时间: 'Checked at',
   数据库完整性: 'Database integrity',
   待核对进程数量: 'Uncertain process count',
@@ -35,22 +43,4 @@ export const englishDiagnostics: Record<string, string> = {
   未检测: 'Unchecked',
   程序可定位: 'Program located',
   未找到受支持入口: 'Supported executable not found',
-  'CLI 版本与认证未检测；请在角色页面进行真实试运行。历史就绪数量不代表当前认证有效。':
-    'CLI versions and authentication are unchecked. Run a real role trial. Previously ready roles do not prove current authentication.',
-  诊断报告预览: 'Diagnostic report preview',
-  '仅导出以上版本、检查码、状态、数量和对象编号，不含本机路径、业务正文或凭据。':
-    'Exports only the versions, check codes, states, counts, and object IDs shown above. Excludes local paths, business content, and credentials.',
-  导出已预览报告: 'Export previewed report',
-  '正在导出…': 'Exporting…',
-  已导出: 'Exported',
-}
-export const diagnosticErrors: Record<string, [string, string]> = {
-  DIAGNOSTIC_PREVIEW_STALE: [
-    '诊断预览已过期，请重新检测后导出',
-    'The diagnostic preview expired. Run the checks again before exporting.',
-  ],
-  DIAGNOSTIC_EXPORT_FAILED: [
-    '诊断报告导出失败，原文件未替换，请改选可写位置',
-    'The diagnostic report could not be exported. The original file was not replaced. Choose a writable location.',
-  ],
 }

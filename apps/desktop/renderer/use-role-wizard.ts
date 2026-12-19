@@ -1,5 +1,5 @@
 import { useEffect, type RefObject } from 'react'
-import type { RoleVersion } from '@weftpilot/agent-team-kernel/protocol'
+import type { RoleVersion } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { latestVersions } from './object-versions'
 import { useI18n } from './preferences'
@@ -23,8 +23,8 @@ export const useRoleWizard = (
     revision: draft.revision,
     actions,
   })
-  const id = saved?.id ?? draft.base?.id ?? role?.id
-  const currentRole = latestVersions(actions.state?.roles ?? []).find((item) => item.id === id)
+  const id = (saved ?? draft.base ?? role)?.id
+  const currentRole = findCurrentRole(actions, id)
   const persist = (next = draft.step) => {
     if (!saved) draft.persist(next)
   }
@@ -38,7 +38,7 @@ export const useRoleWizard = (
     } else draft.persist(next)
     draft.selectStep(next)
   }
-  useRoleStepFocus(draft.form, draft.step, draft.revision)
+  useRoleStepFocus(draft.form, saved ? 2 : draft.step, draft.revision)
   return {
     ...draft,
     currentRole,
@@ -51,9 +51,14 @@ export const useRoleWizard = (
       draft.reload(currentRole)
       edited()
     },
-    save,
+    save: (event: React.FormEvent<HTMLFormElement>) => {
+      if (validStep(draft.form.current, 1, t)) return save(event)
+    },
   }
 }
+
+const findCurrentRole = (actions: WorkspaceActions, id: string | undefined) =>
+  latestVersions(actions.state?.roles ?? []).find((item) => item.id === id)
 
 /** 窄窗及resize保持当前标记可见；切步/明确重载后焦点进入新的内容。 */
 const useRoleStepFocus = (
@@ -94,6 +99,8 @@ const validStep = (
     showFieldError(field, fieldMessage(field, t))
   }
   if (!firstInvalid) return true
+  const details = firstInvalid.closest('details')
+  if (details) details.open = true
   const anchor = firstInvalid.closest('label') ?? firstInvalid
   anchor.scrollIntoView({ block: 'nearest' })
   firstInvalid.focus({ preventScroll: true })

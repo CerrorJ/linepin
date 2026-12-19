@@ -1,6 +1,5 @@
-import type { Task, WorkspaceSnapshot } from '@weftpilot/agent-team-kernel/protocol'
+import type { Task, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import { useI18n } from './preferences'
-import { runLabel } from './task-status'
 import { taskOwnerName } from './task-owner'
 import { latestTaskRun } from './task-display'
 import { TaskStatusBadge } from './task-status-badge'
@@ -21,7 +20,7 @@ export const TaskTable = ({
       <table className="task-table">
         <thead>
           <tr>
-            {['任务名称', '所属项目', '状态', '步骤进度', '负责人'].map((label) => (
+            {['任务', '状态', '进度', '执行者'].map((label) => (
               <th key={label}>{t(label)}</th>
             ))}
           </tr>
@@ -46,7 +45,6 @@ const TaskRow = ({
   state: WorkspaceSnapshot
   selectTask: (id: string) => void
 }) => {
-  const { t } = useI18n()
   const run = latestTaskRun(state.runs, task.id)
   const children = state.tasks.filter((item) => item.parentTaskId === task.id)
   const owner = taskOwnerName({ run, task, roles: state.roles })
@@ -54,12 +52,9 @@ const TaskRow = ({
     <tr>
       <td>
         <button className="task-title" data-task-id={task.id} onClick={() => selectTask(task.id)}>
-          <code>{task.id.slice(0, 8)}</code>
           <strong>{task.title}</strong>
         </button>
-        <small>{run ? t(runLabel(run)) : t('尚未开始执行')}</small>
       </td>
-      <td>{state.projects.find((item) => item.id === task.projectId)?.name}</td>
       <td>
         <TaskStatusBadge task={task} run={run} />
       </td>

@@ -5,7 +5,7 @@ import { z } from 'zod'
 import {
   credentialBindingSchema,
   type CredentialBinding,
-} from '@weftpilot/agent-team-kernel/protocol'
+} from '@linepin/agent-team-kernel/protocol'
 
 export interface SecretEncryption {
   available(): boolean

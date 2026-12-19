@@ -242,3 +242,15 @@
   padding-block: 6px;
   overflow-wrap: anywhere;
 }
+
+.role-wizard .role-optional {
+  border-top: 1px solid var(--line);
+  margin-block: 14px;
+  padding-top: 10px;
+}
+
+.role-wizard .role-optional > summary {
+  cursor: pointer;
+  font-weight: 600;
+  margin-bottom: 10px;
+}

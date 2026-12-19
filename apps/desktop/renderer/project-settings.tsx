@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react'
-import type { Project, TeamVersion } from '@weftpilot/agent-team-kernel/protocol'
+import type { Project, TeamVersion } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { CreateDialog } from './create-dialog'
 import { useI18n } from './preferences'
 import { TextField, formText } from './form-fields'
 import { ProjectContextFields, projectFormContext } from './project-context-fields'
+import { ProjectRepository } from './project-repository'
 
 interface Context {
   project: Project
@@ -12,8 +13,20 @@ interface Context {
   actions: WorkspaceActions
 }
 
-export const ProjectSettings = (props: Context) => (
-  <CreateDialog title="项目设置" primary={false} error={props.actions.error}>
+/** 从侧栏项目菜单打开：不显示自身触发按钮，关闭后由菜单卸载。 */
+export const ProjectSettings = ({
+  autoOpen,
+  onClosed,
+  ...props
+}: Context & { autoOpen?: boolean; onClosed?: () => void }) => (
+  <CreateDialog
+    title="项目设置"
+    primary={false}
+    error={props.actions.error}
+    autoOpen={autoOpen ?? false}
+    hideTrigger={autoOpen ?? false}
+    {...(onClosed ? { onClosed } : {})}
+  >
     {(close) => <ProjectSettingsForm {...props} close={close} />}
   </CreateDialog>
 )
@@ -47,16 +60,20 @@ const ProjectSettingsForm = ({
       pending.current = false
     }
   }
+  // 仓库检查有自己的按钮，放在表单外，避免触发保存。
   return (
-    <form onSubmit={(event) => void submit(event)}>
-      <p className="field-note">
-        {t('编辑项目版本')} · v{basis.project.version}
-      </p>
-      <TextField label={t('项目名称')} name="name" value={basis.project.name} />
-      <ProjectContextFields project={basis.project} teams={basis.teams} />
-      <button className="primary" disabled={actions.busy}>
-        {t('保存项目设置')}
-      </button>
-    </form>
+    <>
+      <ProjectRepository project={basis.project} />
+      <form onSubmit={(event) => void submit(event)}>
+        <p className="field-note">
+          {t('编辑项目版本')} · v{basis.project.version}
+        </p>
+        <TextField label={t('项目名称')} name="name" value={basis.project.name} />
+        <ProjectContextFields project={basis.project} teams={basis.teams} />
+        <button className="primary" disabled={actions.busy}>
+          {t('保存项目设置')}
+        </button>
+      </form>
+    </>
   )
 }

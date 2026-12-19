@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import type { RoleVersion } from '@weftpilot/agent-team-kernel/protocol'
+import type { RoleVersion } from '@linepin/agent-team-kernel/protocol'
 import { useI18n } from './preferences'
 
 interface Context {

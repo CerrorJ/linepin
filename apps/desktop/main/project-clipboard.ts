@@ -1,4 +1,4 @@
-import { projectInspectionSchema } from '@weftpilot/agent-team-kernel/protocol'
+import { projectInspectionSchema } from '@linepin/agent-team-kernel/protocol'
 import {
   projectGitCopyInputSchema,
   isCopyableGitAddress,

@@ -11,7 +11,7 @@ import {
   KERNEL_VERSION,
   DATA_SCHEMA_VERSION,
   type KernelRequest,
-} from '@weftpilot/agent-team-kernel/protocol'
+} from '@linepin/agent-team-kernel/protocol'
 
 const sourceCommit = 'a'.repeat(40)
 /** 仅替换进程边界，用于确定性注入握手/停止/原子指针失败；真实工具进程另做E2E。 */

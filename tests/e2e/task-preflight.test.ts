@@ -11,71 +11,66 @@ import {
   quit,
   configure,
   createTask,
+  openProjectComposer,
   snapshot,
   waitForSnapshot,
 } from './workflow-helpers'
-import { confirmPreflight, assertPreflightClickCloseFocus } from './preflight-helpers'
+import { confirmPreflight } from './preflight-helpers'
 
 for (const language of ['zh-CN', 'en'] as const)
   test(
-    `实际预检${language}：只读阻塞、脏文件保留、重查和Esc返回任务详情`,
+    `发送即执行${language}：检查不通过时原位阻止，脏文件保留，重查与取消不创建Run`,
     { timeout: 60000 },
     async () => {
       const fixture = await createFixture()
       const application = await launch(fixture.data)
       try {
         const page = await configure(application, fixture.repository)
-        await createTask(page, '只测试预检，不启动CLI。', '执行前检查测试')
         if (language === 'en') {
           await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
         }
-        const before = await snapshot(page)
-        const title = language === 'en' ? 'Preflight check' : '执行前检查'
-        const trigger = page.getByRole('button', {
-          name: language === 'en' ? 'Start execution' : '开始真实执行',
-          exact: true,
-        })
-        await trigger.click()
-        const dialog = page.getByRole('dialog', { name: title, exact: true })
-        await dialog.getByRole('alert').filter({ hasText: 'ROLE_NOT_READY' }).waitFor()
-        const confirm = dialog.getByRole('button', {
-          name: language === 'en' ? 'Confirm and start' : '确认并开始',
-          exact: true,
-        })
-        assert.equal(await confirm.isDisabled(), true)
-        assert.deepEqual(await snapshot(page), before)
+        // 仓库检查先于执行者就绪：先放入脏文件，确认原位阻止且保留文件。
         const file = join(fixture.repository, 'user-change.txt')
         await writeFile(file, 'WEFTPILOT_PRESERVE_PREFLIGHT')
-        await dialog
-          .getByRole('button', {
-            name: language === 'en' ? 'Check again' : '重新检查',
-            exact: true,
-          })
-          .click()
-        await dialog.getByRole('alert').filter({ hasText: 'GIT_DIRTY' }).waitFor()
+        const form = await openProjectComposer(page)
+        await form.getByRole('textbox').first().fill('只测试预检，不启动CLI。')
+        await form.getByRole('button', { name: language === 'en' ? 'Send' : '发送' }).click()
+        const blocked = page.getByRole('region', {
+          name: language === 'en' ? 'Cannot start yet' : '暂时无法开始',
+          exact: true,
+        })
+        await blocked.getByRole('alert').filter({ hasText: 'GIT_DIRTY' }).waitFor()
+        const before = await snapshot(page)
+        assert.equal(before.runs.length, 0)
         assert.equal(await readFile(file, 'utf8'), 'WEFTPILOT_PRESERVE_PREFLIGHT')
-        assert.deepEqual(await snapshot(page), before)
         await unlink(file)
-        await dialog
+        await blocked
           .getByRole('button', {
             name: language === 'en' ? 'Check again' : '重新检查',
             exact: true,
           })
           .click()
-        await dialog.getByRole('alert').filter({ hasText: 'ROLE_NOT_READY' }).waitFor()
-        await page.keyboard.press('Escape')
-        await dialog.waitFor({ state: 'hidden' })
-        assert.equal(
-          await page
-            .getByRole('complementary', {
-              name: language === 'en' ? 'Task details' : '任务详情',
-              exact: true,
-            })
-            .isVisible(),
-          true,
-        )
-        assert.equal(await trigger.evaluate((element) => element === document.activeElement), true)
-        await assertPreflightClickCloseFocus({ trigger, dialog, language })
+        // 执行者未就绪时只给出下一步，不展示无关的检查明细，也不自动试运行。
+        const roleNote = blocked
+          .getByRole('alert')
+          .filter({ hasText: language === 'en' ? 'has not had a trial run' : '还没有试运行' })
+        await roleNote.waitFor()
+        const trialButton = blocked.getByRole('button', {
+          name: language === 'en' ? 'Run trial and enable' : '试运行并启用',
+          exact: true,
+        })
+        assert.equal(await trialButton.count(), 1)
+        assert.equal(await blocked.locator('.inline-launch-details').count(), 0)
+        assert.deepEqual(await snapshot(page), before)
+        await blocked
+          .getByRole('button', { name: language === 'en' ? 'Cancel' : '取消', exact: true })
+          .click()
+        await blocked.waitFor({ state: 'detached' })
+        const start = page
+          .locator('.run-controls')
+          .getByRole('button', { name: language === 'en' ? 'Start' : '开始执行', exact: true })
+        await start.click()
+        await roleNote.waitFor()
         assert.deepEqual(await snapshot(page), before)
         const invalid = {
           operation: 'start' as const,
@@ -103,7 +98,7 @@ for (const language of ['zh-CN', 'en'] as const)
   )
 
 test(
-  '真实Codex预检：旧Git基线拒绝、显式重查确认才创建Run，执行与验收分离',
+  '真实Codex发送即执行：自动检查通过后创建Run，执行与验收分离',
   { timeout: 180000, skip: process.env.WEFTPILOT_REAL_PREFLIGHT !== '1' },
   async () => {
     const fixture = await createFixture()
@@ -115,41 +110,7 @@ test(
         'Respond exactly WEFTPILOT_PREFLIGHT_REAL_OK. Do not modify files, run commands, use network, commit or push.',
         '真实预检闭环',
       )
-      const before = await snapshot(page)
-      const task = before.tasks.find((item) => item.title === '真实预检闭环')!
-      await page.getByRole('button', { name: '开始真实执行', exact: true }).click()
-      const dialog = page.getByRole('dialog', { name: '执行前检查', exact: true })
-      const confirm = dialog
-        .getByRole('button', { name: '确认并开始', exact: true })
-        .and(page.locator(':enabled'))
-      await confirm.waitFor()
-      assert.deepEqual(await snapshot(page), before)
-      assert.equal(
-        await dialog.getByText('CLI 登录状态尚未验证', { exact: true }).isVisible(),
-        true,
-      )
-      execFileSync(
-        'git',
-        [
-          '-c',
-          'user.name=WeftPilot Test',
-          '-c',
-          'user.email=test@weftpilot.invalid',
-          'commit',
-          '--allow-empty',
-          '-m',
-          'updated preflight baseline',
-        ],
-        { cwd: fixture.repository, stdio: 'ignore' },
-      )
-      await confirm.click()
-      await dialog.getByRole('alert').filter({ hasText: 'PREFLIGHT_CHANGED' }).waitFor()
-      assert.equal((await snapshot(page)).runs.filter((run) => run.taskId === task.id).length, 0)
-      assert.equal(
-        await dialog.getByRole('button', { name: '确认并开始', exact: true }).isDisabled(),
-        true,
-      )
-      await dialog.getByRole('button', { name: '重新检查', exact: true }).click()
+      const task = (await snapshot(page)).tasks.find((item) => item.title === '真实预检闭环')!
       await confirmPreflight(page)
       const finished = await waitForSnapshot({
         page,

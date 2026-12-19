@@ -5,6 +5,7 @@ import {
   saveRoleEditor,
   openRoleManagement,
   waitRoleCard,
+  openModelProfiles,
 } from './role-helpers'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
@@ -59,9 +60,10 @@ test(
         .waitFor({ state: 'attached' })
       assert.equal(await page.getByLabel('API 密钥', { exact: true }).inputValue(), '')
       const initial = (await snapshot(page)).models[0]!
-      await page.getByRole('button', { name: '角色管理', exact: true }).click()
+      await page.locator('.primary-navigation [data-page="roles"]').click()
       await openRoleEditor(page, (await snapshot(page)).roles[0]!.id)
       await goRoleStep(page, 1)
+      await openModelProfiles(page)
       await page
         .getByRole('combobox', { name: '模型配置', exact: true })
         .selectOption(`${initial.id}@1`)
@@ -81,7 +83,7 @@ test(
       assert.equal(state.roles.at(-1)?.modelProfileSnapshot?.credentialRef, initial.credentialRef)
       assert.equal(JSON.stringify(state).includes(firstKey), false)
       assert.equal(JSON.stringify(state).includes(secondKey), false)
-      await page.getByRole('button', { name: '角色管理', exact: true }).click()
+      await page.locator('.primary-navigation [data-page="roles"]').click()
       await openRoleEditor(page, (await snapshot(page)).roles[0]!.id)
       await goRoleStep(page, 1)
       assert.equal(
@@ -115,7 +117,7 @@ test(
       await quit(application)
       application = await launch(fixture.data)
       page = await application.firstWindow()
-      await page.getByRole('button', { name: '角色管理', exact: true }).click()
+      await page.locator('.primary-navigation [data-page="roles"]').click()
       await openRoleManagement(page)
       await page.getByRole('button', { name: '真实试运行', exact: true }).click()
       await waitForSnapshot({

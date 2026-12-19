@@ -6,11 +6,8 @@ import {
   createKernel,
   type EmbeddedKernel,
   type KernelOptions,
-} from '@weftpilot/agent-team-kernel/kernel'
-import {
-  workspaceSnapshotSchema,
-  type BusinessCommand,
-} from '@weftpilot/agent-team-kernel/protocol'
+} from '@linepin/agent-team-kernel/kernel'
+import { workspaceSnapshotSchema, type BusinessCommand } from '@linepin/agent-team-kernel/protocol'
 import { createFixture } from './workflow-helpers'
 
 // 受控执行端口仅生成可审计的展示夹具；不作为真实CLI/认证/模型或进程终止证明。

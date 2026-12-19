@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import type { TeamVersion } from '@weftpilot/agent-team-kernel/protocol'
+import { useRef, useState } from 'react'
+import type { TeamVersion } from '@linepin/agent-team-kernel/protocol'
 import {
   parseProjectFolder,
   type ProjectFolder,
@@ -81,20 +81,18 @@ const ProjectOptions = ({
   teams: TeamVersion[]
 }) => {
   const { t } = useI18n()
-  const details = useRef<HTMLDetailsElement>(null)
-  useEffect(() => {
-    if (folder && !folder.defaultBranch && details.current) details.current.open = true
-  }, [folder])
   return (
-    <details ref={details}>
+    <details>
       <summary>{t('可选设置')}</summary>
-      <TextField
-        key={folder?.ticket}
-        label={t('默认分支')}
-        name="branch"
-        value={folder?.defaultBranch ?? ''}
-        optional={Boolean(folder?.defaultBranch)}
-      />
+      {folder?.git && (
+        <TextField
+          key={folder.ticket}
+          label={t('默认分支')}
+          name="branch"
+          value={folder.defaultBranch}
+          optional
+        />
+      )}
       <ProjectContextFields teams={teams} />
     </details>
   )
@@ -136,9 +134,9 @@ const ProjectFolderField = ({
   const { t } = useI18n()
   const folder = source.folder
   return (
-    <section className="project-folder-field" aria-label={t('仓库文件夹')}>
+    <section className="project-folder-field" aria-label={t('项目文件夹')}>
       <div className="project-folder-heading">
-        <strong>{t('仓库文件夹')}</strong>
+        <strong>{t('项目文件夹')}</strong>
         <button
           type="button"
           disabled={disabled || source.picking}
@@ -151,11 +149,17 @@ const ProjectFolderField = ({
         <div className="project-folder-path">
           <code>{folder.directory}</code>
           <small>
-            {t('当前分支')} · {folder.currentBranch ?? t('分离 HEAD')}
+            {folder.git ? (
+              <>
+                {t('当前分支')} · {folder.currentBranch ?? t('分离 HEAD')}
+              </>
+            ) : (
+              t('普通文件夹')
+            )}
           </small>
         </div>
       ) : (
-        <p>{t('选择本机已有的 Git 仓库。')}</p>
+        <p>{t('选择本机文件夹，已有 Git 仓库会自动识别。')}</p>
       )}
       {source.error && <p role="alert">{t(source.error)}</p>}
     </section>
@@ -178,7 +182,7 @@ const useProjectCreation = ({
       const result = await actions.createProject({
         ticket: folder.ticket,
         name: formText(values, 'name'),
-        defaultBranch: formText(values, 'branch') || folder.defaultBranch,
+        defaultBranch: formText(values, 'branch') || folder.defaultBranch || 'main',
         ...projectFormContext(values),
       })
       if (result && form.isConnected) created(result.id)

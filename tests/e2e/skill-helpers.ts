@@ -11,16 +11,14 @@ export const fixtureSkillDirectory = 'tests/fixtures/skills/weftpilot-verificati
 
 /** 下载真实公共提交，不替换网络、安装器或内核；本仓原创MIT资源免于复制第三方技能。 */
 export const importFixtureSkill = async (page: Page, version: 1 | 2 = 1) => {
-  await page.getByRole('button', { name: '技能中心', exact: true }).click()
+  await page.locator('.primary-navigation [data-page="skills"]').click()
   await page.getByRole('button', { name: '添加来源 / 预览技能', exact: true }).click()
   if (version === 2) {
     const source = (await snapshot(page)).skillSources[0]!
     await page.getByRole('combobox', { name: '编辑来源', exact: true }).selectOption(source.id)
   }
   await page.getByLabel('来源名称', { exact: true }).fill('纬舟原创验收技能')
-  await page
-    .getByLabel('公共仓库地址', { exact: true })
-    .fill('https://github.com/CerrorJ/weftpilot')
+  await page.getByLabel('公共仓库地址', { exact: true }).fill('https://github.com/CerrorJ/linepin')
   await page
     .getByLabel('固定提交（40位 SHA）', { exact: true })
     .fill(skillFixtureCommits[version - 1]!)

@@ -29,7 +29,7 @@ export class KernelHost {
       if (actual !== digest) throw new Error(`内核文件校验失败：${file}`)
     }
     this.child = utilityProcess.fork(join(root, 'kernel/embedded-entry.js'), [dataDirectory], {
-      serviceName: 'WeftPilot Agent-Team',
+      serviceName: 'Linepin Agent-Team',
       stdio: 'pipe',
     })
     this.child.on(

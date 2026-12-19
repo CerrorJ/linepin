@@ -28,7 +28,7 @@ const fixtureManifest = () => ({
   appId: 'io.weftpilot.desktop.validation',
   artifacts: [
     {
-      file: 'WeftPilotValidation-0.0.1-win-x64.exe',
+      file: 'LinepinValidation-0.0.1-win-x64.exe',
       size: 3,
       sha256: createHash('sha256').update('abc').digest('hex'),
     },
@@ -38,12 +38,15 @@ const fixtureManifest = () => ({
 test('发行输入拒绝路径遍历、重复文件和身份/平台/版本混淆，不以兼容元数据自动执行程序', () => {
   const valid = fixtureManifest()
   assert.equal(releaseManifestSchema.safeParse(valid).success, true)
+  const previous = { ...valid.artifacts[0]!, file: 'WeftPilotValidation-0.0.1-win-x64.exe' }
+  assert.equal(releaseManifestSchema.safeParse({ ...valid, artifacts: [previous] }).success, true)
   for (const modified of [
     { ...valid, appId: 'io.weftpilot.desktop' },
     { ...valid, version: '0.0.2' },
     { ...valid, platform: 'darwin' },
     { ...valid, protocolVersion: 2 },
     { ...valid, artifacts: [...valid.artifacts, ...valid.artifacts] },
+    { ...valid, artifacts: [...valid.artifacts, previous] },
     { ...valid, artifacts: [{ ...valid.artifacts[0], file: '../outside.exe' }] },
   ])
     assert.equal(releaseManifestSchema.safeParse(modified).success, false)

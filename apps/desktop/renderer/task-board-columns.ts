@@ -1,4 +1,4 @@
-import type { Run, Task } from '@weftpilot/agent-team-kernel/protocol'
+import type { Run, Task } from '@linepin/agent-team-kernel/protocol'
 import { latestTaskRun } from './task-display'
 
 export const boardColumnNames = {

@@ -1,4 +1,4 @@
-import type { SkillPackage, SkillReference } from '@weftpilot/agent-team-kernel/protocol'
+import type { SkillPackage, SkillReference } from '@linepin/agent-team-kernel/protocol'
 import { useI18n } from './preferences'
 import './skills.css'
 

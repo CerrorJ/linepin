@@ -1,9 +1,9 @@
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
-import { createKernel, type EmbeddedKernel } from '@weftpilot/agent-team-kernel/kernel'
-import { workspaceSnapshotSchema } from '@weftpilot/agent-team-kernel/protocol'
-import type { BusinessCommand } from '@weftpilot/agent-team-kernel/protocol'
+import { createKernel, type EmbeddedKernel } from '@linepin/agent-team-kernel/kernel'
+import { workspaceSnapshotSchema } from '@linepin/agent-team-kernel/protocol'
+import type { BusinessCommand } from '@linepin/agent-team-kernel/protocol'
 import { createFixture } from './workflow-helpers'
 
 /** 通过真实内核用例持久化受控网络失败；不是实际GitHub连通或成功安装证明。 */

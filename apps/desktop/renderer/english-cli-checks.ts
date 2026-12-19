@@ -4,18 +4,8 @@ export const englishCliChecks: Record<string, string> = {
   随消息更新: 'Updated as messages complete',
   '等待 CLI 回复': 'Waiting for the CLI',
   预览已达长度上限: 'Preview length limit reached',
-  '默认 CLI 账户额度': 'Default CLI account limits',
-  'Claude 上次回传的额度': 'Last limits reported by Claude',
-  读取上次额度: 'Read last reported limits',
-  上次回传: 'Last reported',
-  重置时间已过: 'Reset time passed',
-  刷新额度: 'Refresh limits',
-  数据时间: 'As of',
-  已用: 'used',
-  重置: 'Resets',
   已读取额度: 'Usage read',
   'CLI 未提供额度': 'The CLI did not report usage',
-  额度随默认账户执行回传: 'Usage comes from runs on the default account',
   CLI分项检查: 'Separate CLI checks',
   '查看 CLI 状态': 'View CLI status',
   'CLI 状态详情': 'CLI status details',
@@ -30,8 +20,7 @@ export const englishCliChecks: Record<string, string> = {
   读取版本: 'Read version',
   检查登录状态: 'Check sign-in status',
   '检查中，正在等待CLI返回。': 'Checking. Waiting for the CLI to return.',
-  '尚未验证；保存后在最后一步真实试运行':
-    'Unverified. Save, then run a real trial in the final step.',
+  '尚未验证，保存后可试运行': 'Unverified. Save to run a trial.',
   '登录状态仅针对CLI默认环境，不证明凭据仍有效，也不代表当前模型配置已连通。':
     'Sign-in status applies to the default CLI environment. It does not verify credential validity or connectivity for this model configuration.',
   '检查不会保存角色或创建Run；关闭表单不等于停止检查，完全退出由内核确认进程结束。':

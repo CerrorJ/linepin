@@ -1,7 +1,8 @@
-import type { SkillSource } from '@weftpilot/agent-team-kernel/protocol'
+import type { SkillSource } from '@linepin/agent-team-kernel/protocol'
 import { latestVersions } from './object-versions'
 import { useI18n } from './preferences'
 import { skillSourceLabel } from './skill-source-label'
+import { marketSources } from './skill-market-sources'
 
 export interface SkillCatalogFilter {
   installed: boolean
@@ -12,12 +13,10 @@ export interface SkillCatalogFilter {
 export const SkillCatalogControls = ({
   filter,
   change,
-  count,
   sources,
 }: {
   filter: SkillCatalogFilter
   change: (filter: SkillCatalogFilter) => void
-  count: number
   sources: SkillSource[]
 }) => {
   const { t } = useI18n()
@@ -26,22 +25,24 @@ export const SkillCatalogControls = ({
       <div className="skill-catalog-tabs" aria-label={t('技能视图')}>
         <button
           aria-pressed={!filter.installed}
-          onClick={() => change({ ...filter, installed: false })}
+          onClick={() => change({ ...filter, installed: false, source: '' })}
         >
-          {t('技能市场')}
+          {t('开源市场')}
         </button>
         <button
           aria-pressed={filter.installed}
-          onClick={() => change({ ...filter, installed: true })}
+          onClick={() => change({ ...filter, installed: true, source: '' })}
         >
-          {t('已安装')} <span className="tab-count">{count}</span>
+          {t('本机技能')}
         </button>
       </div>
-      <SkillSourceFilter
-        sources={sources}
-        selected={filter.source}
-        change={(source) => change({ ...filter, source })}
-      />
+      {!filter.installed && (
+        <SkillSourceFilter
+          sources={sources}
+          selected={filter.source}
+          change={(source) => change({ ...filter, source })}
+        />
+      )}
       <label className="skill-catalog-search">
         <span className="visually-hidden">{t('搜索技能')}</span>
         <input
@@ -65,16 +66,34 @@ const SkillSourceFilter = ({
   change: (id: string) => void
 }) => {
   const { t } = useI18n()
+  const saved = latestVersions(sources).filter(
+    (source) =>
+      !marketSources.some(
+        (preset) =>
+          preset.id === source.id && preset.repository === source.repository.toLowerCase(),
+      ),
+  )
   return (
     <label className="skill-catalog-source">
       <span className="visually-hidden">{t('筛选技能源')}</span>
       <select value={selected} onChange={(event) => change(event.target.value)}>
         <option value="">{t('全部来源')}</option>
-        {latestVersions(sources).map((source) => (
-          <option key={source.id} value={source.id}>
-            {skillSourceLabel(source, latestVersions(sources))}
-          </option>
-        ))}
+        <optgroup label={t('公开来源')}>
+          {marketSources.map((source) => (
+            <option key={source.id} value={source.repository}>
+              {t(source.label ?? source.name)}
+            </option>
+          ))}
+        </optgroup>
+        {saved.length > 0 && (
+          <optgroup label={t('已添加的来源')}>
+            {saved.map((source) => (
+              <option key={source.id} value={source.id}>
+                {skillSourceLabel(source, saved)}
+              </option>
+            ))}
+          </optgroup>
+        )}
       </select>
     </label>
   )

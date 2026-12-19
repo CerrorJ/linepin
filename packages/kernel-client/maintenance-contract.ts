@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { backupInspectionSchema, backupManifestSchema } from '@weftpilot/agent-team-kernel/protocol'
+import { backupInspectionSchema, backupManifestSchema } from '@linepin/agent-team-kernel/protocol'
 
 export const dataSlotSchema = z.union([z.literal('default'), z.string().uuid()])
 export const restoreOperationSchema = z

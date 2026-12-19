@@ -14,7 +14,7 @@ test(
     const application = await launch(fixture.data)
     try {
       const page = await application.firstWindow()
-      await page.getByRole('button', { name: '技能中心', exact: true }).click()
+      await page.locator('.primary-navigation [data-page="skills"]').click()
       await setDisplayPreferences(page, { theme: 'light' })
       const before = await snapshot(page)
       const failed = before.skillImports.find(
@@ -80,7 +80,7 @@ test(
     let application = await launch(fixture.data)
     try {
       let page = await application.firstWindow()
-      await page.getByRole('button', { name: '技能中心', exact: true }).click()
+      await page.locator('.primary-navigation [data-page="skills"]').click()
       const before = await snapshot(page)
       const old = before.skillImports.find(
         (item) => item.failureCode === 'SKILL_DOWNLOAD_RATE_LIMITED',

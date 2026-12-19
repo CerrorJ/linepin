@@ -1,4 +1,11 @@
 export const englishProjects: Record<string, string> = {
+  项目文件夹: 'Project folder',
+  普通文件夹: 'Local folder',
+  '选择本机文件夹，已有 Git 仓库会自动识别。':
+    'Choose a local folder. Git repositories are detected automatically.',
+  '添加一个本机文件夹，开始组织项目工作。': 'Add a local folder to organize project work.',
+  '普通文件夹项目直接在文件夹里执行：不建立隔离分支，交付不显示改动明细。':
+    'Plain-folder projects run directly in the folder: no isolated branch, and deliveries show no change list.',
   '固定项目上下文：': 'Pinned project context: ',
   '此执行未记录项目上下文快照。': 'This run has no recorded project context snapshot.',
   '本次项目未设置目标和描述。': 'This project had no goal or description set for this run.',
@@ -57,8 +64,8 @@ export const englishProjects: Record<string, string> = {
   '这次想做什么？': 'What would you like to do?',
   还没有对话: 'No chats yet',
   '新建对话，开始处理这个项目。': 'Start a chat to work on this project.',
-  '验收条件留空时，沿用首条消息的要求。':
-    'When left blank, the first message is used for acceptance.',
+  '描述要做的事，发送后立即开始执行。':
+    'Describe the task. It starts running as soon as you send it.',
 
   需求: 'Requirements',
   概览: 'Overview',

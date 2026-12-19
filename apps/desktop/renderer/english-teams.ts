@@ -6,7 +6,7 @@ export const englishTeams: Record<string, string> = {
   尚未记录团队说明: 'No team description recorded',
   团队负责人: 'Team lead',
   负责人: 'Lead',
-  成员: 'Member',
+  成员: 'Members',
   位成员: 'members',
   '1 位成员': '1 member',
   个项目使用此团队: 'projects use this team',

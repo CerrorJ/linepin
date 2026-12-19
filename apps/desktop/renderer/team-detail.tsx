@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type RefObject } from 'react'
-import type { RoleVersion, TeamVersion } from '@weftpilot/agent-team-kernel/protocol'
+import type { RoleVersion, TeamVersion } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { CreateDialog } from './create-dialog'
 import { useI18n } from './preferences'

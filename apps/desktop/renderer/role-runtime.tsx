@@ -1,19 +1,21 @@
 import { useState } from 'react'
-import type { ModelProfile, RoleVersion } from '@weftpilot/agent-team-kernel/protocol'
+import type { ModelProfile, RoleVersion } from '@linepin/agent-team-kernel/protocol'
 import type { RoleDraft } from './role-draft'
 import { useI18n } from './preferences'
-import { TextField } from './form-fields'
+import { CliModelCatalog } from './cli-model-catalog'
 import { latestVersions } from './object-versions'
+import { useCliCheck } from './use-cli-check'
+import { RoleEnvironment } from './role-environment'
 
 interface RuntimeProps {
   role: RoleVersion | undefined
   models: ModelProfile[]
   draft: RoleDraft
-  onCliChange?: (cli: 'codex' | 'claude') => void
 }
 
 export const RoleRuntime = (props: RuntimeProps) => {
   const [cli, setCli] = useState(props.draft.cli)
+  const [diagnosticsOpen, setDiagnosticsOpen] = useState(false)
   return (
     <>
       <label>
@@ -21,41 +23,68 @@ export const RoleRuntime = (props: RuntimeProps) => {
         <select
           name="cli"
           value={cli}
-          onChange={(event) => {
-            const selected = event.target.value as 'codex' | 'claude'
-            setCli(selected)
-            props.onCliChange?.(selected)
-          }}
+          onChange={(event) => setCli(event.target.value as 'codex' | 'claude')}
         >
           <option value="codex">Codex</option>
           <option value="claude">Claude Code</option>
         </select>
       </label>
-      <RoleModelFields key={cli} {...props} cli={cli} />
+      <RoleModelFields
+        key={cli}
+        {...props}
+        cli={cli}
+        diagnosticsOpen={diagnosticsOpen}
+        setDiagnosticsOpen={setDiagnosticsOpen}
+      />
     </>
   )
 }
 
-const RoleModelFields = ({ role, models, draft, cli }: RuntimeProps & { cli: string }) => {
+const RoleModelFields = ({
+  role,
+  models,
+  draft,
+  cli,
+  diagnosticsOpen,
+  setDiagnosticsOpen,
+}: RuntimeProps & {
+  cli: RoleDraft['cli']
+  diagnosticsOpen: boolean
+  setDiagnosticsOpen: (open: boolean) => void
+}) => {
   const { t } = useI18n()
+  const checks = useCliCheck(cli)
   const [profile, setProfile] = useState(draft.cli === cli ? draft.profile : '')
   const options = roleModelOptions(role, models, profile).filter((item) => item.cli === cli)
   return (
     <>
-      <RoleModelSelector profile={profile} select={setProfile} options={options} />
-      <TextField
-        name="model"
-        label={t('模型（可选）')}
-        value={draft.model}
-        optional
-        placeholder={t('留空使用 CLI 默认模型')}
+      <CliModelCatalog
+        model={draft.cli === cli ? draft.model : ''}
+        disabled={!!profile}
+        checks={checks}
       />
+      {options.length || profile ? (
+        <details className="role-optional" open={!!profile}>
+          <summary>{t('使用保存的模型配置')}</summary>
+          <RoleModelSelector profile={profile} select={setProfile} options={options} />
+        </details>
+      ) : (
+        <input type="hidden" name="profile" value="" />
+      )}
       {role?.modelProfileSnapshot && (
         <p className="field-note">
           {t('当前固定模型版本：')}
           {role.modelProfileSnapshot.name} · v{role.modelProfileSnapshot.version}
         </p>
       )}
+      <details
+        className="role-optional"
+        open={diagnosticsOpen}
+        onToggle={(event) => setDiagnosticsOpen(event.currentTarget.open)}
+      >
+        <summary>{t('CLI 诊断')}</summary>
+        <RoleEnvironment cli={cli} checks={checks} />
+      </details>
     </>
   )
 }
@@ -75,7 +104,7 @@ const RoleModelSelector = ({
     <label>
       {t('模型配置')}
       <select name="profile" value={profile} onChange={(event) => select(event.target.value)}>
-        <option value="">{t('使用 CLI 账户与手动模型')}</option>
+        <option value="">{t('由 CLI 决定')}</option>
         {missing && <option value={profile}>{t('固定模型版本不可用，请重新选择')}</option>}
         {options.map((item) => (
           <option key={`${item.id}@${item.version}`} value={`${item.id}@${item.version}`}>

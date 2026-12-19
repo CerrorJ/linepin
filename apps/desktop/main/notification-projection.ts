@@ -4,7 +4,7 @@ import type {
   HumanRequest,
   Delivery,
   Acceptance,
-} from '@weftpilot/agent-team-kernel/protocol'
+} from '@linepin/agent-team-kernel/protocol'
 import { latestTaskRun } from '../../../packages/kernel-client/task-projection'
 
 export interface NotificationCandidate {
@@ -12,7 +12,7 @@ export interface NotificationCandidate {
   taskId: string
   kind: 'human' | 'review' | 'failure'
 }
-type NotificationTask = Pick<Task, 'id' | 'purpose' | 'status'>
+type NotificationTask = Pick<Task, 'id' | 'purpose' | 'status' | 'archivedAt'>
 type NotificationRun = Pick<Run, 'id' | 'taskId' | 'attempt' | 'status'>
 export interface NotificationSnapshot {
   tasks: NotificationTask[]
@@ -26,7 +26,7 @@ export interface NotificationSnapshot {
 export const notificationCandidates = (state: NotificationSnapshot): NotificationCandidate[] => {
   const candidates: NotificationCandidate[] = []
   for (const task of state.tasks) {
-    if (task.purpose === 'role_trial' || task.status === 'done') continue
+    if (task.archivedAt || task.purpose === 'role_trial' || task.status === 'done') continue
     const run = latestTaskRun(state.runs, task.id)
     if (!run) continue
     candidates.push(...humanCandidates(state, task, run), ...reviewCandidates(state, task, run))

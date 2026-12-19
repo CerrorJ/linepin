@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { projectInspectionInputSchema } from '@weftpilot/agent-team-kernel/protocol'
+import { projectInspectionInputSchema } from '@linepin/agent-team-kernel/protocol'
 
 /** 只允许复制内核当前返回的项目地址，不暴露通用剪贴板读写能力。 */
 export const projectGitCopyInputSchema = projectInspectionInputSchema

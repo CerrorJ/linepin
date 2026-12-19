@@ -9,18 +9,6 @@
   vertical-align: -1px;
 }
 
-.project-detail .page-heading > div:first-child {
-  min-width: 0;
-}
-
-.project-detail .page-heading h1 {
-  overflow-wrap: anywhere;
-}
-
-.project-detail .page-heading > button {
-  flex-shrink: 0;
-}
-
 .project-card {
   min-width: 0;
   border: 1px solid var(--line);

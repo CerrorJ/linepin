@@ -1,4 +1,4 @@
-import type { RoleVersion } from '@weftpilot/agent-team-kernel/protocol'
+import type { RoleVersion } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { formText } from './form-fields'
 import { selectedSkills } from './role-draft'

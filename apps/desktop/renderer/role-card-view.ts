@@ -3,7 +3,7 @@ import type {
   RoleReadiness,
   Run,
   WorkspaceSnapshot,
-} from '@weftpilot/agent-team-kernel/protocol'
+} from '@linepin/agent-team-kernel/protocol'
 import { latestVersions } from './object-versions'
 
 /** 只投影版本匹配的证明；可见按钮不是授权，实际启用仍由内核CAS与试运行校验决定。 */

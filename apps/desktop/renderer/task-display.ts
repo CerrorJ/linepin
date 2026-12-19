@@ -1,4 +1,4 @@
-import type { Run, Task } from '@weftpilot/agent-team-kernel/protocol'
+import type { Run, Task } from '@linepin/agent-team-kernel/protocol'
 import { taskLabels, runLabel } from './task-status'
 export { latestTaskRun } from '../../../packages/kernel-client/task-projection'
 

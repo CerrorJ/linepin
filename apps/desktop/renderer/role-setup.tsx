@@ -1,10 +1,11 @@
+import { activeRoles } from './active-roles'
 import { useState } from 'react'
-import type { WorkspaceSnapshot } from '@weftpilot/agent-team-kernel/protocol'
+import type { WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
-import { latestVersions } from './object-versions'
 import { RoleForm } from './role-form'
 import { RoleCard } from './role-card'
+import { BuiltinRoleCard } from './builtin-role-card'
 import { PageHeading } from './page-heading'
 import { readSelectedRole, rememberSelectedRole } from './role-draft'
 import { useCreatedRoleFocus } from './use-created-role-focus'
@@ -34,7 +35,7 @@ export const RoleSetup = ({
   const { t } = useI18n()
   const [selected, setSelected] = useState(() => initialRoleId ?? readSelectedRole())
   const [opening, setOpening] = useState(false)
-  const roles = latestVersions(state.roles)
+  const roles = activeRoles(state)
   const copied = useCreatedRoleFocus(roles)
   const role = roles.find((item) => item.id === selected)
   const edit = (id: string) => {
@@ -86,7 +87,7 @@ const RoleCatalogHeading = ({
 }) => {
   const { t } = useI18n()
   return (
-    <PageHeading title="角色管理" description={roleCatalogDescription}>
+    <PageHeading title="执行者" description={roleCatalogDescription}>
       <div className="role-catalog-actions">
         <RoleDraftPicker entries={drafts} busy={busy} select={select} />
         <button className="primary role-create-action" onClick={create} disabled={busy}>
@@ -125,16 +126,23 @@ const RoleCardList = ({
   return (
     <>
       <div className="role-card-grid">
-        {roles.map((item) => (
-          <RoleCard
-            key={item.id}
-            role={item}
-            state={state}
-            actions={actions}
-            edit={() => edit(item.id)}
-            copied={copied}
-          />
-        ))}
+        {roles
+          .filter((item) => item.builtin)
+          .map((item) => (
+            <BuiltinRoleCard key={item.id} role={item} actions={actions} copied={copied} />
+          ))}
+        {roles
+          .filter((item) => !item.builtin)
+          .map((item) => (
+            <RoleCard
+              key={item.id}
+              role={item}
+              state={state}
+              actions={actions}
+              edit={() => edit(item.id)}
+              copied={copied}
+            />
+          ))}
       </div>
       {!roles.length && (
         <div className="empty-state">

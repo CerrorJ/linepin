@@ -1,8 +1,9 @@
 import { useRef, useState, type RefObject } from 'react'
-import type { RoleVersion } from '@weftpilot/agent-team-kernel/protocol'
+import type { RoleVersion } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { clearRoleDraft } from './role-draft'
 import { saveRoleConfiguration } from './role-submission'
+import { requestAutoReadiness } from './role-auto-trial'
 
 /** 保存只接受内核回执，随后查找本次确切版本，不误用另一渠道刚更新的配置。 */
 export const useRoleSave = (input: {
@@ -39,6 +40,7 @@ export const useRoleSave = (input: {
       if (!result || !element.isConnected || revision.current !== basis.revision) return
       clearRoleDraft(basis.key)
       setSaved({ id: result.id, version: basis.version })
+      requestAutoReadiness(result.id, basis.version)
     } finally {
       pending.current = false
     }

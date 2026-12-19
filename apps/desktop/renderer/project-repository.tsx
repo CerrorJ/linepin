@@ -1,5 +1,5 @@
 import { Fragment } from 'react'
-import type { Project, ProjectInspection } from '@weftpilot/agent-team-kernel/protocol'
+import type { Project, ProjectInspection } from '@linepin/agent-team-kernel/protocol'
 import { useI18n } from './preferences'
 import { useProjectInspection } from './use-project-inspection'
 import { ProjectGitAddress } from './project-git-address'
@@ -39,19 +39,24 @@ const InspectionStatus = ({
   const { t } = useI18n()
   if (state.status === 'loading') return <p role="status">{t('正在检查仓库…')}</p>
   if (state.status === 'error') return <p role="alert">{t(state.message)}</p>
+  if (state.report.git.state === 'unavailable' && state.report.git.code === 'GIT_ROOT_REQUIRED')
+    return <p>{t('普通文件夹项目直接在文件夹里执行：不建立隔离分支，交付不显示改动明细。')}</p>
   return state.report.git.state === 'unavailable' ? (
     <p role="alert">{t(state.report.git.code)}</p>
   ) : null
 }
 
 const SavedFacts = ({ project, report }: Report & { project: Project }) => {
+  const plain = report?.git.state === 'unavailable' && report.git.code === 'GIT_ROOT_REQUIRED'
+  if (plain || (!report && project.gitAtRegistration === false))
+    return <FactRows mono entries={[['工作目录', project.repositoryPath]]} />
   return (
     <>
       <ProjectGitAddress project={project} gitUrl={report ? report.gitUrl : project.gitUrl} />
       <FactRows
         mono
         entries={[
-          ['默认分支', project.defaultBranch],
+          ['默认分支', report?.defaultBranch ?? project.defaultBranch],
           ['工作目录', project.repositoryPath],
         ]}
       />
@@ -61,6 +66,7 @@ const SavedFacts = ({ project, report }: Report & { project: Project }) => {
 
 const GitFacts = ({ report }: Report) => {
   const { t } = useI18n()
+  if (report?.git.state === 'unavailable' && report.git.code === 'GIT_ROOT_REQUIRED') return null
   if (!report || report.git.state !== 'verified')
     return (
       <>

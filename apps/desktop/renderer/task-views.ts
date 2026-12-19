@@ -1,4 +1,4 @@
-import type { Task, Run, HumanRequest } from '@weftpilot/agent-team-kernel/protocol'
+import type { Task, Run, HumanRequest } from '@linepin/agent-team-kernel/protocol'
 
 export type TaskView = 'all' | 'running' | 'pending' | 'done'
 type Activity = Pick<Run, 'taskId' | 'attempt' | 'status' | 'processState'>
@@ -19,7 +19,7 @@ export const taskGroups = (state: {
   const pending = new Set(
     state.humanRequests.filter((item) => item.status === 'pending').map((item) => item.taskId),
   )
-  const tasks = state.tasks.filter((item) => item.purpose !== 'role_trial')
+  const tasks = state.tasks.filter((item) => !item.archivedAt && item.purpose !== 'role_trial')
   const views = new Map(tasks.map((task) => [task.id, taskView(task, runs.get(task.id), pending)]))
   for (const task of tasks) {
     groups.all.push(task)

@@ -1,4 +1,3 @@
-import { openProjectChats } from './navigation-helpers'
 import assert from 'node:assert/strict'
 import { mkdtemp, mkdir, rm, realpath } from 'node:fs/promises'
 import { execFileSync } from 'node:child_process'
@@ -8,7 +7,7 @@ import { existsSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import { _electron as electron, type ElectronApplication, type Page } from 'playwright'
 import type {} from '../../apps/desktop/renderer/desktop-api'
-import type { WorkspaceSnapshot } from '@weftpilot/agent-team-kernel/protocol'
+import type { WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import {
   openRoleEditor,
   goRoleStep,
@@ -18,11 +17,11 @@ import {
 } from './role-helpers'
 import { prepareElectronTest } from './electron-test-session'
 
-export const launch = async (data: string) => {
+export const launch = async (data: string, env: NodeJS.ProcessEnv = {}) => {
   const executablePath = process.env.WEFTPILOT_PACKAGED_EXE
   const application = await electron.launch({
     ...(executablePath ? { executablePath, args: [] } : { args: ['.'] }),
-    env: { ...process.env, WEFTPILOT_TEST_DATA: data },
+    env: { ...process.env, ...env, WEFTPILOT_TEST_DATA: data },
   })
   return prepareElectronTest(application)
 }
@@ -62,11 +61,17 @@ export const waitForSnapshot = async (options: {
   page: Page
   predicate: (state: WorkspaceSnapshot) => boolean
   timeout: number
+  restoring?: boolean
 }): Promise<WorkspaceSnapshot> => {
   const deadline = Date.now() + options.timeout
   while (Date.now() < deadline) {
-    const state = await snapshot(options.page)
-    if (options.predicate(state)) return state
+    try {
+      const state = await snapshot(options.page)
+      if (options.predicate(state)) return state
+    } catch (error) {
+      const switching = /MAINTENANCE_BUSY|Execution context was destroyed/.test(String(error))
+      if (!options.restoring || !switching) throw error
+    }
     await new Promise((resolve) => setTimeout(resolve, 150))
   }
   throw new Error('WORKSPACE_STATE_TIMEOUT')
@@ -98,9 +103,9 @@ export const createFixture = async () => {
     'git',
     [
       '-c',
-      'user.name=WeftPilot Test',
+      'user.name=Linepin Test',
       '-c',
-      'user.email=test@weftpilot.invalid',
+      'user.email=test@linepin.invalid',
       'commit',
       '--allow-empty',
       '-m',
@@ -126,7 +131,7 @@ export const configure = async (
   await application.evaluate(({ dialog }, path) => {
     dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [path] })
   }, repository)
-  await page.getByRole('button', { name: '项目管理', exact: true }).click()
+  await page.locator('.sidebar-projects-link').click()
   await page.getByRole('button', { name: '新建项目', exact: true }).click()
   const project = page.getByRole('dialog', { name: '新建项目', exact: true })
   const name = options.projectName ?? '合成测试项目'
@@ -135,14 +140,14 @@ export const configure = async (
   await project.getByLabel('项目名称', { exact: true }).fill(name)
   await project.getByRole('button', { name: '创建项目', exact: true }).click()
   await page.getByRole('main').getByRole('heading', { name, exact: true }).waitFor()
-  await page.getByRole('button', { name: '角色管理', exact: true }).click()
+  await page.locator('.primary-navigation [data-page="roles"]').click()
   await openRoleEditor(page)
   await page.getByLabel('角色名称', { exact: true }).fill('测试开发者')
   await page
     .getByLabel('职责', { exact: true })
     .fill('仅操作本任务的隔离工作目录；不访问网络或其他目录。')
   await goRoleStep(page, 3)
-  await page.getByLabel('工具权限').selectOption('workspace-write')
+  await page.getByLabel('允许角色做什么').selectOption('workspace-write')
   await saveRoleEditor(page)
   await waitRoleCard(page, '测试开发者', 1)
   if (options.activate) await activateRole(page)
@@ -192,35 +197,38 @@ export const createTask = async (
   criteria = 'hello.txt 内容恰好为 WEFTPILOT_M1_OK 和换行，不提交、不推送。',
 ) => {
   const form = await openTaskComposer(page)
-  await form.getByLabel('任务名称', { exact: true }).fill(title)
-  await page.getByLabel('任务目标', { exact: true }).fill(goal)
-  await page.getByLabel('验收条件', { exact: true }).fill(criteria)
-  await page.getByRole('button', { name: '创建对话' }).click()
-  await page.getByRole('button', { name: '开始真实执行' }).waitFor()
+  // 新对话只有一个输入框：首行即任务名称，验收要求写进消息正文。
+  await form.getByLabel('任务目标', { exact: true }).fill(conversationText(title, goal, criteria))
+  await page.getByRole('button', { name: '发送', exact: true }).click()
+  // 发送即执行：等待原位检查结束（启动或出现阻塞卡片），由调用方断言结果。
+  await page
+    .locator('.inline-launch-progress')
+    .waitFor({ state: 'attached' })
+    .catch(() => undefined)
+  await page.locator('.inline-launch-progress').waitFor({ state: 'detached', timeout: 60000 })
 }
 
+/** 点侧栏项目名即开始该项目的新对话；没有侧栏项目时从项目目录的卡片进入。 */
 export const openProjectComposer = async (page: Page, projectId?: string) => {
   const sidebar = page.locator(
     projectId ? `[data-sidebar-project-id="${projectId}"]` : '.sidebar-project',
   )
   const current = sidebar.filter({ has: page.locator('[aria-current="page"]') }).first()
   const row = (await current.count()) ? current : sidebar.first()
-  const trigger = row.locator('.sidebar-project-create')
-  if (await trigger.isVisible()) {
-    await trigger.click()
-  } else {
-    const id = projectId ?? (await row.getAttribute('data-sidebar-project-id')) ?? undefined
-    await openProjectChats(page, id)
-    await page
-      .getByRole('main')
-      .getByRole('button', { name: /^(新建对话|New chat)$/ })
-      .click()
+  const trigger = row.locator('.sidebar-project-open')
+  if (await trigger.isVisible()) await trigger.click()
+  else {
+    await page.locator('.sidebar-projects-link').click()
+    const card = projectId
+      ? page.locator(`[data-project-id="${projectId}"] .project-card-main`)
+      : page.locator('.project-card-main').first()
+    await card.click()
   }
   return page.getByRole('region', { name: /^(新建对话|New chat)$/, exact: true })
 }
 
-export const openTaskComposer = async (page: Page) => {
-  const form = await openProjectComposer(page)
-  await form.locator('details summary').click()
-  return form
-}
+export const openTaskComposer = (page: Page) => openProjectComposer(page)
+
+/** 首行作为任务名称（内核取首行生成标题），正文带上目标与验收要求。 */
+export const conversationText = (title: string, goal: string, criteria?: string) =>
+  [title, goal, criteria ? `验收：${criteria}` : ''].filter(Boolean).join('\n')

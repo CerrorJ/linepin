@@ -147,6 +147,60 @@
   border-top: 0;
 }
 
+.local-skill-inventory {
+  margin-block: 18px;
+}
+
+.local-skill-inventory h2 {
+  margin: 0;
+}
+
+.local-skill-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.local-skill-refresh {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: var(--muted);
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.local-skill-refresh:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--surface-hover);
+  border-color: transparent;
+}
+
+.local-skill-list {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.local-skill-list li {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+  overflow-wrap: anywhere;
+}
+
+.local-skill-list small {
+  margin-inline-start: 12px;
+  color: var(--muted);
+}
+
+.local-skill-list p {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
 @media (max-width: 1150px) {
   .skill-catalog-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

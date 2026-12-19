@@ -3,11 +3,12 @@ import type {
   Task,
   TaskSupplement,
   WorkspaceSnapshot,
-} from '@weftpilot/agent-team-kernel/protocol'
+} from '@linepin/agent-team-kernel/protocol'
 import { TaskRunPreview, TeamRunPreviews } from './task-run-preview'
 import { CliIdentity } from './cli-identity'
 import { useI18n } from './preferences'
 import { runDelivery } from './task-run-history'
+import { runFailureText } from './run-failure-text'
 
 export const TaskConversation = ({
   task,
@@ -26,7 +27,14 @@ export const TaskConversation = ({
     return (
       <>
         <SupplementMessages notes={notes} captured={captured} label={label} />
-        {run ? <ActiveRunPreview run={run} /> : <TeamRunPreviews taskId={task.id} state={state} />}
+        {run ? (
+          <>
+            <ActiveRunPreview run={run} />
+            <RunFailure run={run} />
+          </>
+        ) : (
+          <TeamRunPreviews taskId={task.id} state={state} />
+        )}
       </>
     )
   const before = notes.filter((note) => note.createdAt <= delivery.createdAt)
@@ -35,13 +43,40 @@ export const TaskConversation = ({
     <>
       <SupplementMessages notes={before} captured={captured} label={label} />
       <section className="task-agent-message">
-        <h3>
-          {run.roleSnapshot.name} · <CliIdentity cli={run.roleSnapshot.cli} />
-        </h3>
+        <AgentHeading run={run} />
         <p className="preserve-text">{delivery.answer}</p>
       </section>
       <SupplementMessages notes={after} captured={captured} label={label} />
     </>
+  )
+}
+
+/** 内置执行者的名称就是 CLI 名称，只显示一次。 */
+const AgentHeading = ({ run }: { run: Run }) => (
+  <h3>
+    {!run.roleSnapshot.builtin && <>{run.roleSnapshot.name} · </>}
+    <CliIdentity cli={run.roleSnapshot.cli} />
+  </h3>
+)
+
+/** 执行失败且没有交付时，在对话里用一句话说明原因；失败码和日志在任务现场的执行快照中。 */
+const RunFailure = ({ run }: { run: Run }) => {
+  const { t } = useI18n()
+  if (run.status !== 'failed') return null
+  return (
+    <section className="task-agent-message task-run-failure">
+      <AgentHeading run={run} />
+      <p role="alert">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <circle cx="8" cy="8" r="6.25" />
+          <path d="M8 4.75v3.75M8 10.9v.1" />
+        </svg>
+        <span>
+          {t(runFailureText(run.failureCode))}{' '}
+          <span className="task-run-failure-hint">{t('可在任务现场查看执行日志。')}</span>
+        </span>
+      </p>
+    </section>
   )
 }
 
@@ -63,14 +98,12 @@ const SupplementMessages = ({
   return notes.map((note) => (
     <section
       className="task-owner-message task-supplement-message"
+      aria-label={t('我补充的要求')}
       key={note.id}
       id={`task-supplement-${note.id}`}
     >
-      <h3>
-        {t('我补充的要求')}
-        {!captured.has(note.id) && <small>{t(label)}</small>}
-      </h3>
       <p className="preserve-text">{note.text}</p>
+      {!captured.has(note.id) && <small className="task-message-meta">{t(label)}</small>}
     </section>
   ))
 }

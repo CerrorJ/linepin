@@ -4,10 +4,11 @@ import {
   type Run,
   type RunPreview,
   type WorkspaceSnapshot,
-} from '@weftpilot/agent-team-kernel/protocol'
+} from '@linepin/agent-team-kernel/protocol'
 import { CliIdentity } from './cli-identity'
 import { workflow } from './desktop-api'
 import { useI18n } from './preferences'
+import { RunSteps } from './run-steps'
 
 export const TaskRunPreview = ({ run, taskTitle }: { run: Run; taskTitle?: string }) => {
   const { t } = useI18n()
@@ -17,15 +18,23 @@ export const TaskRunPreview = ({ run, taskTitle }: { run: Run; taskTitle?: strin
     <section className="task-agent-message task-run-preview" aria-label={t('本次执行回复')}>
       {taskTitle && <p className="muted task-run-preview-title">{taskTitle}</p>}
       <h3>
-        {run.roleSnapshot.name} · <CliIdentity cli={cli} />
-        <small role="status">
-          {t(preview ? (cli === 'claude' ? '实时回复' : '随消息更新') : '等待 CLI 回复')}
-        </small>
+        {/* 内置执行者的名称就是 CLI 名称，只显示一次。 */}
+        {!run.roleSnapshot.builtin && <>{run.roleSnapshot.name} · </>}
+        <CliIdentity cli={cli} />
+        <small role="status">{t(previewStatus(preview, cli))}</small>
       </h3>
-      {preview && <p className="preserve-text">{preview.text}</p>}
+      {preview && <RunSteps steps={preview.steps} omitted={preview.omittedSteps} />}
+      {preview?.text.trim() && <p className="preserve-text">{preview.text}</p>}
       {preview?.truncated && <small>{t('预览已达长度上限')}</small>}
     </section>
   )
+}
+
+/** 只有工具步骤、还没有文字时，状态说明 CLI 正在工作，而不是“等待回复”。 */
+const previewStatus = (preview: RunPreview | null, cli: Run['roleSnapshot']['cli']) => {
+  if (!preview) return '等待 CLI 回复'
+  if (!preview.text.trim()) return '正在执行'
+  return cli === 'claude' ? '实时回复' : '随消息更新'
 }
 
 export const TeamRunPreviews = ({

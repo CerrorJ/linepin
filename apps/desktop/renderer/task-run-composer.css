@@ -114,9 +114,3 @@
 .task-supplement-message p {
   margin: 4px 0 0;
 }
-
-.task-supplement-message h3 small {
-  margin-inline-start: 8px;
-  color: var(--subtle);
-  font-weight: 400;
-}

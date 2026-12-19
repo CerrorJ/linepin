@@ -1,4 +1,4 @@
-import type { Project, WorkspaceSnapshot } from '@weftpilot/agent-team-kernel/protocol'
+import type { Project, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import { useI18n } from './preferences'
 import { NavigationIcon } from './navigation-icon'
 import { taskGroups } from './task-views'
@@ -35,11 +35,14 @@ export const ProjectCard = ({
         <ProjectCardContext project={project} state={state} />
         <span className="project-card-path code">{project.repositoryPath}</span>
         <span className="project-card-repo code">
-          {project.gitUrl || t('本地仓库（未配置 origin）')}
+          {project.gitUrl ||
+            t(project.gitAtRegistration === false ? '普通文件夹' : '本地仓库（未配置 origin）')}
         </span>
-        <span className="project-card-branch">
-          {t('默认分支')} · <code>{project.defaultBranch}</code>
-        </span>
+        {project.gitAtRegistration !== false && (
+          <span className="project-card-branch">
+            {t('默认分支')} · <code>{project.defaultBranch}</code>
+          </span>
+        )}
         <ProjectAcceptance done={done} total={tasks.length} />
       </button>
     </article>

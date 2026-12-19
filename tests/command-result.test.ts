@@ -12,7 +12,7 @@ test('创建选择只接受确切UUID回执，结果损坏不能猜测成功或�
   }
 })
 
-test('项目选择只接受明确取消或完整仓库预览，不能当成创建成功', () => {
+test('项目选择接受普通文件夹、仓库预览或明确取消，不能当成创建成功', () => {
   const selection = {
     ticket: randomUUID(),
     directory: '/path/to/repo',
@@ -21,7 +21,9 @@ test('项目选择只接受明确取消或完整仓库预览，不能当成创�
     currentBranch: null,
   }
   assert.equal(parseProjectFolder(null), null)
-  assert.deepEqual(parseProjectFolder(selection), selection)
+  assert.deepEqual(parseProjectFolder(selection), { ...selection, git: true })
+  const folder = { ...selection, git: false, defaultBranch: '' }
+  assert.deepEqual(parseProjectFolder(folder), folder)
   for (const raw of [{}, { id: selection.ticket }, { ...selection, currentBranch: 1 }]) {
     assert.throws(() => parseProjectFolder(raw), /COMMAND_RESULT_UNCERTAIN/)
   }

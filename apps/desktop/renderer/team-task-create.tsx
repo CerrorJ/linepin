@@ -4,13 +4,14 @@ import type {
   WorkspaceSnapshot,
   TeamVersion,
   RoleVersion,
-} from '@weftpilot/agent-team-kernel/protocol'
+} from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { latestVersions } from './object-versions'
 import { useI18n } from './preferences'
 import { TextField, formText } from './form-fields'
 import { TeamPlanSteps } from './team-plan-steps'
 import { CreateDialog } from './create-dialog'
+import { useLaunchRequests } from './launch-requests'
 
 interface Context {
   state: WorkspaceSnapshot
@@ -21,25 +22,29 @@ interface Context {
   onClosed?: () => void
 }
 
-export const TeamTaskCreate = (props: Context) => (
-  <CreateDialog
-    title="创建团队任务"
-    error={props.actions.error}
-    primary={false}
-    hideTrigger={props.hideTrigger ?? false}
-    onClosed={() => props.onClosed?.()}
-  >
-    {(close) => (
-      <TeamPlanSelection
-        {...props}
-        saved={(id) => {
-          close()
-          props.onCreated?.(id)
-        }}
-      />
-    )}
-  </CreateDialog>
-)
+export const TeamTaskCreate = (props: Context) => {
+  const launches = useLaunchRequests()
+  return (
+    <CreateDialog
+      title="创建团队任务"
+      error={props.actions.error}
+      primary={false}
+      hideTrigger={props.hideTrigger ?? false}
+      onClosed={() => props.onClosed?.()}
+    >
+      {(close) => (
+        <TeamPlanSelection
+          {...props}
+          saved={(id) => {
+            close()
+            launches.request(id)
+            props.onCreated?.(id)
+          }}
+        />
+      )}
+    </CreateDialog>
+  )
+}
 
 const TeamPlanSelection = ({
   state,

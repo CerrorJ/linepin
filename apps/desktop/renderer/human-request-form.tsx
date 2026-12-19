@@ -1,4 +1,4 @@
-import type { HumanRequest, HumanDecision } from '@weftpilot/agent-team-kernel/protocol'
+import type { HumanRequest, HumanDecision } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 import { ClarificationForm } from './human-clarification-form'

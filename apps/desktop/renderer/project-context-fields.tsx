@@ -1,4 +1,4 @@
-import type { Project, TeamVersion } from '@weftpilot/agent-team-kernel/protocol'
+import type { Project, TeamVersion } from '@linepin/agent-team-kernel/protocol'
 import { useId } from 'react'
 import { useI18n } from './preferences'
 import { TextField } from './form-fields'
@@ -13,14 +13,20 @@ export const ProjectContextFields = ({
   const { t } = useI18n()
   return (
     <>
-      <TextField label={t('项目目标')} name="goal" value={project?.goal ?? ''} multiline optional />
       <TextField
-        label={t('项目描述')}
+        label={t('项目说明')}
         name="description"
         value={project?.description ?? ''}
         multiline
         optional
       />
+      <p className="field-note">
+        {t('每次执行都会把项目说明带给执行者，可写背景、约定和注意事项。')}
+      </p>
+      {/* 目标与说明都会原样进入提示词；只为已填写目标的旧项目保留这一格，便于修改或清空。 */}
+      {project?.goal && (
+        <TextField label={t('项目目标')} name="goal" value={project.goal} multiline optional />
+      )}
       <ProjectDefaultTeamField project={project} teams={teams} />
       <p className="field-note">
         {t(

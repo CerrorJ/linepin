@@ -54,7 +54,7 @@ export const validationProfileDirectory = async (): Promise<string> => {
 export const validationArtifact = async (manifestPath: string) => {
   const manifest = manifestSchema.parse(JSON.parse(await readFile(manifestPath, 'utf8')))
   const installer = manifest.artifacts.find((file) =>
-    /^WeftPilotValidation-[\d.]+-win-(x64|arm64)\.exe$/.test(file.file),
+    /^(?:Linepin|WeftPilot)Validation-[\d.]+-win-(x64|arm64)\.exe$/.test(file.file),
   )
   assert.ok(installer)
   const path = join(dirname(manifestPath), installer.file)

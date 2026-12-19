@@ -7,7 +7,7 @@ import {
   type WebFrameMain,
 } from 'electron'
 import { z } from 'zod'
-import { businessCommandSchema, projectSettingsFields } from '@weftpilot/agent-team-kernel/protocol'
+import { businessCommandSchema, projectSettingsFields } from '@linepin/agent-team-kernel/protocol'
 import type { KernelClient } from '../../../packages/kernel-client/client'
 import { assertSelectionCurrent, inspectSelectedGitFolder } from './selected-git-folder'
 import { parseInput } from './input-validation'
@@ -79,7 +79,7 @@ export const registerProjectPickerBridge = (options: {
 
 const chooseProjectFolder = async (window: BrowserWindow, locale: 'zh-CN' | 'en') => {
   const selected = await dialog.showOpenDialog(window, {
-    title: locale === 'en' ? 'Choose a Git repository' : '选择项目 Git 仓库根目录',
+    title: locale === 'en' ? 'Choose a project folder' : '选择项目文件夹',
     properties: ['openDirectory'],
   })
   if (selected.canceled || !selected.filePaths[0]) return null

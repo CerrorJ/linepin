@@ -1,7 +1,6 @@
 import { useI18n } from './preferences'
 import { useEffect, useState } from 'react'
 import { diagnosticPreviewSchema } from '../../../packages/kernel-client/diagnostics-contract'
-import { BackupPanel } from './backup-panel'
 import { EnvironmentPanel } from './environment-panel'
 type Diagnostics = ReturnType<typeof diagnosticPreviewSchema.parse>
 const useDiagnostics = () => {
@@ -31,10 +30,7 @@ export const DiagnosticsPanel = () => {
   return (
     <>
       <header>
-        <div>
-          <h1>{t('本机工作台')}</h1>
-          <p>{t('查看执行内核的连接与运行环境。')}</p>
-        </div>
+        <h2>{t('关于与诊断')}</h2>
         <button
           disabled={loading}
           onClick={() => {
@@ -44,36 +40,70 @@ export const DiagnosticsPanel = () => {
           {loading ? t('正在连接…') : t('重新检测')}
         </button>
       </header>
-      <div role="status" className={`connection ${error ? 'error' : ''}`}>
-        <span className="status-dot" />
-        {error
-          ? t('连接中断 · 状态待确认')
-          : diagnostics
-            ? t('Agent-Team 内核已连接')
-            : t('正在连接内核…')}
-      </div>
+      {!diagnostics && !error && <p role="status">{t('正在检查本机环境…')}</p>}
       {error && <p role="alert">{t(error)}</p>}
-      {diagnostics && !error && <KernelDetails diagnostics={diagnostics} />}
-      {diagnostics && !error && <EnvironmentPanel diagnostics={diagnostics} />}
-      <BackupPanel />
-      <section className="next-step">
-        <h2>{t('开始前')}</h2>
-        <p>{t('项目、角色和任务由同一内核管理。这里展示实际运行的版本及产物摘要。')}</p>
-        <p>{t('关闭窗口后，拾线保留在系统托盘。使用菜单中的“完全退出”结束内核。')}</p>
-      </section>
+      {diagnostics && !error && (
+        <>
+          <DiagnosticsSummary diagnostics={diagnostics} />
+          <details className="diagnostics-details">
+            <summary>{t('详细诊断')}</summary>
+            <EnvironmentPanel diagnostics={diagnostics} />
+            <KernelDetails diagnostics={diagnostics} />
+          </details>
+        </>
+      )}
     </>
+  )
+}
+
+/** 默认展示应用版本与本机检查摘要，技术明细按需展开。 */
+const DiagnosticsSummary = ({ diagnostics }: { diagnostics: Diagnostics }) => {
+  const { t } = useI18n()
+  const { checks, tools } = diagnostics.environment
+  const checkProblems = checks.filter(
+    (check) => check.state === 'attention' || check.state === 'failed',
+  ).length
+  // 两种 CLI 可任选其一，缺少未使用的 CLI 无需提示为故障。
+  const gitMissing = tools.some((tool) => tool.id === 'git' && !tool.found)
+  const executionMissing = !tools.some((tool) => tool.id !== 'git' && tool.found)
+  const problems =
+    checkProblems +
+    Number(gitMissing) +
+    Number(executionMissing) +
+    Number(!diagnostics.credentialsAvailable)
+  return (
+    <dl className="diagnostics-summary">
+      <div>
+        <dt>{t('应用版本')}</dt>
+        <dd>{diagnostics.desktop.version}</dd>
+      </div>
+      <div>
+        <dt>{t('本机环境')}</dt>
+        <dd role="status" className={problems ? 'check-attention' : undefined}>
+          {problems
+            ? t('N 项需要检查，展开详细诊断查看').replace('N', String(problems))
+            : t('未发现问题')}
+        </dd>
+      </div>
+    </dl>
   )
 }
 const KernelDetails = ({ diagnostics }: { diagnostics: Diagnostics }) => {
   const { t } = useI18n()
-  const { handshake, artifactSha256, credentialsAvailable } = diagnostics
+  const { handshake, desktop, credentialsAvailable } = diagnostics
   return (
     <section aria-labelledby="kernel-heading" className="details">
-      <h2 id="kernel-heading">{t('内核运行信息')}</h2>
+      <h2 id="kernel-heading">{t('版本信息')}</h2>
       <dl>
         <div>
           <dt>{t('内核版本')}</dt>
           <dd>{handshake.kernelVersion}</dd>
+        </div>
+        <div>
+          <dt>{t('内核源提交')}</dt>
+          <dd className="code" data-testid="source-commit">
+            {handshake.sourceCommit}
+          </dd>
         </div>
         <div>
           <dt>{t('协议 / 数据版本')}</dt>
@@ -82,19 +112,10 @@ const KernelDetails = ({ diagnostics }: { diagnostics: Diagnostics }) => {
           </dd>
         </div>
         <div>
-          <dt>{t('源提交')}</dt>
-          <dd className="code" data-testid="source-commit">
-            {handshake.sourceCommit}
-          </dd>
-        </div>
-        <div>
-          <dt>{t('产物摘要')}</dt>
-          <dd className="code">{artifactSha256}</dd>
-        </div>
-        <div>
           <dt>{t('运行环境')}</dt>
           <dd>
-            Node {handshake.runtime.node} · {handshake.runtime.platform} / {handshake.runtime.arch}
+            Node {handshake.runtime.node} · Electron {desktop.electron} ·{' '}
+            {handshake.runtime.platform} / {handshake.runtime.arch}
           </dd>
         </div>
         <div>

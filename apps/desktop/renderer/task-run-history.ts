@@ -3,7 +3,7 @@ import type {
   Delivery,
   Run,
   WorkspaceSnapshot,
-} from '@weftpilot/agent-team-kernel/protocol'
+} from '@linepin/agent-team-kernel/protocol'
 
 /** 仅投影权威快照来呈现历史；客户端不据此改变执行或验收状态。 */
 export const taskRuns = (state: Pick<WorkspaceSnapshot, 'runs'>, taskId: string): Run[] =>

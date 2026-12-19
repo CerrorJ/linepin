@@ -37,7 +37,6 @@ test(
           failure: false,
         })
       }, initial.preferences.version)
-      await page.getByRole('button', { name: '开始真实执行', exact: true }).click()
       await confirmPreflight(page)
       const nativeWindow = await application.browserWindow(page)
       await nativeWindow.evaluate((window) => window.hide())

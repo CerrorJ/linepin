@@ -1,4 +1,4 @@
-import type { SkillImport, SkillPackage } from '@weftpilot/agent-team-kernel/protocol'
+import type { SkillImport, SkillPackage } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 import { SkillImportRecovery } from './skill-import-recovery'

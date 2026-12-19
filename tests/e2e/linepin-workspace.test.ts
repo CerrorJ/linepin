@@ -10,7 +10,12 @@ import {
   snapshot,
 } from './workflow-helpers'
 import type { Page } from 'playwright'
-import { openProjectChats, setDisplayPreferences } from './navigation-helpers'
+import {
+  openHumanPage,
+  openSettingsPage,
+  setDisplayPreferences,
+  openConversation,
+} from './navigation-helpers'
 import { prepareTeamHandoffFixture } from './delivery-fixture'
 
 test(
@@ -27,7 +32,7 @@ test(
       const title = '增加 CSV 导出'
       const goal = `${title}\n保留当前数据权限`
       await form.getByLabel('任务目标').fill(goal)
-      await form.getByRole('button', { name: '创建对话' }).click()
+      await form.getByRole('button', { name: '发送', exact: true }).click()
 
       const detail = page.getByRole('complementary', { name: '任务详情' })
       await detail.getByRole('heading', { name: title, exact: true }).waitFor()
@@ -38,21 +43,20 @@ test(
       assert.equal(await page.getByRole('searchbox', { name: '搜索任务' }).count(), 0)
       await page.locator('.sidebar-project button[aria-current="page"]').getByText(title).waitFor()
       await page.locator('.topbar .breadcrumbs').getByText('报表服务', { exact: true }).waitFor()
-      const chat = detail.getByRole('tab', { name: '对话', exact: true })
       const composer = detail.getByRole('form', { name: '下次执行输入' })
       await composer.getByRole('textbox').fill('未保存的补充要求')
-      await chat.focus()
-      await page.keyboard.press('ArrowRight')
-      await detail
-        .getByRole('tabpanel', { name: '交付与验收' })
-        .getByText('执行完成后会在这里显示交付。')
-        .waitFor()
-      assert.equal(await composer.isVisible(), false)
-      await page.keyboard.press('End')
-      await detail.getByRole('tabpanel', { name: '执行记录' }).getByText('尚无执行记录').waitFor()
-      await page.keyboard.press('Home')
+      // 对话即任务现场：没有页签，交付与历次执行收在右侧面板。
+      assert.equal(await detail.getByRole('tab').count(), 0)
+      const site = detail.getByRole('region', { name: '任务现场', exact: true })
+      await site.getByText('执行完成后会在这里显示交付。').waitFor()
+      await site.getByRole('region', { name: '历次执行' }).getByText('尚无执行记录').waitFor()
       assert.equal(await composer.getByRole('textbox').inputValue(), '未保存的补充要求')
       await composer.getByRole('textbox').fill('')
+      await detail
+        .getByRole('region', { name: '暂时无法开始', exact: true })
+        .getByRole('button', { name: '取消', exact: true })
+        .click()
+      await detail.locator('.run-controls').getByRole('button', { name: '开始执行' }).waitFor()
       const capture = await assertNeutralAppearance(page)
       assert.ok(capture.darkContrast >= 4.5)
       assert.ok(capture.lightContrast >= 4.5)
@@ -72,18 +76,19 @@ test(
       assert.equal(await page.evaluate(() => document.body.scrollWidth <= innerWidth), true)
       await page.setViewportSize({ width: 1120, height: 820 })
 
-      const status = page.locator('.cli-status-bar')
-      await status.getByText('Claude Code', { exact: true }).waitFor()
-      await status.getByText('Codex', { exact: true }).waitFor()
-      assert.equal(await status.locator('.cli-identity svg').count(), 2)
-      assert.equal(await status.getByText('0 项执行中', { exact: true }).count(), 2)
-      await status.getByRole('button', { name: 'Claude Code · 查看 CLI 状态' }).click()
-      const cli = page.getByRole('dialog', { name: 'CLI 状态详情' })
-      const usage = cli.getByRole('region', { name: 'Claude 上次回传的额度' })
-      await usage.getByRole('button', { name: '读取上次额度' }).click()
-      await usage.getByRole('status').filter({ hasText: 'CLI 未提供额度' }).waitFor()
-      await page.keyboard.press('Escape')
-      await cli.waitFor({ state: 'hidden' })
+      assert.equal(await page.locator('.cli-status-bar').count(), 0)
+      await openSettingsPage(page, 'runtime')
+      const environment = page.getByRole('region', { name: '执行环境', exact: true })
+      assert.equal(await environment.locator('.execution-engine .cli-identity svg').count(), 2)
+      // Claude CLI 不主动提供额度，执行环境里不再展示空的额度区块。
+      const claudeDetail = environment.locator('.cli-runtime-detail', {
+        has: page.locator('h3 .cli-identity[data-cli="claude"]'),
+      })
+      await claudeDetail.waitFor()
+      assert.equal(await claudeDetail.getByRole('region', { name: '默认 CLI 账户额度' }).count(), 0)
+      await page
+        .getByRole('button', { name: /^(返回工作区|Back to workspace)$/, exact: true })
+        .click()
       const rejected = await page.evaluate(async () => {
         try {
           await window.weftpilot!.workflow.runPreview('not-a-run-id')
@@ -100,15 +105,8 @@ test(
       assert.equal(state.tasks[0]?.acceptanceCriteria, goal)
       assert.equal(state.runs.length, 0)
 
-      await openProjectChats(page)
-      await page.getByRole('button', { name: '待处理', exact: true }).click()
+      await openHumanPage(page)
       await detail.waitFor({ state: 'detached' })
-      assert.equal(
-        await page
-          .getByRole('button', { name: '待处理', exact: true })
-          .getAttribute('aria-pressed'),
-        'true',
-      )
       await quit(application)
     } finally {
       await application.close().catch(() => undefined)
@@ -122,8 +120,7 @@ test('受控交接数据在真实父任务页显示两种 CLI 图标和固定上
   const application = await launch(fixture.data)
   try {
     const page = await application.firstWindow()
-    await openProjectChats(page)
-    await page.locator(`[data-task-id="${fixture.taskId}"]`).click()
+    await openConversation(page, fixture.taskId)
     const rail = page.getByRole('region', { name: '任务现场', exact: true })
     await rail.getByRole('heading', { name: '团队执行动态' }).waitFor()
     await rail.getByRole('heading', { name: '已接收的交付' }).waitFor()

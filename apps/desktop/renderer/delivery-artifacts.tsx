@@ -1,4 +1,4 @@
-import type { Delivery, Run } from '@weftpilot/agent-team-kernel/protocol'
+import type { Delivery, Run } from '@linepin/agent-team-kernel/protocol'
 import { useI18n } from './preferences'
 import { RunActivity } from './run-activity'
 

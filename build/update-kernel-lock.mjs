@@ -26,7 +26,7 @@ const collect = async (directory) => {
   }
 }
 await collect('')
-const artifact = `weftpilot-agent-team-kernel-${manifest.kernelVersion}.tgz`
+const artifact = `linepin-agent-team-kernel-${manifest.kernelVersion}.tgz`
 const lock = {
   repository: 'https://github.com/CerrorJ/Agent-Team.git',
   ...manifest,

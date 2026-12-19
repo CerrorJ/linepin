@@ -78,10 +78,12 @@
 
 .settings-content {
   min-width: 0;
+  display: grid;
+  gap: 16px;
+  align-content: start;
 }
 
-.settings-content > section,
-.settings-content > .feishu-page {
+.settings-content > section {
   background: var(--input-background);
   border: 1px solid var(--line);
   border-radius: 10px;

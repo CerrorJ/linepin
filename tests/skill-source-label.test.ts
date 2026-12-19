@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { SkillSource } from '@weftpilot/agent-team-kernel/protocol'
+import type { SkillSource } from '@linepin/agent-team-kernel/protocol'
 import { skillSourceLabel } from '../apps/desktop/renderer/skill-source-label'
 
 test('同名同仓库同提交的来源仍可区分，短ID冲突延长；同一来源历史不制造冲突', () => {

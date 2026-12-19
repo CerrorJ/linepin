@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import type { RoleVersion } from '@weftpilot/agent-team-kernel/protocol'
+import type { RoleVersion } from '@linepin/agent-team-kernel/protocol'
 import { roleDraftStorage } from './role-draft-storage'
-import { skillReferenceSchema } from '@weftpilot/agent-team-kernel/protocol'
+import { skillReferenceSchema } from '@linepin/agent-team-kernel/protocol'
 import {
   roleFeishuDraftFields,
   initialRoleFeishuDraft,
@@ -110,7 +110,8 @@ export const writeRoleDraft = (
   if (previous && previous.cli !== fields.cli) fields.profile = ''
   const draft = roleDraftSchema.safeParse({
     ...fields,
-    feishuMode: String(form.get('feishuMode') ?? previous?.feishuMode ?? 'inherit'),
+    feishuMode: form.get('feishuMode') ?? previous?.feishuMode ?? 'inherit',
+    feishuManual: form.has('roleFeishuManual'),
     feishuEnabled: readRoleFeishuEnabled(element, previous?.feishuEnabled),
     skills: selectedSkills(form),
     maxConcurrency: Number(form.get('maxConcurrency')),

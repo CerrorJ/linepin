@@ -3,7 +3,7 @@ import {
   taskPreflightSchema,
   type PreflightInput,
   type TaskPreflight,
-} from '@weftpilot/agent-team-kernel/protocol'
+} from '@linepin/agent-team-kernel/protocol'
 import { workflow } from './desktop-api'
 import type { WorkspaceActions } from './use-workspace'
 import { confirmedPreflightCommand } from './preflight-command'

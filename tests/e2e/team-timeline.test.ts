@@ -1,4 +1,4 @@
-import { openProjectChats } from './navigation-helpers'
+import { openConversation } from './navigation-helpers'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { prepareTeamHandoffFixture } from './delivery-fixture'
@@ -10,8 +10,7 @@ test('团队详情分页查看真实交接事件，跨 CLI 应用证据可追到
   try {
     const page = await application.firstWindow()
     const original = await snapshot(page)
-    await openProjectChats(page)
-    await page.locator(`[data-task-id="${fixture.taskId}"]`).click()
+    await openConversation(page, fixture.taskId)
     await page.getByRole('button', { name: '查看时间线', exact: true }).click()
     const dialog = page.getByRole('dialog', { name: '团队交接时间线', exact: true })
     const events = dialog.getByRole('list', { name: '团队交接记录', exact: true })

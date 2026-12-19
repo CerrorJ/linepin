@@ -24,14 +24,12 @@
 .check-unchecked {
   color: var(--muted);
 }
-.diagnostic-export pre {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  max-height: 24rem;
-  overflow: auto;
-  padding: 1rem;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
-  font-size: 0.8rem;
+.diagnostics-summary {
+  margin-top: 4px;
+}
+.diagnostics-details {
+  margin-top: 12px;
+}
+.diagnostics-details > section {
+  margin-top: 20px;
 }

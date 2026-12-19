@@ -1,7 +1,7 @@
 import {
   credentialRequestSchema,
   credentialResponseSchema,
-} from '@weftpilot/agent-team-kernel/protocol'
+} from '@linepin/agent-team-kernel/protocol'
 import type { ModelVault } from './model-vault'
 import type { FeishuVault } from './feishu-vault'
 

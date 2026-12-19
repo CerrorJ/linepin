@@ -57,10 +57,11 @@
 }
 
 .sidebar-project + .sidebar-project {
-  margin-top: 6px;
+  margin-top: 10px;
 }
 
-.sidebar-project-row {
+.sidebar-project-row,
+.sidebar-task-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 26px;
   gap: 2px;
@@ -76,7 +77,7 @@
 
 .sidebar-recent button {
   display: flex;
-  gap: 7px;
+  gap: 8px;
   align-items: center;
   width: 100%;
   min-height: 30px;
@@ -94,37 +95,65 @@
 }
 
 .sidebar-recent .sidebar-project-row > button:first-child {
-  min-height: 31px;
   font-size: 13px;
+  font-weight: 600;
   color: var(--text);
 }
 
-.sidebar-recent .sidebar-project-create {
+.sidebar-recent .sidebar-project-more {
   justify-content: center;
   width: 26px;
   min-height: 26px;
   padding: 0;
   border-radius: var(--radius-sm);
   color: var(--subtle);
-  opacity: 0.78;
+  opacity: 0;
 }
 
-.sidebar-project-row:hover .sidebar-project-create,
-.sidebar-recent .sidebar-project-create:hover:not(:disabled),
-.sidebar-recent .sidebar-project-create:focus-visible {
+.sidebar-project-row:hover .sidebar-project-more,
+.sidebar-task-row:hover .sidebar-project-more,
+.sidebar-task-row:focus-within .sidebar-project-more,
+.sidebar-task-row:has([aria-current='page']) .sidebar-project-more,
+.sidebar-recent .sidebar-project-more[aria-expanded='true'],
+.sidebar-recent .sidebar-project-more:hover:not(:disabled),
+.sidebar-recent .sidebar-project-more:focus-visible {
   opacity: 1;
   color: var(--emphasis);
 }
 
-.sidebar-project-create .creation-mark {
-  margin: 0;
+/* 对话行与项目行共用两列：圆点居中在文件夹图标那一列，标题与项目名左对齐。 */
+.sidebar-recent .sidebar-project-task {
+  font-size: 13px;
+  font-weight: 400;
 }
 
-.sidebar-recent .sidebar-project-task {
-  min-height: 28px;
-  padding: 4px 8px 4px 24px;
-  font-size: 12px;
-  font-weight: 450;
+.sidebar-task-row:has([aria-current='page']) {
+  border-radius: var(--radius-sm);
+  background: var(--selected);
+}
+
+.sidebar-recent .sidebar-menu-popover .sidebar-delete-item {
+  color: var(--error);
+}
+
+.sidebar-task-row .sidebar-menu-popover {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
+.create-dialog .danger {
+  color: var(--error);
+  border-color: var(--error);
+}
+
+@media (pointer: coarse) {
+  .sidebar-task-row .sidebar-project-more {
+    opacity: 1;
+  }
+}
+
+.sidebar-recent .sidebar-project-task i {
+  margin-inline: 4px;
 }
 
 .sidebar-recent button span {
@@ -141,69 +170,49 @@
 .sidebar-recent button[aria-current='page'] {
   background: var(--selected);
   color: var(--emphasis);
-  font-weight: 600;
 }
 
 .sidebar-recent i {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   flex: none;
   border-radius: 50%;
   background: var(--status-ready);
 }
 
-.sidebar-recent i[data-status='in_progress'] {
+/* 侧栏圆点：运行中蓝色并轻微闪动，需要你处理橙色，失败红色，已完成为浅色空心且标题变淡。 */
+.sidebar-recent i[data-state='running'] {
   background: var(--status-active);
+  animation: sidebar-dot-pulse 1.6s ease-in-out infinite;
 }
 
-.sidebar-recent i[data-status='in_review'] {
+.sidebar-recent i[data-state='attention'] {
   background: var(--status-review);
 }
 
-.sidebar-recent i[data-status='done'] {
-  background: var(--status-complete);
+.sidebar-recent i[data-state='failed'] {
+  background: var(--error);
 }
 
-/* 底部固定 CLI 状态栏：所有页面保持一致的 36px 高度 */
-.cli-status-bar {
-  position: sticky;
-  bottom: 0;
-  z-index: 6;
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  height: 36px;
-  min-height: 36px;
-  gap: 6px;
-  padding: 0 14px;
-  border-top: 1px solid var(--line);
-  background: var(--sidebar);
-  color: var(--muted);
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-  overflow-x: auto;
+.sidebar-recent i[data-state='done'] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--status-ready);
 }
 
-.cli-status-bar > span:first-child {
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--subtle);
-  padding-right: 4px;
-  white-space: nowrap;
+.sidebar-recent .sidebar-project-task[data-state='done']:not([aria-current='page']) span {
+  opacity: 0.62;
 }
 
-.cli-status-item {
-  display: inline-flex;
-  align-items: center;
-  white-space: nowrap;
-  gap: 6px;
-  border-left: 1px solid var(--line);
-  padding-left: 8px;
+@keyframes sidebar-dot-pulse {
+  50% {
+    opacity: 0.35;
+  }
 }
 
-.cli-status-item strong {
-  color: var(--text);
-  font-weight: 600;
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-recent i[data-state='running'] {
+    animation: none;
+  }
 }
 
 .cli-identity {
@@ -227,13 +236,6 @@
   --cli-glyph-color: light-dark(#5650a3, #b4aceb);
 }
 
-.cli-status-item i {
-  width: 6px;
-  height: 6px;
-  flex: none;
-  border-radius: 50%;
-}
-
 .cli-running-dot {
   background: var(--status-active);
   box-shadow: 0 0 0 2px var(--status-active-bg);
@@ -243,55 +245,60 @@
   background: var(--subtle);
 }
 
-/* 对话消息气泡 */
+/*
+ * 对话消息：参照桌面端聊天的写法——我的消息是右侧无标签的浅色气泡；
+ * 执行者的回复不加卡片边框，直接作为正文排在左侧，只用一行小标题标明是谁。
+ */
 .task-owner-message {
   width: fit-content;
-  min-width: min(260px, 100%);
-  max-width: min(560px, 88%);
-  margin-block: 14px;
+  max-width: min(560px, 85%);
+  margin-block: 16px;
   margin-left: auto;
-  padding: 13px 16px;
-  border-radius: var(--radius-lg);
+  padding: 10px 14px;
+  border-radius: 16px;
   background: var(--surface);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow-xs);
   overflow-wrap: anywhere;
 }
 
 .task-owner-message h3 {
-  margin: 0 0 4px;
+  margin: 10px 0 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.03em;
   color: var(--muted);
 }
 
-.task-owner-message p + h3 {
-  margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px solid var(--line);
-}
-
 .task-owner-message p {
+  margin: 0;
   color: var(--text);
-  font-size: 13px;
+  font-size: 13.5px;
   line-height: 1.65;
 }
 
+.task-message-meta {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--subtle);
+}
+
 .task-agent-message {
-  margin-block: 16px;
-  padding: 14px 16px;
-  border-radius: var(--radius-lg);
-  background: var(--input-background);
-  border: 1px solid var(--line);
+  margin-block: 18px;
   overflow-wrap: anywhere;
 }
 
+.task-agent-message > p {
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--text);
+}
+
 .task-agent-message h3 {
-  margin: 0 0 8px;
+  margin: 0 0 6px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--emphasis);
+  color: var(--muted);
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -313,6 +320,129 @@
 .task-run-preview .preserve-text {
   overflow-wrap: anywhere;
   color: var(--text);
+}
+
+.task-run-failure p {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  background: none;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.task-run-failure svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  fill: none;
+  stroke: var(--error);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.task-run-failure-hint {
+  color: var(--muted);
+}
+
+/* 执行中的工具步骤：一行一步，状态图标 + 动作 + 等宽细节，细节过长省略。 */
+.run-steps {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 10px;
+}
+
+.run-steps ol {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.run-steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 3px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.run-steps li[data-state='running'] {
+  color: var(--text);
+}
+
+.run-step-label {
+  flex: none;
+}
+
+.run-steps code {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.run-step-icon {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-inline: 1px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+
+.run-steps li[data-state='running'] .run-step-icon {
+  background: transparent;
+  border: 1.5px solid var(--line-strong);
+  border-top-color: var(--status-active);
+  animation: run-step-spin 0.8s linear infinite;
+}
+
+.run-steps li[data-state='failed'] .run-step-icon {
+  background: var(--error);
+}
+
+.run-steps-more {
+  justify-self: start;
+  min-height: 22px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.run-steps-more:hover:not(:disabled) {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+.run-steps-more:disabled {
+  cursor: default;
+}
+
+@keyframes run-step-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .run-steps li[data-state='running'] .run-step-icon {
+    animation: none;
+  }
 }
 
 /* 右侧执行现场栏 */
@@ -389,10 +519,16 @@
   margin: 8px 0 0;
   max-height: 320px;
   overflow: auto;
-  padding-left: 18px;
+  padding-left: 0;
+  list-style: none;
   font-size: 12px;
   line-height: 1.65;
   overflow-wrap: anywhere;
+}
+
+.activity-count {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .task-execution-rail .team-activity {
@@ -419,7 +555,7 @@
   font-size: 11px;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 580px) {
   .sidebar-workflow .sidebar-projects-link {
     justify-content: center;
     padding-inline: 8px;
@@ -428,55 +564,68 @@
 
 /* 新建对话页：更舒展的桌面居中呼吸感 */
 .conversation-page {
-  min-height: calc(100dvh - 36px);
+  min-height: 100dvh;
   box-sizing: border-box;
 }
 
 .quick-task-page {
-  display: grid;
-  grid-template-rows: auto 1fr auto;
+  /* 标题、输入框和示例是一组，在主区垂直居中并略偏上，参照桌面端对话应用的新对话页。 */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 22px;
   min-height: calc(100dvh - 104px);
   max-width: 720px;
   margin-inline: auto;
-  padding-bottom: 24px;
+  padding-bottom: 10vh;
 }
 
-.quick-task-page > .section-heading {
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--line);
-}
-
-.quick-task-page > .section-heading h1 {
+.quick-task-intro {
+  display: grid;
+  /* 覆盖全局 header 的 space-between：否则网格列收缩到内容宽度、整体偏左。 */
+  justify-content: center;
+  justify-items: center;
+  gap: 6px;
   margin: 0;
-  font-size: 20px;
+  text-align: center;
+}
+
+.quick-task-intro h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
 
-.quick-task-page > .section-heading button {
-  background: transparent;
-  border-color: transparent;
-  box-shadow: none;
+.quick-task-intro p {
+  margin: 0;
   color: var(--muted);
-}
-
-.quick-task-page > .section-heading button:hover:not(:disabled) {
-  background: var(--surface-hover);
-  color: var(--text);
+  font-size: 13px;
 }
 
 .new-conversation-input {
-  grid-row: 3;
+  display: grid;
+  gap: 12px;
 }
 
 .new-conversation-composer {
-  padding: 14px 16px 12px;
-  gap: 10px;
+  display: grid;
+  gap: 14px;
   margin: 0;
   max-width: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.new-conversation-box {
+  display: grid;
+  gap: 4px;
+  padding: 14px 12px 10px 16px;
   border: 1px solid var(--line-strong);
-  border-radius: 14px;
+  border-radius: 16px;
   background: var(--input-background);
   box-shadow: var(--shadow-sm);
   transition:
@@ -484,16 +633,15 @@
     box-shadow var(--duration-fast) var(--ease);
 }
 
-.new-conversation-composer:focus-within {
-  border-color: var(--focus);
-  box-shadow:
-    0 0 0 3px var(--focus-ring),
-    var(--shadow-sm);
+/* 输入框本身就是焦点所在，只加深边框，不再叠加大面积光晕。 */
+.new-conversation-box:focus-within {
+  border-color: color-mix(in srgb, var(--focus) 60%, var(--line-strong));
 }
 
-.new-conversation-composer textarea[name='goal'] {
-  min-height: 84px;
-  padding: 2px 0;
+.new-conversation-box textarea[name='goal'] {
+  min-height: 72px;
+  max-height: 240px;
+  padding: 2px 4px 0 0;
   border: 0;
   background: transparent;
   resize: none;
@@ -502,48 +650,45 @@
   box-shadow: none;
 }
 
-.new-conversation-composer textarea[name='goal']:focus-visible {
+.new-conversation-box textarea[name='goal']:focus-visible {
   outline: none;
   box-shadow: none;
 }
 
-.new-conversation-composer summary {
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 500;
-  padding: 4px 0;
-}
-
-.new-conversation-composer details > label {
-  margin-block: 10px;
-}
-
-.new-conversation-composer small {
-  color: var(--subtle);
-  font-size: 11px;
-}
-
 .new-conversation-actions {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
-  flex-wrap: wrap;
+  padding-top: 6px;
 }
 
-.new-conversation-actions label {
-  font-size: 11px;
-  gap: 4px;
+.task-role-select {
+  display: block;
+  min-width: 0;
+}
+
+/* 执行者与对话内的模型选择同为小号胶囊；可见文字隐藏，名称由 aria-label 提供。 */
+.task-role-select > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .new-conversation-actions select {
-  min-height: 34px;
-  min-width: 190px;
-  font-size: 12px;
+  width: auto;
+  max-width: 100%;
+  min-height: 30px;
+  padding: 4px 28px 4px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
   background-color: var(--surface);
-  border-color: transparent;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .new-conversation-actions select:hover:not(:disabled) {
@@ -551,13 +696,52 @@
   border-color: var(--line-strong);
 }
 
-.new-conversation-actions .primary {
-  min-height: 34px;
-  padding: 6px 16px;
+.new-conversation-send {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  border-radius: 10px;
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--action-text);
+  box-shadow: none;
 }
 
-.project-team-actions {
+.new-conversation-send:hover:not(:disabled) {
+  border-color: var(--action-hover);
+  background: var(--action-hover);
+}
+
+.new-conversation-send:disabled {
+  border-color: transparent;
+  background: var(--surface);
+  color: var(--subtle);
+}
+
+.new-conversation-composer .example-prompts {
+  justify-content: center;
+}
+
+.quick-task-more {
   display: flex;
-  justify-content: flex-end;
-  margin-bottom: 12px;
+  justify-content: center;
+}
+
+.quick-task-more > button {
+  min-height: 28px;
+  padding: 4px 10px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.quick-task-more > button:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--text);
 }

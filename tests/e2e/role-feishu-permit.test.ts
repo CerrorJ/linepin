@@ -119,7 +119,17 @@ test(
         name: '允许此角色绑定连接飞书',
         exact: true,
       })
+      const manual = roleDialog(page).getByRole('checkbox', {
+        name: '手动连接（高级）',
+        exact: true,
+      })
+      // 连接许可默认收在“手动连接（高级）”里；普通保存按配对模式提交，不改写现有绑定。
+      assert.equal(await permit.isVisible(), false)
+      assert.equal(await manual.isChecked(), false)
+      await manual.check()
       assert.equal(await permit.isChecked(), false)
+      await manual.uncheck()
+      assert.equal(await permit.isVisible(), false)
       await goRoleStep(page, 5)
       await roleDialog(page).getByRole('button', { name: '保存新版本', exact: true }).click()
       await roleDialog(page).getByRole('alert').filter({ hasText: 'VERSION_CONFLICT' }).waitFor()
@@ -127,6 +137,8 @@ test(
         .getByRole('button', { name: '放弃表单草稿并读取当前版本', exact: true })
         .click()
       await goRoleStep(page, 4)
+      assert.equal(await permit.isVisible(), false)
+      await manual.check()
       assert.equal(await permit.isChecked(), true)
       await permit.uncheck()
       await saveVersion(page, 5)
@@ -136,6 +148,7 @@ test(
         false,
       )
       await goRoleStep(page, 4)
+      if (!(await manual.isChecked())) await manual.check()
       await permit.check()
       await saveVersion(page, 6)
       state = await snapshot(page)

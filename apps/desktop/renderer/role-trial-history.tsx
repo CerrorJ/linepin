@@ -1,4 +1,4 @@
-import type { RoleVersion, Run, WorkspaceSnapshot } from '@weftpilot/agent-team-kernel/protocol'
+import type { RoleVersion, Run, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 import { roleReadiness, roleTrials } from './role-card-view'

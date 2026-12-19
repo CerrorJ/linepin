@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { prepareHumanStateFixture } from './human-state-fixture'
 import { launch, quit, snapshot, waitForSnapshot } from './workflow-helpers'
-import { setDisplayPreferences, openHumanPage, openProjectChats } from './navigation-helpers'
+import { setDisplayPreferences, openHumanPage, openConversation } from './navigation-helpers'
 import { assertNegativeViews, assertOldDecisionsRejected } from './human-negative-views'
 
 const waitUntilAfter = async (expiresAt: string) => {
@@ -67,13 +67,8 @@ test(
         rejected.runs.find((item) => item.id === rejecting.runId)?.failureCode,
         'HUMAN_REQUEST_REJECTED',
       )
-      await openProjectChats(page)
-      await page
-        .getByRole('region', { name: '任务列表', exact: true })
-        .getByRole('button', { name: '全部任务', exact: true })
-        .click()
-      await page.locator(`.task-table [data-task-id="${cancelling.taskId}"]`).click()
-      await page.getByRole('button', { name: '结束等待并停止', exact: true }).click()
+      await openConversation(page, cancelling.taskId)
+      await page.getByRole('button', { name: '停止', exact: true }).click()
       const cancelled = await waitForSnapshot({
         page,
         timeout: 10000,
@@ -85,7 +80,6 @@ test(
         'confirmed_ended',
       )
       assert.equal(cancelled.runs.find((item) => item.id === cancelling.runId)?.status, 'stopped')
-      await page.getByRole('button', { name: '关闭详情', exact: true }).click()
       await openHumanPage(page)
       // 等待协议允许的真实60秒期限，不改数据库时间或应用时钟。
       await waitUntilAfter(expiring.expiresAt)
