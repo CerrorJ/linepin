@@ -40,7 +40,8 @@ const useConversation = ({ project, roles, actions, saved, drafts }: Context) =>
     event.preventDefault()
     if (actions.busy) return
     if (team) return setPlan(team)
-    if (!role || !draft.goal.trim()) return
+    // 纯空白目标也交给统一校验，保留草稿并显示可聚焦的错误提示。
+    if (!role) return
     submitTask(event, { actions, projectId: project.id }, (id) => {
       launches.request(id)
       finish(id)

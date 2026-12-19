@@ -48,7 +48,7 @@ export const SkillCatalogControls = ({
         <input
           type="search"
           value={filter.query}
-          placeholder={t('搜索 Skills…')}
+          placeholder={t('搜索技能…')}
           onChange={(event) => change({ ...filter, query: event.target.value })}
         />
       </label>

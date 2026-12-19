@@ -36,7 +36,7 @@ export const englishSkills: Record<string, string> = {
   筛选技能源: 'Filter skill source',
   全部来源: 'All sources',
   搜索技能: 'Search skills',
-  '搜索 Skills…': 'Search skills…',
+  '搜索技能…': 'Search skills…',
   技能版本详情: 'Skill version details',
   固定来源与版本: 'Pinned source and version',
   '下载完成后可核对完整说明和许可证。':
