@@ -1,3 +1,5 @@
+import type { WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
+import { activeRoles } from './active-roles'
 import { useState } from 'react'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
@@ -17,7 +19,7 @@ import './skill-catalog.css'
 
 export const SkillPage = ({ actions }: { actions: WorkspaceActions }) => {
   const { t } = useI18n()
-  const [filter, change] = useState<SkillCatalogFilter>({ installed: false, query: '', source: '' })
+  const [filter, change] = useState<SkillCatalogFilter>({ installed: true, query: '', source: '' })
   const [selected, select] = useState('')
   const state = actions.state
   const entries = state ? skillCatalog(state) : []
@@ -36,6 +38,7 @@ export const SkillPage = ({ actions }: { actions: WorkspaceActions }) => {
           {filter.installed ? (
             <LocalSkillResults
               entries={filterSkillCatalog(entries, filter)}
+              bindings={skillBindings(state, entries)}
               query={filter.query}
               select={select}
             />
@@ -77,10 +80,12 @@ const SelectedSkillDetail = ({
 
 const LocalSkillResults = ({
   entries,
+  bindings,
   query,
   select,
 }: {
   entries: SkillCatalogEntry[]
+  bindings: Map<string, string[]>
   query: string
   select: (id: string) => void
 }) => {
@@ -92,11 +97,19 @@ const LocalSkillResults = ({
           <h2>{t('拾线已安装')}</h2>
           <div className="skill-catalog-grid">
             {entries.map((item) => (
-              <SkillCatalogCard key={item.id} entry={item} open={() => select(item.id)} />
+              <SkillCatalogCard
+                bindings={bindings.get(item.id) ?? []}
+                key={item.id}
+                entry={item}
+                open={() => select(item.id)}
+              />
             ))}
           </div>
         </section>
       )}
+      <p className="muted">
+        {t('本机发现仅列出工具目录中的技能。要为角色固定技能，请先添加并安装，再到角色中选择。')}
+      </p>
       <LocalSkillInventory query={query} />
     </>
   )
@@ -127,3 +140,15 @@ const SkillSourceDialog = ({
     )}
   </CreateDialog>
 )
+
+const skillBindings = (state: WorkspaceSnapshot, entries: SkillCatalogEntry[]) => {
+  const installed = new Map(entries.map((entry) => [entry.id, entry.installed?.digest]))
+  const bindings = new Map<string, string[]>()
+  for (const role of activeRoles(state)) {
+    for (const ref of role.skills ?? []) {
+      if (installed.get(ref.id) !== ref.digest) continue
+      bindings.set(ref.id, [...(bindings.get(ref.id) ?? []), role.name])
+    }
+  }
+  return bindings
+}

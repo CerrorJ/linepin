@@ -1,3 +1,4 @@
+import { autoTrialEnabled } from './role-auto-trial'
 import { activeRoles } from './active-roles'
 import { useState } from 'react'
 import type { WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
@@ -150,12 +151,20 @@ const RoleCardList = ({
           <p>{t('先创建清晰的职责与权限，再通过真实试运行启用。')}</p>
         </div>
       )}
-      <p className="role-catalog-note">
-        {t('配置变更生成新版本，已有 Run 保留原快照。每个新版本必须通过真实试运行，再由你启用。')}
-      </p>
-      <p className="muted">
-        {t('版本与登录请在CLI步骤分别检查，模型需真实试运行；飞书连接请在运行设置中单独核对。')}
-      </p>
+      <TrialPolicy />
     </>
+  )
+}
+
+const TrialPolicy = () => {
+  const { t } = useI18n()
+  return (
+    <p className="role-catalog-note">
+      {t(
+        autoTrialEnabled()
+          ? '保存自定义角色后会调用模型试运行，通过后自动启用。'
+          : '自动试运行已关闭。保存自定义角色后，请手动试运行并启用。',
+      )}
+    </p>
   )
 }

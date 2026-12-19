@@ -27,6 +27,13 @@ export const taskGroups = (state: {
       task.purpose === 'team_parent' && task.status === 'in_progress'
         ? teamView(task.id, tasks, views)
         : views.get(task.id)!
+    // 父任务只汇总进度，实际决定归属于子任务；保留无子任务时的历史异常入口。
+    if (
+      view === 'pending' &&
+      task.purpose === 'team_parent' &&
+      tasks.some((child) => child.parentTaskId === task.id && views.get(child.id) === 'pending')
+    )
+      continue
     if (view !== 'all') groups[view].push(task)
   }
   return groups

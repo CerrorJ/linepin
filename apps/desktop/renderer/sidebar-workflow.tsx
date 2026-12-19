@@ -47,7 +47,7 @@ const SidebarActions = ({
   active: boolean
 }) => {
   const { t } = useI18n()
-  const pending = state ? taskGroups(state).pending.length : 0
+  const pending = pendingCount(state)
   const target = routing.taskContext.projectId || latestProjectId(state)
   return (
     <div className="sidebar-actions">
@@ -130,3 +130,18 @@ const SidebarProjectsSection = ({
 
 const focusComposer = () =>
   document.querySelector<HTMLTextAreaElement>('.quick-task-page textarea[name="goal"]')?.focus()
+
+const pendingCount = (state: WorkspaceSnapshot | undefined) =>
+  state
+    ? taskGroups(state).pending.reduce(
+        (count, task) =>
+          count +
+          Math.max(
+            1,
+            state.humanRequests.filter(
+              (request) => request.taskId === task.id && request.status === 'pending',
+            ).length,
+          ),
+        0,
+      )
+    : 0

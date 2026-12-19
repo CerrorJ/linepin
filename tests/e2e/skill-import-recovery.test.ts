@@ -15,6 +15,7 @@ test(
     try {
       const page = await application.firstWindow()
       await page.locator('.primary-navigation [data-page="skills"]').click()
+      await page.getByRole('button', { name: /^(添加技能|Add skills)$/, exact: true }).click()
       await setDisplayPreferences(page, { theme: 'light' })
       const before = await snapshot(page)
       const failed = before.skillImports.find(
@@ -81,6 +82,7 @@ test(
     try {
       let page = await application.firstWindow()
       await page.locator('.primary-navigation [data-page="skills"]').click()
+      await page.getByRole('button', { name: /^(添加技能|Add skills)$/, exact: true }).click()
       const before = await snapshot(page)
       const old = before.skillImports.find(
         (item) => item.failureCode === 'SKILL_DOWNLOAD_RATE_LIMITED',

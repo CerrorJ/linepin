@@ -77,10 +77,12 @@
   grid-row: 2;
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: auto;
   min-height: 30px;
-  padding: 0;
+  padding: 0 10px;
+  font-size: 12px;
+  white-space: normal;
+  height: auto;
   border-radius: 8px;
   background: var(--action);
   color: var(--action-text);

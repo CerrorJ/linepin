@@ -1,3 +1,4 @@
+import { FollowUp } from './follow-up'
 import { useRef } from 'react'
 import type { Run, Task, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
@@ -7,6 +8,7 @@ import { parseUnifiedDiff, visibleDiffLines, type DiffFile } from './diff-summar
 import './change-card.css'
 
 interface ChangeContext {
+  openTask: (id: string) => void
   task: Task
   run: Run
   state: WorkspaceSnapshot
@@ -20,7 +22,7 @@ export const composerInputId = (taskId: string) => `task-composer-${taskId}`
  * 改动卡片：本次执行自身贡献的文件改动，加接受 / 要求修改。
  * 接受只提交内核验收命令；是否可决定由 deliveryReviewView 判断，界面不自行推断。
  */
-export const ChangeCard = ({ task, run, state, actions }: ChangeContext) => {
+export const ChangeCard = ({ task, run, state, actions, openTask }: ChangeContext) => {
   const { t } = useI18n()
   const view = deliveryReviewView(state, run)
   if (!view.delivery) return null
@@ -28,11 +30,19 @@ export const ChangeCard = ({ task, run, state, actions }: ChangeContext) => {
   return (
     <section className="change-card" aria-label={t('改动')}>
       <header>
-        <h3>{t('改动')}</h3>
+        <h3>{t(files.length || run.workspaceMode === 'shared' ? '改动' : '交付结果')}</h3>
         <span className="muted">{t('第 N 次执行').replace('N', String(run.attempt))}</span>
       </header>
       <ChangeSummary files={files} shared={run.workspaceMode === 'shared'} />
+      {run.workspaceMode === 'isolated' && files.length > 0 && (
+        <p className="muted">
+          {t('验收仅记录决定，不会自动合并到项目。')} <code>{run.executionBranch}</code>
+        </p>
+      )}
       <ReviewOutcome view={view} />
+      {(view.offerDecision || task.status === 'done') && (
+        <FollowUp task={task} run={run} actions={actions} openTask={openTask} />
+      )}
       {view.offerDecision && (
         <ReviewActions task={task} deliveryId={view.delivery.id} actions={actions} />
       )}
@@ -45,9 +55,15 @@ const ChangeSummary = ({ files, shared }: { files: DiffFile[]; shared: boolean }
   const { t } = useI18n()
   if (shared)
     return (
-      <p className="muted">{t('直接在项目文件夹中执行，没有改动明细，请在文件夹中查看结果。')}</p>
+      <p className="muted">
+        {t('直接在原文件夹执行，没有差异记录。要求修改不会撤销已写入的文件。')}
+      </p>
     )
-  return files.length ? <ChangedFiles files={files} /> : <p className="muted">{t('未修改文件')}</p>
+  return files.length ? (
+    <ChangedFiles files={files} />
+  ) : (
+    <p className="muted">{t('没有文件差异，请核对上方回复。')}</p>
+  )
 }
 
 const ChangedFiles = ({ files }: { files: DiffFile[] }) => {
@@ -143,7 +159,7 @@ const ReviewActions = ({
         onClick={() => void accept()}
         disabled={actions.busy}
       >
-        {t('接受')}
+        {t('验收通过')}
       </button>
     </div>
   )

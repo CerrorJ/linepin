@@ -17,15 +17,18 @@ export const AttentionPage = ({
   const state = actions.state
   if (!state) return <p role="status">{t('正在读取内核状态…')}</p>
   const pending = taskGroups(state).pending
+  const reviews = pending.filter(
+    (task) =>
+      !state.humanRequests.some(
+        (request) => request.taskId === task.id && request.status === 'pending',
+      ),
+  )
   return (
     <section className="attention-page" aria-label={t('需要你处理')}>
       <PageHeading title="需要你处理" description="Agent 在等你决定的事项都在这里。" />
-      {pending.length ? (
-        <TaskTable tasks={pending} state={state} selectTask={openTask} />
-      ) : (
-        <p className="empty-state">{t('没有需要你处理的事项')}</p>
-      )}
-      <HumanPage actions={actions} />
+      {reviews.length > 0 && <TaskTable tasks={reviews} state={state} selectTask={openTask} />}
+      {!pending.length && <p className="empty-state">{t('没有需要你处理的事项')}</p>}
+      <HumanPage actions={actions} openTask={openTask} />
     </section>
   )
 }

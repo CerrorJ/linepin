@@ -124,7 +124,16 @@ const TaskConversationBody = ({
       {run && <RunHumanRequests key={run.id} runId={run.id} actions={actions} />}
       <div className="task-run-actions">
         <RunControls task={task} run={run} actions={actions} project={project} />
-        {run && <ChangeCard key={run.id} task={task} run={run} state={state} actions={actions} />}
+        {run && (
+          <ChangeCard
+            openTask={selectTask}
+            key={run.id}
+            task={task}
+            run={run}
+            state={state}
+            actions={actions}
+          />
+        )}
       </div>
     </>
   )

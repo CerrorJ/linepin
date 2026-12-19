@@ -67,16 +67,16 @@ test('团队父任务没有Run：按实际子任务投影，待处理优先，�
     runs: [state.runs[0]!, run(other, 'waiting_approval')],
     humanRequests: [{ taskId: other.id, status: 'pending' as const }],
   }
-  assert.deepEqual(taskGroups(waiting).pending, [parent, other])
+  assert.deepEqual(taskGroups(waiting).pending, [other])
   assert.deepEqual(taskGroups(waiting).running, [child])
   const uncertain = { ...state, runs: [state.runs[0]!, run(other, 'stopping', 1, 'uncertain')] }
-  assert.deepEqual(taskGroups(uncertain).pending, [parent, other])
+  assert.deepEqual(taskGroups(uncertain).pending, [other])
   const stopped = {
     ...state,
     runs: [run(child, 'stopped', 1, 'confirmed_ended'), run(other, 'failed', 1, 'confirmed_ended')],
   }
   assert.deepEqual(taskGroups(stopped).running, [])
-  assert.deepEqual(taskGroups(stopped).pending, [parent, other])
+  assert.deepEqual(taskGroups(stopped).pending, [other])
   const allStopped = {
     ...stopped,
     runs: [stopped.runs[0]!, run(other, 'stopped', 1, 'confirmed_ended')],
@@ -89,7 +89,7 @@ test('团队父任务没有Run：按实际子任务投影，待处理优先，�
       { ...child, status: 'in_review' as const },
     ],
   }
-  assert.deepEqual(taskGroups(reviewing).pending, reviewing.tasks)
+  assert.deepEqual(taskGroups(reviewing).pending, [reviewing.tasks[1]])
   const done = { ...state, tasks: [{ ...parent, status: 'done' as const }] }
   assert.deepEqual(taskGroups(done).done, done.tasks)
   assert.equal(

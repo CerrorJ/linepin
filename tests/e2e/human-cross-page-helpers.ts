@@ -20,7 +20,7 @@ export const assertHumanCrossPagePhase = async (options: PhaseOptions): Promise<
   const task = before.tasks.find((item) => item.id === taskId)!
   const attention = phase !== 'accepted'
   await openHumanPage(page)
-  const pendingRow = page.locator('.task-table tr').filter({
+  const pendingRow = page.locator('.task-table tr, .human-request').filter({
     has: page.locator(`[data-task-id="${taskId}"]`),
   })
   if (attention) {

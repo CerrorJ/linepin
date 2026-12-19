@@ -27,10 +27,10 @@ test('真实窗口按对话 ID 删除，取消无写入，重启后同名对话�
     await page.locator(first!).click()
     const row = page.locator('.sidebar-task-row').filter({ has: page.locator(first!) })
     const menu = row.getByRole('button', { name: /对话操作/ })
-    const dialog = page.getByRole('dialog', { name: '删除对话', exact: true })
+    const dialog = page.getByRole('dialog', { name: '从列表移除', exact: true })
     const confirm = async () => {
       await menu.click()
-      await row.getByRole('menuitem', { name: '删除对话', exact: true }).click()
+      await row.getByRole('menuitem', { name: '从列表移除', exact: true }).click()
       await dialog.waitFor()
     }
     await confirm()
@@ -38,7 +38,7 @@ test('真实窗口按对话 ID 删除，取消无写入，重启后同名对话�
     await dialog.waitFor({ state: 'detached' })
     assert.ok((await snapshot(page)).tasks.every((item) => !item.archivedAt))
     await confirm()
-    await dialog.getByRole('button', { name: '确认删除', exact: true }).click()
+    await dialog.getByRole('button', { name: '确认移除', exact: true }).click()
     await page.locator(first!).waitFor({ state: 'detached' })
     await page.locator(other!).waitFor()
     const after = await snapshot(page)

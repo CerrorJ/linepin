@@ -56,7 +56,7 @@ test(
         await select
           .locator('optgroup')
           .evaluateAll((groups) => groups.map((group) => (group as HTMLOptGroupElement).label)),
-        ['内置', '其他角色'],
+        ['内置', '自定义角色'],
       )
       await mkdir('.tmp/evidence', { recursive: true })
       await page.screenshot({ path: '.tmp/evidence/builtin-composer.png' })

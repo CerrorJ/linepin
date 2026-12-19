@@ -38,7 +38,7 @@ export const useWorkspaceNavigation = () => {
     openTaskCreate,
     closeTaskCreate: () => setDraftProjectId(''),
     finishTaskCreate,
-    // 项目没有单独的列表页：打开项目即开始该项目的新对话，正在写的草稿切到所选项目。
+    // 项目没有单独的列表页：打开项目即开始该项目的新对话，切换后恢复该项目自己的草稿。
     openProject: (projectId: string) => {
       setSettingsOpen(false)
       setDraftProjectId(projectId)

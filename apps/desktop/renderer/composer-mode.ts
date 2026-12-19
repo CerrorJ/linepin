@@ -3,7 +3,7 @@ import { deliveryReviewView, taskRuns } from './task-run-history'
 
 /**
  * 输入框在不同任务阶段的含义：
- * - revise：交付待决定，发送即“要求修改”并按退回理由新建 Run；
+ * - revise：交付待决定，明确点击“要求修改并重新执行”并按退回理由新建 Run；
  * - retry：上次执行已结束且可再次执行，发送即保存补充并重新执行；
  * - queue：执行中或未开始，发送只保存给下次执行（CLI 不支持中途插入输入）。
  */

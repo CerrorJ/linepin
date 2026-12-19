@@ -1,86 +1,99 @@
-import type { RoleVersion } from '@linepin/agent-team-kernel/protocol'
+import { useState, type FormEvent } from 'react'
+import type { Project, RoleVersion, TeamVersion } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 import { submitTask, TaskRoleSelect } from './task-create'
 import { useLaunchRequests } from './launch-requests'
 import { latestVersions } from './object-versions'
+import { executorGroups } from './executor-groups'
+import { TeamTaskCreate } from './team-task-create'
+import type { DraftStore } from './conversation-drafts'
+import { ExecutionScope } from './execution-scope'
 
-export const NewConversationForm = ({
-  projectId,
-  roles,
-  actions,
-  saved,
-}: {
-  projectId: string
+interface Context {
+  project: Project
   roles: RoleVersion[]
   actions: WorkspaceActions
   saved: (id: string) => void
-}) => {
-  const { t } = useI18n()
+  drafts: DraftStore
+}
+
+const useConversation = ({ project, roles, actions, saved, drafts }: Context) => {
+  const [plan, setPlan] = useState<TeamVersion>()
   const launches = useLaunchRequests()
-  // 发送即执行：任务创建回执后登记启动意图，任务页原位完成检查与启动。
-  const created = (id: string) => {
-    launches.request(id)
+  const teams = latestVersions(actions.state?.teams ?? [])
+  const draft = drafts.read(project.id)
+  teams.sort(
+    (a, b) => Number(b.id === project.defaultTeamId) - Number(a.id === project.defaultTeamId),
+  )
+  const team = teams.find((item) => 'team:' + item.id === draft.executor)
+  const role = draft.executor
+    ? roles.find((item) => item.id === draft.executor)
+    : executorGroups(roles)[0]?.roles[0]
+  const choice = team ? draft.executor : (role?.id ?? '')
+  const change = (goal: string, executor = choice) => drafts.write(project.id, { goal, executor })
+  const finish = (id: string) => {
+    change('', '')
     saved(id)
   }
-  return (
-    <form
-      className="new-conversation-composer"
-      onSubmit={(event) => submitTask(event, { actions, projectId }, created)}
-    >
-      <div className="new-conversation-box">
-        <ConversationPrompt />
-        {/* 名称取首行、验收沿用首条消息；需要更细的验收要求直接写进消息。 */}
-        <div className="new-conversation-actions">
-          <TaskRoleSelect roles={roles} teams={latestVersions(actions.state?.teams ?? [])} />
-          <SendButton label={t('发送')} disabled={actions.busy || !roles.length} />
-        </div>
-      </div>
-      <ExamplePrompts />
-    </form>
-  )
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (actions.busy) return
+    if (team) return setPlan(team)
+    if (!role || !draft.goal.trim()) return
+    submitTask(event, { actions, projectId: project.id }, (id) => {
+      launches.request(id)
+      finish(id)
+    })
+  }
+  return { plan, setPlan, teams, team, choice, change, goal: draft.goal, finish, submit }
 }
 
-/** 与对话内输入框一致的圆角图标按钮；文字作为可访问名称。 */
-const SendButton = ({ label, disabled }: { label: string; disabled: boolean }) => (
-  <button
-    type="submit"
-    className="new-conversation-send"
-    aria-label={label}
-    title={label}
-    disabled={disabled}
-  >
-    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true">
-      <path
-        d="M8 13V3m-4 4 4-4 4 4"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  </button>
-)
-
-const ConversationPrompt = () => {
+export const NewConversationForm = (props: Context) => {
+  const { project, roles, actions } = props
   const { t } = useI18n()
+  const input = useConversation(props)
   return (
-    <textarea
-      name="goal"
-      aria-label={t('任务目标')}
-      placeholder={t('这次想做什么？')}
-      rows={3}
-      maxLength={20000}
-      onKeyDown={(event) => {
-        if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
-        event.preventDefault()
-        event.currentTarget.form?.requestSubmit()
-      }}
-      required
-    />
+    <>
+      <form className="new-conversation-composer" onSubmit={input.submit}>
+        <div className="new-conversation-box">
+          <Prompt input={input} busy={actions.busy} />
+          <div className="new-conversation-actions">
+            <TaskRoleSelect
+              roles={roles}
+              teams={input.teams}
+              choice={input.choice}
+              select={(choice) => input.change(input.goal, choice)}
+            />
+            <button type="submit" className="primary" disabled={actions.busy || !input.choice}>
+              {t(input.team ? '预览分工' : '发送')}
+            </button>
+          </div>
+        </div>
+        <ExecutionScope
+          project={project}
+          roles={
+            input.team
+              ? roles.filter((item) => input.team?.roleIds.includes(item.id))
+              : roles.filter((item) => item.id === input.choice)
+          }
+        />
+        {!input.goal && <ExamplePrompts fill={(value) => input.change(value)} />}
+      </form>
+      {input.plan && actions.state && (
+        <TeamTaskCreate
+          state={actions.state}
+          project={project}
+          actions={actions}
+          teamId={input.plan.id}
+          goal={input.goal.trim()}
+          onCreated={input.finish}
+          onClosed={() => input.setPlan(undefined)}
+        />
+      )}
+    </>
   )
 }
-
 const examples = [
   '阅读这个项目，说明它的结构和主要模块',
   '找出并修复一个失败的测试',
@@ -88,7 +101,7 @@ const examples = [
 ] as const
 
 /** 示例只填入输入框，不自动发送；用户确认后再执行。 */
-const ExamplePrompts = () => {
+const ExamplePrompts = ({ fill }: { fill: (value: string) => void }) => {
   const { t } = useI18n()
   return (
     <div className="example-prompts" role="group" aria-label={t('示例')}>
@@ -99,7 +112,7 @@ const ExamplePrompts = () => {
           onClick={(event) => {
             const field = event.currentTarget.form?.elements.namedItem('goal')
             if (!(field instanceof HTMLTextAreaElement)) return
-            field.value = t(text)
+            fill(t(text))
             field.focus()
           }}
         >
@@ -107,5 +120,27 @@ const ExamplePrompts = () => {
         </button>
       ))}
     </div>
+  )
+}
+
+const Prompt = ({ input, busy }: { input: ReturnType<typeof useConversation>; busy: boolean }) => {
+  const { t } = useI18n()
+  return (
+    <textarea
+      name="goal"
+      aria-label={t('任务目标')}
+      placeholder={t('这次想做什么？')}
+      rows={3}
+      maxLength={20000}
+      disabled={busy}
+      value={input.goal}
+      onChange={(event) => input.change(event.target.value)}
+      onKeyDown={(event) => {
+        if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
+        event.preventDefault()
+        event.currentTarget.form?.requestSubmit()
+      }}
+      required={!input.team}
+    />
   )
 }

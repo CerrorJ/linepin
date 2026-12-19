@@ -2,7 +2,16 @@
 
 # Linepin · 拾线
 
-面向个人与小团队的 AI 桌面工作台，组织角色、团队、项目、需求和任务，通过 CLI 驱动现有执行能力，并保留飞书入口。
+拾线让你在本机项目中使用 Claude Code、Codex 和自定义角色完成任务。可在同一输入框选择个人或团队，查看执行过程，处理审批并核对交付。飞书提供同一批任务的远程入口。
+
+## 从项目到交付
+
+1. 新建项目并选择文件夹。发送前确认项目、执行者和权限。普通文件夹会在原处执行，Git 仓库使用隔离分支。
+2. 选择个人后发送，或选择团队预览并修改分工。当前窗口分别保留各项目未发送的草稿。
+3. 在“需要你处理”中核对具体的审批或交付。验收通过只记录决定，不会自动合并分支。要求修改并重新执行会退回当前交付。
+4. 待验收时可单独追问，已验收后可基于结果继续。两者都在同一项目新建对话，只携带你确认的参考文字。
+
+“技能”默认显示本机发现和拾线已安装的版本。需要新能力时再点“添加技能”，核对来源、许可与文件，确认安装后到角色中绑定。发现、安装和绑定是三个不同的状态。
 
 ## 当前阶段
 
@@ -12,7 +21,7 @@
 
 在界面“设置 / Settings”中切换“语言 / Language”和“外观 / Appearance”，立即生效并在重启后保留。当前本地候选、验证范围及后续入口见[发行交接](docs/development/release-readiness.md)。
 
-最终界面以[交互原型快照](https://github.com/CerrorJ/linepin/tree/99c05cb93a026cbac08b6b5b811c3c673064cdb9)为验收基准。[原型对齐工作](docs/development/prototype-alignment.md)已接回八页导航、任务列表/创建弹窗/详情抽屉、设置、角色六步/卡片与独立运行设置。[执行前检查](docs/development/task-preflight.md)、[Run历史与交付验收](docs/development/task-review.md)及080固定内核的[CLI分项检查](docs/development/cli-checks.md)已按各自限定范围通过Windows独立Tester/Reviewer。版本读取、默认CLI登录报告与真实模型试运行分开，不把查询结果当作角色就绪。飞书角色路由及[其余原型差异](docs/development/prototype-alignment.md)继续推进，整体设计尚未封板。
+界面按[现行交互方案](docs/product/interaction-redesign.md)验收。历史[原型快照](https://github.com/CerrorJ/linepin/tree/99c05cb93a026cbac08b6b5b811c3c673064cdb9)保留审批和验收语义。下文按时间记录早期增量，旧页面布局仅供追溯。
 
 角色复制`4fdd9fe`[CI](https://github.com/CerrorJ/linepin/actions/runs/40171628155)双平台通过，各36单元/6装配、开发及实际包34通过16跳过，未签名NSIS与ARM64 DMG/ZIP装配通过；固定090内核和[角色复制](docs/development/role-copy.md)已完成Windows独立验收/审查。[草稿入口](docs/development/role-draft-entry.md)后续已提交c303；用户设备、正式旧密文升级和签名等仍见[外部清单](docs/development/pending-external-validation.md)，Keychain历史及隔离试验失败保留在[调查](docs/development/macos-keychain-investigation.md)。
 

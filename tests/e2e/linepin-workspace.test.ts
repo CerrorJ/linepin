@@ -120,6 +120,43 @@ test('受控交接数据在真实父任务页显示两种 CLI 图标和固定上
   const application = await launch(fixture.data)
   try {
     const page = await application.firstWindow()
+    await openHumanPage(page)
+    const inbox = page.locator('.attention-page')
+    await inbox.getByText('核对交付', { exact: true }).waitFor()
+    assert.equal(await inbox.locator('tbody tr').count(), 1)
+    assert.equal(await page.locator('.sidebar-attention .navigation-count').innerText(), '1')
+    await inbox.getByText('受控展示项目', { exact: true }).waitFor()
+    await page.locator('.sidebar-projects-link').click()
+    assert.equal(
+      await page
+        .locator('.project-card-acceptance')
+        .innerText()
+        .then((text) => text.includes('0 / 1')),
+      true,
+    )
+    const search = page.getByRole('searchbox', { name: '搜索项目或对话' })
+    assert.equal(await page.locator('.sidebar-project-task').count(), 1)
+    await search.fill('核对交付')
+    await page.locator('.sidebar-project-task').getByText('核对交付').waitFor()
+    await search.fill('')
+    const composer = await openProjectComposer(page)
+    await composer.getByLabel('任务目标', { exact: true }).fill('修复导出并复核')
+    await composer
+      .getByLabel('执行者', { exact: true })
+      .selectOption('team:' + (await snapshot(page)).teams[0]!.id)
+    await composer.getByRole('button', { name: '预览分工' }).click()
+    const plan = page.getByRole('dialog', { name: '创建团队任务' })
+    await plan.getByText('修复导出并复核', { exact: true }).first().waitFor()
+    await plan.getByRole('button', { name: '编辑分工与验收' }).click()
+    assert.equal(await plan.getByLabel('团队目标', { exact: true }).inputValue(), '修复导出并复核')
+    assert.equal(await plan.locator('.plan-step').count(), 2)
+    assert.equal(await plan.locator('.plan-step').nth(1).getByRole('checkbox').isChecked(), true)
+    await page.keyboard.press('Escape')
+    await composer.locator('dialog').waitFor({ state: 'detached' })
+    assert.equal(
+      await composer.getByLabel('任务目标', { exact: true }).inputValue(),
+      '修复导出并复核',
+    )
     await openConversation(page, fixture.taskId)
     const rail = page.getByRole('region', { name: '任务现场', exact: true })
     await rail.getByRole('heading', { name: '团队执行动态' }).waitFor()

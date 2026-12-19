@@ -1,6 +1,6 @@
 import type { RoleVersion, TeamVersion } from '@linepin/agent-team-kernel/protocol'
 import { cliDisplayName } from './default-executors'
-import { executorGroups, type ExecutorGroup } from './executor-groups'
+import { executorGroups } from './executor-groups'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 import { formText } from './form-fields'
@@ -9,27 +9,32 @@ import { formText } from './form-fields'
  * 新对话的创建与提交。一次对话就是一个任务：标题取首行、验收条件沿用首条消息，
  * 不再关联需求版本（2026-12-16 用户确认“需求就是任务”）；内核的需求对象与已有关联保持不变。
  */
-/** 执行者选择按“内置 / 团队「X」/ 其他角色”分组；内置执行者显示 CLI 名称，其余附上所用 CLI。 */
 export const TaskRoleSelect = ({
   roles,
-  teams,
+  teams = [],
+  choice,
+  select,
 }: {
   roles: RoleVersion[]
-  teams: TeamVersion[]
+  teams?: TeamVersion[]
+  choice: string
+  select: (choice: string) => void
 }) => {
   const { t } = useI18n()
-  const groupLabel = (group: ExecutorGroup) => {
-    if (group.kind === 'builtin') return t('内置')
-    if (group.kind === 'other') return t('其他角色')
-    return t('团队「N」').replace('N', group.teamName ?? '')
-  }
   return (
     <label className="task-role-select">
       <span>{t('执行者')}</span>
-      <select required name="role" aria-label={t('执行者')} title={t('执行者')}>
-        {!roles.length && <option value="">{t('请先创建角色')}</option>}
-        {executorGroups(roles, teams).map((group) => (
-          <optgroup key={`${group.kind}:${group.teamName ?? ''}`} label={groupLabel(group)}>
+      <select
+        value={choice}
+        onChange={(event) => select(event.target.value)}
+        required
+        name="role"
+        aria-label={t('执行者')}
+        title={t('执行者')}
+      >
+        {!choice && <option value="">{t(roles.length ? '请选择执行者' : '请先创建角色')}</option>}
+        {executorGroups(roles).map((group) => (
+          <optgroup key={group.label} label={t(group.label)}>
             {group.roles.map((item) => (
               <option key={item.id} value={item.id}>
                 {item.builtin ? item.name : `${item.name} · ${cliDisplayName[item.cli]}`}
@@ -37,6 +42,15 @@ export const TaskRoleSelect = ({
             ))}
           </optgroup>
         ))}
+        {teams.length > 0 && (
+          <optgroup label={t('团队协作')}>
+            {teams.map((team) => (
+              <option key={team.id} value={'team:' + team.id}>
+                {team.name} · {t('团队')}
+              </option>
+            ))}
+          </optgroup>
+        )}
       </select>
     </label>
   )
@@ -70,7 +84,7 @@ export const submitTask = (
     })
 }
 
-const suggestedTitle = (goal: string) =>
+export const suggestedTitle = (goal: string) =>
   Array.from(goal.split(/\r?\n/, 1)[0] ?? '')
     .slice(0, 60)
     .join('')

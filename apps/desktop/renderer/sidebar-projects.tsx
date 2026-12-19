@@ -29,14 +29,21 @@ export const SidebarProjects = ({
   activeProjectId: string
 }) => {
   const { t } = useI18n()
+  const [query, setQuery] = useState('')
   if (!state.projects.length) return null
   const groups = taskGroups(state)
-  const recent = recentProjectTasks(groups.all)
+  const filter = query.trim().toLocaleLowerCase()
+  const recent = recentProjectTasks(groups.all, state, filter, activeTask)
+  const projects = state.projects.filter(
+    (item) => !filter || recent.has(item.id) || item.name.toLocaleLowerCase().includes(filter),
+  )
   const pending = pendingByProject(groups.pending)
   const states = sidebarTaskStates(state)
   return (
     <section className="sidebar-recent" aria-label={t('项目')}>
-      {[...state.projects]
+      <ConversationSearch query={query} setQuery={setQuery} />
+      {!projects.length && <small className="muted">{t('没有匹配的对话')}</small>}
+      {projects
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
         .map((project) => (
           <SidebarProject
@@ -55,11 +62,33 @@ export const SidebarProjects = ({
   )
 }
 
-const recentProjectTasks = (tasks: Task[]) => {
+// 按执行和验收的最近活动排序。子步骤归到团队对话，搜索或打开某一步时仍可直接定位。
+const recentProjectTasks = (
+  tasks: Task[],
+  state: WorkspaceSnapshot,
+  query: string,
+  active: string,
+) => {
   const groups = new Map<string, Task[]>()
-  const ordered = [...tasks].sort((first, second) =>
-    second.createdAt.localeCompare(first.createdAt),
-  )
+  const touched = new Map(tasks.map((item) => [item.id, item.createdAt]))
+  const parents = new Map(tasks.map((item) => [item.id, item.parentTaskId]))
+  for (const item of [...state.runs, ...state.acceptances, ...state.humanRequests]) {
+    const time = ('endedAt' in item && item.endedAt) || item.createdAt
+    for (const id of [item.taskId, parents.get(item.taskId)]) {
+      if (id && time > (touched.get(id) ?? '')) touched.set(id, time)
+    }
+  }
+  const projects = new Map(state.projects.map((item) => [item.id, item.name]))
+  const ordered = tasks
+    .filter((item) =>
+      query
+        ? [projects.get(item.projectId), item.title, item.goal]
+            .join(' ')
+            .toLocaleLowerCase()
+            .includes(query)
+        : !item.parentTaskId || item.id === active,
+    )
+    .sort((a, b) => (touched.get(b.id) ?? '').localeCompare(touched.get(a.id) ?? ''))
   for (const task of ordered) {
     const group = groups.get(task.projectId) ?? []
     group.push(task)
@@ -176,5 +205,25 @@ const SidebarProjectTask = ({ task, state, active, open, actions }: SidebarTaskC
       </button>
       {!task.parentTaskId && <SidebarTaskDelete task={task} actions={actions} />}
     </div>
+  )
+}
+
+const ConversationSearch = ({
+  query,
+  setQuery,
+}: {
+  query: string
+  setQuery: (text: string) => void
+}) => {
+  const { t } = useI18n()
+  return (
+    <input
+      type="search"
+      className="conversation-search"
+      aria-label={t('搜索项目或对话')}
+      placeholder={t('搜索对话')}
+      value={query}
+      onChange={(event) => setQuery(event.target.value)}
+    />
   )
 }

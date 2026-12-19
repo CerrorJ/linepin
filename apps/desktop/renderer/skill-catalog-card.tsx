@@ -15,8 +15,10 @@ const skillCatalogStatus = (entry: SkillCatalogEntry): string => {
 
 export const SkillCatalogCard = ({
   entry,
+  bindings,
   open,
 }: {
+  bindings?: string[]
   entry: SkillCatalogEntry
   open: () => void
 }) => {
@@ -46,9 +48,22 @@ export const SkillCatalogCard = ({
         <span>{t(skillCatalogStatus(entry))}</span>
       </p>
       <div className="skill-card-bottom">
-        <small>{t('固定来源与版本')}</small>
+        <BindingLabel names={bindings} />
         <button onClick={open}>{t('查看详情')}</button>
       </div>
     </article>
+  )
+}
+
+const BindingLabel = ({ names: bindings }: { names: string[] | undefined }) => {
+  const { t } = useI18n()
+  return (
+    <small>
+      {bindings
+        ? bindings.length
+          ? t('已绑定角色') + ' · ' + bindings.join('、')
+          : t('尚未绑定角色')
+        : t('固定来源与版本')}
+    </small>
   )
 }
