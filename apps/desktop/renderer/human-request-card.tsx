@@ -1,3 +1,4 @@
+import { TaskStatusBadge } from './task-status-badge'
 import type { HumanRequest } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
@@ -39,10 +40,12 @@ const statusLabels = {
 }
 
 export const HumanRequestCard = ({
+  openTask,
   request,
   actions,
 }: {
   request: HumanRequest
+  openTask?: (id: string) => void
   actions: WorkspaceActions
 }) => {
   const { t, language } = useI18n()
@@ -57,7 +60,20 @@ export const HumanRequestCard = ({
         </span>
       </div>
       <p className="field-note">
-        {project?.name} · {task?.title}
+        {project?.name} ·{' '}
+        {task && openTask && request.status === 'pending' ? (
+          <>
+            <button type="button" data-task-id={task.id} onClick={() => openTask(task.id)}>
+              {task.title}
+            </button>
+            <TaskStatusBadge
+              task={task}
+              run={actions.state?.runs.find((run) => run.id === request.runId)}
+            />
+          </>
+        ) : (
+          task?.title
+        )}
       </p>
       <HumanRequestContent request={request} />
       <p className="field-note">

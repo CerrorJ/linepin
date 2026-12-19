@@ -172,7 +172,8 @@ test(
       )
       // 团队任务从项目的新对话页发起，执行团队默认取项目的默认团队。
       const composer = await openProjectComposer(page, project.id)
-      const open = composer.getByRole('button', { name: '创建团队任务', exact: true })
+      await composer.getByLabel('执行者', { exact: true }).selectOption('team:' + team.id)
+      const open = composer.getByRole('button', { name: '预览分工', exact: true })
       await open.click()
       const dialog = page.getByRole('dialog', { name: '创建团队任务', exact: true })
       assert.equal(await dialog.getByLabel('所属项目', { exact: true }).isDisabled(), true)
@@ -205,7 +206,7 @@ test(
         await dialog.getByLabel('执行团队', { exact: true }).locator('option:checked').innerText(),
         `${team.name} · v1`,
       )
-      await dialog.getByRole('button', { name: '保存团队计划', exact: true }).click()
+      await dialog.getByRole('button', { name: '确认分工并执行', exact: true }).click()
       await dialog.getByRole('alert').filter({ hasText: '数据已变化' }).waitFor()
       assert.equal((await snapshot(page)).tasks.length, 0)
       await page.keyboard.press('Escape')
@@ -236,7 +237,7 @@ test(
         timeout: 5000,
         predicate: (state) => state.projects[0]?.goal === '新项目目标',
       })
-      await dialog.getByRole('button', { name: '保存团队计划', exact: true }).click()
+      await dialog.getByRole('button', { name: '确认分工并执行', exact: true }).click()
       await dialog.getByRole('alert').filter({ hasText: '数据已变化' }).waitFor()
       assert.equal((await snapshot(page)).tasks.length, 0)
       assert.equal(
@@ -273,7 +274,7 @@ test(
         '解除关联时保留草稿',
       )
       assert.equal(await dialog.getByLabel('执行团队', { exact: true }).inputValue(), team.id)
-      await dialog.getByRole('button', { name: '保存团队计划', exact: true }).click()
+      await dialog.getByRole('button', { name: '确认分工并执行', exact: true }).click()
       await dialog.getByRole('alert').filter({ hasText: '数据已变化' }).waitFor()
       assert.equal((await snapshot(page)).tasks.length, 0)
       await page.keyboard.press('Escape')
@@ -300,7 +301,7 @@ test(
       await openPlan()
       assert.equal(await selectedTeam(dialog), team.id)
       await fillPlan(page, '固定新团队计划')
-      await dialog.getByRole('button', { name: '保存团队计划', exact: true }).click()
+      await dialog.getByRole('button', { name: '确认分工并执行', exact: true }).click()
       await page.getByRole('heading', { name: '固定新团队计划', exact: true }).waitFor()
       const result = await snapshot(page)
       const parent = result.tasks.find((item) => item.title === '固定新团队计划')!

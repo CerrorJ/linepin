@@ -49,7 +49,7 @@ test(
       await history.getByRole('button', { name: '查看交付详情', exact: true }).click()
       const old = page.getByRole('dialog', { name: '交付与验收', exact: true })
       await old.getByText('第一版退回原因必须保留', { exact: true }).waitFor()
-      assert.equal(await old.getByRole('button', { name: '接受', exact: true }).count(), 0)
+      assert.equal(await old.getByRole('button', { name: '验收通过', exact: true }).count(), 0)
       assert.equal(await old.getByRole('button', { name: '要求修改', exact: true }).count(), 0)
       await page.keyboard.press('Escape')
       await old.waitFor({ state: 'hidden' })
@@ -59,7 +59,19 @@ test(
       assert.deepEqual(await snapshot(page), before)
       const card = await openDeliveryReview(page)
       await card.getByRole('button', { name: '要求修改', exact: true }).waitFor()
-      await card.getByRole('button', { name: '接受', exact: true }).waitFor()
+      await card.getByRole('button', { name: '验收通过', exact: true }).waitFor()
+      const revision = page.getByRole('textbox', { name: '说明要修改什么' })
+      await revision.fill('为什么这样做？')
+      await revision.press('Enter')
+      assert.equal(await revision.inputValue(), '为什么这样做？\n')
+      await card.getByRole('button', { name: '单独追问' }).click()
+      const question = page.getByRole('dialog', { name: '单独追问' })
+      assert.match(
+        await question.getByLabel('参考上次交付').inputValue(),
+        /CONTROLLED_DELIVERY_ONLY/,
+      )
+      await page.keyboard.press('Escape')
+      await question.waitFor({ state: 'detached' })
       assert.deepEqual(await snapshot(page), before)
       await quit(application)
     } finally {
@@ -102,7 +114,13 @@ test(
       assert.equal(state.runs.filter((run) => run.taskId === fixture.taskId).length, 2)
       const restored = page.locator('.task-run-actions').getByRole('region', { name: 'Changes' })
       await restored.getByText('Accepted', { exact: true }).waitFor()
-      assert.equal(await restored.getByRole('button', { name: 'Accept', exact: true }).count(), 0)
+      await restored.getByRole('button', { name: 'Continue from this result' }).click()
+      await page.getByLabel('Previous delivery for reference').waitFor()
+      await page.keyboard.press('Escape')
+      assert.equal(
+        await restored.getByRole('button', { name: 'Accept delivery', exact: true }).count(),
+        0,
+      )
       assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark')
       await quit(application)
     } finally {
@@ -209,3 +227,44 @@ test(
     }
   },
 )
+
+test('追问与继续只新建同项目任务，不改写已有验收或运行记录', { timeout: 60000 }, async () => {
+  const fixture = await prepareDeliveryFixture()
+  const other = await createFixture()
+  const application = await launch(fixture.data)
+  try {
+    // 使用未启用角色，让真实预检拦住启动，不调用外部模型。
+    const page = await configure(application, other.repository)
+    const before = await snapshot(page)
+    const original = before.tasks.find((item) => item.id === fixture.taskId)!
+    const role = before.roles.find((item) => item.name === '测试开发者')!
+    for (const [index, action] of ['单独追问', '基于此结果继续'].entries()) {
+      await openConversation(page, fixture.taskId)
+      if (index === 1) await acceptDelivery(page)
+      const baseline = await snapshot(page)
+      await page.getByRole('button', { name: action, exact: true }).click()
+      const dialog = page.getByRole('dialog', { name: action, exact: true })
+      await dialog.getByLabel('执行者', { exact: true }).selectOption(role.id)
+      const title = '交付后续 ' + index
+      await dialog.getByLabel('新的问题或要求').fill(title)
+      await dialog.getByRole('button', { name: '新建对话并执行' }).click()
+      await page.getByRole('heading', { name: title, exact: true }).waitFor()
+      const after = await snapshot(page)
+      const created = after.tasks.find((item) => item.title === title)!
+      assert.equal(created.projectId, original.projectId)
+      assert.match(created.goal, /CONTROLLED_DELIVERY_ONLY/)
+      assert.equal(after.tasks.length, baseline.tasks.length + 1)
+      assert.deepEqual(after.acceptances, baseline.acceptances)
+      assert.deepEqual(after.runs, baseline.runs)
+      assert.deepEqual(
+        after.tasks.find((item) => item.id === original.id),
+        baseline.tasks.find((item) => item.id === original.id),
+      )
+    }
+    await quit(application)
+  } finally {
+    await application.close().catch(() => undefined)
+    await fixture.cleanup()
+    await other.cleanup()
+  }
+})

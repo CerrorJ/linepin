@@ -1,3 +1,4 @@
+import { useConversationDrafts, type DraftStore } from './conversation-drafts'
 import { useI18n, PreferencesProvider } from './preferences'
 import './desktop-api'
 import { useWorkspace, type WorkspaceActions } from './use-workspace'
@@ -79,6 +80,7 @@ interface PageFrameProps extends PageContentProps {
 }
 
 const PageFrame = (props: PageFrameProps) => {
+  const drafts = useConversationDrafts()
   const { projectName, draftProjectId, settingsOpen, actions, closeSettings } = props
   return (
     <main className="main-shell">
@@ -88,7 +90,15 @@ const PageFrame = (props: PageFrameProps) => {
           <PageContent {...props} />
         </div>
       </div>
-      {draftProjectId && <CreatePage {...props} projectId={draftProjectId} hidden={settingsOpen} />}
+      {draftProjectId && (
+        <CreatePage
+          key={draftProjectId}
+          drafts={drafts}
+          {...props}
+          projectId={draftProjectId}
+          hidden={settingsOpen}
+        />
+      )}
       {settingsOpen && (
         <div className="page-content">
           <SettingsPage actions={actions} openTask={props.openTask} close={closeSettings} />
@@ -99,6 +109,7 @@ const PageFrame = (props: PageFrameProps) => {
 }
 
 const CreatePage = ({
+  drafts,
   actions,
   finishTaskCreate,
   closeTaskCreate,
@@ -106,6 +117,7 @@ const CreatePage = ({
   projectId,
   hidden,
 }: Pick<PageFrameProps, 'actions' | 'finishTaskCreate' | 'closeTaskCreate' | 'navigate'> & {
+  drafts: DraftStore
   projectId: string
   hidden: boolean
 }) => {
@@ -114,6 +126,7 @@ const CreatePage = ({
     <div className="page-content conversation-page" hidden={hidden}>
       {project && (
         <QuickTaskCreate
+          drafts={drafts}
           project={project}
           actions={actions}
           created={finishTaskCreate}

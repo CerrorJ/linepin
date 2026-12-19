@@ -3,7 +3,6 @@ import { useI18n } from './preferences'
 import { taskOwnerName } from './task-owner'
 import { latestTaskRun } from './task-display'
 import { TaskStatusBadge } from './task-status-badge'
-import { TaskProgress } from './task-progress'
 
 export const TaskTable = ({
   tasks,
@@ -20,7 +19,7 @@ export const TaskTable = ({
       <table className="task-table">
         <thead>
           <tr>
-            {['任务', '状态', '进度', '执行者'].map((label) => (
+            {['项目', '任务', '状态', '执行者'].map((label) => (
               <th key={label}>{t(label)}</th>
             ))}
           </tr>
@@ -46,20 +45,20 @@ const TaskRow = ({
   selectTask: (id: string) => void
 }) => {
   const run = latestTaskRun(state.runs, task.id)
-  const children = state.tasks.filter((item) => item.parentTaskId === task.id)
+  const project = state.projects.find((item) => item.id === task.projectId)
+  const parent = state.tasks.find((item) => item.id === task.parentTaskId)
   const owner = taskOwnerName({ run, task, roles: state.roles })
   return (
     <tr>
+      <td title={project?.repositoryPath}>{project?.name}</td>
       <td>
+        {parent && <small>{parent.title}</small>}
         <button className="task-title" data-task-id={task.id} onClick={() => selectTask(task.id)}>
           <strong>{task.title}</strong>
         </button>
       </td>
       <td>
         <TaskStatusBadge task={task} run={run} />
-      </td>
-      <td>
-        <TaskProgress tasks={children} />
       </td>
       <td>{owner ?? '—'}</td>
     </tr>

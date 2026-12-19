@@ -6,10 +6,12 @@ import { HumanRequestCard } from './human-request-card'
 export const HumanPage = ({
   actions,
   projectId,
+  openTask,
 }: {
   actions: WorkspaceActions
   /** 缺省时汇总全部项目，用于“需要你处理”页。 */
   projectId?: string
+  openTask: (id: string) => void
 }) => {
   const { t } = useI18n()
   const [history, setHistory] = useState(false)
@@ -41,6 +43,7 @@ export const HumanPage = ({
             <HumanRequestCard
               key={`${request.id}:${request.version}`}
               request={request}
+              openTask={openTask}
               actions={actions}
             />
           ))}

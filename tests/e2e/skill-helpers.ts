@@ -12,6 +12,7 @@ export const fixtureSkillDirectory = 'tests/fixtures/skills/weftpilot-verificati
 /** 下载真实公共提交，不替换网络、安装器或内核；本仓原创MIT资源免于复制第三方技能。 */
 export const importFixtureSkill = async (page: Page, version: 1 | 2 = 1) => {
   await page.locator('.primary-navigation [data-page="skills"]').click()
+  await page.getByRole('button', { name: /^(添加技能|Add skills)$/, exact: true }).click()
   await page.getByRole('button', { name: '添加来源 / 预览技能', exact: true }).click()
   if (version === 2) {
     const source = (await snapshot(page)).skillSources[0]!

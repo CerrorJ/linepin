@@ -75,7 +75,10 @@ test(
       assert.equal(state.tasks.at(-1)?.requirementRef ?? null, null)
       // 团队任务从项目的新对话页发起。
       await openProjectComposer(page)
-      await page.getByRole('button', { name: '创建团队任务', exact: true }).click()
+      await page
+        .getByLabel('执行者', { exact: true })
+        .selectOption('team:' + (await snapshot(page)).teams[0]!.id)
+      await page.getByRole('button', { name: '预览分工', exact: true }).click()
       await page.getByRole('textbox', { name: '团队任务名称', exact: true }).fill('依赖计划')
       await page.getByRole('textbox', { name: '团队目标', exact: true }).fill('两个角色步骤')
       await page.getByRole('textbox', { name: '团队验收条件', exact: true }).fill('全部子任务验收')
@@ -91,7 +94,7 @@ test(
           .fill('人工检查文件')
         await step.getByRole('checkbox').check()
       }
-      await page.getByRole('button', { name: '保存团队计划', exact: true }).click()
+      await page.getByRole('button', { name: '确认分工并执行', exact: true }).click()
       await page
         .getByRole('dialog', { name: '创建团队任务', exact: true })
         .getByRole('alert')
@@ -102,7 +105,7 @@ test(
         0,
       )
       await page.locator('.plan-step').nth(0).getByRole('checkbox').uncheck()
-      await page.getByRole('button', { name: '保存团队计划', exact: true }).click()
+      await page.getByRole('button', { name: '确认分工并执行', exact: true }).click()
       await page.getByRole('heading', { name: '依赖计划', exact: true }).waitFor()
       // 团队计划保存即尝试启动；成员未启用时原位阻止，不创建 Run。
       const blocked = page.getByRole('region', { name: '暂时无法开始' })

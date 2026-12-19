@@ -5,6 +5,35 @@
   border-radius: var(--radius-md);
   background: var(--surface);
   overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.follow-up {
+  padding: 0 16px 12px;
+}
+.follow-up .create-trigger-label {
+  display: inline;
+}
+.follow-up form {
+  text-align: start;
+}
+.follow-up dialog {
+  color: var(--text);
+}
+.execution-scope {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.execution-scope strong {
+  color: var(--error);
+}
+.new-conversation-actions .primary {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.change-actions {
+  flex-wrap: wrap;
 }
 
 .change-card > header {

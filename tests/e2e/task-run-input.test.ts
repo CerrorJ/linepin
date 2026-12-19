@@ -104,7 +104,7 @@ test(
         await composer.getByRole('textbox').evaluate((node) => node === document.activeElement),
         true,
       )
-      await card.getByRole('button', { name: '接受' }).waitFor()
+      await card.getByRole('button', { name: '验收通过' }).waitFor()
       assert.deepEqual((await snapshot(page)).runs, before.runs)
       await quit(application)
     } finally {

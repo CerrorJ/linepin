@@ -15,9 +15,9 @@ export const ProjectCard = ({
 }) => {
   const { t } = useI18n()
   const groups = taskGroups(state)
-  const tasks = groups.all.filter((task) => task.projectId === project.id)
+  const tasks = groups.all.filter((task) => task.projectId === project.id && !task.parentTaskId)
   const done = tasks.filter((task) => task.status === 'done').length
-  const running = groups.running.some((task) => task.projectId === project.id)
+  const running = groups.running.some((task) => task.projectId === project.id && !task.parentTaskId)
   return (
     <article className="project-card" data-project-id={project.id}>
       <button

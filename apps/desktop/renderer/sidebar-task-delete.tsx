@@ -22,14 +22,14 @@ export const SidebarTaskDelete = ({ task, actions }: { task: Task; actions: Work
               setBasis(task)
             }}
           >
-            {t('删除对话')}
+            {t('从列表移除')}
           </button>
         )}
       </SidebarMenu>
       {basis &&
         createPortal(
           <CreateDialog
-            title="删除对话"
+            title="从列表移除"
             error={actions.error}
             autoOpen
             hideTrigger
@@ -83,7 +83,7 @@ const DeleteForm = ({
         className="danger"
         disabled={actions.busy || !actions.snapshotAvailable}
       >
-        {t('确认删除')}
+        {t('确认移除')}
       </button>
     </form>
   )

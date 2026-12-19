@@ -40,6 +40,9 @@ test(
     try {
       const page = await configure(application, fixture.repository)
       await page.locator('.primary-navigation [data-page="skills"]').click()
+      await page.getByRole('button', { name: '本机技能', pressed: true }).waitFor()
+      assert.equal(await page.locator('[data-market-preset]').count(), 0)
+      await page.getByRole('button', { name: /^(添加技能|Add skills)$/, exact: true }).click()
       await page.getByRole('heading', { name: 'OpenAI Docs', exact: true }).waitFor()
       await page.getByRole('heading', { name: 'Skill Creator', exact: true }).waitFor()
       assert.equal(await page.locator('[data-catalog-id]').count(), 0)
@@ -93,7 +96,7 @@ test(
       await refresh.click()
       await page.getByText('synthetic-local-skill', { exact: true }).nth(1).waitFor()
       assert.equal(await page.getByText('Codex · Claude Code', { exact: true }).count(), 0)
-      await page.getByRole('button', { name: '开源市场', exact: true }).click()
+      await page.getByRole('button', { name: '添加技能', exact: true }).click()
       await page.getByRole('searchbox', { name: '搜索技能', exact: true }).fill('NO_SUCH_SKILL')
       await page.getByText('没有找到匹配的技能', { exact: true }).waitFor()
       await page.getByRole('searchbox', { name: '搜索技能', exact: true }).fill('')
@@ -226,6 +229,9 @@ for (const [provider, title, name] of [
       try {
         const page = await configure(application, fixture.repository)
         await page.locator('.primary-navigation [data-page="skills"]').click()
+        await page.getByRole('button', { name: '本机技能', pressed: true }).waitFor()
+        assert.equal(await page.locator('[data-market-preset]').count(), 0)
+        await page.getByRole('button', { name: /^(添加技能|Add skills)$/, exact: true }).click()
         const card = page.locator('[data-market-preset]').filter({
           has: page.getByRole('heading', { name: title, exact: true }),
         })

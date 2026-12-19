@@ -65,7 +65,10 @@ test(
       await waitTeamCard(page, '双 CLI 文件团队', 1)
       // 团队任务从项目的新对话页发起。
       await openProjectComposer(page)
-      await page.getByRole('button', { name: '创建团队任务', exact: true }).click()
+      await page
+        .getByLabel('执行者', { exact: true })
+        .selectOption('team:' + (await snapshot(page)).teams[0]!.id)
+      await page.getByRole('button', { name: '预览分工', exact: true }).click()
       await page.getByRole('textbox', { name: '团队任务名称', exact: true }).fill('跨 CLI 文件交接')
       await page
         .getByRole('textbox', { name: '团队目标', exact: true })
@@ -90,7 +93,7 @@ test(
         .nth(1)
         .getByRole('checkbox', { name: '子任务 1', exact: true })
         .check()
-      await page.getByRole('button', { name: '保存团队计划', exact: true }).click()
+      await page.getByRole('button', { name: '确认分工并执行', exact: true }).click()
       await confirmPreflight(page)
       const upstream = await waitForSnapshot({
         page,

@@ -24,16 +24,16 @@ export const SkillCatalogControls = ({
     <div className="skill-catalog-toolbar">
       <div className="skill-catalog-tabs" aria-label={t('技能视图')}>
         <button
-          aria-pressed={!filter.installed}
-          onClick={() => change({ ...filter, installed: false, source: '' })}
-        >
-          {t('开源市场')}
-        </button>
-        <button
           aria-pressed={filter.installed}
           onClick={() => change({ ...filter, installed: true, source: '' })}
         >
           {t('本机技能')}
+        </button>
+        <button
+          aria-pressed={!filter.installed}
+          onClick={() => change({ ...filter, installed: false, source: '' })}
+        >
+          {t('添加技能')}
         </button>
       </div>
       {!filter.installed && (
@@ -48,7 +48,7 @@ export const SkillCatalogControls = ({
         <input
           type="search"
           value={filter.query}
-          placeholder={t('搜索 Skills…')}
+          placeholder={t('搜索技能…')}
           onChange={(event) => change({ ...filter, query: event.target.value })}
         />
       </label>

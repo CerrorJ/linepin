@@ -92,7 +92,7 @@ test(
       const role = saved.roles.find((role) => role.name === '保留的角色草稿')!
       assert.deepEqual(role.skills, [{ id: first.id, digest: first.digest }])
       await page.locator('.primary-navigation [data-page="skills"]').click()
-      // 从角色页返回会重建技能页，默认是市场；明确切到已安装才测试触发卡片移除。
+      // 从角色页返回会重建技能页，默认打开本机技能。
       await page.getByRole('button', { name: '本机技能', exact: true }).click()
       const uninstall = await openSkillDetail(page, first.id)
       await page
@@ -113,7 +113,7 @@ test(
       )
       await page.locator(`[data-catalog-id="${first.id}"]`).waitFor({ state: 'detached' })
       assert.equal(await page.locator(`[data-catalog-id="${second.id}"]`).count(), 1)
-      await page.getByRole('button', { name: '开源市场', exact: true }).click()
+      await page.getByRole('button', { name: '添加技能', exact: true }).click()
       await page
         .locator(`[data-catalog-id="${first.id}"]`)
         .getByText('已卸载，历史保留', { exact: true })

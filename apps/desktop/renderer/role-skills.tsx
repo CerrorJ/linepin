@@ -16,7 +16,7 @@ export const RoleSkills = ({
   return (
     <fieldset className="role-skills">
       <legend>{t('固定技能版本')}</legend>
-      {!visible.length && <p>{t('在技能中心安装并确认版本后，可在此选择。')}</p>}
+      {!visible.length && <p>{t('在“技能”中添加并安装后，可在此绑定。')}</p>}
       {visible.map((skill) => (
         <label key={skill.id}>
           <input

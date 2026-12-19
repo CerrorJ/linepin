@@ -22,7 +22,11 @@ export const sidebarTaskStates = (
   state: Pick<WorkspaceSnapshot, 'tasks' | 'runs' | 'humanRequests'>,
 ): Map<string, SidebarTaskState> => {
   const groups = taskGroups(state)
-  const attention = new Set(groups.pending.map((task) => task.id))
+  const attention = new Set(
+    groups.pending.flatMap((task) =>
+      task.parentTaskId ? [task.id, task.parentTaskId] : [task.id],
+    ),
+  )
   const running = new Set(groups.running.map((task) => task.id))
   const latest = latestRunStatus(state.runs)
   const states = new Map<string, SidebarTaskState>()

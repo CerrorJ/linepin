@@ -4,7 +4,7 @@ import type { Page } from 'playwright'
 export const openDeliveryReview = async (page: Page) => {
   const card = page
     .getByRole('region', { name: /^(改动|Changes)$/, exact: true })
-    .filter({ has: page.getByRole('button', { name: /^(接受|Accept)$/ }) })
+    .filter({ has: page.getByRole('button', { name: /^(验收通过|Accept delivery)$/ }) })
     .first()
   await card.waitFor({ timeout: 90000 })
   return card
@@ -12,8 +12,10 @@ export const openDeliveryReview = async (page: Page) => {
 
 export const acceptDelivery = async (page: Page) => {
   const card = await openDeliveryReview(page)
-  await card.getByRole('button', { name: /^(接受|Accept)$/ }).click()
-  await card.getByRole('button', { name: /^(接受|Accept)$/ }).waitFor({ state: 'detached' })
+  await card.getByRole('button', { name: /^(验收通过|Accept delivery)$/ }).click()
+  await card
+    .getByRole('button', { name: /^(验收通过|Accept delivery)$/ })
+    .waitFor({ state: 'detached' })
 }
 
 /** 要求修改：退回理由写入输入框并发送，随后原位检查并新建 Run。 */

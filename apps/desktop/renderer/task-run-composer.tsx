@@ -58,7 +58,7 @@ const TaskRunInputForm = ({
           value={active.text}
           disabled={(mode !== 'revise' && input.full) || actions.busy}
           onChange={(event) => active.setText(event.target.value)}
-          onKeyDown={submitOnEnter}
+          onKeyDown={mode === 'revise' ? undefined : submitOnEnter}
         />
         <SubmitButton label={t(copy.submit)} disabled={actions.busy || !active.canSave} />
       </div>
@@ -71,15 +71,7 @@ const TaskRunInputForm = ({
 
 const SubmitButton = ({ label, disabled }: { label: string; disabled: boolean }) => (
   <button type="submit" aria-label={label} title={label} disabled={disabled}>
-    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true">
-      <path
-        d="M8 13V3m-4 4 4-4 4 4"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+    {label}
   </button>
 )
 
