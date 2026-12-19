@@ -2,6 +2,10 @@
 
 2026-10-31，从83006e常规CI的两项Mac失败继续。专用通知对照证明有效的应用级ad-hoc签名可令该runner通知failed→shown，但不证明Keychain历史根因已关闭。运行内核保持`73b4498966954b64b1d622ba50fb983a3e62ce2f / 0.13.1 / protocol1 / schema12 / 143文件`，归档SHA-256 `d9ce0b501f1d025559a6888d882b6fb9db8b0335eee2d009f44111312d1a402d`。
 
+## 2026-12-19 目录包身份
+
+工作区的 npm 包名为 `linepin`。构建脚本在 `.kernel/desktop-app/package.json` 中单独固定 Electron 目录包的名称为 `weftpilot`，避免改名导致默认数据和系统凭据切到另一身份。此约定同样适用于 Windows 目录包。界面仍显示 Linepin · 拾线。
+
 ## 实际改动
 
 项目列表返回使用useLayoutEffect，在列表完成React提交、卡片已挂载后同步归还确切UUID焦点；不再把一次requestAnimationFrame当成已经完成提交。创建回执复用同一显式焦点目标，轮询不设置目标、不抢选择。原workbench焦点断言不删、不强制测试端focus；布局、品牌、中英文和主题未改。830失败日志没有activeElement明细，因此不宣称已证明其唯一原因。
