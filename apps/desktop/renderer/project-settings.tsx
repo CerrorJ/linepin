@@ -1,3 +1,4 @@
+import { ProjectFeishu } from './project-feishu'
 import { useRef, useState } from 'react'
 import type { Project, TeamVersion } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
@@ -63,6 +64,9 @@ const ProjectSettingsForm = ({
   // 仓库检查有自己的按钮，放在表单外，避免触发保存。
   return (
     <>
+      {actions.state && (
+        <ProjectFeishu key={basis.project.id} project={basis.project} state={actions.state} />
+      )}
       <ProjectRepository project={basis.project} />
       <form onSubmit={(event) => void submit(event)}>
         <p className="field-note">

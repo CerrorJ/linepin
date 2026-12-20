@@ -44,7 +44,9 @@ export const RoleChannelStatus = ({
         {t('断开角色渠道')}
       </button>
       <p className="field-note">
-        {t('历史执行保留原绑定；断开不删除任务，也不撤销在途网络请求或平台应用。')}
+        {t(
+          '项目话题群在项目设置中关联。断开会暂停共用此机器人的项目同步，已在途的消息仍可能送达。',
+        )}
       </p>
     </section>
   )

@@ -1,0 +1,88 @@
+.project-feishu {
+  border: 1px solid var(--line);
+  background: var(--input-background);
+  border-radius: 10px;
+  padding: 14px 20px;
+  margin-bottom: 14px;
+}
+.project-feishu summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.project-feishu summary span {
+  margin-inline-start: 10px;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.topic-settings {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.topic-settings p {
+  margin: 0;
+}
+.topic-settings small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+.topic-settings > label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.topic-settings select,
+.topic-settings input {
+  width: 100%;
+  min-width: 0;
+}
+.topic-settings > button {
+  justify-self: start;
+}
+.topic-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.topic-history {
+  border-block: 1px solid var(--line);
+  padding-block: 12px;
+}
+.topic-history .field-note {
+  margin-block: 10px;
+}
+.topic-list {
+  overflow-y: auto;
+  max-height: 200px;
+  margin-bottom: 10px;
+}
+.topic-list label {
+  display: flex;
+  gap: 10px;
+  padding: 8px;
+  cursor: pointer;
+  align-items: center;
+}
+.topic-list label:hover {
+  background: var(--surface-hover);
+}
+.topic-list input[type='checkbox'] {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+}
+
+.topic-settings [role='status'] > p:first-child {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.topic-settings [role='status'] > [role='alert'] {
+  margin-top: 8px;
+}

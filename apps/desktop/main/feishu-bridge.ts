@@ -1,3 +1,5 @@
+import { projectFeishuInputSchema } from '@linepin/agent-team-kernel/protocol'
+import { parseInput } from './input-validation'
 import { ipcMain, shell } from 'electron'
 import type { IpcMainInvokeEvent } from 'electron'
 import { z } from 'zod'
@@ -11,6 +13,26 @@ export const registerFeishuBridge = (options: {
   client: () => KernelClient
   vault: () => FeishuVault
 }): void => {
+  ipcMain.handle('workflow:projectFeishu', (event, raw: unknown) => {
+    options.assertSender(event)
+    return options.client().projectFeishu(parseInput(projectFeishuInputSchema, raw))
+  })
+  ipcMain.handle('workflow:openProjectTopic', async (event, raw: unknown) => {
+    options.assertSender(event)
+    const { projectId, taskId } = parseInput(
+      z.object({ projectId: z.string().uuid(), taskId: z.string().uuid() }).strict(),
+      raw,
+    )
+    const status = await options.client().projectFeishu({ action: 'status', projectId })
+    const topic = status.topics.find((item) => item.taskId === taskId)
+    if (!status.group || !topic?.messageId) throw new Error('FEISHU_NOT_CONFIGURED')
+    // 仅打开飞书返回的官方消息链接。旧群没有消息链接时只定位到群。
+    const group =
+      'https://applink.feishu.cn/client/chat/open?openChatId=' +
+      encodeURIComponent(status.group.chatId)
+    const link = topic.link?.startsWith('https://applink.feishu.cn/client/') ? topic.link : group
+    await shell.openExternal(link)
+  })
   const operations = {
     connectFeishu: 'feishu.connect',
     disconnectFeishu: 'feishu.disconnect',

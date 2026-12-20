@@ -3,6 +3,8 @@ import type {
   PreflightInput,
   TaskTimelineInput,
   CliCheckInput,
+  ProjectFeishuInput,
+  ProjectFeishuStatus,
 } from '@linepin/agent-team-kernel/protocol'
 import type { ProjectGitCopyInput } from './project-clipboard'
 
@@ -65,6 +67,8 @@ export interface WorkflowBridge {
   connectFeishu(): Promise<unknown>
   disconnectFeishu(): Promise<unknown>
   feishuStatus(): Promise<unknown>
+  projectFeishu(input: ProjectFeishuInput): Promise<ProjectFeishuStatus>
+  openProjectTopic(input: { projectId: string; taskId: string }): Promise<void>
   connectRoleFeishu(input: { roleId: string; expectedRoleVersion: number }): Promise<unknown>
   disconnectRoleFeishu(input: { roleId: string }): Promise<unknown>
   roleFeishuStatus(input: { roleId: string }): Promise<unknown>

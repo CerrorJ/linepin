@@ -8,6 +8,8 @@
 
 ## 当前状态
 
+2026-12-19 [可选飞书协作](../product/interaction-redesign.md#飞书项目群与对话话题)已接入 [Agent-Team 722a378](https://github.com/CerrorJ/Agent-Team/commit/722a3789aa178cfa60e372facb34f05758d8df33)，内核 0.21.0、协议 1、数据版本 14。桌面通过公开仓库固定提交重建产物。内核测试覆盖同步选择、重试、重绑、回调身份和断线恢复。桌面真实窗口使用隔离工作区与受控飞书响应，真实租户联调仍待完成。
+
 2026-11-02继续[审批负向状态补验](human-negative-states.md)：公开内核用例生成受控等待态，实际Win包完成带原因拒绝、真实60秒到期拒绝、停止撤销、旧决定无效、跨页只读及重启，Root1P/64892ms。保留首两次驱动错误失败；角色试运行交付与业务Run分开核，未调用真实CLI。独立GUI/审查与确切新CI继续，内核73/0131锁不变；这不是整体M3或三类待办已经完成。
 
 当前[方案确认与单次操作续接补验](approval-continuation-validation.md)在ded64最终Windows实际包真实Codex通过：1批含两类场景、1P0F0S/exit0、88736ms；等待正常重启仍保留、CAS与已决定请求拒绝、同Run/attempt1且角色快照权限不变、文件trim后内容匹配、task先in_review再经独立验收done。验收按deliveryId核恰一条accepted，原临时记录器误用runId的空汇总另留。Root补测与独立GUI/CI区分，不扩成飞书、Mac真实CLI或全部M3。
