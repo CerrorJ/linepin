@@ -7,7 +7,8 @@ permissions:
   contents: read
 jobs:
   desktop:
-    timeout-minutes: 30
+    # 原有检查另预留一次匿名 API 配额重置窗口。测试自身的超时仍独立生效。
+    timeout-minutes: 92
     env:
       WEFTPILOT_REQUIRE_NATIVE_CLIPBOARD: '1'
     strategy:
@@ -63,7 +64,9 @@ jobs:
             "${WEFTPILOT_PACKAGED_EXE%/Contents/MacOS/Linepin}"
           pnpm exec tsx --tsconfig tsconfig.runtime.json tests/native/notification-platform-probe.ts
       - run: pnpm test:e2e
+        timeout-minutes: 20
       - name: Packaged application (Windows)
+        timeout-minutes: 20
         id: windows-packaged
         if: runner.os == 'Windows'
         shell: pwsh
@@ -85,6 +88,7 @@ jobs:
       - name: Assemble unsigned native validation installer
         run: pnpm package:installer --validation --validation-version 0.0.1
       - name: Packaged application (macOS)
+        timeout-minutes: 20
         if: runner.os == 'macOS'
         env:
           LINEPIN_RUNNER_ENVIRONMENT: ${{ runner.environment }}
@@ -92,6 +96,9 @@ jobs:
           export WEFTPILOT_PACKAGED_EXE="$(find "$PWD/release" -path '*/Linepin.app/Contents/MacOS/Linepin' -print -quit)"
           test -n "$WEFTPILOT_PACKAGED_EXE"
           bash build/macos-ci-keychain.sh
+      - name: Check anonymous GitHub quota before public skill downloads
+        timeout-minutes: 61
+        run: node build/public-skill-quota.mjs
       - name: Verify public skill sources in Windows package
         if: runner.os == 'Windows'
         shell: pwsh

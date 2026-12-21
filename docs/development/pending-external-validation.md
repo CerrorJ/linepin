@@ -131,3 +131,7 @@ Keychain后续已核对固定Electron42源码与官方说明，区分已知的�
 
 继续顺序：M1 真实本机闭环 → M2 对象与团队 → M3 人工处理/飞书适配 → M4 技能与发行装配。
 各阶段分别记录实现、自动测试、真实运行证据和仍待外部条件的验收。
+
+## 2026-12-21 公开技能来源的匿名额度
+
+[Desktop #129](https://github.com/CerrorJ/linepin/actions/runs/50820326440) 的 Windows 通过，macOS 开发及打包应用各 71 项通过，打包应用单独执行的两项真实下载均返回 `SKILL_DOWNLOAD_RATE_LIMITED`。当时没有响应头，无法判定是哪一类限流。恢复下载和两个版本的预览共需三次 Git Trees 请求。两端在这组用例开始前各查询一次 [GitHub 匿名额度](https://docs.github.com/en/rest/rate-limit/rate-limit)，仅在剩余 core 请求不足三次且重置时间在一小时内时等到重置后两秒。预检异常、共享出口的其他请求、原始文件限流及二级限流仍以真实测试结果为准。没有增加令牌、替换网络、跳过用例或在应用内自动重试。
