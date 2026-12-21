@@ -3,13 +3,13 @@ import type { SecretEncryption } from './model-vault'
 
 type Storage = Pick<
   SafeStorage,
-  'encryptString' | 'decryptString' | 'isEncryptionAvailable' | 'encryptStringAsync'
+  'encryptString' | 'decryptString' | 'isEncryptionAvailable' | 'isAsyncEncryptionAvailable'
 >
 
 /**
  * Electron 42 首次加载 safeStorage 时也会异步访问 macOS 钥匙串。
- * 等异步初始化结束再做首次同步检查，避免两个后端同时创建同一条目。
- * 探针只使用常量，不存储结果。用户凭据继续沿用现有同步格式。
+ * 等后台初始化结束再做首次同步检查，避免两个后端同时创建同一条目。
+ * 不向尚未就绪的后端提交加密操作，用户凭据沿用原同步格式。
  */
 export const systemEncryption = (
   storage: () => Storage,
@@ -21,12 +21,13 @@ export const systemEncryption = (
       try {
         const backend = storage()
         if (platform === 'darwin') {
-          initialized ??= backend.encryptStringAsync('Linepin readiness').then(() => true)
-          if (!(await waitForInitialization(initialized))) return false
+          initialized ??= waitForInitialization(backend).finally(() => {
+            initialized = undefined
+          })
+          if (!(await initialized)) return false
         }
         return backend.isEncryptionAvailable()
       } catch {
-        initialized = undefined
         return false
       }
     },
@@ -35,8 +36,21 @@ export const systemEncryption = (
   }
 }
 
-// 钥匙串可能等待系统交互。在内核 10 秒请求期限内留出读盘和回执时间，超时后仍共用同一次初始化。
-const waitForInitialization = async (ready: Promise<boolean>) => {
+// 在内核 10 秒请求期限内留出读盘和回执时间。超时后停止轮询，下一次请求可重新检查。
+const waitForInitialization = async (backend: Storage) => {
+  let poll: ReturnType<typeof setTimeout> | undefined
+  let stopped = false
+  const ready = new Promise<boolean>((resolve) => {
+    const check = async () => {
+      try {
+        if (await backend.isAsyncEncryptionAvailable()) resolve(true)
+        else if (!stopped) poll = setTimeout(check, 50)
+      } catch {
+        resolve(false)
+      }
+    }
+    void check()
+  })
   let timer: ReturnType<typeof setTimeout> | undefined
   const timeout = new Promise<boolean>((resolve) => {
     timer = setTimeout(() => resolve(false), 8_000)
@@ -44,6 +58,8 @@ const waitForInitialization = async (ready: Promise<boolean>) => {
   try {
     return await Promise.race([ready, timeout])
   } finally {
+    stopped = true
+    clearTimeout(poll)
     clearTimeout(timer)
   }
 }
