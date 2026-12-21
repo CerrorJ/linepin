@@ -15,3 +15,11 @@
 后续需要进一步取得原生系统可用性证据；不能从公开日志输出系统密钥、账户、完整环境或Keychain内容。调查暂不阻塞无凭据依赖的CLI检查与界面开发。
 
 随后未包含该隔离代码的080客户端`fa30eb8`[CI 40102151584](https://github.com/CerrorJ/linepin/actions/runs/40102151584)双平台成功，各实际包31通过15跳过。本次未复现与隔离分支仍失败并存，不证明隔离有效，也不证明根因永久消失；不把一次全绿当系统修复。
+
+## 2026-12-21 首次使用系统加密时的初始化顺序
+
+[功能分支](https://github.com/CerrorJ/linepin/actions/runs/50501448572/job/155825498253)和[合并后的 main](https://github.com/CerrorJ/linepin/actions/runs/50587635349/job/156094324786)都在打包应用备份测试的首次模型保存处失败。两份现场记录均为 Linepin，应用已就绪，同步加密不可用。相同文件树的[一次复验](https://github.com/CerrorJ/linepin/actions/runs/50585990269)曾通过。现场没有原生 OSStatus，不能由此确定钥匙串拒绝的具体原因。
+
+[Electron 42](https://github.com/electron/electron/blob/v42.0.0/shell/browser/api/electron_api_safe_storage.cc#L51-L94)首次加载 safeStorage 会安排异步初始化。[Chromium 的 macOS 同步实现](https://github.com/chromium/chromium/blob/148.0.7778.96/components/os_crypt/sync/os_crypt_mac.mm#L111-L134)会在本进程保留首次访问失败。两个后端首次访问的顺序值得单独控制，原位轮询同步接口不能恢复已缓存的失败。
+
+本次让诊断、模型和飞书凭据共用一个按需初始化过程。在 macOS 上只将固定的非敏感常量交给异步加密，等待结束后再核验同步接口。初始化超过 8 秒、本次初始化失败或同步接口不可用时，拒绝本次操作。真实凭据继续用原同步格式，加密失败不写文件。Windows 继续使用原系统接口。打包应用备份测试会检查真实应用身份及未启用模拟钥匙串，诊断仅增加打包状态、模拟开关和异步就绪状态。开发态 Playwright 启动器可能加入 Chromium 测试开关，开发态通过不能代替打包应用检查。

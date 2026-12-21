@@ -13,7 +13,7 @@ interface DiagnosticOptions {
   client(): KernelClient
   window(): BrowserWindow | undefined
   root: string
-  credentialsAvailable(): boolean
+  credentialsAvailable(): boolean | Promise<boolean>
   desktop: DiagnosticReport['desktop']
 }
 
@@ -35,7 +35,7 @@ export class DiagnosticReports {
     const report = diagnosticReportSchema.parse({
       handshake,
       artifactSha256: lock.sha256,
-      credentialsAvailable: this.options.credentialsAvailable(),
+      credentialsAvailable: await this.options.credentialsAvailable(),
       desktop: this.options.desktop,
       environment: await client.request('kernel.diagnostics'),
     })

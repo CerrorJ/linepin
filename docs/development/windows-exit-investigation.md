@@ -41,3 +41,9 @@ Windows失败在备份恢复用例最后的原生菜单退出：实际码 `32212
 Reviewer独立核对Playwright1.58.2的application close来自启动进程退出，断开Node inspector本身不会触发此成功条件，并执行6负例/typecheck/合成事件白名单与UTC投影。Windows日志脚本保留UTF-8 BOM，避免本机PowerShell5.1误解码中文注释吞掉筛选；本机直接解析已确认UTC断言为可执行if，CI仍以pwsh实际执行结果为准。原辅助编码失败记录保留。
 
 本机忽略证据目录保留原完整输出、只读SQLite摘要、两秒探针和测试worker终止后的进程结果。首次诊断辅助闭包因tsx序列化的`__name`缺失而失败，已修正并保留日志；两个零Run辅助窗口均从正常菜单退出，后续实际备份2项通过，不能把辅助失败归为产品故障。
+
+## 2026-12-21 启动阶段注册退出监听
+
+[main 的 Windows 作业](https://github.com/CerrorJ/linepin/actions/runs/50587635349/job/156094324967)在 `skill-download-errors.test.ts` 首次启动应用时失败。Playwright 在 `releaseInspectorOnQuit` 的主进程求值处报告上下文销毁，尚未执行技能界面断言。该错误本身不能证明渲染进程发生导航或应用已经崩溃。
+
+测试装配先等首个本地文档和 preload 的工作流接口可用，再安装一次退出监听。失败时记录装配阶段和进程退出状态，正常关闭后仍抛出原始错误。保留 `will-quit` 释放、原生退出、退出码和业务断言，不重启失败的应用来替代测试。

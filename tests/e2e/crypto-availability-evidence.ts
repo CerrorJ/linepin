@@ -3,7 +3,7 @@ import type { ElectronApplication } from 'playwright'
 
 /** 仅在失败后观察公开可用性；不读取密钥、用户目录或重试原始写入。 */
 export const recordCryptoAvailability = async (application: ElectronApplication): Promise<void> => {
-  const observation = await application.evaluate(({ app, safeStorage }) => ({
+  const observation = await application.evaluate(async ({ app, safeStorage }) => ({
     observedAt: new Date().toISOString(),
     phase: 'after-backup-test-credential-failure',
     platform: process.platform,
@@ -11,6 +11,9 @@ export const recordCryptoAvailability = async (application: ElectronApplication)
     pid: process.pid,
     applicationReady: app.isReady(),
     applicationName: app.getName(),
+    packaged: app.isPackaged,
+    mockKeychain: app.commandLine.hasSwitch('use-mock-keychain'),
+    asyncReady: await safeStorage.isAsyncEncryptionAvailable(),
     encryptionAvailable: safeStorage.isEncryptionAvailable(),
     versions: {
       electron: process.versions.electron,

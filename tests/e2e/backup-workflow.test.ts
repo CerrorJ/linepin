@@ -26,6 +26,12 @@ test(
     let application = await launch(fixture.data)
     const secret = `synthetic-backup-secret-${randomUUID()}`
     try {
+      if (process.platform === 'darwin' && process.env.WEFTPILOT_PACKAGED_EXE) {
+        const native = await application.evaluate(
+          ({ app }) => app.isPackaged && !app.commandLine.hasSwitch('use-mock-keychain'),
+        )
+        assert.equal(native, true, '打包应用必须使用系统钥匙串')
+      }
       let page = await configure(application, fixture.repository)
       page.setDefaultTimeout(12000)
       await page.evaluate(async (secret) => {

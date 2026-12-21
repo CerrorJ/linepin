@@ -21,7 +21,7 @@ export class FeishuVault {
 
   async save(raw: FeishuCredentialBinding, secret: string): Promise<void> {
     const binding = feishuCredentialBindingSchema.parse(raw)
-    this.assertAvailable()
+    await this.assertAvailable()
     const payload = payloadSchema.parse({ binding, secret })
     await mkdir(this.directory, { recursive: true })
     const target = join(this.directory, `${binding.reference}.bin`)
@@ -42,7 +42,7 @@ export class FeishuVault {
 
   async read(raw: FeishuCredentialBinding): Promise<string> {
     const binding = feishuCredentialBindingSchema.parse(raw)
-    this.assertAvailable()
+    await this.assertAvailable()
     const ciphertext = await readFile(join(this.directory, `${binding.reference}.bin`))
     const payload = payloadSchema.parse(JSON.parse(this.encryption.decrypt(ciphertext)))
     if (payload.binding.appId !== binding.appId || payload.binding.reference !== binding.reference)
@@ -50,7 +50,7 @@ export class FeishuVault {
     return payload.secret
   }
 
-  private assertAvailable(): void {
-    if (!this.encryption.available()) throw new Error('CREDENTIAL_STORAGE_UNAVAILABLE')
+  private async assertAvailable(): Promise<void> {
+    if (!(await this.encryption.available())) throw new Error('CREDENTIAL_STORAGE_UNAVAILABLE')
   }
 }
