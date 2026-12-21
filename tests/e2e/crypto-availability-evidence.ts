@@ -21,6 +21,7 @@ export const recordCryptoAvailability = async (application: ElectronApplication)
       chrome: process.versions.chrome,
     },
   }))
+  console.error('LINEPIN_CREDENTIAL_FAILURE', JSON.stringify(observation))
   await mkdir('.tmp/evidence', { recursive: true })
   await writeFile(
     `.tmp/evidence/credential-availability-${observation.platform}-${observation.pid}.json`,

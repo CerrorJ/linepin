@@ -23,3 +23,5 @@
 [Electron 42](https://github.com/electron/electron/blob/v42.0.0/shell/browser/api/electron_api_safe_storage.cc#L51-L94)首次加载 safeStorage 会安排异步初始化。[Chromium 的 macOS 同步实现](https://github.com/chromium/chromium/blob/148.0.7778.96/components/os_crypt/sync/os_crypt_mac.mm#L111-L134)会在本进程保留首次访问失败。两个后端首次访问的顺序值得单独控制，原位轮询同步接口不能恢复已缓存的失败。
 
 本次让诊断、模型和飞书凭据共用一个按需初始化过程。在 macOS 上只将固定的非敏感常量交给异步加密，等待结束后再核验同步接口。初始化超过 8 秒、本次初始化失败或同步接口不可用时，拒绝本次操作。真实凭据继续用原同步格式，加密失败不写文件。Windows 继续使用原系统接口。打包应用备份测试会检查真实应用身份及未启用模拟钥匙串，诊断仅增加打包状态、模拟开关和异步就绪状态。开发态 Playwright 启动器可能加入 Chromium 测试开关，开发态通过不能代替打包应用检查。
+
+[首次修复复验](https://github.com/CerrorJ/linepin/actions/runs/50807441798)中 Windows 已通过，macOS 开发态通过，打包态备份等多项异常且作业超时，未取得完整异常。不能认定初始化顺序已解决原问题。后续仅在 GitHub 托管 macOS 的打包测试期间使用新建、已解锁的独立系统钥匙串，退出时恢复默认值及搜索列表，删除临时钥匙串。没有预置应用条目、修改访问控制、读取原有密钥或使用签名凭据。打包测试在恢复备份并重启后还需通过相同命令键核对原密文。TAP 逐项记录测试结果，失败时立即输出有限的可用性字段。参考 [GitHub 托管机临时钥匙串示例](https://docs.github.com/en/actions/how-tos/deploy/deploy-to-third-party-platforms/sign-xcode-applications)。
