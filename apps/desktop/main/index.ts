@@ -17,6 +17,7 @@ let host: KernelController | undefined
 let tray: Tray | undefined
 let quitting = false
 let quitPending = false
+let language: 'zh-CN' | 'en' = 'zh-CN'
 // 延迟获取系统加密模块，未使用凭据的工作区无需等待钥匙串。
 const encryption = systemEncryption(() => safeStorage, process.platform)
 let modelVault: ModelVault | undefined
@@ -61,6 +62,20 @@ const createWindow = (): void => {
   void window.loadURL(rendererUrl)
 }
 
+const reportQuitFailure = (error: unknown) => {
+  const message = error instanceof Error ? error.message : ''
+  const english = language === 'en'
+  return dialog.showMessageBox({
+    type: 'error',
+    title: english ? 'Linepin is still open' : '尚未完全退出',
+    message: message.startsWith('CLI_CHECK_STOP_UNCERTAIN:')
+      ? english
+        ? 'A CLI check may still be running. Try quitting again in a moment.'
+        : 'CLI 检查可能仍在运行，请稍后再次退出。'
+      : message || (english ? 'Linepin could not stop.' : '停止失败'),
+  })
+}
+
 const quit = async (): Promise<void> => {
   if (quitPending) return
   quitPending = true
@@ -72,11 +87,7 @@ const quit = async (): Promise<void> => {
     app.quit()
   } catch (error) {
     window?.show()
-    await dialog.showMessageBox({
-      type: 'error',
-      title: '尚未完全退出',
-      message: error instanceof Error ? error.message : '停止失败',
-    })
+    await reportQuitFailure(error)
   } finally {
     quitPending = false
   }
@@ -133,7 +144,10 @@ const nativeUi = {
   tray: () => tray,
   quit,
   rendererUrl,
-  languageChanged: (language: 'zh-CN' | 'en') => notifications.language(language),
+  languageChanged: (value: 'zh-CN' | 'en') => {
+    language = value
+    notifications.language(value)
+  },
 }
 registerAppearance(nativeUi)
 

@@ -135,6 +135,12 @@ test(
       assert.equal(after.models.at(-1)?.model, model)
       assert.equal(after.models.at(-1)?.cli, 'claude')
       assert.deepEqual(after.runs, before.runs)
+      // 退出可以与自动读取的同类探针重叠，仍必须走原生退出并确认真实进程 exit 0。
+      await page.evaluate(() => {
+        void window
+          .weftpilot!.workflow.checkCli({ cli: 'codex', check: 'models' })
+          .catch(() => undefined)
+      })
       await quit(application)
     } finally {
       await application.close().catch(() => undefined)
