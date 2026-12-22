@@ -26,24 +26,31 @@ test(
     let application = await launch(fixture.data)
     const secret = `synthetic-backup-secret-${randomUUID()}`
     try {
+      if (process.platform === 'darwin' && process.env.WEFTPILOT_PACKAGED_EXE) {
+        const native = await application.evaluate(
+          ({ app }) => app.isPackaged && !app.commandLine.hasSwitch('use-mock-keychain'),
+        )
+        assert.equal(native, true, '打包应用必须使用系统钥匙串')
+      }
       let page = await configure(application, fixture.repository)
       page.setDefaultTimeout(12000)
-      await page.evaluate(async (secret) => {
-        await window.weftpilot!.workflow.saveModel({
-          key: crypto.randomUUID(),
-          input: {
-            expectedVersion: 0,
-            name: '备份加密引用',
-            cli: 'codex',
-            provider: 'openai-compatible',
-            model: 'synthetic-model',
-            baseUrl: 'http://127.0.0.1:9/v1',
-            credentialRef: null,
-            reasoningEffort: '',
-            secret,
-          },
-        })
-      }, secret)
+      const submission = {
+        key: randomUUID(),
+        input: {
+          expectedVersion: 0,
+          name: '备份加密引用',
+          cli: 'codex',
+          provider: 'openai-compatible',
+          model: 'synthetic-model',
+          baseUrl: 'http://127.0.0.1:9/v1',
+          credentialRef: null,
+          reasoningEffort: '',
+          secret,
+        },
+      } as const
+      const saveModel = () =>
+        page.evaluate((input) => window.weftpilot!.workflow.saveModel(input), submission)
+      await saveModel()
       const original = await snapshot(page)
       assert.equal(original.models.length, 1)
       await openSettingsPage(page, 'backup')
@@ -117,6 +124,8 @@ test(
       await quit(application)
       application = await launch(fixture.data)
       page = await application.firstWindow()
+      // 同一个命令键在重启后必须解开旧密文并核对原值。开发态的模拟钥匙串不能作为跨进程证据。
+      if (process.platform === 'darwin' && process.env.WEFTPILOT_PACKAGED_EXE) await saveModel()
       assert.deepEqual((await snapshot(page)).models, original.models)
       assert.equal((await snapshot(page)).skillSources.length, 0)
       // preload IPC可早于React首次渲染就绪；仍须精确验证重启后的主题值。

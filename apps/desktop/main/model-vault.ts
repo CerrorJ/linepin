@@ -8,7 +8,7 @@ import {
 } from '@linepin/agent-team-kernel/protocol'
 
 export interface SecretEncryption {
-  available(): boolean
+  available(): boolean | Promise<boolean>
   encrypt(value: string): Buffer
   decrypt(value: Buffer): string
 }
@@ -22,7 +22,7 @@ export class ModelVault {
 
   async save(raw: CredentialBinding, secret: string): Promise<void> {
     const binding = credentialBindingSchema.parse(raw)
-    this.assertAvailable()
+    await this.assertAvailable()
     if (!secret || secret.length > 16384) throw new Error('MODEL_CREDENTIAL_REQUIRED')
     await mkdir(this.directory, { recursive: true })
     const target = this.path(binding)
@@ -43,7 +43,7 @@ export class ModelVault {
 
   async read(raw: CredentialBinding): Promise<string> {
     const binding = credentialBindingSchema.parse(raw)
-    this.assertAvailable()
+    await this.assertAvailable()
     const encrypted = await readFile(this.path(binding))
     const payload: unknown = JSON.parse(this.encryption.decrypt(encrypted))
     if (!matchesBinding(payload, binding)) throw new Error('MODEL_CREDENTIAL_REQUIRED')
@@ -54,8 +54,8 @@ export class ModelVault {
     return join(this.directory, `${binding.reference}.bin`)
   }
 
-  private assertAvailable(): void {
-    if (!this.encryption.available()) throw new Error('CREDENTIAL_STORAGE_UNAVAILABLE')
+  private async assertAvailable(): Promise<void> {
+    if (!(await this.encryption.available())) throw new Error('CREDENTIAL_STORAGE_UNAVAILABLE')
   }
 }
 

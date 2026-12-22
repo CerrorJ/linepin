@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url'
 import { readFileSync } from 'node:fs'
 import { KernelHost } from './kernel-host'
 import { KernelController } from './kernel-controller'
-import { CredentialStore } from './credentials'
+import { systemEncryption } from './credentials'
 import { ModelVault } from './model-vault'
 import { FeishuVault } from './feishu-vault'
 import { registerWorkflowBridge } from './workflow-bridge'
@@ -17,6 +17,8 @@ let host: KernelController | undefined
 let tray: Tray | undefined
 let quitting = false
 let quitPending = false
+// 延迟获取系统加密模块，未使用凭据的工作区无需等待钥匙串。
+const encryption = systemEncryption(() => safeStorage, process.platform)
 let modelVault: ModelVault | undefined
 let feishuVault: FeishuVault | undefined
 const root = __dirname
@@ -92,8 +94,7 @@ const diagnosticReports = new DiagnosticReports({
     electron: process.versions.electron ?? 'unknown',
     chromium: process.versions.chrome ?? 'unknown',
   },
-  credentialsAvailable: () =>
-    new CredentialStore(join(app.getPath('userData'), 'credentials')).available(),
+  credentialsAvailable: encryption.available,
 })
 
 ipcMain.handle('weftpilot:diagnostics', async (event) => {
@@ -168,11 +169,6 @@ if (ownsInstance)
             ? 'io.linepin.desktop.validation'
             : 'io.linepin.desktop',
         )
-      const encryption = {
-        available: () => safeStorage.isEncryptionAvailable(),
-        encrypt: (value: string) => safeStorage.encryptString(value),
-        decrypt: (value: Buffer) => safeStorage.decryptString(value),
-      }
       modelVault = new ModelVault(join(app.getPath('userData'), 'credentials/models'), encryption)
       feishuVault = new FeishuVault(join(app.getPath('userData'), 'credentials/feishu'), encryption)
       host = createController(modelVault, feishuVault)
