@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { readdir, readFile } from 'node:fs/promises'
+import { readdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
   createKernel,
@@ -151,6 +151,29 @@ const prepareControlledFixture = async <Result>(
 export const prepareDeliveryFixture = () =>
   prepareControlledFixture((kernel, projectId, roleId) =>
     createHistory(kernel, { projectId, roleId }),
+  )
+
+/** 任务执行真实写入隔离工作树，由内核收集差异；用于核对改动卡的分支与合并说明。 */
+export const prepareChangedDeliveryFixture = () =>
+  prepareControlledFixture(
+    async (kernel, projectId, roleId) => {
+      const taskId = await command(kernel, {
+        type: 'task.create',
+        projectId,
+        roleId,
+        title: '受控改动任务',
+        goal: '生成一个文件差异',
+        acceptanceCriteria: '改动卡显示分支与合并边界',
+      })
+      const runId = await command(kernel, { type: 'run.start', taskId, expectedVersion: 1 })
+      const state = await waitForRun(kernel, runId)
+      return { taskId, run: state.runs.find((item) => item.id === runId)! }
+    },
+    async (input) => {
+      if (input.prompt.includes('生成一个文件差异'))
+        await writeFile(join(input.cwd, 'hello.txt'), 'LINEPIN_CHANGE\n')
+      return controlledAnswer(input)
+    },
   )
 
 export const prepareTeamHandoffFixture = () =>
