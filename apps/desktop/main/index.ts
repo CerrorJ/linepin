@@ -62,17 +62,28 @@ const createWindow = (): void => {
   void window.loadURL(rendererUrl)
 }
 
+const quitFailures: Record<string, [string, string]> = {
+  CLI_CHECK_STOP_UNCERTAIN: [
+    'CLI 检查可能仍在运行，请稍后再次退出。',
+    'A CLI check may still be running. Try quitting again in a moment.',
+  ],
+  STATE_UNCERTAIN: [
+    '有一次执行无法确认是否已经结束。请打开对应对话，确认进程已结束后再退出。',
+    'A run could not be confirmed as ended. Open its conversation, confirm the process has ended, then quit again.',
+  ],
+}
+
+const quitFailureText = (message: string, english: boolean): string =>
+  quitFailures[message.split(':')[0] ?? '']?.[english ? 1 : 0] ??
+  (message || (english ? 'Linepin could not stop.' : '停止失败'))
+
 const reportQuitFailure = (error: unknown) => {
   const message = error instanceof Error ? error.message : ''
   const english = language === 'en'
   return dialog.showMessageBox({
     type: 'error',
     title: english ? 'Linepin is still open' : '尚未完全退出',
-    message: message.startsWith('CLI_CHECK_STOP_UNCERTAIN:')
-      ? english
-        ? 'A CLI check may still be running. Try quitting again in a moment.'
-        : 'CLI 检查可能仍在运行，请稍后再次退出。'
-      : message || (english ? 'Linepin could not stop.' : '停止失败'),
+    message: quitFailureText(message, english),
   })
 }
 
@@ -222,6 +233,7 @@ const createController = (vault: ModelVault, feishu: FeishuVault): KernelControl
   return new KernelController({
     userData: app.getPath('userData'),
     sourceCommit: lock.sourceCommit,
-    createHost: (directory) => new KernelHost(root, directory, vault, feishu),
+    createHost: (dataDirectory, silent) =>
+      new KernelHost({ root, dataDirectory, silent, vault, feishuVault: feishu }),
   })
 }

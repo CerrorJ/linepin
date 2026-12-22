@@ -32,6 +32,14 @@ export const ProjectSettings = ({
   </CreateDialog>
 )
 
+/** 目录确认使项目恰好前进一个版本；同步编辑基准，表单里未保存的内容保持不变。 */
+const confirmedBasis =
+  (directoryIdentity: NonNullable<Project['directoryIdentity']>) =>
+  (basis: { project: Project; teams: TeamVersion[] }) => ({
+    ...basis,
+    project: { ...basis.project, version: basis.project.version + 1, directoryIdentity },
+  })
+
 const ProjectSettingsForm = ({
   project,
   teams,
@@ -40,7 +48,7 @@ const ProjectSettingsForm = ({
 }: Context & { close: () => void }) => {
   const { t } = useI18n()
   // 轮询不能更换本次编辑的 CAS 基准或表单选项；冲突时保留用户输入。
-  const [basis] = useState(() => ({ project, teams }))
+  const [basis, setBasis] = useState(() => ({ project, teams }))
   const pending = useRef(false)
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -67,17 +75,30 @@ const ProjectSettingsForm = ({
       {actions.state && (
         <ProjectFeishu key={basis.project.id} project={basis.project} state={actions.state} />
       )}
-      <ProjectRepository project={basis.project} />
+      <ProjectRepository
+        project={basis.project}
+        actions={actions}
+        directoryConfirmed={(directoryIdentity) => setBasis(confirmedBasis(directoryIdentity))}
+      />
       <form onSubmit={(event) => void submit(event)}>
-        <p className="field-note">
-          {t('编辑项目版本')} · v{basis.project.version}
-        </p>
-        <TextField label={t('项目名称')} name="name" value={basis.project.name} />
-        <ProjectContextFields project={basis.project} teams={basis.teams} />
+        <ProjectFields {...basis} />
         <button className="primary" disabled={actions.busy}>
           {t('保存项目设置')}
         </button>
       </form>
+    </>
+  )
+}
+
+const ProjectFields = ({ project, teams }: Pick<Context, 'project' | 'teams'>) => {
+  const { t } = useI18n()
+  return (
+    <>
+      <p className="field-note">
+        {t('编辑项目版本')} · v{project.version}
+      </p>
+      <TextField label={t('项目名称')} name="name" value={project.name} />
+      <ProjectContextFields project={project} teams={teams} />
     </>
   )
 }

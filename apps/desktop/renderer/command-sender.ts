@@ -13,6 +13,7 @@ type ConfigurationOrDecisionCommand = Extract<
       | 'team.save'
       | 'project.create'
       | 'project.configure'
+      | 'project.confirmDirectory'
       | 'task.updateRunInput'
       | 'human.resolve'
       | 'feishu.save'
@@ -44,13 +45,26 @@ export const sendCommand = (command: BusinessCommand, key: string): Promise<unkn
 
 type ProductConfiguration = Extract<
   BusinessCommand,
-  { type: 'model.save' | 'requirement.save' | 'team.save' | 'project.create' | 'project.configure' }
+  {
+    type:
+      | 'model.save'
+      | 'requirement.save'
+      | 'team.save'
+      | 'project.create'
+      | 'project.configure'
+      | 'project.confirmDirectory'
+  }
 >
 
 const isProductConfiguration = (command: BusinessCommand): command is ProductConfiguration =>
-  ['model.save', 'requirement.save', 'team.save', 'project.create', 'project.configure'].includes(
-    command.type,
-  )
+  [
+    'model.save',
+    'requirement.save',
+    'team.save',
+    'project.create',
+    'project.configure',
+    'project.confirmDirectory',
+  ].includes(command.type)
 
 const sendProductConfiguration = (command: ProductConfiguration, key: string): Promise<unknown> => {
   const api = workflow()
@@ -63,6 +77,8 @@ const sendProductConfiguration = (command: ProductConfiguration, key: string): P
       return api.saveTeam({ key, input: command })
     case 'project.configure':
       return api.configureProject({ key, input: command })
+    case 'project.confirmDirectory':
+      return api.confirmProjectDirectory({ key, input: command })
     case 'project.create':
       throw new Error('项目目录须从系统对话框选择')
   }
@@ -73,24 +89,41 @@ const sendExecution = (
   key: string,
 ): Promise<unknown> => {
   if (isRoleLifecycle(command)) return sendRoleLifecycle(command, key)
+  if (isRunCommand(command)) return sendRunCommand(command, key)
   const api = workflow()
   switch (command.type) {
     case 'task.create':
       return api.createTask({ key, input: command })
     case 'task.archive':
       return api.archiveTask({ key, input: command })
-    case 'run.start':
-      return api.startRun({ key, input: command })
-    case 'run.stop':
-      return api.stopRun({ key, input: command })
-    case 'run.retry':
-      return api.retryRun({ key, input: command })
     case 'delivery.accept':
       return api.acceptDelivery({ key, input: command })
     case 'team.createTask':
       return api.createTeamTask({ key, input: command })
     case 'team.start':
       return api.startTeam({ key, input: command })
+  }
+}
+
+type RunCommand = Extract<
+  BusinessCommand,
+  { type: 'run.start' | 'run.stop' | 'run.retry' | 'run.reconcile' }
+>
+
+const isRunCommand = (command: BusinessCommand): command is RunCommand =>
+  ['run.start', 'run.stop', 'run.retry', 'run.reconcile'].includes(command.type)
+
+const sendRunCommand = (command: RunCommand, key: string): Promise<unknown> => {
+  const api = workflow()
+  switch (command.type) {
+    case 'run.start':
+      return api.startRun({ key, input: command })
+    case 'run.stop':
+      return api.stopRun({ key, input: command })
+    case 'run.retry':
+      return api.retryRun({ key, input: command })
+    case 'run.reconcile':
+      return api.reconcileRun({ key, input: command })
   }
 }
 

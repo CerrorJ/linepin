@@ -1,0 +1,98 @@
+/* 需要所有者亲自核对的事项：进程对账、目录变化、恢复后的飞书关联。 */
+.owner-confirmation {
+  width: 100%;
+  padding: 16px 18px;
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--status-review);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.owner-confirmation h3,
+.owner-confirmation h4 {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.owner-confirmation p {
+  margin: 0 0 10px;
+}
+
+.owner-confirmation dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 16px;
+  margin: 0 0 12px;
+}
+
+.owner-confirmation dt {
+  color: var(--muted);
+}
+
+.owner-confirmation dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.owner-confirmation form {
+  display: grid;
+  gap: 12px;
+}
+
+.owner-confirmation .owner-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.owner-confirmation .owner-consent input {
+  flex: 0 0 auto;
+  width: auto;
+  min-height: 0;
+  margin-top: 4px;
+}
+
+.owner-confirmation .owner-consent small {
+  display: block;
+  color: var(--muted);
+}
+
+.owner-confirmation button {
+  justify-self: start;
+}
+
+/* 备份页的说明与按钮紧邻卡片，需要单独留出间距。 */
+.backup-panel .owner-confirmation {
+  margin: 20px 0;
+}
+
+/* 带上角色属性以覆盖全局警告样式的外边距与圆角。 */
+.workspace-notice:is([role='alert'], [role='status']) {
+  max-width: none;
+  margin: 0;
+  padding: 10px 28px;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--status-review-bg);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.workspace-notice p {
+  margin: 0;
+}
+
+@media (max-width: 760px) {
+  .owner-confirmation dl {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .owner-confirmation dd {
+    margin-bottom: 8px;
+  }
+}

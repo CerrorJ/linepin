@@ -5,83 +5,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { DataLocation } from '../apps/desktop/main/data-location'
-import { KernelController, type HostedKernel } from '../apps/desktop/main/kernel-controller'
-import { KernelClient } from '../packages/kernel-client/client'
-import {
-  KERNEL_VERSION,
-  DATA_SCHEMA_VERSION,
-  type KernelRequest,
-} from '@linepin/agent-team-kernel/protocol'
-
-const sourceCommit = 'a'.repeat(40)
-/** 仅替换进程边界，用于确定性注入握手/停止/原子指针失败；真实工具进程另做E2E。 */
-const hostPort = (input: {
-  name: string
-  sequence: string[]
-  wrongCommit?: boolean
-  failStop?: boolean
-  rejectPrepare?: boolean
-  handshakeGate?: Promise<void>
-}): HostedKernel => {
-  let listener: (value: unknown) => void = () => undefined
-  const client = new KernelClient({
-    onMessage: (value) => {
-      listener = value
-    },
-    send: (request: KernelRequest) => {
-      input.sequence.push(`${input.name}:${request.method}`)
-      if (input.rejectPrepare && request.method === 'workspace.restore') {
-        queueMicrotask(() =>
-          listener({
-            kind: 'response',
-            response: {
-              protocolVersion: 1,
-              requestId: request.requestId,
-              status: 'rejected',
-              error: { code: 'BACKUP_PREVIEW_STALE', message: 'Changed backup', retryable: false },
-            },
-          }),
-        )
-        return
-      }
-      queueMicrotask(async () => {
-        if (request.method === 'kernel.handshake') await input.handshakeGate
-        listener({
-          kind: 'response',
-          response: {
-            protocolVersion: 1,
-            requestId: request.requestId,
-            status: 'completed',
-            result:
-              request.method === 'kernel.handshake'
-                ? {
-                    kernelVersion: KERNEL_VERSION,
-                    protocolVersion: 1,
-                    dataSchemaVersion: DATA_SCHEMA_VERSION,
-                    sourceCommit: input.wrongCommit ? 'b'.repeat(40) : sourceCommit,
-                    capabilities: [],
-                    unavailable: [],
-                    runtime: {
-                      node: process.versions.node,
-                      platform: process.platform,
-                      arch: process.arch,
-                    },
-                  }
-                : {},
-          },
-        })
-      })
-    },
-  })
-  return {
-    client,
-    stop: async () => {
-      input.sequence.push(`${input.name}:stop`)
-      if (input.failStop) throw new Error('synthetic stop uncertain')
-    },
-  }
-}
-
+import { KernelController } from '../apps/desktop/main/kernel-controller'
+import { hostPort, sourceCommit } from './helpers/kernel-host-port'
 test('数据位置只允许default/UUID，替换保留有效指针，非法配置不静默回默认库', () => {
   const directory = mkdtempSync(join(tmpdir(), 'weftpilot-location-'))
   try {
@@ -113,9 +38,14 @@ test('恢复期间完全退出先等待切换结束，再停止实际生效的�
   const controller = new KernelController({
     userData: directory,
     sourceCommit,
-    createHost: () => {
+    createHost: (_directory, silent) => {
       const name = count++ === 0 ? 'old' : 'candidate'
-      return hostPort({ name, sequence, ...(name === 'candidate' ? { handshakeGate: gate } : {}) })
+      return hostPort({
+        name,
+        sequence,
+        silent,
+        ...(name === 'candidate' ? { handshakeGate: gate } : {}),
+      })
     },
   })
   try {
@@ -134,13 +64,102 @@ test('恢复期间完全退出先等待切换结束，再停止实际生效的�
   }
 })
 
-for (const fault of ['none', 'handshake', 'pointer', 'stop', 'reject'] as const)
-  test(`恢复进程边界补偿：${fault}`, async () => {
+type Fault =
+  | 'none'
+  | 'lost-response'
+  | 'handshake'
+  | 'not-silent'
+  | 'pointer'
+  | 'record'
+  | 'stop'
+  | 'stop-once'
+  | 'reject'
+  | 'abort'
+  | 'activate'
+
+interface Expected {
+  /** 切换后的位置是否为候选目录。 */
+  switched: boolean
+  phase: 'activated' | 'rolled_back' | 'uncertain'
+  error?: RegExp
+  /** 依次启动过的内核及其启动方式。 */
+  hosts: string[]
+}
+
+const expectations: Record<Fault, Expected> = {
+  none: { switched: true, phase: 'activated', hosts: ['1', '2:silent'] },
+  'lost-response': { switched: true, phase: 'activated', hosts: ['1', '2:silent'] },
+  handshake: {
+    switched: false,
+    phase: 'rolled_back',
+    error: /BACKUP_ACTIVATION_FAILED/,
+    hosts: ['1', '2:silent', '3'],
+  },
+  'not-silent': {
+    switched: false,
+    phase: 'rolled_back',
+    error: /BACKUP_ACTIVATION_FAILED/,
+    hosts: ['1', '2:silent', '3'],
+  },
+  pointer: {
+    switched: false,
+    phase: 'rolled_back',
+    error: /BACKUP_ACTIVATION_FAILED/,
+    hosts: ['1', '2:silent', '3'],
+  },
+  record: { switched: false, phase: 'rolled_back', error: /synthetic record/, hosts: ['1'] },
+  stop: {
+    switched: false,
+    phase: 'uncertain',
+    error: /BACKUP_ACTIVATION_UNCERTAIN/,
+    hosts: ['1'],
+  },
+  'stop-once': {
+    switched: false,
+    phase: 'rolled_back',
+    error: /BACKUP_ACTIVATION_FAILED/,
+    hosts: ['1', '2'],
+  },
+  reject: { switched: false, phase: 'rolled_back', error: /BACKUP_PREVIEW_STALE/, hosts: ['1'] },
+  abort: {
+    switched: false,
+    phase: 'uncertain',
+    error: /BACKUP_ACTIVATION_UNCERTAIN/,
+    hosts: ['1'],
+  },
+  activate: { switched: true, phase: 'activated', hosts: ['1', '2:silent', '3'] },
+}
+
+/** 每个故障只作用于指定的那一次启动；其余内核按正常协议应答。 */
+const hostFault = (fault: Fault, id: string): Partial<Parameters<typeof hostPort>[0]> => {
+  const faults: Partial<Record<string, Partial<Parameters<typeof hostPort>[0]>>> = {
+    'handshake:2': { wrongCommit: true },
+    'stop:1': { stopFailures: 2 },
+    'stop-once:1': { stopFailures: 1 },
+    'reject:1': { reject: { 'workspace.restore': 'BACKUP_PREVIEW_STALE' } },
+    'abort:1': {
+      reject: {
+        'workspace.restore': 'BACKUP_PREVIEW_STALE',
+        'workspace.restore.abort': 'INTERNAL_ERROR',
+      },
+    },
+    'lost-response:1': {
+      reject: { 'workspace.restore': 'INTERNAL_ERROR' },
+      preparedDespiteError: true,
+    },
+    'activate:2': { reject: { 'kernel.activate': 'INTERNAL_ERROR' } },
+  }
+  return faults[`${fault}:${id}`] ?? {}
+}
+
+for (const [name, expected] of Object.entries(expectations))
+  test(`恢复进程边界补偿：${name}`, async () => {
+    const fault = name as Fault
     const directory = mkdtempSync(join(tmpdir(), 'weftpilot-restore-controller-'))
     mkdirSync(join(directory, 'kernel'))
     const location = new DataLocation(directory)
     const sequence: string[] = []
-    let count = 0
+    const hosts: string[] = []
     const controller = new KernelController({
       userData: directory,
       sourceCommit,
@@ -148,51 +167,44 @@ for (const fault of ['none', 'handshake', 'pointer', 'stop', 'reject'] as const)
         slot: () => location.slot(),
         directory: (slot) => location.directory(slot),
         operation: () => location.operation(),
-        record: (value) => location.record(value),
+        record: (value) => {
+          if (fault === 'record' && value.phase === 'prepared') throw new Error('synthetic record')
+          location.record(value)
+        },
         activate: (slot) => {
           sequence.push('pointer:activate')
           if (fault === 'pointer') throw new Error('synthetic pointer write failed')
           location.activate(slot)
         },
       },
-      createHost: () => {
-        const name = ['old', 'candidate', 'rollback'][count++]!
-        sequence.push(`${name}:start`)
-        assert.equal(
-          location.slot(),
-          'default',
-          'pointer must not change before candidate handshake',
-        )
+      createHost: (_directory, silent) => {
+        const id = String(hosts.length + 1)
+        hosts.push(silent ? `${id}:silent` : id)
         return hostPort({
-          name,
+          name: id,
           sequence,
-          wrongCommit: fault === 'handshake' && name === 'candidate',
-          failStop: fault === 'stop' && name === 'old',
-          rejectPrepare: fault === 'reject',
+          silent: silent && fault !== 'not-silent',
+          ...hostFault(fault, id),
         })
       },
     })
     try {
+      const restoring = controller.restore('selected-backup', 'c'.repeat(64))
+      if (expected.error) await assert.rejects(restoring, expected.error)
+      else assert.deepEqual(await restoring, { restored: true })
+      assert.equal(location.slot() !== 'default', expected.switched)
+      assert.equal(controller.status().operation?.phase, expected.phase)
+      assert.deepEqual(hosts, expected.hosts)
       if (fault === 'none') {
-        assert.deepEqual(await controller.restore('selected-backup', 'c'.repeat(64)), {
-          restored: true,
-        })
-        assert.notEqual(location.slot(), 'default')
-        assert.ok(sequence.indexOf('old:stop') < sequence.indexOf('candidate:start'))
-        assert.ok(
-          sequence.indexOf('candidate:kernel.handshake') < sequence.indexOf('pointer:activate'),
-        )
-        assert.equal(controller.status().operation?.phase, 'activated')
-      } else {
-        await assert.rejects(controller.restore('selected-backup', 'c'.repeat(64)))
-        assert.equal(location.slot(), 'default')
-        assert.equal(
-          controller.status().operation?.phase,
-          fault === 'stop' ? 'uncertain' : 'rolled_back',
-        )
-        assert.equal(sequence.includes('rollback:start'), fault !== 'stop' && fault !== 'reject')
-        if (fault !== 'stop' && fault !== 'reject') assert.ok(sequence.includes('candidate:stop'))
+        assert.ok(sequence.indexOf('1:stop') < sequence.indexOf('2:kernel.handshake'))
+        assert.ok(sequence.indexOf('2:kernel.handshake') < sequence.indexOf('pointer:activate'))
+        // 位置生效之前候选不得开始派发或连接飞书。
+        assert.ok(sequence.indexOf('pointer:activate') < sequence.indexOf('2:kernel.activate'))
       }
+      // 未切换且没有停掉旧内核时必须解除冻结，否则原工作台会一直拒绝写入。
+      if (fault === 'record' || fault === 'reject')
+        assert.ok(sequence.includes('1:workspace.restore.abort'))
+      if (expected.hosts.length === 3) assert.ok(sequence.includes('2:stop'))
     } finally {
       await controller.stop().catch(() => undefined)
       rmSync(directory, { recursive: true, force: true })

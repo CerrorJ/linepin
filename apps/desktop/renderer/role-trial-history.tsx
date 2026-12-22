@@ -3,6 +3,7 @@ import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 import { roleReadiness, roleTrials } from './role-card-view'
 import { RunSnapshotButton } from './run-snapshot'
+import { RunReconcile } from './run-reconcile'
 import { runLabel } from './task-status'
 
 /** 版本变更不隐藏旧试运行；停止绑定旧Run版本，不对当前角色或新Run作决定。 */
@@ -22,6 +23,11 @@ export const RoleTrialHistory = ({
   return (
     <section className="role-trial-history">
       <h3>{t('历次试运行')}</h3>
+      {runs
+        .filter((run) => run.processState === 'uncertain')
+        .map((run) => (
+          <RunReconcile key={run.id} run={run} actions={actions} />
+        ))}
       {runs.map((run) => {
         const task = state.tasks.find((item) => item.id === run.taskId)
         return (

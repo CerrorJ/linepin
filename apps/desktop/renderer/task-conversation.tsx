@@ -59,10 +59,10 @@ const AgentHeading = ({ run }: { run: Run }) => (
   </h3>
 )
 
-/** 执行失败且没有交付时，在对话里用一句话说明原因；失败码和日志在任务现场的执行快照中。 */
+/** 执行失败或被中断且没有交付时，在对话里用一句话说明原因；失败码和日志在任务现场的执行快照中。 */
 const RunFailure = ({ run }: { run: Run }) => {
   const { t } = useI18n()
-  if (run.status !== 'failed') return null
+  if (run.status !== 'failed' && run.status !== 'interrupted') return null
   return (
     <section className="task-agent-message task-run-failure">
       <AgentHeading run={run} />

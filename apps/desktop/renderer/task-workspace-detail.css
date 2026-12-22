@@ -7,9 +7,16 @@
   overflow: hidden;
 }
 
+/* 顶部横幅占用高度时，对话区相应缩小，输入框始终留在窗口内。 */
+.workspace:has(.workspace-primary:not([hidden]) .selected-task-workspace) .main-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .workspace:has(.workspace-primary:not([hidden]) .selected-task-workspace)
   .workspace-primary:not([hidden]) {
-  height: 100%;
+  flex: 1;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   min-height: 0;

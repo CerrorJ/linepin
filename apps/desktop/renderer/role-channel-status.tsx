@@ -99,9 +99,25 @@ const RoleChannelConnections = ({ status }: { status: Channel['status'] }) => {
           <span>
             {t('待同步执行')}：{connection.pendingNotifications}
           </span>
+          <DeliveryCounts connection={connection} />
           {connection.errorCode && <p className="error">{t(connection.errorCode)}</p>}
         </div>
       ))}
     </div>
   )
+}
+
+type Connection = NonNullable<Channel['status']>['connections'][number]
+
+/** 三类数量互不重叠且都已计入待同步；全部为零时不显示，避免把正常状态说成异常。 */
+const DeliveryCounts = ({ connection }: { connection: Connection }) => {
+  const { t } = useI18n()
+  const counts = [
+    ['正在重试', connection.retryingNotifications],
+    ['发送失败', connection.failedNotifications],
+    ['结果待核对', connection.uncertainNotifications],
+  ] as const
+  const visible = counts.filter(([, count]) => count)
+  if (!visible.length) return null
+  return <span>{visible.map(([label, count]) => `${t(label)}：${count}`).join(' · ')}</span>
 }

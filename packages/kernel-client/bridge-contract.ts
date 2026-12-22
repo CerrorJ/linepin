@@ -3,6 +3,8 @@ import type {
   PreflightInput,
   TaskTimelineInput,
   CliCheckInput,
+  FeishuRestoreInput,
+  FeishuRestoreStatus,
   ProjectFeishuInput,
   ProjectFeishuStatus,
 } from '@linepin/agent-team-kernel/protocol'
@@ -22,6 +24,7 @@ interface Submission<T> {
 
 /** 页面只接触命名业务操作；项目目录来自系统对话框，不接受任意文件路径。 */
 export interface WorkflowBridge {
+  health(): Promise<unknown>
   localSkills(): Promise<unknown>
   createBackup(input: { key: string; language: 'zh-CN' | 'en' }): Promise<unknown>
   selectBackup(language: 'zh-CN' | 'en'): Promise<unknown>
@@ -61,12 +64,15 @@ export interface WorkflowBridge {
   startRun(input: Submission<Input<'run.start'>>): Promise<unknown>
   stopRun(input: Submission<Input<'run.stop'>>): Promise<unknown>
   retryRun(input: Submission<Input<'run.retry'>>): Promise<unknown>
+  reconcileRun(input: Submission<Input<'run.reconcile'>>): Promise<unknown>
+  confirmProjectDirectory(input: Submission<Input<'project.confirmDirectory'>>): Promise<unknown>
   acceptDelivery(input: Submission<Input<'delivery.accept'>>): Promise<unknown>
   resolveHuman(input: Submission<Input<'human.resolve'>>): Promise<unknown>
   saveFeishu(input: Submission<FeishuSubmission>): Promise<unknown>
   connectFeishu(): Promise<unknown>
   disconnectFeishu(): Promise<unknown>
   feishuStatus(): Promise<unknown>
+  feishuRestore(input: FeishuRestoreInput): Promise<FeishuRestoreStatus>
   projectFeishu(input: ProjectFeishuInput): Promise<ProjectFeishuStatus>
   openProjectTopic(input: { projectId: string; taskId: string }): Promise<void>
   connectRoleFeishu(input: { roleId: string; expectedRoleVersion: number }): Promise<unknown>

@@ -8,6 +8,7 @@ import type {
 import { useI18n } from './preferences'
 import { activeRoles } from './active-roles'
 import { useProjectFeishu, type ProjectChannel } from './use-project-feishu'
+import { FeishuUncertainTopics } from './feishu-uncertain-topics'
 import { FeishuHistory } from './feishu-history'
 import './project-feishu.css'
 
@@ -119,6 +120,7 @@ const LinkedGroup = ({
       <small>{group.chatId}</small>
       <p>{t('新对话自动同步。团队步骤和重试沿用原话题。')}</p>
       {status && <TopicProgress status={status} />}
+      <FeishuUncertainTopics channel={channel} tasks={state.tasks} />
       <FeishuHistory channel={channel} tasks={state.tasks} />
       {confirm && <p>{t('解除后停止同步，双方已有记录保留。在途消息仍可能送达。')}</p>}
       <div className="topic-actions">
@@ -226,7 +228,7 @@ const TopicProgress = ({ status }: { status: ProjectFeishuStatus }) => {
       <p>
         {t('已有话题')} · {ready}　{t('等待创建')} · {pending}
       </p>
-      {message && <p role="alert">{t(message).replace(/^FEISHU_[A-Z_]+: /, '')}</p>}
+      {message && <p role="alert">{t(message).replace(/^[A-Z_]+: /, '')}</p>}
     </div>
   )
 }

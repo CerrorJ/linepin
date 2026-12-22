@@ -14,6 +14,12 @@ const runFailureTexts: Record<string, string> = {
   STATE_UNCERTAIN: '无法确认执行进程是否已经结束。',
   CAPABILITY_UNSUPPORTED: '当前配置包含尚不支持的能力。',
   INVALID_WORKSPACE: '项目文件夹不可用，请确认它仍然存在。',
+  RUN_INTERRUPTED: '上次执行被中断，没有完成。',
+  PROJECT_DIRECTORY_CHANGED: '项目文件夹已指向其他位置，请重新执行并确认文件夹。',
+  PROJECT_DIRECTORY_UNAVAILABLE: '项目文件夹已移动或不可访问，请恢复后重试。',
+  CREDENTIAL_CHANNEL_BUSY: '读取安全凭据的请求较多，请稍后重试。',
+  HUMAN_REQUEST_INCOMPLETE: 'CLI 没有完整提交需要你处理的请求。',
+  HUMAN_REQUEST_INVALID: 'CLI 提交的请求格式不正确。',
   ROLE_ARCHIVED: '该执行者已删除。',
 }
 

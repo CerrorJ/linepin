@@ -11,8 +11,6 @@ export const englishRedesign: Record<string, string> = {
   模型: 'Model',
   模型名称: 'Model name',
   分支: 'Branch',
-  '无法确认上次执行是否已经结束，已暂停新的执行。请查看诊断。':
-    'Linepin cannot confirm that the previous run ended, so new runs are paused. Check diagnostics.',
   '正在停止…': 'Stopping…',
   停止: 'Stop',
   重新执行: 'Run again',

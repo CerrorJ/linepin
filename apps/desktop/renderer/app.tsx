@@ -14,6 +14,7 @@ import { SkillPage } from './skill-page'
 import { QuickTaskCreate } from './quick-task-create'
 import { useRoleNavigation } from './use-role-navigation'
 import { useNotificationNavigation } from './use-notification-navigation'
+import { WorkspaceNotices } from './workspace-notices'
 import { SidebarWorkflow } from './sidebar-workflow'
 import { LaunchRequestsProvider } from './launch-requests'
 
@@ -84,6 +85,7 @@ const PageFrame = (props: PageFrameProps) => {
   const { projectName, draftProjectId, settingsOpen, actions, closeSettings } = props
   return (
     <main className="main-shell">
+      <WorkspaceNotices />
       <div className="workspace-primary" hidden={Boolean(draftProjectId) || settingsOpen}>
         {projectName && <WorkspaceHeader projectName={projectName} />}
         <div className="page-content">

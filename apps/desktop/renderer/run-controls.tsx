@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useI18n } from './preferences'
 import type { Run, Task, Project } from '@linepin/agent-team-kernel/protocol'
 import { InlineLaunch } from './task-preflight'
+import { RunReconcile } from './run-reconcile'
 import { useLaunchRequests } from './launch-requests'
 import type { WorkspaceActions } from './use-workspace'
 interface ControlsContext {
@@ -67,13 +68,11 @@ const useLaunchState = (task: Task, run: Run | undefined) => {
 }
 
 const activeRunView = (run: Run, actions: WorkspaceActions) => {
-  if (run.processState === 'uncertain') return <RunNotice text={uncertainText} />
+  if (run.processState === 'uncertain') return <RunReconcile run={run} actions={actions} />
   if (run.status === 'stopping') return <RunNotice text="正在停止…" />
   if (activeStatuses.includes(run.status)) return <StopRun run={run} actions={actions} />
   return undefined
 }
-
-const uncertainText = '无法确认上次执行是否已经结束，已暂停新的执行。请查看诊断。'
 
 const RunNotice = ({ text }: { text: string }) => {
   const { t } = useI18n()
