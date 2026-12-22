@@ -47,6 +47,12 @@ export const useWorkspace = () => {
     perform(JSON.stringify(command), async (key) =>
       parseCommandResult(await sendCommand(command, key)),
     )
+  /** 后台推进专用：由调用方持有命令键并处理结果，不改变共享的忙碌状态与错误提示。 */
+  const advance = async (command: BusinessCommand, key: string) => {
+    const receipt = parseCommandResult(await sendCommand(command, key))
+    await refresh()
+    return receipt
+  }
   const createProject = (
     input: Parameters<ReturnType<typeof workflow>['createProject']>[0]['input'],
   ) =>
@@ -59,9 +65,11 @@ export const useWorkspace = () => {
     snapshotAvailable,
     error,
     clearError: () => setError(''),
+    reportError: setError,
     busy,
     refresh,
     execute,
+    advance,
     createProject,
     saveModel,
     saveFeishu,
