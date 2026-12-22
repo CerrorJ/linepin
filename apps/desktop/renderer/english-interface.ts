@@ -37,4 +37,11 @@ export const interfaceEnglish: Record<string, string> = {
   下一个对话: 'Next conversation',
   操作: 'Actions',
   切换明暗主题: 'Toggle light or dark theme',
+  请填写此字段: 'Please fill out this field',
+  请选择一项: 'Please select an option',
+  请先勾选此项: 'Please check this box to continue',
+  请检查此字段: 'Please check this field',
+  请检查此字段的格式: 'Please check the format of this field',
+  '请使用小写字母、数字与连字符': 'Use lowercase letters, numbers, and hyphens',
+  '请填写 cli_ 开头加 16 位字符的 App ID': 'Enter an App ID: cli_ followed by 16 characters',
 }

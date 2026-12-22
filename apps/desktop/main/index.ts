@@ -34,6 +34,9 @@ if (userDataOverride) app.setPath('userData', userDataOverride)
 const ownsInstance = app.requestSingleInstanceLock()
 if (!ownsInstance) app.quit()
 
+// 安装包和开发版共用同一套图标，避免任务栏显示 Electron 默认图标。
+const brandIcon = (name: string): string => join(root, 'renderer/brand', name)
+
 const createWindow = (): void => {
   window = new BrowserWindow({
     width: 1140,
@@ -41,6 +44,7 @@ const createWindow = (): void => {
     minWidth: 700,
     minHeight: 540,
     title: 'Linepin · 拾线',
+    icon: brandIcon(process.platform === 'win32' ? 'app-icon.ico' : 'app-icon.png'),
     autoHideMenuBar: true,
     ...titleBarOptions(),
     webPreferences: {
@@ -198,8 +202,9 @@ if (ownsInstance)
       modelVault = new ModelVault(join(app.getPath('userData'), 'credentials/models'), encryption)
       feishuVault = new FeishuVault(join(app.getPath('userData'), 'credentials/feishu'), encryption)
       host = createController(modelVault, feishuVault)
+      if (process.platform === 'darwin') app.dock?.setIcon(brandIcon('app-icon.png'))
       createWindow()
-      const image = nativeImage.createFromPath(join(root, 'renderer/brand/tray.png'))
+      const image = nativeImage.createFromPath(brandIcon('tray.png'))
       tray = new Tray(image.resize({ width: 20, height: 20 }))
       tray.setToolTip('Linepin · 拾线')
       tray.on('double-click', () => window?.show())

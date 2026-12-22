@@ -53,6 +53,7 @@ const RoleCopyForm = ({ role, actions, copied, close }: Context & { close: () =>
           required
           maxLength={64}
           pattern="[a-z0-9]+(-[a-z0-9]+)*"
+          data-pattern-hint="请使用小写字母、数字与连字符"
           defaultValue={initial.slug}
         />
       </label>
