@@ -2,8 +2,12 @@ import { dialog, ipcMain, type BrowserWindow, type IpcMainInvokeEvent } from 'el
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
 import { z } from 'zod'
-import { backupInspectionSchema } from '@linepin/agent-team-kernel/protocol'
+import {
+  backupInspectionSchema,
+  feishuRestoreInputSchema,
+} from '@linepin/agent-team-kernel/protocol'
 import type { KernelController } from './kernel-controller'
+import { parseInput } from './input-validation'
 
 const languageSchema = z.enum(['zh-CN', 'en'])
 const backupInputSchema = z.object({ key: z.string().uuid(), language: languageSchema }).strict()
@@ -56,6 +60,10 @@ export const registerMaintenanceBridge = (options: BridgeOptions): void => {
   ipcMain.handle('workflow:maintenanceStatus', (event) => {
     options.assertSender(event)
     return options.controller().status()
+  })
+  ipcMain.handle('workflow:feishuRestore', (event, raw: unknown) => {
+    options.assertSender(event)
+    return options.controller().client.feishuRestore(parseInput(feishuRestoreInputSchema, raw))
   })
 }
 

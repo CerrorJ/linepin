@@ -12,7 +12,14 @@ import {
   type TaskTimelineInput,
   type CliCheckInput,
   type ProjectFeishuInput,
+  type FeishuRestoreInput,
+  type FeishuRestoreStatus,
+  type WorkspaceRestoreAbort,
+  type WorkspaceRestoreStatus,
+  feishuRestoreStatusSchema,
   projectFeishuStatusSchema,
+  workspaceRestoreAbortSchema,
+  workspaceRestoreStatusSchema,
 } from '@linepin/agent-team-kernel/protocol'
 
 export interface KernelTransport {
@@ -79,6 +86,7 @@ export class KernelClient {
     method:
       | 'kernel.handshake'
       | 'kernel.health'
+      | 'kernel.activate'
       | 'kernel.diagnostics'
       | 'kernel.shutdown'
       | 'workspace.snapshot'
@@ -145,6 +153,53 @@ export class KernelClient {
 
   maintenance(input: MaintenanceInput): Promise<unknown> {
     return this.sendRequest({ ...input, protocolVersion: 1, requestId: randomUUID() }, 180_000)
+  }
+
+  /** 恢复请求丢失响应后，按候选目录查询准备是否已经完成；内核可能仍在复制，沿用同一时限。 */
+  async restoreStatus(targetDirectory: string): Promise<WorkspaceRestoreStatus> {
+    return workspaceRestoreStatusSchema.parse(
+      await this.sendRequest(
+        {
+          protocolVersion: 1,
+          requestId: randomUUID(),
+          method: 'workspace.restore.status',
+          targetDirectory,
+        },
+        180_000,
+      ),
+    )
+  }
+
+  /** 放弃切换并恢复原工作台写入；只清理从未打开过的候选目录。 */
+  async abortRestore(input: {
+    targetDirectory: string
+    restoreId: string
+  }): Promise<WorkspaceRestoreAbort> {
+    return workspaceRestoreAbortSchema.parse(
+      await this.sendRequest({
+        ...input,
+        protocolVersion: 1,
+        requestId: randomUUID(),
+        method: 'workspace.restore.abort',
+        discardCandidate: true,
+      }),
+    )
+  }
+
+  /** 静默内核只有收到激活才开始派发执行和连接飞书；重复调用无副作用。 */
+  async activate(): Promise<void> {
+    await this.request('kernel.activate')
+  }
+
+  async feishuRestore(input: FeishuRestoreInput): Promise<FeishuRestoreStatus> {
+    return feishuRestoreStatusSchema.parse(
+      await this.sendRequest({
+        protocolVersion: 1,
+        requestId: randomUUID(),
+        method: 'feishu.restore',
+        input,
+      }),
+    )
   }
 
   async projectFeishu(input: ProjectFeishuInput) {

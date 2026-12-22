@@ -6,6 +6,7 @@ import { useTaskPreflight } from './use-task-preflight'
 import { SubmissionError } from './submission-error'
 import { PreflightSummary, PreflightChecks } from './task-preflight-summary'
 import { launchIntent } from './preflight-command'
+import { DirectoryBlocker } from './project-directory-check'
 import { RoleReadinessBlocker } from './role-readiness-blocker'
 import './task-preflight.css'
 
@@ -22,8 +23,7 @@ interface LaunchContext {
  * 每次检查结果只自动确认一次；确认失败后改由用户重新检查，避免与内核状态竞争时反复提交。
  */
 export const InlineLaunch = (context: LaunchContext) => {
-  const [intent] = useState(() => launchIntent(context.task, context.run))
-  const query = useTaskPreflight(intent, context.actions)
+  const query = useTaskPreflight(launchIntent(context.task, context.run), context.actions)
   const [attempted, setAttempted] = useState(false)
   const confirmedResult = useRef<unknown>(undefined)
   const { result, querying, needsRefresh } = query
@@ -53,32 +53,41 @@ const LaunchProgress = ({ checking }: { checking: boolean }) => {
 
 type PreflightQuery = ReturnType<typeof useTaskPreflight>
 
-const LaunchBlocked = ({
-  task,
+type BlockedContext = LaunchContext & { query: PreflightQuery }
+
+/** 有专属下一步的阻断直接给出对应操作，其余显示通用说明与检查明细。 */
+const LaunchBlocked = (context: BlockedContext) => {
+  const { t } = useI18n()
+  const { task, project, actions, settle, query } = context
+  const code = query.result?.checks.find((check) => check.state === 'blocked')?.code
+  const recheck = () => void query.refresh()
+  if (query.needsRefresh) return <LaunchBlockedDetails {...context} code={code} />
+  // 执行者未就绪时其余检查明细都与下一步无关，只给出“试运行并启用”。
+  if (code === 'ROLE_NOT_READY')
+    return (
+      <section className="inline-launch-blocked" aria-label={t('暂时无法开始')}>
+        <h3>{t('执行者还没准备好')}</h3>
+        <RoleReadinessBlocker task={task} actions={actions} recheck={recheck} settle={settle} />
+      </section>
+    )
+  // 目录变化须由所有者看过实际位置后确认，再重新检查；确认本身不启动执行。
+  if (code === 'PROJECT_DIRECTORY_CHANGED' && project)
+    return <DirectoryBlocker project={project} actions={actions} confirmed={recheck} />
+  return <LaunchBlockedDetails {...context} code={code} />
+}
+
+const LaunchBlockedDetails = ({
   project,
   actions,
   settle,
   query,
-}: LaunchContext & { query: PreflightQuery }) => {
+  code,
+}: BlockedContext & { code: string | undefined }) => {
   const { t } = useI18n()
-  const blocker = query.result?.checks.find((check) => check.state === 'blocked')
-  // 执行者未就绪时其余检查明细都与下一步无关，只给出“试运行并启用”。
-  if (blocker?.code === 'ROLE_NOT_READY' && !query.needsRefresh)
-    return (
-      <section className="inline-launch-blocked" aria-label={t('暂时无法开始')}>
-        <h3>{t('执行者还没准备好')}</h3>
-        <RoleReadinessBlocker
-          task={task}
-          actions={actions}
-          recheck={() => void query.refresh()}
-          settle={settle}
-        />
-      </section>
-    )
   return (
     <section className="inline-launch-blocked" aria-label={t('暂时无法开始')}>
       <h3>{t('暂时无法开始')}</h3>
-      {blocker && <p role="alert">{t(blockerMessage(blocker.code))}</p>}
+      {code && <p role="alert">{t(blockerMessage(code))}</p>}
       {query.needsRefresh && <p role="status">{t('执行条件已变化，请重新检查。')}</p>}
       <SubmissionError message={query.error || actions.error} />
       <details className="inline-launch-details">

@@ -13,7 +13,10 @@ interface PollingContext {
   setError: (message: string) => void
 }
 
-/** 查询与控制只读内核状态；卸载/版本变化或新操作后丢弃迟到查询。 */
+/**
+ * 状态轮询只读内核；perform 会让内核真正连接或断开该角色的飞书长连接。
+ * 卸载、角色版本变化或新操作开始后，丢弃迟到的查询结果。
+ */
 export const useRoleFeishu = (role: { id: string; version: number }) => {
   const [status, setStatus] = useState<Status>()
   const [error, setError] = useState('')

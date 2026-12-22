@@ -36,6 +36,18 @@
   font-size: var(--text-xs);
 }
 
+/* 文件列表后的执行分支说明；分支名整体换行，不从中间折断。 */
+.change-card > .change-files + p.muted {
+  margin: 0;
+  max-width: none;
+  padding-block: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.change-card > .change-files + p.muted code {
+  display: inline-block;
+}
+
 .change-card > footer {
   display: flex;
   justify-content: flex-end;

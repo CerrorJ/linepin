@@ -44,6 +44,8 @@ const commandTypes = {
   startRun: 'run.start',
   stopRun: 'run.stop',
   retryRun: 'run.retry',
+  reconcileRun: 'run.reconcile',
+  confirmProjectDirectory: 'project.confirmDirectory',
   acceptDelivery: 'delivery.accept',
   resolveHuman: 'human.resolve',
 } as const
@@ -99,6 +101,10 @@ const registerQueries = (options: {
   ipcMain.handle('workflow:snapshot', (event) => {
     options.assertSender(event)
     return options.client().request('workspace.snapshot')
+  })
+  ipcMain.handle('workflow:health', (event) => {
+    options.assertSender(event)
+    return options.client().request('kernel.health')
   })
   ipcMain.handle('workflow:localSkills', (event) => {
     options.assertSender(event)

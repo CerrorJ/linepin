@@ -13,6 +13,15 @@ interface KernelLock {
   files: Record<string, string>
 }
 
+export interface KernelHostOptions {
+  root: string
+  dataDirectory: string
+  /** 只打开并核验数据，直到收到激活前不派发执行、不连接飞书。 */
+  silent: boolean
+  vault: ModelVault
+  feishuVault: FeishuVault
+}
+
 /** 启动前核验产物，结束时同时等待协议确认和 OS 进程退出。 */
 export class KernelHost {
   readonly client: KernelClient
@@ -20,7 +29,8 @@ export class KernelHost {
   private readonly exited: Promise<void>
   private exitCode: number | undefined
 
-  constructor(root: string, dataDirectory: string, vault: ModelVault, feishuVault: FeishuVault) {
+  constructor(options: KernelHostOptions) {
+    const { root, dataDirectory, vault, feishuVault } = options
     const lock = JSON.parse(readFileSync(join(root, 'kernel-lock.json'), 'utf8')) as KernelLock
     for (const [file, digest] of Object.entries(lock.files)) {
       const actual = createHash('sha256')
@@ -28,10 +38,11 @@ export class KernelHost {
         .digest('hex')
       if (actual !== digest) throw new Error(`内核文件校验失败：${file}`)
     }
-    this.child = utilityProcess.fork(join(root, 'kernel/embedded-entry.js'), [dataDirectory], {
-      serviceName: 'Linepin Agent-Team',
-      stdio: 'pipe',
-    })
+    this.child = utilityProcess.fork(
+      join(root, 'kernel/embedded-entry.js'),
+      [dataDirectory, ...(options.silent ? ['--silent'] : [])],
+      { serviceName: 'Linepin Agent-Team', stdio: 'pipe' },
+    )
     this.child.on(
       'message',
       hostCredentials({ vault, feishuVault, send: (value) => this.child.postMessage(value) }),

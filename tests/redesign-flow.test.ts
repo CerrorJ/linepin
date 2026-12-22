@@ -12,6 +12,7 @@ import { launchIntent } from '../apps/desktop/renderer/preflight-command'
 import { composerMode } from '../apps/desktop/renderer/composer-mode'
 import { enabledRoles, readinessStep } from '../apps/desktop/renderer/default-executors'
 import { missingBuiltins } from '../apps/desktop/renderer/builtin-executors'
+import { runWorkspaceMode } from '../apps/desktop/renderer/run-workspace-mode'
 import { sidebarTaskStates } from '../apps/desktop/renderer/sidebar-task-state'
 
 const diff = [
@@ -215,4 +216,12 @@ test('侧栏圆点：失败标红、待验收与待回答标橙、运行中、�
   assert.equal(states.get(done.id), 'done')
   assert.equal(states.get(stopped.id), 'idle')
   assert.equal(states.get(waiting.id), 'attention')
+})
+
+test('Git 执行省略执行方式时按隔离处理，普通文件夹与试运行保持原值', () => {
+  const git = runOf(task('in_review'), 'succeeded')
+  assert.equal(git.workspaceMode, undefined)
+  assert.equal(runWorkspaceMode(git), 'isolated')
+  assert.equal(runWorkspaceMode({ ...git, workspaceMode: 'shared' }), 'shared')
+  assert.equal(runWorkspaceMode({ ...git, workspaceMode: 'scratch' }), 'scratch')
 })

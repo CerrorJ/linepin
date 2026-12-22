@@ -9,7 +9,7 @@ export interface HostedKernel {
 interface ControllerOptions {
   userData: string
   sourceCommit: string
-  createHost: (directory: string) => HostedKernel
+  createHost: (directory: string, silent: boolean) => HostedKernel
   location?: Pick<DataLocation, 'slot' | 'directory' | 'activate' | 'record' | 'operation'>
 }
 
@@ -21,7 +21,7 @@ export class KernelController {
 
   constructor(private readonly options: ControllerOptions) {
     this.location = options.location ?? new DataLocation(options.userData)
-    this.current = options.createHost(this.location.directory())
+    this.current = options.createHost(this.location.directory(), false)
   }
 
   get client(): KernelClient {
@@ -66,72 +66,149 @@ export class KernelController {
       phase: 'preparing',
       updatedAt: new Date().toISOString(),
     }
-    let stopped = false
-    let preparation: 'none' | 'requested' | 'prepared' = 'none'
-    let candidate: HostedKernel | undefined
+    const targetDirectory = this.begin(operation)
+    try {
+      await this.prepare({ operation, backupDirectory, targetDirectory, expectedManifestDigest })
+      this.record(operation, 'prepared')
+    } catch (error) {
+      await this.release(operation, targetDirectory)
+      throw error
+    }
+    await this.stopCurrent(operation, targetDirectory)
+    const candidate = await this.switchTo(operation, targetDirectory)
+    await this.activateCandidate(candidate)
+    this.recordBestEffort(operation, 'activated')
+    return { restored: true }
+  }
+
+  /** 内核尚未收到恢复请求，此时失败只说明位置配置不可写。 */
+  private begin(operation: RestoreOperation): string {
     try {
       this.location.record(operation)
-      const targetDirectory = this.location.directory(operation.candidateSlot)
-      preparation = 'requested'
-      await this.current.client.maintenance({
-        method: 'workspace.restore',
-        backupDirectory,
-        targetDirectory,
-        expectedManifestDigest,
-      })
-      preparation = 'prepared'
-      this.record(operation, 'prepared')
-      await this.current.stop()
-      stopped = true
-      this.record(operation, 'old_stopped')
-      candidate = this.options.createHost(targetDirectory)
-      await this.verify(candidate)
-      this.location.activate(operation.candidateSlot)
-      this.current = candidate
-      this.recordBestEffort(operation, 'activated')
-      return { restored: true }
-    } catch (error) {
-      await this.compensate({ operation, stopped, candidate, error, preparation })
-      if (stopped) throw new Error('BACKUP_ACTIVATION_FAILED')
-      if (preparation === 'none') throw new Error('DATA_LOCATION_INVALID')
-      throw error
+      return this.location.directory(operation.candidateSlot)
+    } catch {
+      this.recordBestEffort(operation, 'rolled_back')
+      throw new Error('DATA_LOCATION_INVALID')
     }
   }
 
-  private async compensate(input: {
+  /** 响应超时不代表没有完成：以候选目录里的持久回执为准，编号一致才继续。 */
+  private async prepare(input: {
     operation: RestoreOperation
-    stopped: boolean
-    candidate: HostedKernel | undefined
-    error: unknown
-    preparation: 'none' | 'requested' | 'prepared'
+    backupDirectory: string
+    targetDirectory: string
+    expectedManifestDigest: string
   }): Promise<void> {
-    if (!input.stopped) {
-      const knownRejection =
-        input.preparation === 'none' ||
-        (input.preparation === 'requested' &&
-          input.error instanceof Error &&
-          /^(BACKUP_[A-Z_]+|VALIDATION_FAILED|INTERNAL_ERROR):/.test(input.error.message))
-      this.recordBestEffort(input.operation, knownRejection ? 'rolled_back' : 'uncertain')
-      if (!knownRejection) throw new Error('BACKUP_ACTIVATION_UNCERTAIN')
-      return
-    }
+    const { operation, ...request } = input
     try {
-      await input.candidate?.stop()
-      const previous = this.options.createHost(
-        this.location.directory(input.operation.previousSlot),
-      )
-      await this.verify(previous)
-      this.current = previous
-      this.recordBestEffort(input.operation, 'rolled_back')
+      await this.current.client.maintenance({
+        method: 'workspace.restore',
+        ...request,
+        restoreId: operation.id,
+      })
+    } catch (error) {
+      const status = await this.current.client
+        .restoreStatus(input.targetDirectory)
+        .catch(() => undefined)
+      if (status?.preparation?.restoreId !== operation.id) throw error
+    }
+  }
+
+  /** 旧内核仍在运行：撤销冻结即可继续使用原工作台；撤销无法确认时才标记待核对。 */
+  private async release(operation: RestoreOperation, targetDirectory: string): Promise<void> {
+    try {
+      await this.current.client.abortRestore({ targetDirectory, restoreId: operation.id })
     } catch {
-      this.recordBestEffort(input.operation, 'uncertain')
+      this.recordBestEffort(operation, 'uncertain')
+      throw new Error('BACKUP_ACTIVATION_UNCERTAIN')
+    }
+    this.recordBestEffort(operation, 'rolled_back')
+  }
+
+  /** 停机失败的内核不再受理业务，撤销后须确认它真正退出，才能重新打开原数据。 */
+  private async stopCurrent(operation: RestoreOperation, targetDirectory: string): Promise<void> {
+    const previous = this.current
+    try {
+      await previous.stop()
+    } catch {
+      await this.release(operation, targetDirectory)
+      try {
+        await previous.stop()
+      } catch {
+        this.recordBestEffort(operation, 'uncertain')
+        throw new Error('BACKUP_ACTIVATION_UNCERTAIN')
+      }
+      await this.reopenPrevious(operation)
+      throw new Error('BACKUP_ACTIVATION_FAILED')
+    }
+  }
+
+  /** 候选以静默方式核验，位置指针写入之前它不会派发执行，也不会连接飞书。 */
+  private async switchTo(
+    operation: RestoreOperation,
+    targetDirectory: string,
+  ): Promise<HostedKernel> {
+    let candidate: HostedKernel | undefined
+    try {
+      this.record(operation, 'old_stopped')
+      candidate = this.options.createHost(targetDirectory, true)
+      await this.verify(candidate, 'silent')
+      this.location.activate(operation.candidateSlot)
+      this.current = candidate
+      return candidate
+    } catch {
+      await this.stopCandidate(operation, candidate)
+      await this.reopenPrevious(operation)
+      throw new Error('BACKUP_ACTIVATION_FAILED')
+    }
+  }
+
+  private async stopCandidate(
+    operation: RestoreOperation,
+    candidate: HostedKernel | undefined,
+  ): Promise<void> {
+    try {
+      await candidate?.stop()
+    } catch {
+      this.recordBestEffort(operation, 'uncertain')
       throw new Error('BACKUP_ACTIVATION_UNCERTAIN')
     }
   }
 
-  private async verify(host: HostedKernel): Promise<void> {
+  private async reopenPrevious(operation: RestoreOperation): Promise<void> {
+    try {
+      const previous = this.options.createHost(
+        this.location.directory(operation.previousSlot),
+        false,
+      )
+      this.current = previous
+      await this.verify(previous, 'active')
+      this.recordBestEffort(operation, 'rolled_back')
+    } catch {
+      this.recordBestEffort(operation, 'uncertain')
+      throw new Error('BACKUP_ACTIVATION_UNCERTAIN')
+    }
+  }
+
+  /** 指针已经生效，不再回退；激活无法确认时以普通方式重新打开同一份数据。 */
+  private async activateCandidate(candidate: HostedKernel): Promise<void> {
+    try {
+      await candidate.client.activate()
+    } catch {
+      try {
+        await candidate.stop()
+        const reopened = this.options.createHost(this.location.directory(), false)
+        this.current = reopened
+        await this.verify(reopened, 'active')
+      } catch {
+        throw new Error('BACKUP_ACTIVATION_UNCERTAIN')
+      }
+    }
+  }
+
+  private async verify(host: HostedKernel, activation: 'active' | 'silent'): Promise<void> {
     const handshake = await host.client.handshake()
-    if (handshake.sourceCommit !== this.options.sourceCommit)
+    if (handshake.sourceCommit !== this.options.sourceCommit || handshake.activation !== activation)
       throw new Error('DATA_LOCATION_INVALID')
   }
 

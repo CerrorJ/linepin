@@ -21,6 +21,7 @@ import { englishTaskBoard } from './english-task-board'
 import { englishWorkbench } from './english-workbench'
 import { englishSettingsRuntime } from './english-settings-runtime'
 import { englishRedesign } from './english-redesign'
+import { englishOwnerConfirmation } from './english-owner-confirmation'
 export const english: Record<string, string> = {
   ...interfaceEnglish,
   ...englishWorkflow,
@@ -45,6 +46,7 @@ export const english: Record<string, string> = {
   ...englishSkills,
   ...englishBackup,
   ...englishDiagnostics,
+  ...englishOwnerConfirmation,
   拾线: 'Linepin',
   'AI 编程协作工作台': 'Workspace for coding agents',
   发起任务: 'Start a task',

@@ -4,7 +4,7 @@ import type { RoleVersion, Task } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 import { readinessStep, type ReadinessStep } from './default-executors'
-import { useReadinessDriver } from './use-readiness-driver'
+import { readinessAttempts, useReadinessDriver } from './use-readiness-driver'
 import { SubmissionError } from './submission-error'
 
 type Snapshot = NonNullable<WorkspaceActions['state']>
@@ -53,11 +53,15 @@ export const RoleReadinessBlocker = ({
   const roles = pendingRoles(state, task)
   const steps = state ? roles.map((role) => readinessStep(state, role)) : []
   const [driving, setDriving] = useState(false)
-  const following = driving || steps.includes('running')
+  // 内核拒绝或试运行失败后停住并重新给出按钮；试运行仍在进行时继续跟随。
+  const parked = Boolean(state && roles.some((role) => readinessAttempts.parked(state, role)))
+  const stopped = parked || steps.includes('failed')
+  const following = (driving && !stopped) || steps.includes('running')
   useReadinessDriver(actions, following ? roles : [], task.projectId)
-  useRecheckWhenReady(following && Boolean(state) && !roles.length, recheck)
+  useRecheckWhenReady({ following, ready: Boolean(state) && !roles.length, recheck })
   const label = actionLabel(steps)
   const start = () => {
+    for (const role of roles) readinessAttempts.release(role.id)
     setDriving(true)
     retryFailedTrials(actions, task.projectId, roles, steps)
   }
@@ -101,11 +105,21 @@ const retryFailedTrials = (
   }
 }
 
-/** 全部就绪后只重新检查一次；检查通过时由发送即执行流程自动开始。 */
-const useRecheckWhenReady = (ready: boolean, recheck: () => void) => {
+/**
+ * 跟随到全部就绪后只重新检查一次；检查通过时由发送即执行流程自动开始。
+ * 就绪那一刻已没有“试运行中”的执行者，因此要记住曾经跟随过。
+ */
+const useRecheckWhenReady = (progress: {
+  following: boolean
+  ready: boolean
+  recheck: () => void
+}) => {
+  const { following, ready, recheck } = progress
+  const followed = useRef(false)
   const done = useRef(false)
   useEffect(() => {
-    if (!ready || done.current) return
+    if (following) followed.current = true
+    if (!ready || !followed.current || done.current) return
     done.current = true
     recheck()
   })

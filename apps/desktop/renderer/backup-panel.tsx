@@ -1,4 +1,5 @@
 import { useI18n } from './preferences'
+import { FeishuRestoreConfirm, RestoreFeishuImpact } from './feishu-restore'
 import { useBackup } from './use-backup'
 import './backup.css'
 
@@ -48,6 +49,7 @@ export const BackupPanel = () => {
       )}
       {backup.preview && <RestorePreview backup={backup} />}
       <RestoreStatus backup={backup} />
+      <FeishuRestoreConfirm />
     </section>
   )
 }
@@ -79,6 +81,7 @@ const RestorePreview = ({ backup }: { backup: ReturnType<typeof useBackup> }) =>
           </dd>
         </div>
       </dl>
+      <RestoreFeishuImpact impact={preview.feishu} />
       <p>{t('恢复会切换到新工作台并重新连接内核；旧数据保留，不合并备份后的新增内容。')}</p>
       <form
         onSubmit={(event) => {

@@ -11,8 +11,6 @@ export const englishRedesign: Record<string, string> = {
   模型: 'Model',
   模型名称: 'Model name',
   分支: 'Branch',
-  '无法确认上次执行是否已经结束，已暂停新的执行。请查看诊断。':
-    'Linepin cannot confirm that the previous run ended, so new runs are paused. Check diagnostics.',
   '正在停止…': 'Stopping…',
   停止: 'Stop',
   重新执行: 'Run again',
@@ -92,6 +90,8 @@ export const englishRedesign: Record<string, string> = {
   执行环境: 'Execution environment',
   '保存后会自动试运行，通过即启用。':
     'A trial runs automatically after saving and enables the role if it passes.',
+  '上一版本的试运行结束后，会自动试运行当前版本。':
+    'A trial of this version starts automatically after the previous version’s trial ends.',
   '正在自动试运行，通过后自动启用。':
     'Running an automatic trial. The role is enabled if it passes.',
   '已自动启用。': 'Enabled automatically.',

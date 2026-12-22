@@ -2,9 +2,19 @@ import { Fragment } from 'react'
 import type { Project, ProjectInspection } from '@linepin/agent-team-kernel/protocol'
 import { useI18n } from './preferences'
 import { useProjectInspection } from './use-project-inspection'
+import type { WorkspaceActions } from './use-workspace'
+import { DirectoryCheck } from './project-directory-check'
 import { ProjectGitAddress } from './project-git-address'
 
-export const ProjectRepository = ({ project }: { project: Project }) => {
+export const ProjectRepository = ({
+  project,
+  actions,
+  directoryConfirmed,
+}: {
+  project: Project
+  actions: WorkspaceActions
+  directoryConfirmed: (identity: NonNullable<Project['directoryIdentity']>) => void
+}) => {
   const { t } = useI18n()
   const inspection = useProjectInspection(project)
   const report = inspection.state.status === 'ready' ? inspection.state.report : undefined
@@ -20,6 +30,14 @@ export const ProjectRepository = ({ project }: { project: Project }) => {
         </button>
       </div>
       <InspectionStatus state={inspection.state} />
+      {report && (
+        <DirectoryCheck
+          project={project}
+          report={report}
+          actions={actions}
+          confirmed={directoryConfirmed}
+        />
+      )}
       <dl className="project-facts">
         <SavedFacts project={project} report={report} />
         <GitFacts report={report} />

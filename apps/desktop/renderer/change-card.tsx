@@ -7,6 +7,7 @@ import { parseUnifiedDiff, type DiffFile } from './diff-summary'
 import { diffTotals } from './diff-rows'
 import { ChangedFiles, DiffStat } from './changed-files'
 import { Icon } from './icon'
+import { runWorkspaceMode } from './run-workspace-mode'
 import './change-card.css'
 
 interface ChangeContext {
@@ -24,10 +25,11 @@ export const ChangeCard = ({ task, run, state, actions, openTask }: ChangeContex
   if (!view.delivery) return null
   const files = parseUnifiedDiff(view.delivery.contributionDiff ?? view.delivery.diff)
   const totals = diffTotals(files)
+  const mode = runWorkspaceMode(run)
   return (
     <section className="change-card" aria-label={t('改动')}>
       <header>
-        <h3>{t(files.length || run.workspaceMode === 'shared' ? '改动' : '交付结果')}</h3>
+        <h3>{t(files.length || mode === 'shared' ? '改动' : '交付结果')}</h3>
         {totals.files > 0 && (
           <>
             <span className="muted">{t('N 个文件').replace('N', String(totals.files))}</span>
@@ -35,7 +37,12 @@ export const ChangeCard = ({ task, run, state, actions, openTask }: ChangeContex
           </>
         )}
       </header>
-      <ChangeSummary files={files} shared={run.workspaceMode === 'shared'} />
+      <ChangeSummary files={files} shared={mode === 'shared'} />
+      {mode === 'isolated' && files.length > 0 && (
+        <p className="muted">
+          {t('验收仅记录决定，不会自动合并到项目。')} <code>{run.executionBranch}</code>
+        </p>
+      )}
       <ReviewOutcome view={view} />
       {task.status === 'done' && (
         <footer>

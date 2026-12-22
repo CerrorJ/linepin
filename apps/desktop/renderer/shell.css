@@ -11,11 +11,16 @@
   overflow: hidden;
 }
 
+/* 标题栏固定在最上方；其下的通知条数量不定，页面内容占满剩余高度并自行滚动。 */
 .main-shell {
-  display: grid;
-  grid-template-rows: var(--titlebar-height) minmax(0, 1fr);
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  min-height: 0;
+}
+
+.main-shell > :is(.workspace-primary, .page-content) {
+  flex: 1;
   min-height: 0;
 }
 
@@ -34,6 +39,7 @@
 
 .topbar {
   display: flex;
+  flex: 0 0 var(--titlebar-height);
   align-items: center;
   gap: 16px;
   min-width: 0;

@@ -4,6 +4,7 @@ import type { WorkspaceActions } from './use-workspace'
 import { composerInputId } from './composer-mode'
 import { FollowUp } from './follow-up'
 import { useI18n } from './preferences'
+import { runWorkspaceMode } from './run-workspace-mode'
 import { deliveryReviewView } from './task-run-history'
 
 interface ReviewContext {
@@ -30,7 +31,7 @@ export const ReviewBar = ({ task, run, state, actions, openTask, revise }: Revie
         <strong>{t('结果等你验收')}</strong>
         <span>
           {t(
-            run.workspaceMode === 'shared'
+            runWorkspaceMode(run) === 'shared'
               ? '文件已直接写入，要求修改不会撤销。'
               : '验收只记录决定，不会合并代码。',
           )}
