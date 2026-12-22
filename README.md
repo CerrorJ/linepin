@@ -46,7 +46,7 @@ pnpm dev
 - [开发规范](docs/development/standards.md) · [协作说明](AGENTS.md)
 - [架构设计](docs/architecture/README.md) · [内核集成](docs/architecture/kernel-integration.md)
 - [现行交互方案](docs/product/interaction-redesign.md) · [历史交互原型](https://github.com/CerrorJ/linepin/tree/99c05cb93a026cbac08b6b5b811c3c673064cdb9)
-- [开发进度与验证记录](docs/development/progress.md) · [本地打包与发行验证](docs/development/release-readiness.md)
+- [开发进度与验证记录](docs/development/progress.md) · [历史候选验收（2026-10）](docs/development/release-readiness.md)
 
 ## 许可证
 

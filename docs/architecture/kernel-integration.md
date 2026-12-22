@@ -32,6 +32,12 @@ Agent-Team 增加无 UI 依赖的启动/停止入口、命令分发、事件订�
 
 拾线发行包内装配匹配的内核产物。构建输出、解压缓存和 node_modules 不提交到桌面源码；构建脚本根据锁定信息取得产物并校验摘要。
 
+更新锁定版本是显式的维护操作，由 `build/update-kernel-lock.mjs` 完成，CI 和发行构建不会调用它：
+
+1. 在 Agent-Team 提交内核改动，确认检出干净后运行 `pnpm build:kernel`，再在其 `dist-kernel/` 中运行 `npm pack --pack-destination ../artifacts`。
+2. 在桌面仓库根目录运行 `node build/update-kernel-lock.mjs <内核检出目录>`。脚本核对提交与构建一致，再写入 `config/kernel-lock.json`。
+3. 运行 `pnpm kernel:assemble`，按新锁定重建并校验摘要。锁定的提交须能从公开仓库取得，否则其他设备和 CI 无法装配。
+
 工程阶段建立内核锁文件，至少记录：
 
 | 字段                          | 用途                               |

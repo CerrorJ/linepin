@@ -1,10 +1,12 @@
 # Windows本地候选与后续验收入口
 
+> **适用范围**：本页记录 2026-10-25 至 10-27 的候选验收，最后一次对应内核 0.10.0。文中的“最新”“当前”均指各条记录当时。现行锁定版本见 [kernel-lock.json](../../config/kernel-lock.json)，后续进展见[开发进度](progress.md)，未完成事项见[待办入口](remaining-work.md)。此后的版本未在本页重新验收，不能沿用这里的结论。
+
 2026-10-25。按用户授权连续推进M0—M4；凭据相关信息记录后继续处理独立工作。本记录区分已验收的Windows能力与尚待外部条件的完整发行，不能用局部结果宣称M3/M4全部完成。
 
 ## 当前能力与验证范围
 
-2026-10-27最新已验证实现为桌面6a7340b/内核0100-969b548/protocol1/schema9/132文件，固定摘要见[元数据交接](requirement-metadata.md)。[CI40435856697](https://github.com/CerrorJ/linepin/actions/runs/40435856697)两平台开发/实际包各45通过16明确跳过、51单元及未签名NSIS/ARM64 DMG/ZIP/blockmap装配通过；独立Tester/Reviewer核对原生日志、12图和官方摘要后限定增量PASS/APPROVE。修复前214的P2保留，修复本机仅重跑相关1+4专项，不借CI重写本地结果。真实旧094→0100升级和schema9归档创建/检查已Windows验证；用户设备安装升级、真实Mac CLI、旧故障根因及正式发行条件仍保留，不能据此宣布M4发行完成。
+2026-10-27当时最新的已验证实现为桌面6a7340b/内核0100-969b548/protocol1/schema9/132文件，固定摘要见[元数据交接](requirement-metadata.md)。[CI40435856697](https://github.com/CerrorJ/linepin/actions/runs/40435856697)两平台开发/实际包各45通过16明确跳过、51单元及未签名NSIS/ARM64 DMG/ZIP/blockmap装配通过；独立Tester/Reviewer核对原生日志、12图和官方摘要后限定增量PASS/APPROVE。修复前214的P2保留，修复本机仅重跑相关1+4专项，不借CI重写本地结果。真实旧094→0100升级和schema9归档创建/检查已Windows验证；用户设备安装升级、真实Mac CLI、旧故障根因及正式发行条件仍保留，不能据此宣布M4发行完成。
 
 2026-10-26当前已验证实现提交为`16eabd7156d214a4d6def8ae7d6876383a108bcb`，固定094/51f/protocol1/schema8/131文件/原tar摘要。[CI40272620242](https://github.com/CerrorJ/linepin/actions/runs/40272620242)双平台成功，各51单元、开发及实际包44通过16明确跳过、未签名NSIS/ARM64 DMG/ZIP装配通过。Git地址复制、需求目录及创建关联任务按各自确切提交验收，见[进度](progress.md)。当前docs分支只更新报告，不作为新的已打包源码身份；本机系统限制、旧故障、飞书/模型成功路径、用户设备/安装升级/真实Mac CLI、许可/签名和整体设计仍按[待办](remaining-work.md)保持真实状态。
 
