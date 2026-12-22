@@ -26,7 +26,7 @@ export const ConversationPage = ({
     [task.projectId, task.id, setTaskContext],
   )
   const { t } = useI18n()
-  // 沿用原任务详情的版式类名，对话页的布局与原来打开的对话一致。
+  // 这两个类名是对话页版式的挂钩：task-workspace-detail.css 据此切换整个工作区布局，不能单独改名。
   return (
     <>
       <ConversationFeedback actions={actions} />

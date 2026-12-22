@@ -178,25 +178,6 @@
   background: var(--error-bg);
 }
 
-.known-steps {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--muted);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-}
-
-.known-steps progress {
-  width: 64px;
-  height: 5px;
-  accent-color: var(--focus);
-}
-
-.unknown-steps {
-  color: var(--subtle);
-}
-
 .task-drawer {
   position: fixed;
   z-index: 20;

@@ -8,7 +8,7 @@ const changed = 'linepin-project-feishu-changed'
 type Draft<T> = T extends { version: number } ? Omit<T, 'version' | 'projectId'> : never
 type Change = Draft<ProjectFeishuInput>
 
-// 只轮询已关联项目。刷新不能覆盖更晚的变更回执或清除操作错误。
+// 已关联或上次读取失败时轮询；读取成功且未关联则停止，等变更事件再读。刷新不能覆盖更晚的变更回执或清除操作错误。
 export const useProjectFeishu = (projectId: string) => {
   const { language, t } = useI18n()
   const { status, setStatus, writing, sequence, offline } = useChannelStatus(projectId)
