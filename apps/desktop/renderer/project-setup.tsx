@@ -3,12 +3,12 @@ import { useLayoutEffect } from 'react'
 import { useI18n } from './preferences'
 import type { WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
+import { EmptyState } from './empty-state'
 import { PageHeading } from './page-heading'
 import { ProjectCreate } from './project-create'
 import { ProjectCard } from './project-card'
 import { ConversationPage } from './conversation-page'
 import './project-catalog.css'
-import './project-settings.css'
 
 /**
  * 项目页只剩两种内容：打开的对话，或全部项目目录。项目下的对话列表由侧栏承担，
@@ -72,11 +72,13 @@ const ProjectCatalog = ({
         ))}
       </section>
       {!state.projects.length && (
-        <section className="workspace-empty">
-          <h2>{t('还没有项目')}</h2>
-          <p>{t('添加一个本机文件夹，开始组织项目工作。')}</p>
+        <EmptyState
+          icon="folder"
+          title="还没有项目"
+          description="添加一个本机文件夹，开始组织项目工作。"
+        >
           <GettingStarted />
-        </section>
+        </EmptyState>
       )}
     </>
   )

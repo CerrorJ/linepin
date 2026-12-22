@@ -4,6 +4,7 @@ import { test } from 'node:test'
 import { prepareDeliveryFixture } from './delivery-fixture'
 import { launch, snapshot, quit, createFixture, configure } from './workflow-helpers'
 import {
+  chooseMemberAction,
   waitRoleCard,
   openRoleManagement,
   closeRoleManagement,
@@ -22,10 +23,7 @@ test(
       const sourceReadiness = before.roleReadiness.find((role) => role.roleId === source.id)!
       assert.equal(sourceReadiness.enabled, true)
       assert.equal(before.runs.length, 1)
-      await page
-        .locator(`[data-role-id="${source.id}"]`)
-        .getByRole('button', { name: '复制配置', exact: true })
-        .click()
+      await chooseMemberAction(page.locator(`[data-role-id="${source.id}"]`), '复制配置')
       const dialog = page.getByRole('dialog', { name: '复制角色配置', exact: true })
       await dialog.getByRole('textbox', { name: '副本名称', exact: true }).fill('真实复制执行验证')
       await dialog.getByRole('textbox', { name: '副本标识', exact: true }).fill('real-copy-trial')
@@ -84,10 +82,7 @@ test(
       await page.locator('.primary-navigation [data-page="roles"]').click()
       const before = await snapshot(page)
       const source = before.roles.find((role) => role.id === fixture.roleId)!
-      await page
-        .locator(`[data-role-id="${source.id}"]`)
-        .getByRole('button', { name: '复制配置', exact: true })
-        .click()
+      await chooseMemberAction(page.locator(`[data-role-id="${source.id}"]`), '复制配置')
       const dialog = page.getByRole('dialog', { name: '复制角色配置', exact: true })
       await dialog.getByRole('textbox', { name: '副本名称', exact: true }).fill('独立配置副本')
       await dialog.getByRole('textbox', { name: '副本标识', exact: true }).fill(source.slug!)
@@ -173,7 +168,7 @@ test(
       const source = (await snapshot(page)).roles[0]!
       await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
       const card = page.locator(`[data-role-id="${source.id}"]`)
-      await card.getByRole('button', { name: 'Copy configuration', exact: true }).click()
+      await chooseMemberAction(card, 'Copy configuration')
       const dialog = page.getByRole('dialog', { name: 'Copy role configuration', exact: true })
       await dialog.getByRole('textbox', { name: 'Copy name', exact: true }).fill('保留的副本输入')
       await dialog
@@ -210,7 +205,7 @@ test(
       await page.keyboard.press('Escape')
       assert.equal(
         await card
-          .getByRole('button', { name: 'Copy configuration', exact: true })
+          .locator('.menu-trigger')
           .evaluate((element) => element === document.activeElement),
         true,
       )

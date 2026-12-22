@@ -1,4 +1,4 @@
-import { openSettingsPage, setDisplayPreferences } from './navigation-helpers'
+import { waitModelProfile, openSettingsPage, setDisplayPreferences } from './navigation-helpers'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createFixture, launch, configure, snapshot, quit } from './workflow-helpers'
@@ -70,6 +70,32 @@ for (const english of [false, true])
     },
   )
 
+test('展开CLI诊断后立即切换CLI，诊断保持展开', { timeout: 60000 }, async () => {
+  const fixture = await createFixture()
+  const application = await launch(fixture.data)
+  try {
+    const page = await configure(application, fixture.repository)
+    await openRoleEditor(page, (await snapshot(page)).roles[0]!.id)
+    await goRoleStep(page, 1)
+    // 同一个任务内完成两步，确定性地抢在浏览器异步派发toggle事件之前。
+    await roleDialog(page).evaluate((dialog) => {
+      const summaries = [...dialog.querySelectorAll('summary')]
+      summaries.find((item) => item.textContent === 'CLI 诊断')!.click()
+      const select = dialog.querySelector<HTMLSelectElement>('select[name="cli"]')!
+      select.value = 'claude'
+      select.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+    const panel = roleDialog(page).getByRole('region', { name: 'CLI分项检查', exact: true })
+    await panel.getByRole('heading', { name: /claude/ }).waitFor({ timeout: 5000 })
+    await roleDialog(page).getByText('CLI 诊断', { exact: true }).press('Enter')
+    await panel.waitFor({ state: 'hidden', timeout: 5000 })
+    await quit(application)
+  } finally {
+    await application.close().catch(() => undefined)
+    await fixture.cleanup()
+  }
+})
+
 test(
   '真实 Codex/Claude 版本、登录和模型列表，查看设置自动读取且不创建 Run',
   { timeout: 120000, skip: process.env.WEFTPILOT_REAL_CLI_CHECKS !== '1' },
@@ -130,7 +156,7 @@ test(
       await picker.selectOption(model)
       await page.getByRole('textbox', { name: '配置名称', exact: true }).fill('自动读取模型')
       await page.getByRole('button', { name: '创建模型配置', exact: true }).click()
-      await page.getByText('自动读取模型 · v1', { exact: true }).waitFor()
+      await waitModelProfile(page, '自动读取模型', 1)
       const after = await snapshot(page)
       assert.equal(after.models.at(-1)?.model, model)
       assert.equal(after.models.at(-1)?.cli, 'claude')

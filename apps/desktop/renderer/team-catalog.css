@@ -1,83 +1,58 @@
 .team-catalog {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
 }
 
 .team-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   min-width: 0;
-  padding: 20px 22px;
-  background: var(--input-background);
+  padding: 20px;
   border: 1px solid var(--line);
-  border-radius: 10px;
-  box-shadow: var(--shadow-xs);
-  transition:
-    border-color var(--duration-fast) var(--ease),
-    box-shadow var(--duration-fast) var(--ease);
-}
-
-.team-card:hover {
-  border-color: var(--line-strong);
-  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-lg);
+  background: var(--input-background);
 }
 
 .team-card-heading,
-.team-detail-heading {
+.team-detail-heading,
+.team-card-actions {
   display: flex;
-  gap: 14px;
-  align-items: start;
+  align-items: center;
   justify-content: space-between;
+  gap: 12px;
 }
 
 .team-card-heading h2,
 .team-detail-heading h3 {
   margin: 0;
-  font-size: 16px;
-  line-height: 1.4;
+  font-size: var(--text-md);
   overflow-wrap: anywhere;
-}
-
-.team-card-heading .badge {
-  flex-shrink: 0;
 }
 
 .team-description {
   display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
-  overflow: hidden;
-  font-size: 12px;
-  line-height: 1.65;
-  color: var(--muted);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  margin: 10px 0 18px;
 }
 
 .team-members {
+  display: grid;
+  gap: 12px;
+  margin: 0;
   padding: 0;
-  margin: 16px 0;
   list-style: none;
 }
 
 .team-members li {
   display: flex;
-  gap: 10px;
   align-items: center;
-  margin-bottom: 12px;
-}
-
-.team-member-initial {
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--radius-md);
-  color: var(--emphasis);
-  background: var(--surface);
-  font-size: 13px;
-  font-weight: 600;
-  flex-shrink: 0;
+  gap: 12px;
 }
 
 .team-members li > div {
@@ -86,94 +61,46 @@
 }
 
 .team-members strong {
-  font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
 
 .team-members small {
   display: block;
-  font-size: 11px;
   color: var(--muted);
-  margin-top: 2px;
-}
-
-.team-collaboration {
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-  margin-top: 18px;
-}
-
-.team-collaboration h3 {
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 600;
-  margin: 0 0 8px;
-}
-
-.team-collaboration ol {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-  margin: 0;
-  padding-left: 18px;
-  font-size: 12px;
-  line-height: 1.65;
-}
-
-.team-collaboration li {
-  padding-left: 2px;
+  font-size: var(--text-xs);
 }
 
 .team-card-actions {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 14px;
-  margin-top: 18px;
-  padding-top: 14px;
+  margin-top: auto;
+  padding-top: 12px;
   border-top: 1px solid var(--line);
 }
 
 .team-card-actions > span {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
-.team-detail-heading {
-  margin: 22px 0 12px;
+.team-detail {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
 }
 
-.team-detail .preserve-text {
-  font-size: 13px;
-  line-height: 1.7;
+.team-detail > button {
+  justify-self: start;
 }
 
 .team-members-field {
-  margin: 18px 0;
+  margin: 0;
 }
 
 .team-members-field .check-label {
-  padding: 5px 0;
+  padding: 4px 0;
 }
 
 .team-members-field .check-label > span:first-of-type {
   min-width: 0;
   overflow-wrap: anywhere;
-}
-
-@media (max-width: 980px) {
-  .team-catalog {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 700px) {
-  .team-card {
-    padding: 16px;
-  }
-  .team-card-heading {
-    flex-direction: column;
-    gap: 8px;
-  }
 }

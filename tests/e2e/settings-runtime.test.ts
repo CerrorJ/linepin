@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { createFixture, launch, configure, createTask, snapshot, quit } from './workflow-helpers'
-import { goRoleStep } from './role-helpers'
+import { chooseMemberAction, goRoleStep } from './role-helpers'
 import { navigate } from './navigation-helpers'
 import {
   notificationStatus,
@@ -34,7 +34,7 @@ test(
       await page.getByRole('button', { name: '返回工作区', exact: true }).click()
       await navigate(page, '角色管理')
       const row = page.locator(`[data-role-id="${role.id}"]`)
-      await row.locator('.role-channel-toggle').click()
+      await chooseMemberAction(row, '飞书连接')
       await row.getByText('未连接', { exact: true }).waitFor()
       assert.equal(await row.getByRole('button', { name: '连接角色渠道', exact: true }).count(), 0)
       const restoreSession = await page.evaluateHandle(() => {
@@ -76,6 +76,8 @@ test(
       await application
         .browserWindow(page)
         .then((native) => native.evaluate((window) => window.setContentSize(700, 820)))
+      if (!(await row.locator('.role-channel-toggle').isVisible()))
+        await chooseMemberAction(row, 'Feishu connection')
       await row.locator('.role-channel-toggle').waitFor()
       await page.screenshot({
         path: '.tmp/evidence/member-feishu-en-dark-700.png',

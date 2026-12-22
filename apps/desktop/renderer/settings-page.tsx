@@ -39,7 +39,7 @@ export const SettingsPage = ({
   return (
     <section className="settings-page" aria-label={t('设置')}>
       <PageHeading title="设置">
-        <button type="button" onClick={() => closeAndRestoreFocus(close)}>
+        <button type="button" className="quiet" onClick={() => closeAndRestoreFocus(close)}>
           {t('返回工作区')}
         </button>
       </PageHeading>
@@ -48,6 +48,7 @@ export const SettingsPage = ({
           {sections.map((item) => (
             <button
               key={item}
+              className="nav-item"
               aria-current={section === item ? 'page' : undefined}
               onClick={() => setSection(item)}
             >

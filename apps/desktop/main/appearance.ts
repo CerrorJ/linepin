@@ -1,5 +1,6 @@
 import { ipcMain, Menu, nativeTheme, type BrowserWindow, type Tray } from 'electron'
 import { z } from 'zod'
+import { syncTitleBar } from './title-bar'
 
 const appearanceSchema = z
   .object({ language: z.enum(['zh-CN', 'en']), theme: z.enum(['system', 'light', 'dark']) })
@@ -14,6 +15,7 @@ interface NativeUi {
 
 /** 主题和菜单属于系统桥接；不会写入或改变业务状态。 */
 export const registerAppearance = (ui: NativeUi): void => {
+  nativeTheme.on('updated', () => syncTitleBar(ui.window()))
   ipcMain.handle('weftpilot:appearance', (event, raw: unknown) => {
     const window = ui.window()
     if (

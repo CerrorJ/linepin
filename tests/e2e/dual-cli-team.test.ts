@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Page } from 'playwright'
-import { openConversation } from './navigation-helpers'
+import { openTaskSite, openConversation } from './navigation-helpers'
 import { openRoleEditor, goRoleStep, saveRoleEditor, activateSavedRole } from './role-helpers'
 import {
   createFixture,
@@ -128,11 +128,12 @@ test(
       assert.deepEqual(secondRun.inputDeliveryIds, [sourceDelivery.id])
       assert.equal(downstream.tasks.find((task) => task.id === parent.id)?.status, 'in_review')
       await openConversation(page, parent.id)
-      const rail = page.getByRole('region', { name: '任务现场', exact: true })
+      const rail = await openTaskSite(page)
       await rail.getByRole('heading', { name: '团队执行动态' }).waitFor()
       await rail.getByRole('heading', { name: '已接收的交付' }).waitFor()
       await rail.getByText('测试开发者 → Claude 文件开发者', { exact: true }).waitFor()
-      assert.equal(await rail.locator('.execution-members .cli-identity svg').count(), 2)
+      for (const cli of ['Codex', 'Claude Code'])
+        await rail.locator('.execution-member').filter({ hasText: cli }).waitFor()
       await page.locator('.sidebar-project button').filter({ hasText: '下游文件' }).click()
       await acceptDelivery(page)
       await waitForSnapshot({

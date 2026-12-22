@@ -1,37 +1,114 @@
-.human-request-list {
+/* 审批与提问：标题说明要决定什么，正文给依据，动作紧跟其后。 */
+.human-request {
   display: grid;
-  gap: 16px;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--input-background);
 }
 
-.human-request {
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 18px 20px;
-  background: var(--input-background);
-  box-shadow: var(--shadow-xs);
+.human-request[data-status='pending'] {
+  border-color: color-mix(in srgb, var(--status-review) 40%, transparent);
+  box-shadow: var(--shadow-sm);
+}
+
+.human-request > header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+}
+
+.human-request-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--muted);
+}
+
+[data-status='pending'] > header .human-request-icon {
+  background: var(--status-review-bg);
+  color: var(--status-review);
+}
+
+.human-request-kind,
+.human-request-source {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.human-request h3 {
+  margin: 0;
+  font-size: var(--text-md);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.human-request-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.human-request-source .link-button {
+  font-size: inherit;
+}
+
+.human-request-detail {
+  max-width: none;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.human-request-facts {
+  display: grid;
+  gap: 4px;
+}
+
+.human-request-facts > div {
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 12px;
+  padding: 0;
+  border: 0;
 }
 
 .human-request-form,
 .request-resolution {
-  border-top: 1px solid var(--line);
-  padding-top: 14px;
-  margin-top: 14px;
+  display: grid;
+  gap: 8px;
 }
 
-.human-request form {
-  margin-bottom: 14px;
+.human-request-form form {
+  max-width: none;
+  margin: 0;
+  gap: 12px;
 }
 
-.human-request h3,
-.human-request h4 {
-  margin-top: 0;
-  overflow-wrap: anywhere;
+.human-request-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .human-request fieldset {
+  display: grid;
+  gap: 12px;
   min-width: 0;
 }
 
 .human-request legend {
+  color: var(--text);
+  font-size: var(--text-sm);
   overflow-wrap: anywhere;
 }

@@ -3,6 +3,7 @@ import type { WorkflowBridge } from '../../../packages/kernel-client/bridge-cont
 declare global {
   interface Window {
     weftpilot?: {
+      platform: string
       diagnostics(): Promise<unknown>
       exportDiagnostics(input: { ticket: string; language: 'zh-CN' | 'en' }): Promise<unknown>
       appearance(input: {

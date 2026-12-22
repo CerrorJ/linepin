@@ -1,4 +1,4 @@
-import type { Page } from 'playwright'
+import type { Locator, Page } from 'playwright'
 
 export const roleDialog = (page: Page) =>
   page.getByRole('dialog', {
@@ -23,11 +23,15 @@ export const waitRoleCard = async (page: Page, name: string, version: number) =>
   return card
 }
 
+/** 成员的低频动作收在“⋯”菜单里。 */
+export const chooseMemberAction = async (card: Locator, name: string | RegExp) => {
+  await card.locator('.menu-trigger').click()
+  await card.getByRole('menuitem', { name, exact: true }).click()
+}
+
 export const openRoleManagement = async (page: Page, id?: string) => {
   const card = id ? page.locator(`[data-role-id="${id}"]`) : page.locator('.role-card').first()
-  await card
-    .getByRole('button', { name: /^(试运行与启停|Trial & activation)$/, exact: true })
-    .click()
+  await chooseMemberAction(card, /^(试运行与启停|Trial & activation)$/)
   return page.getByRole('dialog', { name: /^(角色运行设置|Role execution settings)$/, exact: true })
 }
 

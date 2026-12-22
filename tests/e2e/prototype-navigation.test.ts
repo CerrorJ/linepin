@@ -44,7 +44,7 @@ test(
         .click()
       await page.getByRole('heading', { name: '另一项任务', exact: true }).waitFor()
       // “⋯”菜单：Esc 关闭并把焦点还给按钮；项目设置以对话框打开。
-      const more = page.locator('.sidebar-project-row .sidebar-project-more')
+      const more = page.locator('.sidebar-project-row .menu-trigger')
       await more.click()
       const menu = page.getByRole('menu')
       await menu.getByRole('menuitem', { name: '在文件夹中打开' }).waitFor()

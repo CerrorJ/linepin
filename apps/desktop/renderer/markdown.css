@@ -1,0 +1,244 @@
+/* 执行者回复的正文排版。标题层级靠字重和间距区分，字号只用已有的三档。 */
+.markdown {
+  color: var(--text);
+  font-size: var(--text-md);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.markdown > * {
+  margin-block: 0;
+}
+
+.markdown > * + * {
+  margin-top: 12px;
+}
+
+.markdown p {
+  max-width: none;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.markdown-heading {
+  color: var(--emphasis);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.markdown-heading:is([aria-level='3'], [aria-level='4']) {
+  font-size: var(--text-lg);
+}
+
+.markdown > .markdown-heading:not(:first-child) {
+  margin-top: 24px;
+}
+
+.markdown > .markdown-heading + * {
+  margin-top: 8px;
+}
+
+.markdown :is(ul, ol) {
+  padding-inline-start: 24px;
+}
+
+.markdown li {
+  margin-block: 4px;
+}
+
+.markdown li::marker {
+  color: var(--subtle);
+}
+
+.markdown li > div > * + * {
+  margin-top: 4px;
+}
+
+.markdown li :is(ul, ol) {
+  margin-block: 4px;
+}
+
+.markdown .markdown-task {
+  display: flex;
+  gap: 8px;
+  margin-inline-start: -24px;
+  list-style: none;
+}
+
+.markdown-check {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-top: 4px;
+  border: 1.5px solid var(--input-border);
+  border-radius: 4px;
+}
+
+.markdown-check[data-checked='true'] {
+  border-color: var(--status-complete);
+  background: var(--status-complete);
+}
+
+.markdown-check[data-checked='true']::before {
+  content: '';
+  width: 8px;
+  height: 4px;
+  margin-top: -2px;
+  border-bottom: 2px solid var(--background);
+  border-left: 2px solid var(--background);
+  transform: rotate(-45deg);
+}
+
+.markdown :not(pre) > code {
+  padding: 2px 4px;
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--emphasis);
+  font-size: 0.9em;
+}
+
+.markdown-link {
+  color: var(--nav-active-text);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 3px;
+}
+
+.markdown blockquote {
+  margin-inline: 0;
+  padding: 2px 0 2px 16px;
+  border-left: 3px solid var(--line-strong);
+  color: var(--muted);
+}
+
+.markdown hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.markdown-table {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow-x: auto;
+}
+
+.markdown-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+.markdown-table :is(th, td) {
+  padding: 8px 12px;
+  text-align: start;
+  vertical-align: top;
+}
+
+.markdown-table :is(th, td)[data-align='center'] {
+  text-align: center;
+}
+
+.markdown-table :is(th, td)[data-align='right'] {
+  text-align: end;
+}
+
+.markdown-table th {
+  background: var(--sidebar);
+  color: var(--emphasis);
+  font-weight: 600;
+}
+
+.markdown-table tbody tr {
+  border-top: 1px solid var(--line);
+}
+
+.code-block {
+  margin-inline: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--input-background);
+  overflow: hidden;
+}
+
+.code-block figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  padding: 0 4px 0 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--sidebar);
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.code-block pre {
+  max-height: 480px;
+  margin: 0;
+  padding: 12px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  line-height: 1.6;
+  overflow: auto;
+  overflow-wrap: normal;
+  white-space: pre;
+}
+
+.code-block pre:focus-visible {
+  outline-offset: -2px;
+}
+
+/* 语法着色只分四类，避免代码比正文更抢眼。 */
+.hljs-keyword,
+.hljs-built_in,
+.hljs-literal,
+.hljs-meta,
+.hljs-selector-tag {
+  color: var(--code-keyword);
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-addition,
+.hljs-symbol {
+  color: var(--code-string);
+}
+
+.hljs-number,
+.hljs-attr,
+.hljs-attribute,
+.hljs-variable,
+.hljs-template-variable {
+  color: var(--code-number);
+}
+
+.hljs-title,
+.hljs-name,
+.hljs-type,
+.hljs-section,
+.hljs-selector-class,
+.hljs-selector-id {
+  color: var(--code-title);
+}
+
+.hljs-comment,
+.hljs-quote {
+  color: var(--subtle);
+}
+
+.hljs-deletion {
+  color: var(--error);
+}
+
+.hljs-emphasis {
+  font-style: italic;
+}
+
+.hljs-strong {
+  font-weight: 600;
+}

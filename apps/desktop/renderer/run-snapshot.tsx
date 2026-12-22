@@ -43,8 +43,9 @@ export const RunSnapshotButton = ({
   return (
     <CreateDialog
       title="执行记录快照"
-      trigger={`${t('第 N 次执行').replace('N', String(run.attempt))} · ${t(runLabel(run))} · ${run.id.slice(0, 8)}`}
+      trigger={`${t('第 N 次执行').replace('N', String(run.attempt))} · ${t(runLabel(run))}`}
       primary={false}
+      quiet
       closeIcon
       error=""
     >

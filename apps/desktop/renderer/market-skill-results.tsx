@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { WorkspaceActions } from './use-workspace'
-import { useI18n } from './preferences'
+import { EmptyState } from './empty-state'
 import { filterSkillCatalog, type SkillCatalogEntry } from './skill-catalog'
 import type { SkillCatalogFilter } from './skill-catalog-controls'
 import { SkillCatalogCard } from './skill-catalog-card'
@@ -51,12 +51,13 @@ const MarketGrid = ({
   openPreset: (preset: MarketPreset) => void
   openEntry: (id: string) => void
 }) => {
-  const { t } = useI18n()
   if (!presets.length && !entries.length)
     return (
-      <section className="empty-state">
-        <h2>{t('没有找到匹配的技能')}</h2>
-      </section>
+      <EmptyState
+        icon="search"
+        title="没有找到匹配的技能"
+        description="换个关键词，或切换到其他来源。"
+      />
     )
   return (
     <div className="skill-catalog-grid">

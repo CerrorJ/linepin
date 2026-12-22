@@ -5,7 +5,7 @@ import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 import { PageHeading } from './page-heading'
 import { CreateDialog } from './create-dialog'
-import { CreationMark } from './creation-mark'
+import { Icon } from './icon'
 import { SkillSources } from './skill-sources'
 import { skillCatalog, filterSkillCatalog, type SkillCatalogEntry } from './skill-catalog'
 import { SkillCatalogControls, type SkillCatalogFilter } from './skill-catalog-controls'
@@ -126,7 +126,7 @@ const SkillSourceDialog = ({
     title="管理技能源"
     trigger="添加来源 / 预览技能"
     error={actions.error}
-    triggerIcon={<CreationMark />}
+    triggerIcon={<Icon name="plus" />}
   >
     {(close) => (
       <SkillSources

@@ -77,15 +77,41 @@ const RoleModelFields = ({
           {role.modelProfileSnapshot.name} · v{role.modelProfileSnapshot.version}
         </p>
       )}
-      <details
-        className="role-optional"
+      <CliDiagnostics
+        cli={cli}
+        checks={checks}
         open={diagnosticsOpen}
-        onToggle={(event) => setDiagnosticsOpen(event.currentTarget.open)}
-      >
-        <summary>{t('CLI 诊断')}</summary>
-        <RoleEnvironment cli={cli} checks={checks} />
-      </details>
+        setOpen={setDiagnosticsOpen}
+      />
     </>
+  )
+}
+
+const CliDiagnostics = ({
+  cli,
+  checks,
+  open,
+  setOpen,
+}: {
+  cli: RoleDraft['cli']
+  checks: ReturnType<typeof useCliCheck>
+  open: boolean
+  setOpen: (open: boolean) => void
+}) => {
+  const { t } = useI18n()
+  return (
+    <details className="role-optional" open={open}>
+      <summary
+        onClick={(event) => {
+          // toggle事件异步派发；紧接着切换CLI会重挂载本组件，等它回写会丢失展开状态。
+          event.preventDefault()
+          setOpen(!open)
+        }}
+      >
+        {t('CLI 诊断')}
+      </summary>
+      <RoleEnvironment cli={cli} checks={checks} />
+    </details>
   )
 }
 

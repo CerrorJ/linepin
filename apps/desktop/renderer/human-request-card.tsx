@@ -3,6 +3,8 @@ import type { HumanRequest } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 import { HumanRequestForm } from './human-request-form'
+import { Icon, type IconName } from './icon'
+import { Markdown } from './markdown'
 import './human-requests.css'
 
 export const RunHumanRequests = ({
@@ -25,12 +27,12 @@ export const RunHumanRequests = ({
   </>
 )
 
-const humanKindLabels = {
-  clarification: '澄清问题',
-  plan: '方案确认',
-  operation: '单次操作审批',
+const kinds: Record<HumanRequest['payload']['kind'], { label: string; icon: IconName }> = {
+  clarification: { label: '澄清问题', icon: 'spark' },
+  plan: { label: '方案确认', icon: 'file' },
+  operation: { label: '单次操作审批', icon: 'shield' },
 }
-const statusLabels = {
+export const requestStatusLabels = {
   pending: '待处理',
   approved: '已确认',
   answered: '已回答',
@@ -48,39 +50,29 @@ export const HumanRequestCard = ({
   openTask?: (id: string) => void
   actions: WorkspaceActions
 }) => {
-  const { t, language } = useI18n()
-  const task = actions.state?.tasks.find((item) => item.id === request.taskId)
-  const project = actions.state?.projects.find((item) => item.id === request.projectId)
+  const { t } = useI18n()
+  const kind = kinds[request.payload.kind]
+  const pending = request.status === 'pending'
   return (
-    <article className="human-request" aria-label={t(humanKindLabels[request.payload.kind])}>
-      <div className="section-heading">
-        <h3>{t(humanKindLabels[request.payload.kind])}</h3>
-        <span className="badge">
-          {t(statusLabels[request.status])} · v{request.version}
+    <article
+      className="human-request"
+      aria-label={t(kind.label)}
+      data-status={request.status}
+      data-conversation-focus={pending ? '' : undefined}
+    >
+      <header>
+        <span className="human-request-icon">
+          <Icon name={kind.icon} />
         </span>
-      </div>
-      <p className="field-note">
-        {project?.name} ·{' '}
-        {task && openTask && request.status === 'pending' ? (
-          <>
-            <button type="button" data-task-id={task.id} onClick={() => openTask(task.id)}>
-              {task.title}
-            </button>
-            <TaskStatusBadge
-              task={task}
-              run={actions.state?.runs.find((run) => run.id === request.runId)}
-            />
-          </>
-        ) : (
-          task?.title
-        )}
-      </p>
+        <div>
+          <span className="human-request-kind">{t(kind.label)}</span>
+          <h3>{requestTitle(request)}</h3>
+        </div>
+        {!pending && <span className="badge">{t(requestStatusLabels[request.status])}</span>}
+      </header>
+      {openTask && <RequestSource request={request} actions={actions} openTask={openTask} />}
       <HumanRequestContent request={request} />
-      <p className="field-note">
-        {t('有效至：')}
-        {new Date(request.expiresAt).toLocaleString(language)}
-      </p>
-      {request.status === 'pending' ? (
+      {pending ? (
         <HumanRequestForm key={request.id} request={request} actions={actions} />
       ) : (
         <RequestResolution request={request} />
@@ -89,28 +81,59 @@ export const HumanRequestCard = ({
   )
 }
 
+const requestTitle = ({ payload }: HumanRequest) => {
+  if (payload.kind === 'plan') return payload.title
+  return payload.kind === 'clarification' ? payload.request.title : payload.request.operation
+}
+
+/** 跨项目列表里说明请求来自哪条对话；在对话内部不重复显示。 */
+const RequestSource = ({
+  request,
+  actions,
+  openTask,
+}: {
+  request: HumanRequest
+  actions: WorkspaceActions
+  openTask: (id: string) => void
+}) => {
+  const task = actions.state?.tasks.find((item) => item.id === request.taskId)
+  const project = actions.state?.projects.find((item) => item.id === request.projectId)
+  if (!task) return null
+  if (request.status !== 'pending')
+    return (
+      <p className="human-request-source">
+        {project?.name} · {task.title}
+      </p>
+    )
+  return (
+    <p className="human-request-source">
+      <span>{project?.name}</span>
+      <button
+        type="button"
+        className="link-button"
+        data-task-id={task.id}
+        onClick={() => openTask(task.id)}
+      >
+        {task.title}
+      </button>
+      <TaskStatusBadge
+        task={task}
+        run={actions.state?.runs.find((run) => run.id === request.runId)}
+      />
+    </p>
+  )
+}
+
 const HumanRequestContent = ({ request }: { request: HumanRequest }) => {
   const { t } = useI18n()
   const payload = request.payload
   if (payload.kind === 'clarification')
-    return (
-      <>
-        <h4>{payload.request.title}</h4>
-        {payload.request.intro && <p className="preserve-text">{payload.request.intro}</p>}
-      </>
-    )
-  if (payload.kind === 'plan')
-    return (
-      <>
-        <h4>{payload.title}</h4>
-        <p className="preserve-text">{payload.summary}</p>
-      </>
-    )
+    return payload.request.intro ? <Markdown text={payload.request.intro} /> : null
+  if (payload.kind === 'plan') return <Markdown text={payload.summary} />
   return (
     <>
-      <h4>{payload.request.operation}</h4>
-      <p className="preserve-text">{payload.request.detail}</p>
-      <dl>
+      <p className="preserve-text human-request-detail">{payload.request.detail}</p>
+      <dl className="human-request-facts">
         <div>
           <dt>{t('影响范围')}</dt>
           <dd>{payload.request.impact}</dd>
@@ -120,7 +143,6 @@ const HumanRequestContent = ({ request }: { request: HumanRequest }) => {
           <dd>{payload.request.rollback}</dd>
         </div>
       </dl>
-      <p className="field-note">{t('批准仅针对本次请求，不扩大角色的工具权限。')}</p>
     </>
   )
 }

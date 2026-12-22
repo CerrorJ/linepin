@@ -1,49 +1,21 @@
-.cli-status-item > button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 24px;
-  padding: 2px 8px;
-  border-radius: 5px;
-  background: transparent;
-  border-color: transparent;
-  box-shadow: none;
-  font-size: inherit;
-  font-weight: 500;
-}
-
-.cli-status-item > button:hover:not(:disabled) {
-  background: var(--surface-hover);
-  border-color: transparent;
-}
-
-.cli-status-item > button:focus-visible {
-  outline-offset: 0;
-}
-
-.cli-status-item > button > small {
-  color: var(--muted);
-  font-size: 11px;
-}
-
 .cli-runtime-detail {
   color: var(--text);
   white-space: normal;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .cli-runtime-detail h3 {
-  margin: 12px 0 10px;
+  margin: 0 0 12px;
 }
 
 .cli-runtime-detail section {
   border-top: 1px solid var(--line);
-  padding-block: 14px;
+  padding-block: 12px;
 }
 
 .cli-runtime-detail h4 {
-  margin: 0 0 10px;
-  font-size: 12px;
+  margin: 0 0 8px;
+  font-size: var(--text-xs);
   color: var(--muted);
 }
 
@@ -57,7 +29,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   padding-block: 8px;
   border-bottom: 1px solid var(--line);
   overflow-wrap: anywhere;

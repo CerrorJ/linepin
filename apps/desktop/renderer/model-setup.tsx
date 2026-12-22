@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { ModelProfile } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
+import { cliNames } from './cli-identity'
 import { useI18n } from './preferences'
 import { TextField } from './form-fields'
 import { latestVersions } from './object-versions'
@@ -37,10 +38,11 @@ export const ModelSetup = ({ actions }: { actions: WorkspaceActions }) => {
           </button>
           <ul className="object-list model-profile-list">
             {profiles.map((item) => (
-              <li key={item.id}>
-                <span>
-                  {item.name} · v{item.version}
-                </span>
+              <li key={item.id} data-model-version={item.version}>
+                <span>{item.name}</span>
+                <small className="muted">
+                  {cliNames[item.cli]} · {item.model || t('CLI 默认模型')}
+                </small>
                 <button
                   type="button"
                   aria-label={`${t('编辑')} ${item.name}`}

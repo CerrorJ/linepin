@@ -46,7 +46,9 @@ test(
       const claude = page.locator('.role-card.builtin', { hasText: 'Claude Code' })
       await claude.getByText('内置', { exact: true }).waitFor()
       assert.equal(await claude.getByRole('button', { name: /编辑角色配置/ }).count(), 0)
-      assert.equal(await claude.getByRole('button', { name: '复制配置' }).count(), 1)
+      await claude.locator('.menu-trigger').click()
+      await claude.getByRole('menuitem', { name: '复制配置', exact: true }).waitFor()
+      await page.keyboard.press('Escape')
 
       const form = await openProjectComposer(page)
       const select = form.getByRole('combobox', { name: '执行者', exact: true })

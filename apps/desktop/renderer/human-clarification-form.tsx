@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { HumanRequest, HumanDecision } from '@linepin/agent-team-kernel/protocol'
 import { useI18n } from './preferences'
 
@@ -7,8 +7,10 @@ export const ClarificationForm = ({
   request,
   busy,
   resolve,
+  children,
 }: {
   request: Clarification
+  children: ReactNode
   busy: boolean
   resolve: (response: HumanDecision) => Promise<unknown>
 }) => {
@@ -30,9 +32,12 @@ export const ClarificationForm = ({
       {request.questions.map((question) => (
         <QuestionAnswer key={question.id} question={question} />
       ))}
-      <button className="primary" disabled={busy}>
-        {t('提交回答并继续')}
-      </button>
+      <div className="human-request-actions">
+        <button className="primary" disabled={busy}>
+          {t('提交回答并继续')}
+        </button>
+        {children}
+      </div>
     </form>
   )
 }

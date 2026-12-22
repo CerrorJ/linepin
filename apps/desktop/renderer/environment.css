@@ -1,13 +1,13 @@
 .environment-checks {
   list-style: none;
-  margin: 1rem 0;
+  margin: 16px 0;
   padding: 0;
 }
 .environment-checks li {
   display: flex;
-  gap: 1rem;
+  gap: 16px;
   justify-content: space-between;
-  padding: 0.65rem 0;
+  padding: 8px 0;
   border-bottom: 1px solid var(--line);
 }
 .environment-checks strong {
@@ -15,14 +15,10 @@
   flex-shrink: 0;
 }
 .check-passed {
-  color: var(--emphasis);
+  color: var(--status-complete);
 }
-.check-attention,
-.check-failed {
+.check-attention {
   color: var(--error);
-}
-.check-unchecked {
-  color: var(--muted);
 }
 .diagnostics-summary {
   margin-top: 4px;

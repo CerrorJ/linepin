@@ -1,0 +1,54 @@
+/* 头像：执行者按身份取固定色调，CLI 用自己的字形，便于在列表里一眼区分。 */
+.avatar {
+  --tone: light-dark(#4a5569, #aeb8c9);
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--tone) 14%, transparent);
+  color: var(--tone);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.avatar[data-size='sm'] {
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+}
+
+.avatar[data-tone='0'] {
+  --tone: light-dark(#2f5fb3, #9dbdf5);
+}
+
+.avatar[data-tone='1'] {
+  --tone: light-dark(#176b73, #83cbd1);
+}
+
+.avatar[data-tone='2'] {
+  --tone: light-dark(#4b6b1f, #b3cf87);
+}
+
+.avatar[data-tone='3'] {
+  --tone: light-dark(#8a5e0f, #e6bd7a);
+}
+
+.avatar[data-tone='4'] {
+  --tone: light-dark(#a03a5e, #efa5bf);
+}
+
+.avatar[data-tone='5'] {
+  --tone: light-dark(#6a4a9c, #c5b0ee);
+}
+
+.avatar[data-cli='claude'] {
+  --tone: light-dark(#b0532f, #eeaa8b);
+}
+
+.avatar[data-cli='codex'] {
+  --tone: light-dark(#1f6f5c, #8ad0bb);
+}

@@ -11,13 +11,13 @@ interface Context {
   copied: (id: string) => void
 }
 
-export const RoleCopy = (props: Context) => (
+export const RoleCopy = ({ closed, ...props }: Context & { closed: () => void }) => (
   <CreateDialog
     title="复制角色配置"
-    trigger="复制配置"
-    primary={false}
+    autoOpen
+    hideTrigger
+    onClosed={closed}
     closeIcon
-    disabled={props.actions.busy}
     error={props.actions.error}
   >
     {(close) => <RoleCopyForm {...props} close={close} />}

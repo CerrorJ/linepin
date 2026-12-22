@@ -27,6 +27,8 @@
   },
   "main": "dist/main.cjs",
   "dependencies": {
+    "lowlight": "3.3.0",
+    "marked": "18.4.2",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "zod": "4.4.3"

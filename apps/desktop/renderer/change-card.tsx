@@ -1,10 +1,12 @@
 import { FollowUp } from './follow-up'
-import { useRef } from 'react'
 import type { Run, Task, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 import { deliveryReviewView } from './task-run-history'
-import { parseUnifiedDiff, visibleDiffLines, type DiffFile } from './diff-summary'
+import { parseUnifiedDiff, type DiffFile } from './diff-summary'
+import { diffTotals } from './diff-rows'
+import { ChangedFiles, DiffStat } from './changed-files'
+import { Icon } from './icon'
 import { runWorkspaceMode } from './run-workspace-mode'
 import './change-card.css'
 
@@ -16,24 +18,24 @@ interface ChangeContext {
   actions: WorkspaceActions
 }
 
-/** 输入框的稳定 ID；“要求修改”只把焦点交给输入框，由输入框提交退回理由并重新执行。 */
-export const composerInputId = (taskId: string) => `task-composer-${taskId}`
-
-/**
- * 改动卡片：本次执行自身贡献的文件改动，加接受 / 要求修改。
- * 接受只提交内核验收命令；是否可决定由 deliveryReviewView 判断，界面不自行推断。
- */
+/** 改动卡片：只展示本次执行自身贡献的文件改动与已有决定；待验收的决定在底部操作栏。 */
 export const ChangeCard = ({ task, run, state, actions, openTask }: ChangeContext) => {
   const { t } = useI18n()
   const view = deliveryReviewView(state, run)
   if (!view.delivery) return null
   const files = parseUnifiedDiff(view.delivery.contributionDiff ?? view.delivery.diff)
+  const totals = diffTotals(files)
   const mode = runWorkspaceMode(run)
   return (
     <section className="change-card" aria-label={t('改动')}>
       <header>
         <h3>{t(files.length || mode === 'shared' ? '改动' : '交付结果')}</h3>
-        <span className="muted">{t('第 N 次执行').replace('N', String(run.attempt))}</span>
+        {totals.files > 0 && (
+          <>
+            <span className="muted">{t('N 个文件').replace('N', String(totals.files))}</span>
+            <DiffStat added={totals.added} removed={totals.removed} />
+          </>
+        )}
       </header>
       <ChangeSummary files={files} shared={mode === 'shared'} />
       {mode === 'isolated' && files.length > 0 && (
@@ -42,11 +44,10 @@ export const ChangeCard = ({ task, run, state, actions, openTask }: ChangeContex
         </p>
       )}
       <ReviewOutcome view={view} />
-      {(view.offerDecision || task.status === 'done') && (
-        <FollowUp task={task} run={run} actions={actions} openTask={openTask} />
-      )}
-      {view.offerDecision && (
-        <ReviewActions task={task} deliveryId={view.delivery.id} actions={actions} />
+      {task.status === 'done' && (
+        <footer>
+          <FollowUp task={task} run={run} actions={actions} openTask={openTask} />
+        </footer>
       )}
     </section>
   )
@@ -68,107 +69,15 @@ const ChangeSummary = ({ files, shared }: { files: DiffFile[]; shared: boolean }
   )
 }
 
-const ChangedFiles = ({ files }: { files: DiffFile[] }) => {
-  const { t } = useI18n()
-  return (
-    <ul className="change-files" aria-label={t('改动的文件')}>
-      {files.map((file) => (
-        <li key={file.path}>
-          <details>
-            <summary>
-              <span className="change-file-path">{file.path}</span>
-              {file.binary ? (
-                <span className="muted">{t('二进制文件')}</span>
-              ) : (
-                <span className="change-file-stat">
-                  <span className="added">+{file.added}</span>
-                  <span className="removed">−{file.removed}</span>
-                </span>
-              )}
-            </summary>
-            <DiffLines file={file} />
-          </details>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-const DiffLines = ({ file }: { file: DiffFile }) => (
-  <pre className="change-diff">
-    {visibleDiffLines(file).map((line, index) => (
-      <span key={index} data-kind={lineKind(line)}>
-        {line || ' '}
-        {'\n'}
-      </span>
-    ))}
-  </pre>
-)
-
-const lineKind = (line: string) => {
-  if (line.startsWith('@@')) return 'hunk'
-  if (line.startsWith('+')) return 'added'
-  if (line.startsWith('-')) return 'removed'
-  return 'context'
-}
-
 const ReviewOutcome = ({ view }: { view: ReturnType<typeof deliveryReviewView> }) => {
   const { t } = useI18n()
   const review = view.acceptance
   if (!review) return null
   return (
     <p className="change-outcome" data-decision={review.decision}>
-      {t(review.decision === 'accepted' ? '已接受' : '已要求修改')}
-      {review.reason && <span className="preserve-text">：{review.reason}</span>}
+      <Icon name={review.decision === 'accepted' ? 'check' : 'refresh'} />
+      <strong>{t(review.decision === 'accepted' ? '已接受' : '已要求修改')}</strong>
+      {review.reason && <span className="preserve-text">{review.reason}</span>}
     </p>
   )
-}
-
-const ReviewActions = ({
-  task,
-  deliveryId,
-  actions,
-}: {
-  task: Task
-  deliveryId: string
-  actions: WorkspaceActions
-}) => {
-  const { t } = useI18n()
-  const pending = useRef(false)
-  const accept = async () => {
-    if (pending.current || actions.busy) return
-    pending.current = true
-    try {
-      await actions.execute({
-        type: 'delivery.accept',
-        deliveryId,
-        expectedTaskVersion: task.version,
-        decision: 'accepted',
-        reason: '',
-      })
-    } finally {
-      pending.current = false
-    }
-  }
-  return (
-    <div className="change-actions">
-      <button type="button" onClick={() => focusComposer(task.id)} disabled={actions.busy}>
-        {t('要求修改')}
-      </button>
-      <button
-        type="button"
-        className="primary"
-        onClick={() => void accept()}
-        disabled={actions.busy}
-      >
-        {t('验收通过')}
-      </button>
-    </div>
-  )
-}
-
-const focusComposer = (taskId: string) => {
-  const input = document.getElementById(composerInputId(taskId))
-  input?.scrollIntoView({ block: 'nearest' })
-  input?.focus()
 }

@@ -204,7 +204,7 @@ test(
       )
       assert.equal(
         await dialog.getByLabel('执行团队', { exact: true }).locator('option:checked').innerText(),
-        `${team.name} · v1`,
+        team.name,
       )
       await dialog.getByRole('button', { name: '确认分工并执行', exact: true }).click()
       await dialog.getByRole('alert').filter({ hasText: '数据已变化' }).waitFor()

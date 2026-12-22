@@ -5,20 +5,20 @@ import type {
   WorkspaceSnapshot,
 } from '@linepin/agent-team-kernel/protocol'
 import { TaskRunPreview, TeamRunPreviews } from './task-run-preview'
-import { CliIdentity } from './cli-identity'
+import { AgentHeading } from './agent-heading'
+import { Icon } from './icon'
+import { Markdown } from './markdown'
 import { useI18n } from './preferences'
 import { runDelivery } from './task-run-history'
 import { runFailureText } from './run-failure-text'
 
-export const TaskConversation = ({
-  task,
-  run,
-  state,
-}: {
+interface ConversationContext {
   task: Task
   run: Run | undefined
   state: WorkspaceSnapshot
-}) => {
+}
+
+export const TaskConversation = ({ task, run, state }: ConversationContext) => {
   const notes = task.supplements ?? []
   const captured = new Set(run?.supplementSnapshot?.map((note) => note.id))
   const delivery = run ? runDelivery(state, run.id) : undefined
@@ -27,14 +27,7 @@ export const TaskConversation = ({
     return (
       <>
         <SupplementMessages notes={notes} captured={captured} label={label} />
-        {run ? (
-          <>
-            <ActiveRunPreview run={run} />
-            <RunFailure run={run} />
-          </>
-        ) : (
-          <TeamRunPreviews taskId={task.id} state={state} />
-        )}
+        <PendingReply task={task} run={run} state={state} />
       </>
     )
   const before = notes.filter((note) => note.createdAt <= delivery.createdAt)
@@ -42,22 +35,28 @@ export const TaskConversation = ({
   return (
     <>
       <SupplementMessages notes={before} captured={captured} label={label} />
-      <section className="task-agent-message">
+      <section
+        className="task-agent-message"
+        data-conversation-focus={task.status === 'in_review' ? '' : undefined}
+      >
         <AgentHeading run={run} />
-        <p className="preserve-text">{delivery.answer}</p>
+        <Markdown text={delivery.answer} />
       </section>
       <SupplementMessages notes={after} captured={captured} label={label} />
     </>
   )
 }
 
-/** 内置执行者的名称就是 CLI 名称，只显示一次。 */
-const AgentHeading = ({ run }: { run: Run }) => (
-  <h3>
-    {!run.roleSnapshot.builtin && <>{run.roleSnapshot.name} · </>}
-    <CliIdentity cli={run.roleSnapshot.cli} />
-  </h3>
-)
+/** 还没有交付：显示正在进行的执行、失败原因，或团队成员各自的进展。 */
+const PendingReply = ({ task, run, state }: ConversationContext) =>
+  run ? (
+    <>
+      <ActiveRunPreview run={run} />
+      <RunFailure run={run} />
+    </>
+  ) : (
+    <TeamRunPreviews taskId={task.id} state={state} />
+  )
 
 /** 执行失败或被中断且没有交付时，在对话里用一句话说明原因；失败码和日志在任务现场的执行快照中。 */
 const RunFailure = ({ run }: { run: Run }) => {
@@ -67,10 +66,7 @@ const RunFailure = ({ run }: { run: Run }) => {
     <section className="task-agent-message task-run-failure">
       <AgentHeading run={run} />
       <p role="alert">
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <circle cx="8" cy="8" r="6.25" />
-          <path d="M8 4.75v3.75M8 10.9v.1" />
-        </svg>
+        <Icon name="alert" />
         <span>
           {t(runFailureText(run.failureCode))}{' '}
           <span className="task-run-failure-hint">{t('可在任务现场查看执行日志。')}</span>

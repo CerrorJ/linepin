@@ -1,40 +1,23 @@
-.notification-settings > p {
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.8;
-}
 .notification-settings form {
-  margin: 22px 0 18px;
+  margin: 16px 0;
 }
 .notification-settings .check-line {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 8px;
   margin: 16px 0;
-  font-size: 13px;
-  line-height: 1.8;
-}
-.notification-settings input[type='checkbox'] {
-  width: 17px;
-  height: 17px;
-  min-height: 0;
-  margin: 3px 0 0;
-  flex-shrink: 0;
+  font-size: var(--text-sm);
+  line-height: 1.6;
 }
 .notification-settings fieldset {
   margin: 20px 0;
   padding: 8px 20px;
   border: 1px solid var(--line);
-  border-radius: 8px;
-}
-.notification-settings legend {
-  font-size: 12px;
-  color: var(--muted);
-  padding: 0 8px;
+  border-radius: var(--radius-md);
 }
 .execution-environment {
   display: grid;
-  gap: 14px;
+  gap: 12px;
 }
 
 .execution-environment h2,
@@ -50,7 +33,7 @@
 }
 
 .model-profile-list li {
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 12px;
   overflow-wrap: anywhere;

@@ -8,9 +8,8 @@ import {
 import { useI18n } from './preferences'
 import { modelRefKey, taskModelOptions } from './task-model-options'
 import type { WorkspaceActions } from './use-workspace'
-import { composerCopy, composerMode, type ComposerMode } from './composer-mode'
+import { composerCopy, composerInputId, composerMode, type ComposerMode } from './composer-mode'
 import { useRevision } from './use-revision'
-import { composerInputId } from './change-card'
 import { useLaunchRequests } from './launch-requests'
 import './task-run-composer.css'
 
@@ -48,7 +47,6 @@ const TaskRunInputForm = ({
       onSubmit={(event) => void active.submit(event)}
     >
       <div className="task-composer-fields">
-        <ModelSelection input={input} busy={actions.busy || mode === 'revise'} />
         <textarea
           id={composerInputId(task.id)}
           aria-label={t(copy.placeholder)}
@@ -60,6 +58,7 @@ const TaskRunInputForm = ({
           onChange={(event) => active.setText(event.target.value)}
           onKeyDown={mode === 'revise' ? undefined : submitOnEnter}
         />
+        <ModelSelection input={input} busy={actions.busy || mode === 'revise'} />
         <SubmitButton label={t(copy.submit)} disabled={actions.busy || !active.canSave} />
       </div>
       <p className="task-composer-note" role="status" hidden={!active.status}>
@@ -106,8 +105,10 @@ const ModelSelection = ({
       )}
       {input.options.map((model) => (
         <option value={modelRefKey(model)} key={modelRefKey(model)}>
-          {model.name} · {model.model || t('CLI 默认模型')} · v{model.version}
+          {model.name} · {model.model || t('CLI 默认模型')}
           {model.baseUrl ? ` · ${model.baseUrl}` : ''}
+          {input.options.some((item) => item.id === model.id && item.version > model.version) &&
+            ` · ${t('旧版本')}`}
         </option>
       ))}
     </select>

@@ -235,9 +235,7 @@ const PlanIdentity = ({ project, team }: Pick<PlanContext, 'project' | 'team'>) 
       <label>
         {t('执行团队')}
         <select aria-label={t('执行团队')} disabled value={team.id}>
-          <option value={team.id}>
-            {team.name} · v{team.version}
-          </option>
+          <option value={team.id}>{team.name}</option>
         </select>
       </label>
     </>

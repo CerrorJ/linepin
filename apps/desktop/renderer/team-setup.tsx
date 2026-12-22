@@ -3,6 +3,7 @@ import type { WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 import { latestVersions } from './object-versions'
+import { EmptyState } from './empty-state'
 import { PageHeading } from './page-heading'
 import { TeamEditor } from './team-editor'
 import { TeamCard } from './team-card'
@@ -35,13 +36,14 @@ export const TeamSetup = ({
         ))}
       </section>
       {!teams.length && (
-        <section className="empty-state">
-          <h2>{t('还没有团队')}</h2>
-          <p>{t('选择已有角色和负责人，组建第一个真实团队。')}</p>
-        </section>
+        <EmptyState
+          icon="team"
+          title="还没有团队"
+          description="选择已有角色和负责人，组建第一个真实团队。"
+        />
       )}
       <p className="field-note">
-        {t('项目关联团队身份；计划固定团队版本。角色变更和团队编辑不会改写已有执行。')}
+        {t('团队任务会先拆成子任务，成员各自执行；上一步验收后才交给下一步。')}
       </p>
     </div>
   )

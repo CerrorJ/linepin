@@ -1,4 +1,4 @@
-import { setDisplayPreferences, openConversation } from './navigation-helpers'
+import { openTaskSite, setDisplayPreferences, openConversation } from './navigation-helpers'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { execFileSync } from 'node:child_process'
@@ -26,14 +26,13 @@ test(
       const page = await application.firstWindow()
       await openConversation(page, fixture.taskId)
       const before = await snapshot(page)
-      const rail = page.getByRole('region', { name: '任务现场', exact: true })
+      const rail = await openTaskSite(page)
       await rail.getByRole('heading', { name: '交付证据', exact: true }).waitFor()
       assert.equal(
         await rail.evaluate((element) => element.scrollWidth <= element.clientWidth),
         true,
       )
       await page.setViewportSize({ width: 700, height: 760 })
-      await page.getByRole('button', { name: '任务现场', exact: true }).click()
       // 交付详情从任务现场打开（对话里已无页签），关闭后焦点回到触发按钮。
       await rail.getByRole('button', { name: '查看交付详情', exact: true }).click()
       const latest = page.getByRole('dialog', { name: '交付与验收', exact: true })
@@ -146,7 +145,8 @@ test(
         ['en', 'dark', 'does not merge this branch'],
       ] as const) {
         await setDisplayPreferences(page, { language, theme })
-        const card = await openDeliveryReview(page)
+        await openDeliveryReview(page)
+        const card = page.locator('.change-card')
         await card.getByText('hello.txt', { exact: true }).waitFor()
         const boundary = card.locator('p').filter({ hasText: fixture.run.executionBranch })
         assert.ok((await boundary.innerText()).includes(notice), await boundary.innerText())

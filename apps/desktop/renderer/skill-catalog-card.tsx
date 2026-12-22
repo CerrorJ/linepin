@@ -1,5 +1,5 @@
 import type { SkillCatalogEntry } from './skill-catalog'
-import { NavigationIcon } from './navigation-icon'
+import { Icon } from './icon'
 import { useI18n } from './preferences'
 import { marketPresetForEntry } from './skill-market-sources'
 
@@ -27,31 +27,35 @@ export const SkillCatalogCard = ({
   return (
     <article className="skill-catalog-card" data-catalog-id={entry.id}>
       <div className="skill-card-heading">
-        <span className="skill-catalog-icon">
-          <NavigationIcon name="skills" />
+        <span className="avatar" data-tone="5">
+          <Icon name="spark" />
         </span>
         <div>
           <h2>{entry.package?.name ?? entry.directory}</h2>
-          <small>
-            {entry.source.name} · v{entry.source.version}
-          </small>
+          <small>{entry.source.name}</small>
         </div>
+        <SkillStatus entry={entry} />
       </div>
       <p className="skill-card-description">
         {entry.imported?.failureCode
           ? t(entry.imported.failureCode)
           : (summary ?? entry.package?.description ?? t('下载完成后可核对完整说明和许可证。'))}
       </p>
-      <p className="skill-card-source">{entry.source.repository}</p>
-      <p className="skill-card-version">
-        <code>{entry.source.commit.slice(0, 10)}</code>
-        <span>{t(skillCatalogStatus(entry))}</span>
-      </p>
       <div className="skill-card-bottom">
         <BindingLabel names={bindings} />
         <button onClick={open}>{t('查看详情')}</button>
       </div>
     </article>
+  )
+}
+
+const SkillStatus = ({ entry }: { entry: SkillCatalogEntry }) => {
+  const { t } = useI18n()
+  const tone = entry.imported?.state === 'failed' ? 'error' : undefined
+  return (
+    <span className="badge" data-tone={tone}>
+      {t(skillCatalogStatus(entry))}
+    </span>
   )
 }
 

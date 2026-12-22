@@ -1,5 +1,5 @@
 import { conversationText, openProjectComposer, openTaskComposer } from './workflow-helpers'
-import { setDisplayPreferences, openSettingsPage } from './navigation-helpers'
+import { waitModelProfile, setDisplayPreferences, openSettingsPage } from './navigation-helpers'
 import { openTeamEditor, waitTeamCard } from './team-helpers'
 import {
   openRoleEditor,
@@ -25,7 +25,7 @@ test(
       await openSettingsPage(page, 'models')
       await page.getByRole('textbox', { name: '配置名称', exact: true }).fill('版本模型')
       await page.getByRole('button', { name: '创建模型配置', exact: true }).click()
-      await page.getByText('版本模型 · v1', { exact: true }).waitFor()
+      await waitModelProfile(page, '版本模型', 1)
       await page.locator('.primary-navigation [data-page="roles"]').click()
       await openRoleEditor(page, (await snapshot(page)).roles[0]!.id)
       await goRoleStep(page, 1)
@@ -41,7 +41,7 @@ test(
       await page.getByRole('combobox', { name: '模型', exact: true }).selectOption('$custom')
       await page.getByRole('textbox', { name: '模型名称', exact: true }).fill('synthetic-model-v2')
       await page.getByRole('button', { name: '保存新版本', exact: true }).click()
-      await page.getByText('版本模型 · v2', { exact: true }).waitFor()
+      await waitModelProfile(page, '版本模型', 2)
       let state = await snapshot(page)
       assert.equal(state.roles.at(-1)?.modelProfileSnapshot?.version, 1)
       assert.equal(state.roles.at(-1)?.model, '')

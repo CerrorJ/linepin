@@ -96,9 +96,32 @@ export const openProjectSettings = async (page: Page, projectId?: string) => {
   const row = projectId
     ? page.locator(`[data-sidebar-project-id="${projectId}"]`)
     : page.locator('.sidebar-project').first()
-  await row.locator('.sidebar-project-row .sidebar-project-more').click()
+  await row.locator('.sidebar-project-row .menu-trigger').click()
   await page.getByRole('menuitem', { name: /^(项目设置|Project settings)$/ }).click()
   const dialog = page.getByRole('dialog', { name: /^(项目设置|Project settings)$/ })
   await dialog.waitFor()
   return dialog
 }
+
+/** 任务现场默认收起；已展开时不重复点击。 */
+export const openTaskSite = async (page: Page) => {
+  const button = page.getByRole('button', { name: /^(任务现场|Task activity)$/, exact: true })
+  if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click()
+  const site = page.getByRole('region', { name: /^(任务现场|Task activity)$/, exact: true })
+  await site.waitFor()
+  return site
+}
+
+/** “需要你处理”左侧选择事项，右侧显示依据与动作；同一任务有多条时按状态区分。 */
+export const selectAttention = async (page: Page, taskId: string, status?: RegExp) => {
+  const items = page.locator(`[data-attention-task="${taskId}"]`)
+  await (status ? items.filter({ hasText: status }) : items.first()).click()
+  return page.locator('.attention-detail')
+}
+
+/** 模型列表不显示版本号；测试仍等待确切版本出现，避免把旧版本当成已保存。 */
+export const waitModelProfile = (page: Page, name: string, version: number) =>
+  page
+    .locator(`.model-profile-list [data-model-version="${version}"]`)
+    .filter({ has: page.getByText(name, { exact: true }) })
+    .waitFor()

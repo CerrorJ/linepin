@@ -24,12 +24,16 @@ export const SkillCatalogControls = ({
     <div className="skill-catalog-toolbar">
       <div className="skill-catalog-tabs" aria-label={t('技能视图')}>
         <button
+          type="button"
+          className="tab"
           aria-pressed={filter.installed}
           onClick={() => change({ ...filter, installed: true, source: '' })}
         >
           {t('本机技能')}
         </button>
         <button
+          type="button"
+          className="tab"
           aria-pressed={!filter.installed}
           onClick={() => change({ ...filter, installed: false, source: '' })}
         >
