@@ -4,9 +4,16 @@ import { test } from 'node:test'
 import { cp, mkdtemp, mkdir, readFile, rm } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
-import { _electron as electron } from 'playwright'
+import { _electron as electron, type Page } from 'playwright'
 import { prepareElectronTest } from './electron-test-session'
 import { quit } from './workflow-helpers'
+
+/** 刷新失败时页面用错误提示替换诊断明细；直接报告该提示，不留到后续定位元素超时。 */
+const refreshDiagnostics = async (page: Page) => {
+  await page.getByRole('button', { name: '重新检测' }).click()
+  await page.getByRole('button', { name: '重新检测' }).waitFor()
+  assert.deepEqual(await page.locator('.settings-content [role="alert"]').allTextContents(), [])
+}
 
 test(
   '真实 Electron 工具进程运行锁定内核，窗口关闭继续，完全退出确认结束',
@@ -56,8 +63,7 @@ test(
       await page.evaluate(() => typeof (window as unknown as { require?: unknown }).require),
       'undefined',
     )
-    await page.getByRole('button', { name: '重新检测' }).click()
-    await page.getByRole('button', { name: '重新检测' }).waitFor()
+    await refreshDiagnostics(page)
     await mkdir('.tmp/evidence', { recursive: true })
     await page.screenshot({ path: '.tmp/evidence/m0-windows.png' })
     await application.evaluate(({ BrowserWindow }) => {
@@ -73,8 +79,7 @@ test(
     await application.evaluate(({ BrowserWindow }) => {
       BrowserWindow.getAllWindows()[0]?.show()
     })
-    await page.getByRole('button', { name: '重新检测' }).click()
-    await page.getByRole('button', { name: '重新检测' }).waitFor()
+    await refreshDiagnostics(page)
     assert.deepEqual(pageErrors, [])
     assert.equal(
       await application.evaluate(({ safeStorage }) => {

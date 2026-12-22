@@ -17,14 +17,14 @@ test(
       const before = await snapshot(page)
       const target = before.tasks.find((task) => task.id === fixture.taskId)!
 
-      await page.keyboard.press('Control+n')
+      await page.keyboard.press('ControlOrMeta+n')
       await page.waitForFunction(() => document.activeElement?.tagName === 'TEXTAREA')
       await page.keyboard.type('键盘新建的对话')
       await page.keyboard.press('Enter')
       await page.getByRole('heading', { name: '键盘新建的对话', exact: true }).waitFor()
       assert.equal((await snapshot(page)).tasks.length, before.tasks.length + 1)
 
-      await page.keyboard.press('Control+k')
+      await page.keyboard.press('ControlOrMeta+k')
       const palette = page.getByRole('dialog', { name: '搜索与命令', exact: true })
       await palette.waitFor()
       await page.keyboard.type(target.title)
@@ -33,7 +33,7 @@ test(
       await page.getByRole('heading', { name: target.title, exact: true }).waitFor()
 
       // 快捷键只定位到决定按钮，不会直接验收；再按一次回车才提交。
-      await page.keyboard.press('Control+j')
+      await page.keyboard.press('ControlOrMeta+j')
       await page.waitForFunction(() => document.activeElement?.textContent === '验收通过')
       assert.equal(
         (await snapshot(page)).tasks.find((t) => t.id === target.id)?.status,
@@ -46,11 +46,17 @@ test(
         predicate: (state) => state.tasks.find((t) => t.id === target.id)?.status === 'done',
       })
 
-      await page.keyboard.press('Control+ArrowDown')
+      // 内核先完成验收，侧栏随后才按最近活动重排；目标仍在末位时没有下一个对话。
+      await page
+        .locator('[data-sidebar-task-id]')
+        .first()
+        .and(page.locator(`[data-sidebar-task-id="${target.id}"]`))
+        .waitFor()
+      await page.keyboard.press('ControlOrMeta+ArrowDown')
       await page
         .getByRole('heading', { name: target.title, exact: true })
         .waitFor({ state: 'hidden' })
-      await page.keyboard.press('Control+d')
+      await page.keyboard.press('ControlOrMeta+d')
       await page.getByRole('region', { name: '任务现场', exact: true }).waitFor()
       await quit(application)
     } finally {
