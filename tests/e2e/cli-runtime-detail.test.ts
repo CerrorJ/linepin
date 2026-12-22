@@ -5,23 +5,27 @@ import { launch, quit, snapshot } from './workflow-helpers'
 import { openSettingsPage } from './navigation-helpers'
 
 test(
-  '设置·执行环境按 CLI 查看在途执行，版本检查只读并返回正确任务',
+  '设置·执行环境仅在有未结束任务时展示列表，版本检查只读并返回正确任务',
   { timeout: 55000 },
   async () => {
     const fixture = await prepareHumanStateFixture()
     const application = await launch(fixture.data)
     try {
       const page = await application.firstWindow()
+      await application
+        .browserWindow(page)
+        .then((native) => native.evaluate((window) => window.setContentSize(700, 820)))
       const before = await snapshot(page)
       assert.equal(await page.locator('.cli-status-bar').count(), 0)
       await openSettingsPage(page, 'runtime')
       const environment = page.getByRole('region', { name: '执行环境', exact: true })
       const claude = environment.locator('.execution-engine[data-cli="claude"]')
       const codex = environment.locator('.execution-engine[data-cli="codex"]')
-      await claude.getByText('当前没有在途执行', { exact: true }).waitFor()
+      await claude.getByRole('heading', { name: 'CLI分项检查', exact: true }).waitFor()
+      assert.equal(await claude.getByRole('region', { name: '未结束的任务' }).count(), 0)
       assert.equal(await claude.getByText('尚未检查', { exact: true }).count(), 2)
       const first = before.tasks.find((task) => task.id === fixture.tasks[0])!
-      const row = codex.getByRole('region', { name: '在途执行' }).locator('li').filter({
+      const row = codex.getByRole('region', { name: '未结束的任务' }).locator('li').filter({
         hasText: first.title,
       })
       await row.getByText('待你确认', { exact: true }).waitFor()

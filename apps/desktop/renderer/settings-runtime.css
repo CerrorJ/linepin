@@ -48,3 +48,10 @@
   border-radius: var(--radius-md);
   background: var(--background);
 }
+
+.model-profile-list li {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}

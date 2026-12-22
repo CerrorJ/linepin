@@ -58,6 +58,7 @@ export const useWorkspace = () => {
     state,
     snapshotAvailable,
     error,
+    clearError: () => setError(''),
     busy,
     refresh,
     execute,

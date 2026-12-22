@@ -1,6 +1,4 @@
 export const englishProduct: Record<string, string> = {
-  '模型配置追加版本，角色固定所选版本。可使用 CLI 账户或自定义接口；凭据由系统加密保存。':
-    'Model profiles are versioned and pinned by roles. Use a CLI account or custom endpoint; credentials are encrypted by the system.',
   认证方式: 'Authentication',
   '使用 CLI 账户': 'Use CLI account',
   自定义接口与密钥: 'Custom endpoint and API key',
@@ -33,6 +31,8 @@ export const englishProduct: Record<string, string> = {
   '模型配置追加版本，角色保存确切配置快照。当前可使用本机 CLI 账户；自定义服务凭证接入仍在开发。':
     'Model profiles are versioned, and roles pin an exact snapshot. Local CLI accounts are supported; custom provider credentials are still in development.',
   编辑模型配置: 'Edit model profile',
+  编辑: 'Edit',
+  '已使用此配置的角色会继续使用原版本。': 'Existing roles keep the version they already use.',
   新建模型配置: 'New model profile',
   '此自定义配置尚需安全凭证接入，当前不会用于执行。':
     'This custom profile needs secure credentials and cannot run yet.',

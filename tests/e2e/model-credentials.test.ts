@@ -55,10 +55,8 @@ test(
         .getByRole('textbox', { name: '模型标识（可选）', exact: true })
         .fill('synthetic-model')
       await page.getByRole('button', { name: '创建模型配置', exact: true }).click()
-      await page
-        .getByRole('option', { name: '认证拒绝探针 · v1', exact: true })
-        .waitFor({ state: 'attached' })
-      assert.equal(await page.getByLabel('API 密钥', { exact: true }).inputValue(), '')
+      await page.getByText('认证拒绝探针 · v1', { exact: true }).waitFor()
+      assert.equal(await page.getByLabel('API 密钥', { exact: true }).count(), 0)
       const initial = (await snapshot(page)).models[0]!
       await page.locator('.primary-navigation [data-page="roles"]').click()
       await openRoleEditor(page, (await snapshot(page)).roles[0]!.id)
@@ -70,14 +68,11 @@ test(
       await saveRoleEditor(page)
       await waitRoleCard(page, '测试开发者', 2)
       await openSettingsPage(page, 'models')
-      await page
-        .getByRole('combobox', { name: '编辑模型配置', exact: true })
-        .selectOption(initial.id)
+      await page.getByRole('button', { name: '编辑 认证拒绝探针', exact: true }).click()
+      assert.equal(await page.getByLabel('API 密钥', { exact: true }).inputValue(), '')
       await page.getByLabel('API 密钥', { exact: true }).fill(secondKey)
       await page.getByRole('button', { name: '保存新版本', exact: true }).click()
-      await page
-        .getByRole('option', { name: '认证拒绝探针 · v2', exact: true })
-        .waitFor({ state: 'attached' })
+      await page.getByText('认证拒绝探针 · v2', { exact: true }).waitFor()
       const state = await snapshot(page)
       assert.notEqual(state.models.at(-1)?.credentialRef, initial.credentialRef)
       assert.equal(state.roles.at(-1)?.modelProfileSnapshot?.credentialRef, initial.credentialRef)
@@ -94,9 +89,7 @@ test(
       await waitRoleCard(page, '测试开发者', 3)
       assert.equal((await snapshot(page)).roles.at(-1)?.modelProfileSnapshot?.version, 1)
       await openSettingsPage(page, 'models')
-      await page
-        .getByRole('combobox', { name: '编辑模型配置', exact: true })
-        .selectOption(initial.id)
+      await page.getByRole('button', { name: '编辑 认证拒绝探针', exact: true }).click()
       const vaultDirectory = join(fixture.data, 'credentials/models')
       const files = await readdir(vaultDirectory)
       assert.equal(files.length, 2)

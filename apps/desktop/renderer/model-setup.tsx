@@ -10,40 +10,66 @@ import { SubmissionError } from './submission-error'
 
 export const ModelSetup = ({ actions }: { actions: WorkspaceActions }) => {
   const { t } = useI18n()
-  const [selected, setSelected] = useState('')
-  const profiles = latestVersions(actions.state?.models ?? [])
+  const [selected, setSelected] = useState<string | null>(null)
+  if (!actions.state) return <p role="status">{t('内核状态待刷新')}</p>
+  const profiles = latestVersions(actions.state.models)
   const profile = profiles.find((item) => item.id === selected)
+  const editing = !!profile || selected === '' || profiles.length === 0
+  const select = (id: string | null) => {
+    actions.clearError()
+    setSelected(id)
+  }
   return (
     <section className="setup-section">
-      <h2>{t('模型配置')}</h2>
-      <p>
-        {t('模型配置追加版本，角色固定所选版本。可使用 CLI 账户或自定义接口；凭据由系统加密保存。')}
-      </p>
-      <label>
-        {t('编辑模型配置')}
-        <select value={selected} onChange={(event) => setSelected(event.target.value)}>
-          <option value="">{t('新建模型配置')}</option>
-          {profiles.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.name} · v{item.version}
-            </option>
-          ))}
-        </select>
-      </label>
-      <ModelForm key={`${selected}:${profile?.version ?? 0}`} profile={profile} actions={actions} />
+      <h2>{t(editing ? (profile ? '编辑模型配置' : '新建模型配置') : '模型配置')}</h2>
+      {editing ? (
+        <ModelForm
+          key={profile ? `${profile.id}:${profile.version}` : 'new'}
+          profile={profile}
+          actions={actions}
+          onSaved={() => setSelected(null)}
+          onCancel={profiles.length > 0 ? () => select(null) : undefined}
+        />
+      ) : (
+        <>
+          <button type="button" className="primary" onClick={() => select('')}>
+            {t('新建模型配置')}
+          </button>
+          <ul className="object-list model-profile-list">
+            {profiles.map((item) => (
+              <li key={item.id}>
+                <span>
+                  {item.name} · v{item.version}
+                </span>
+                <button
+                  type="button"
+                  aria-label={`${t('编辑')} ${item.name}`}
+                  onClick={() => select(item.id)}
+                >
+                  {t('编辑')}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </section>
   )
 }
 const ModelForm = ({
   profile,
   actions,
+  onSaved,
+  onCancel,
 }: {
   profile: ModelProfile | undefined
   actions: WorkspaceActions
+  onSaved: () => void
+  onCancel: (() => void) | undefined
 }) => {
   const { t } = useI18n()
   return (
-    <form onSubmit={(event) => submitModel(event, profile, actions)}>
+    <form onSubmit={(event) => submitModel(event, profile, actions, onSaved)}>
       <TextField label={t('配置名称')} name="name" value={profile?.name ?? ''} />
       <ModelProviderFields profile={profile} />
       <label>
@@ -58,9 +84,17 @@ const ModelForm = ({
       </label>
       <p className="field-note">{t('模型和推理强度是否可用，以本机真实试运行结果为准。')}</p>
       <SubmissionError message={actions.error} />
-      <button className="primary" disabled={actions.busy}>
-        {profile ? t('保存新版本') : t('创建模型配置')}
-      </button>
+      {profile && <p className="field-note">{t('已使用此配置的角色会继续使用原版本。')}</p>}
+      <div className="button-row">
+        <button type="submit" className="primary" disabled={actions.busy}>
+          {t(profile ? '保存新版本' : '创建模型配置')}
+        </button>
+        {onCancel && (
+          <button type="button" disabled={actions.busy} onClick={onCancel}>
+            {t('取消')}
+          </button>
+        )}
+      </div>
     </form>
   )
 }
@@ -68,14 +102,15 @@ const submitModel = (
   event: React.FormEvent<HTMLFormElement>,
   profile: ModelProfile | undefined,
   actions: WorkspaceActions,
+  onSaved: () => void,
 ) => {
   event.preventDefault()
   const element = event.currentTarget
   const form = new FormData(element)
   void actions.saveModel(modelDraft(form, profile)).then((result) => {
-    if (result) {
-      const field = element.elements.namedItem('secret')
-      if (field instanceof HTMLInputElement) field.value = ''
-    }
+    if (!result) return
+    const field = element.elements.namedItem('secret')
+    if (field instanceof HTMLInputElement) field.value = ''
+    onSaved()
   })
 }

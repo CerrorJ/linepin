@@ -48,10 +48,10 @@ export const CliRuntimeDetail = ({
       <h3>
         <CliIdentity cli={cli} />
       </h3>
-      <section aria-label={t('在途执行')}>
-        <h4>{t('在途执行')}</h4>
-        {!snapshotAvailable && <p role="status">{t('内核状态待刷新')}</p>}
-        {available.length ? (
+      {!snapshotAvailable && <p role="status">{t('内核状态待刷新')}</p>}
+      {available.length > 0 && (
+        <section aria-label={t('未结束的任务')}>
+          <h4>{t('未结束的任务')}</h4>
           <ul className="cli-runtime-runs">
             {available.map((run) => (
               <CliRunRow
@@ -63,13 +63,11 @@ export const CliRuntimeDetail = ({
               />
             ))}
           </ul>
-        ) : snapshotAvailable ? (
-          <p className="muted">{t('当前没有在途执行')}</p>
-        ) : null}
-      </section>
+        </section>
+      )}
       <section aria-label={t('CLI分项检查')}>
         <h4>{t('CLI分项检查')}</h4>
-        <p className="muted">{t('登录检查使用此 CLI 的默认账户。')}</p>
+        <p className="muted">{t('登录检查使用 CLI 默认账户。模型连接可通过角色试运行确认。')}</p>
         <CliCheckFields checks={checks} />
       </section>
     </div>

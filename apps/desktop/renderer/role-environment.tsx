@@ -23,10 +23,7 @@ export const RoleEnvironment = ({
           <span>{t('尚未验证，保存后可试运行')}</span>
         </div>
       </CliCheckFields>
-      <p>{t('登录状态仅针对CLI默认环境，不证明凭据仍有效，也不代表当前模型配置已连通。')}</p>
-      <p className="field-note">
-        {t('检查不会保存角色或创建Run；关闭表单不等于停止检查，完全退出由内核确认进程结束。')}
-      </p>
+      <p className="field-note">{t('登录检查使用 CLI 默认账户。')}</p>
     </section>
   )
 }
@@ -77,8 +74,9 @@ const CliCheckRow = ({
     <div className="cli-check-row">
       <strong>{t(kind === 'version' ? 'CLI版本' : 'CLI登录状态')}</strong>
       <span role="status">
-        {result ? t(cliCheckLabels[result.code]) : t('尚未检查')}
-        {result?.version && ` · ${result.version}`}
+        {result?.code === 'CLI_VERSION_READ' && result.version
+          ? result.version
+          : t(result ? cliCheckLabels[result.code] : '尚未检查')}
       </span>
       {result && (
         <time dateTime={result.checkedAt}>
@@ -97,10 +95,10 @@ export const cliCheckLabels: Record<CliCheckResult['code'], string> = {
   CLI_MODELS_UNAVAILABLE: '暂时无法读取列表，可使用 CLI 默认模型。',
   CLI_USAGE_READ: '已读取额度',
   CLI_USAGE_UNAVAILABLE: 'CLI 未提供额度',
-  CLI_VERSION_READ: '已读取版本（未确认功能兼容性）',
-  CLI_SIGNED_IN: 'CLI报告已登录（未验证服务调用）',
-  CLI_SIGNED_OUT: 'CLI报告未登录',
-  CLI_UNAVAILABLE: '未找到受支持入口',
+  CLI_VERSION_READ: '已读取版本',
+  CLI_SIGNED_IN: '已登录',
+  CLI_SIGNED_OUT: '未登录',
+  CLI_UNAVAILABLE: '未找到可用的 CLI',
   CLI_CHECK_FAILED: '检查失败',
   CLI_CHECK_OUTPUT_INVALID: 'CLI输出无法识别，请核对版本',
   CLI_CHECK_OUTPUT_LIMIT: '输出超限，检查进程已结束',

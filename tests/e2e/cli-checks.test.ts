@@ -89,12 +89,12 @@ test(
         await panel.getByRole('button', { name: '读取版本', exact: true }).click()
         await panel
           .getByRole('status')
-          .filter({ hasText: '已读取版本（未确认功能兼容性）' })
+          .filter({ hasText: /^\d+\.\d+\.\d+/ })
           .waitFor()
         await panel.getByRole('button', { name: '检查登录状态', exact: true }).click()
         await panel
           .getByRole('status')
-          .filter({ hasText: 'CLI报告已登录（未验证服务调用）' })
+          .filter({ hasText: /^已登录$/ })
           .waitFor()
         assert.equal(await panel.locator('time').count(), 2)
         const dialog = roleDialog(page)
@@ -130,9 +130,7 @@ test(
       await picker.selectOption(model)
       await page.getByRole('textbox', { name: '配置名称', exact: true }).fill('自动读取模型')
       await page.getByRole('button', { name: '创建模型配置', exact: true }).click()
-      await page.getByRole('option', { name: '自动读取模型 · v1', exact: true }).waitFor({
-        state: 'attached',
-      })
+      await page.getByText('自动读取模型 · v1', { exact: true }).waitFor()
       const after = await snapshot(page)
       assert.equal(after.models.at(-1)?.model, model)
       assert.equal(after.models.at(-1)?.cli, 'claude')

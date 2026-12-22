@@ -2,10 +2,10 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createFixture, launch, configure, snapshot, createTask, quit } from './workflow-helpers'
 import {
-  setDisplayPreferences,
   navigate,
   openSettingsPage,
   openConversation,
+  setDisplayPreferences,
 } from './navigation-helpers'
 import { openRoleEditor, saveRoleEditor, waitRoleCard } from './role-helpers'
 
@@ -18,6 +18,7 @@ test(
     try {
       const page = await configure(application, fixture.repository)
       await openSettingsPage(page, 'models')
+      assert.equal(await page.getByRole('combobox', { name: '编辑模型配置' }).count(), 0)
       await page.getByRole('textbox', { name: '配置名称', exact: true }).fill('   ')
       await page.getByRole('button', { name: '创建模型配置', exact: true }).click()
       await page.getByRole('alert').filter({ hasText: 'INPUT_INVALID' }).waitFor()
@@ -32,13 +33,15 @@ test(
         .getByRole('textbox', { name: '模型标识（可选）', exact: true })
         .fill('synthetic-model')
       await page.getByRole('button', { name: '创建模型配置', exact: true }).click()
-      await page
-        .getByRole('option', { name: '合成接口绑定 · v1', exact: true })
-        .waitFor({ state: 'attached' })
+      await page.getByText('合成接口绑定 · v1', { exact: true }).waitFor()
       const original = (await snapshot(page)).models[0]!
-      await page
-        .getByRole('combobox', { name: '编辑模型配置', exact: true })
-        .selectOption(original.id)
+      await page.getByRole('button', { name: '新建模型配置', exact: true }).click()
+      assert.equal(
+        await page.getByRole('textbox', { name: '配置名称', exact: true }).inputValue(),
+        '',
+      )
+      await page.getByRole('button', { name: '取消', exact: true }).click()
+      await page.getByRole('button', { name: '编辑 合成接口绑定', exact: true }).click()
       await page
         .getByRole('textbox', { name: '接口地址', exact: true })
         .fill('http://127.0.0.1:10/v1')
@@ -59,7 +62,16 @@ test(
         'http://127.0.0.1:10/v1',
       )
       assert.deepEqual((await snapshot(page)).models, [original])
-      await setDisplayPreferences(page, { language: 'en' })
+      await application
+        .browserWindow(page)
+        .then((native) => native.evaluate((window) => window.setContentSize(700, 820)))
+      await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
+      await page.getByRole('button', { name: 'Edit 合成接口绑定', exact: true }).click()
+      await page
+        .getByRole('textbox', { name: 'Endpoint URL', exact: true })
+        .fill('http://127.0.0.1:10/v1')
+      await page.getByRole('button', { name: 'Save new version', exact: true }).click()
+      await alert.waitFor()
       assert.doesNotMatch(await alert.innerText(), /Error invoking|workflow:|too_small/)
       assert.match(await alert.innerText(), /secure credentials/i)
       assert.equal((await snapshot(page)).runs.length, 0)

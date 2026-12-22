@@ -88,8 +88,6 @@ export const englishRedesign: Record<string, string> = {
   '添加项目后会自动试运行。': 'A trial run starts automatically once you add a project.',
   '保存角色后自动试运行，通过即启用': 'Run a trial after saving a role and enable it if it passes',
   '每次试运行会真实调用一次 CLI 与模型。': 'Each trial run makes a real call to the CLI and model.',
-  '检查本机 CLI 的版本和登录状态，查看正在执行的任务。':
-    'Check local CLI versions and sign-in status, and see active runs.',
   有执行正在进行: 'A run is in progress',
   执行环境: 'Execution environment',
   '保存后会自动试运行，通过即启用。':
