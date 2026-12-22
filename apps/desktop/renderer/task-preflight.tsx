@@ -22,8 +22,7 @@ interface LaunchContext {
  * 每次检查结果只自动确认一次；确认失败后改由用户重新检查，避免与内核状态竞争时反复提交。
  */
 export const InlineLaunch = (context: LaunchContext) => {
-  const [intent] = useState(() => launchIntent(context.task, context.run))
-  const query = useTaskPreflight(intent, context.actions)
+  const query = useTaskPreflight(launchIntent(context.task, context.run), context.actions)
   const [attempted, setAttempted] = useState(false)
   const confirmedResult = useRef<unknown>(undefined)
   const { result, querying, needsRefresh } = query

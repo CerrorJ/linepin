@@ -1,9 +1,13 @@
 import { activeRoles } from './active-roles'
 import { useEffect, useSyncExternalStore } from 'react'
 import type { WorkspaceActions } from './use-workspace'
-import { autoReadinessKeys, settleAutoReadiness, subscribeAutoReadiness } from './role-auto-trial'
+import {
+  autoReadinessKeys,
+  settleAutoReadiness,
+  settledReadinessKeys,
+  subscribeAutoReadiness,
+} from './role-auto-trial'
 import { useReadinessDriver } from './use-readiness-driver'
-import { readinessStep } from './default-executors'
 
 /**
  * 常驻在工作区外壳：离开角色编辑器后，已登记的新版本仍继续“试运行→启用”。
@@ -26,13 +30,7 @@ export const AutoReadinessRunner = ({
   useReadinessDriver(actions, roles, projectId || latestProject?.id || '')
   useEffect(() => {
     if (!state) return
-    const live = new Set(current.map((role) => `${role.id}@${role.version}`))
-    const settled = keys.filter((key) => {
-      const role = roles.find((item) => `${item.id}@${item.version}` === key)
-      if (!role) return !live.has(key)
-      const step = readinessStep(state, role)
-      return step === 'ready' || step === 'failed'
-    })
+    const settled = settledReadinessKeys(state, keys)
     if (settled.length) settleAutoReadiness(settled)
   })
   return null

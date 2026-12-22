@@ -12,7 +12,7 @@ import {
   waitForSnapshot,
   createFixture,
 } from './workflow-helpers'
-import { prepareDeliveryFixture } from './delivery-fixture'
+import { prepareChangedDeliveryFixture, prepareDeliveryFixture } from './delivery-fixture'
 import { openDeliveryReview, acceptDelivery, requestChanges } from './delivery-helpers'
 import { confirmPreflight } from './preflight-helpers'
 
@@ -122,6 +122,36 @@ test(
         0,
       )
       assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark')
+      await quit(application)
+    } finally {
+      await application.close().catch(() => undefined)
+      await fixture.cleanup()
+    }
+  },
+)
+
+test(
+  'Git 交付省略执行方式时，改动卡仍显示执行分支与不自动合并的说明（中英文与明暗主题）',
+  { timeout: 60000 },
+  async () => {
+    const fixture = await prepareChangedDeliveryFixture()
+    const application = await launch(fixture.data)
+    try {
+      assert.equal(fixture.run.workspaceMode, undefined)
+      const page = await application.firstWindow()
+      await openConversation(page, fixture.taskId)
+      await mkdir('.tmp/evidence', { recursive: true })
+      for (const [language, theme, notice] of [
+        ['zh-CN', 'light', '验收仅记录决定，不会自动合并到项目。'],
+        ['en', 'dark', 'does not merge this branch'],
+      ] as const) {
+        await setDisplayPreferences(page, { language, theme })
+        const card = await openDeliveryReview(page)
+        await card.getByText('hello.txt', { exact: true }).waitFor()
+        const boundary = card.locator('p').filter({ hasText: fixture.run.executionBranch })
+        assert.ok((await boundary.innerText()).includes(notice), await boundary.innerText())
+        await card.screenshot({ path: `.tmp/evidence/change-card-${language}-${theme}.png` })
+      }
       await quit(application)
     } finally {
       await application.close().catch(() => undefined)

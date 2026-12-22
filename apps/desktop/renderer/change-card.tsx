@@ -5,6 +5,7 @@ import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 import { deliveryReviewView } from './task-run-history'
 import { parseUnifiedDiff, visibleDiffLines, type DiffFile } from './diff-summary'
+import { runWorkspaceMode } from './run-workspace-mode'
 import './change-card.css'
 
 interface ChangeContext {
@@ -27,14 +28,15 @@ export const ChangeCard = ({ task, run, state, actions, openTask }: ChangeContex
   const view = deliveryReviewView(state, run)
   if (!view.delivery) return null
   const files = parseUnifiedDiff(view.delivery.contributionDiff ?? view.delivery.diff)
+  const mode = runWorkspaceMode(run)
   return (
     <section className="change-card" aria-label={t('改动')}>
       <header>
-        <h3>{t(files.length || run.workspaceMode === 'shared' ? '改动' : '交付结果')}</h3>
+        <h3>{t(files.length || mode === 'shared' ? '改动' : '交付结果')}</h3>
         <span className="muted">{t('第 N 次执行').replace('N', String(run.attempt))}</span>
       </header>
-      <ChangeSummary files={files} shared={run.workspaceMode === 'shared'} />
-      {run.workspaceMode === 'isolated' && files.length > 0 && (
+      <ChangeSummary files={files} shared={mode === 'shared'} />
+      {mode === 'isolated' && files.length > 0 && (
         <p className="muted">
           {t('验收仅记录决定，不会自动合并到项目。')} <code>{run.executionBranch}</code>
         </p>

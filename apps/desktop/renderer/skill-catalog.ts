@@ -14,7 +14,10 @@ export interface SkillCatalogEntry {
   package?: SkillPackage
 }
 
-/** 目录只投影内核已下载或安装的版本，不制造远程市场条目或兼容性证明。 */
+/**
+ * 目录投影内核的全部导入记录与已安装版本：导入中或失败的记录可能还没有技能包内容。
+ * 不制造远程市场条目或兼容性证明。
+ */
 export const skillCatalog = (
   state: Pick<WorkspaceSnapshot, 'skills' | 'skillImports'>,
 ): SkillCatalogEntry[] => {

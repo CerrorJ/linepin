@@ -9,6 +9,7 @@ import { runDelivery, taskRuns } from './task-run-history'
 import { DeliveryReview } from './delivery-review'
 import { RunHistory } from './run-snapshot'
 import { CliIdentity } from './cli-identity'
+import { runWorkspaceMode } from './run-workspace-mode'
 
 interface ExecutionRailProps {
   id: string
@@ -97,7 +98,7 @@ const ExecutionMember = ({
 }
 
 const runBranch = (run: Run | undefined, t: (text: string) => string) => {
-  if (run?.workspaceMode === 'shared') return t('直接在项目文件夹执行')
+  if (run && runWorkspaceMode(run) === 'shared') return t('直接在项目文件夹执行')
   return run?.executionBranch || t('待准备')
 }
 

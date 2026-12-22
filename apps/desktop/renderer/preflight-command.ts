@@ -22,7 +22,13 @@ export const confirmedPreflightCommand = (
   }
 }
 
-/** 启动意图在挂载时固定：已有 Run 时重试最新 Run，否则开始任务或团队计划。 */
+/** 比较检查时与当前的意图；对象、操作或版本任一不同，旧检查结果都不能再用于确认。 */
+export const sameIntent = (left: PreflightInput, right: PreflightInput): boolean =>
+  left.operation === right.operation &&
+  left.id === right.id &&
+  left.expectedVersion === right.expectedVersion
+
+/** 按传入的最新快照生成启动意图：已有 Run 时重试最新 Run，否则开始任务或团队计划。 */
 export const launchIntent = (task: Task, run: Run | undefined): PreflightInput =>
   run
     ? { operation: 'retry', id: run.id, expectedVersion: run.version }
