@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { mkdir, readdir, readFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
+import { delimiter, join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import {
   createKernel,
@@ -101,6 +101,19 @@ const seed = async (kernel: EmbeddedKernel, repositoryPath: string) => {
     acceptanceCriteria: '受控执行',
   })
   return { projectId, taskId }
+}
+
+/**
+ * 执行前检查只确认 CLI 文件存在。占位文件排在 PATH 最前，使结果不取决于本机装了什么；
+ * 它不能执行，也就不会误调用真实 CLI。
+ */
+export const placeholderCli = async (directory: string): Promise<NodeJS.ProcessEnv> => {
+  const tools = join(directory, 'placeholder-cli')
+  await mkdir(tools)
+  if (process.platform === 'win32') await writeFile(join(tools, 'codex.exe'), '')
+  else await writeFile(join(tools, 'codex'), '#!/bin/sh\nexit 1\n', { mode: 0o755 })
+  const path = [tools, process.env.PATH ?? ''].join(delimiter)
+  return { PATH: path, Path: path }
 }
 
 const answerTrial = async (cwd: string) => {

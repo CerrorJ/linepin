@@ -3,7 +3,11 @@ import { mkdir, rename } from 'node:fs/promises'
 import { test } from 'node:test'
 import type { ElectronApplication, Page } from 'playwright'
 import { openConversation, openSettingsPage, setDisplayPreferences } from './navigation-helpers'
-import { createCrashedWorkspace, createFeishuBackup } from './owner-confirmation-fixture'
+import {
+  createCrashedWorkspace,
+  createFeishuBackup,
+  placeholderCli,
+} from './owner-confirmation-fixture'
 import { createFixture, launch, quit, snapshot, waitForSnapshot } from './workflow-helpers'
 
 const capture = async (page: Page, name: string) => {
@@ -35,7 +39,7 @@ test(
   async () => {
     const fixture = await createFixture()
     const crashed = await createCrashedWorkspace(fixture.directory, fixture.data)
-    const application = await launch(fixture.data)
+    const application = await launch(fixture.data, await placeholderCli(fixture.directory))
     try {
       const page = await application.firstWindow()
       page.setDefaultTimeout(15000)
@@ -83,6 +87,9 @@ test(
       assert.deepEqual(await retries(), [])
       await directory.getByRole('button', { name: 'Use this folder', exact: true }).click()
       await directory.waitFor({ state: 'detached' })
+      const deadline = Date.now() + 15000
+      while (!(await retries()).length && Date.now() < deadline) await page.waitForTimeout(100)
+      // 再留一段时间，确认没有重复启动。
       await page.waitForTimeout(500)
       const [retry, ...others] = (await retries()) as { runId: string }[]
       assert.equal(retry?.runId, crashed.runId)
