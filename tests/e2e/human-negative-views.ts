@@ -7,9 +7,13 @@ import { snapshot } from './workflow-helpers'
 export const assertNegativeViews = async (page: Page, taskIds: string[]) => {
   const before = await snapshot(page)
   await openHumanPage(page)
-  const attention = page.locator('.task-table')
+  // 已处理的请求与失败的任务可能指向同一对话，这里只核对待处理事项。
+  const history = page.getByRole('checkbox', {
+    name: /^(包含已处理记录|Include resolved requests)$/,
+  })
+  if (await history.isChecked()) await history.uncheck()
   for (const [index, taskId] of taskIds.entries()) {
-    const card = attention.locator('tr').filter({ has: page.locator(`[data-task-id="${taskId}"]`) })
+    const card = page.locator(`[data-attention-task="${taskId}"]`)
     if (index === 2) assert.equal(await card.count(), 0)
     else {
       await card.waitFor()

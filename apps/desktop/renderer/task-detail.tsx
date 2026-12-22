@@ -1,9 +1,11 @@
 import { ConversationTopic } from './conversation-topic'
-import { useId, useRef, useState, type ReactNode, type KeyboardEvent } from 'react'
+import type { ReactNode } from 'react'
 import type { Run, Task, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
-import { taskStatusText } from './task-display'
+import { Icon } from './icon'
+import { TaskStatusBadge } from './task-status-badge'
+import { useTaskRail } from './use-task-rail'
 import { ChangeCard } from './change-card'
 import { RunControls } from './run-controls'
 import { TaskExecutionRail } from './task-execution-rail'
@@ -11,6 +13,8 @@ import { TaskRelations } from './task-relations'
 import { RunHumanRequests } from './human-request-card'
 import { taskRuns } from './task-run-history'
 import { TaskConversation } from './task-conversation'
+import { ReviewBar } from './review-bar'
+import { useConversationScroll } from './use-conversation-scroll'
 import { TaskRunComposer } from './task-run-composer'
 import './task-review.css'
 import './task-workspace-detail.css'
@@ -27,15 +31,19 @@ export const TaskDetail = (context: TaskContext & { back: ReactNode }) => {
   const { t } = useI18n()
   const rail = useTaskRail()
   const run = taskRuns(state, task.id).at(-1)
+  const scroll = useConversationScroll(task.id, conversationAnchor(task, run, state))
   return (
     <article className="task-detail" data-rail-open={rail.open} onKeyDown={rail.escape}>
       <div className="task-detail-main">
         <TaskDetailHead task={task} run={run} back={back} rail={rail} />
         {/* 对话即任务现场：执行记录与交付详情收进右侧面板，不再分页签。 */}
-        <section className="task-detail-content" aria-label={t('对话')}>
-          <TaskConversationBody {...context} run={run} />
+        <section className="task-detail-content" aria-label={t('对话')} ref={scroll}>
+          <div className="conversation-thread">
+            <TaskConversationBody {...context} run={run} />
+          </div>
         </section>
         <footer className="task-compose-dock">
+          <ReviewBar task={task} run={run} state={state} actions={actions} openTask={selectTask} />
           <TaskRunComposer task={task} state={state} actions={actions} />
         </footer>
       </div>
@@ -50,25 +58,13 @@ export const TaskDetail = (context: TaskContext & { back: ReactNode }) => {
   )
 }
 
-const useTaskRail = () => {
-  const id = useId()
-  const button = useRef<HTMLButtonElement>(null)
-  const [open, setOpen] = useState(false)
-  const dismiss = () => setOpen(false)
-  return {
-    id,
-    button,
-    open,
-    dismiss,
-    toggle: () => setOpen((value) => !value),
-    escape: (event: KeyboardEvent<HTMLElement>) => {
-      if (event.key !== 'Escape' || !open || !button.current?.getClientRects().length) return
-      event.stopPropagation()
-      event.preventDefault()
-      dismiss()
-      button.current.focus()
-    },
-  }
+/** 需要用户处理的那一条；变化时重新定位，其余情况只在切换对话时定位。 */
+const conversationAnchor = (task: Task, run: Run | undefined, state: WorkspaceSnapshot) => {
+  const request = state.humanRequests.find(
+    (item) => item.runId === run?.id && item.status === 'pending',
+  )
+  if (request) return request.id
+  return task.status === 'in_review' ? `review:${run?.id ?? ''}` : ''
 }
 
 const TaskDetailHead = ({
@@ -88,20 +84,21 @@ const TaskDetailHead = ({
       {/* 标题与状态同一行，像桌面端会话标题栏，不再单独占一大块。 */}
       <div className="task-detail-meta">
         <h1>{task.title}</h1>
-        <span className="task-detail-stage" data-status={task.status} data-run-status={run?.status}>
-          {t(taskStatusText(task, run))}
-        </span>
+        <TaskStatusBadge task={task} run={run} />
         <div className="task-detail-tools">
           <ConversationTopic key={task.id} task={task} />
           <button
             type="button"
-            className="task-rail-shortcut"
+            className="icon-button task-rail-shortcut"
+            data-shortcut="rail"
             ref={rail.button}
             aria-expanded={rail.open}
             aria-controls={rail.id}
+            aria-label={t('任务现场')}
+            title={t('任务现场')}
             onClick={rail.toggle}
           >
-            {t('任务现场')}
+            <Icon name="panel" />
           </button>
           {back}
         </div>

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import type { Page } from 'playwright'
-import { openHumanPage } from './navigation-helpers'
+import { openHumanPage, selectAttention } from './navigation-helpers'
 import { snapshot } from './workflow-helpers'
 
 type Phase = 'pending' | 'review' | 'accepted'
@@ -20,13 +20,12 @@ export const assertHumanCrossPagePhase = async (options: PhaseOptions): Promise<
   const task = before.tasks.find((item) => item.id === taskId)!
   const attention = phase !== 'accepted'
   await openHumanPage(page)
-  const pendingRow = page.locator('.task-table tr, .human-request').filter({
-    has: page.locator(`[data-task-id="${taskId}"]`),
-  })
+  const pendingRow = page.locator(`[data-attention-task="${taskId}"]`)
   if (attention) {
     await pendingRow.waitFor()
     await pendingRow.locator('.task-status').filter({ hasText: statusLabels[phase] }).waitFor()
-    await pendingRow.locator('[data-task-id]').click()
+    const detail = await selectAttention(page, taskId)
+    await detail.locator(`[data-task-id="${taskId}"]`).click()
     const drawer = page.getByRole('complementary', { name: /^(任务详情|Task details)$/ })
     await drawer.getByRole('heading', { name: task.title, exact: true }).waitFor()
   } else assert.equal(await pendingRow.count(), 0)
@@ -45,9 +44,9 @@ const assertRequestHistory = async ({ page, taskId, phase }: PhaseOptions): Prom
   const task = state.tasks.find((item) => item.id === taskId)!
   await openHumanPage(page)
   const title = task.title
-  const request = state.humanRequests.find((item) => item.taskId === taskId)!
   const card = page.getByRole('article').filter({ hasText: title })
   if (phase === 'pending') {
+    await selectAttention(page, taskId)
     await card
       .getByRole('combobox', { name: /^(选择回答|Choose an answer)$/, exact: true })
       .waitFor()
@@ -59,9 +58,10 @@ const assertRequestHistory = async ({ page, taskId, phase }: PhaseOptions): Prom
     exact: true,
   })
   await history.check()
+  await selectAttention(page, taskId, /已回答|Answered/)
   await card
     .locator('.badge')
-    .filter({ hasText: new RegExp(`^(已回答|Answered) · v${request.version}$`) })
+    .filter({ hasText: /^(已回答|Answered)$/ })
     .waitFor()
   assert.equal(await card.getByRole('button').count(), 0, '历史回答不能再次决定')
   await history.uncheck()

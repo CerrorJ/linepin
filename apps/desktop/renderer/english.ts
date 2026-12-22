@@ -1,3 +1,4 @@
+import { interfaceEnglish } from './english-interface'
 import { englishWorkflow } from './english-workflow'
 import { englishProduct } from './english-product'
 import { englishHuman } from './english-human'
@@ -21,6 +22,7 @@ import { englishWorkbench } from './english-workbench'
 import { englishSettingsRuntime } from './english-settings-runtime'
 import { englishRedesign } from './english-redesign'
 export const english: Record<string, string> = {
+  ...interfaceEnglish,
   ...englishWorkflow,
   ...englishRedesign,
   ...englishShell,

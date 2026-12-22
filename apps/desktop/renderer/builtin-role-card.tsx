@@ -1,5 +1,8 @@
+import { useState } from 'react'
 import type { RoleVersion } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
+import { RoleAvatar } from './avatar'
+import { Menu } from './menu'
 import { useI18n } from './preferences'
 import { RoleCopy } from './role-copy'
 
@@ -17,6 +20,7 @@ export const BuiltinRoleCard = ({
   copied: (id: string) => void
 }) => {
   const { t } = useI18n()
+  const [copying, setCopying] = useState(false)
   return (
     <article
       className="role-card builtin"
@@ -25,31 +29,25 @@ export const BuiltinRoleCard = ({
       aria-label={role.name}
     >
       <div className="role-card-main">
-        <span className="role-card-top">
-          <span className="role-avatar" aria-hidden="true">
-            {Array.from(role.name)[0]}
-          </span>
-          <span className="role-card-identity">
-            <strong>{role.name}</strong>
-          </span>
-          <span className="badge role-builtin-badge">{t('内置')}</span>
-        </span>
-        <span className="role-card-description">
-          {t('本机检测到的 CLI，配置固定，无需试运行，可以直接执行任务。')}
-        </span>
-        <span className="role-card-runtime">
-          <span>{role.cli}</span>
-          <span>{t('CLI 默认模型')}</span>
-        </span>
+        <RoleAvatar role={role} />
+        <strong>{role.name}</strong>
+        <span className="badge">{t('内置')}</span>
+        <span className="role-card-description">{t('本机 CLI，配置固定，可以直接使用。')}</span>
       </div>
-      <div className="role-card-footer">
-        <span className="badge">{t('已就绪')}</span>
-        <span className="muted">{t('允许修改项目文件')}</span>
+      <div className="role-card-runtime">
+        <span>{t('CLI 默认模型')}</span>
+        <small>{t('允许修改项目文件')}</small>
       </div>
-      <p className="role-card-permission">{t('需要不同配置时，复制为新角色再修改。')}</p>
-      <div className="role-card-actions">
-        <RoleCopy role={role} actions={actions} copied={copied} />
-      </div>
+      <span className="badge role-card-status" data-tone="success">
+        {t('已就绪')}
+      </span>
+      <Menu
+        label={`${t('成员操作')} · ${role.name}`}
+        items={[{ label: t('复制配置'), icon: 'copy', select: () => setCopying(true) }]}
+      />
+      {copying && (
+        <RoleCopy role={role} actions={actions} copied={copied} closed={() => setCopying(false)} />
+      )}
     </article>
   )
 }

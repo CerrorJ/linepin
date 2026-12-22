@@ -23,6 +23,7 @@ export const FollowUp = (props: Context) => (
       title={props.task.status === 'done' ? '基于此结果继续' : '单独追问'}
       error={props.actions.error}
       primary={false}
+      quiet
     >
       {(close) => <FollowUpForm {...props} close={close} />}
     </CreateDialog>

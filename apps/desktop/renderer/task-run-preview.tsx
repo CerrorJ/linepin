@@ -5,8 +5,9 @@ import {
   type RunPreview,
   type WorkspaceSnapshot,
 } from '@linepin/agent-team-kernel/protocol'
-import { CliIdentity } from './cli-identity'
+import { AgentHeading } from './agent-heading'
 import { workflow } from './desktop-api'
+import { Markdown } from './markdown'
 import { useI18n } from './preferences'
 import { RunSteps } from './run-steps'
 
@@ -17,14 +18,11 @@ export const TaskRunPreview = ({ run, taskTitle }: { run: Run; taskTitle?: strin
   return (
     <section className="task-agent-message task-run-preview" aria-label={t('本次执行回复')}>
       {taskTitle && <p className="muted task-run-preview-title">{taskTitle}</p>}
-      <h3>
-        {/* 内置执行者的名称就是 CLI 名称，只显示一次。 */}
-        {!run.roleSnapshot.builtin && <>{run.roleSnapshot.name} · </>}
-        <CliIdentity cli={cli} />
+      <AgentHeading run={run}>
         <small role="status">{t(previewStatus(preview, cli))}</small>
-      </h3>
+      </AgentHeading>
       {preview && <RunSteps steps={preview.steps} omitted={preview.omittedSteps} />}
-      {preview?.text.trim() && <p className="preserve-text">{preview.text}</p>}
+      {preview?.text.trim() && <Markdown text={preview.text} />}
       {preview?.truncated && <small>{t('预览已达长度上限')}</small>}
     </section>
   )

@@ -1,118 +1,31 @@
-/* 底部一体化对话输入卡片：上方输入区 + 下方模型与发送操作栏 */
+/* 对话底部输入框：上方输入区，下方模型与发送。外框样式与新建对话的输入框相同。 */
 .task-run-composer {
-  margin: 0;
   max-width: none;
-  gap: 0;
-  padding: 10px 12px 8px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-lg);
-  background: var(--input-background);
-  box-shadow: var(--shadow-xs);
-  transition:
-    border-color var(--duration-fast) var(--ease),
-    box-shadow var(--duration-fast) var(--ease);
-}
-
-.task-run-composer:focus-within {
-  border-color: var(--focus);
-  box-shadow:
-    0 0 0 3px var(--focus-ring),
-    var(--shadow-xs);
+  margin: 0;
 }
 
 .task-composer-fields {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto auto;
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   align-items: center;
 }
 
 .task-composer-fields textarea {
-  grid-column: 1 / -1;
-  grid-row: 1;
-  min-height: 36px;
-  max-height: 120px;
-  padding: 2px 2px 0;
-  resize: none;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  font-size: 13px;
-  line-height: 1.6;
+  flex: 1 0 100%;
+  max-height: 160px;
 }
 
-.task-composer-fields textarea:hover,
-.task-composer-fields textarea:focus-visible {
-  outline: none;
-  border-color: transparent;
-  background: transparent;
-  box-shadow: none;
-}
-
-.task-composer-fields select {
-  grid-column: 1;
-  grid-row: 2;
-  justify-self: start;
-  width: auto;
-  max-width: 100%;
-  min-height: 28px;
-  padding: 3px 28px 3px 9px;
-  font-size: 12px;
-  color: var(--muted);
-  background-color: var(--surface);
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-}
-
-.task-composer-fields select:hover:not(:disabled) {
-  color: var(--text);
-  background-color: var(--surface-hover);
-  border-color: var(--line-strong);
-}
-
+/* 窄窗口或长文案放不下时按钮换到下一行，模型名称和箭头始终完整。 */
 .task-composer-fields button {
-  grid-column: 2;
-  grid-row: 2;
-  display: grid;
-  place-items: center;
-  width: auto;
-  min-height: 30px;
-  padding: 0 10px;
-  font-size: 12px;
-  white-space: normal;
-  height: auto;
-  border-radius: 8px;
-  background: var(--action);
-  color: var(--action-text);
-  border-color: var(--action);
-  box-shadow: none;
-}
-
-.task-composer-fields button:hover:not(:disabled) {
-  background: var(--action-hover);
-  border-color: var(--action-hover);
-}
-
-.task-composer-fields button:disabled {
-  cursor: default;
-  background: var(--surface);
-  color: var(--subtle);
-  border-color: transparent;
-  opacity: 0.72;
+  margin-inline-start: auto;
 }
 
 .task-composer-note {
-  margin: 6px 2px 0;
-  font-size: 11px;
   color: var(--muted);
+  font-size: var(--text-xs);
 }
 
 .task-supplement-message {
   scroll-margin-bottom: 24px;
-}
-
-.task-supplement-message p {
-  margin: 4px 0 0;
 }

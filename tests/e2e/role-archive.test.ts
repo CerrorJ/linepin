@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { chooseMemberAction } from './role-helpers'
 import {
   createFixture,
   launch,
@@ -20,13 +21,13 @@ test(
       const before = await snapshot(page)
       const role = before.roles.find((item) => item.name === '测试开发者')!
       const card = page.locator(`[data-role-id="${role.id}"]`)
-      await card.getByRole('button', { name: '删除', exact: true }).click()
+      await chooseMemberAction(card, '删除')
       const confirm = card.getByRole('group', { name: '确认删除执行者', exact: true })
       // 取消不改动任何状态。
       await confirm.getByRole('button', { name: '取消', exact: true }).click()
       await confirm.waitFor({ state: 'detached' })
       assert.deepEqual((await snapshot(page)).roleReadiness, before.roleReadiness)
-      await card.getByRole('button', { name: '删除', exact: true }).click()
+      await chooseMemberAction(card, '删除')
       await confirm.getByRole('button', { name: '确认删除', exact: true }).click()
       await card.waitFor({ state: 'detached' })
 

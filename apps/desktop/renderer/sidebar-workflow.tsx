@@ -1,7 +1,9 @@
 import type { WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import { taskGroups } from './task-views'
 import { useI18n } from './preferences'
-import { CreationMark } from './creation-mark'
+import { Icon } from './icon'
+import { shortcutHint } from './shortcuts'
+import { startConversation } from './start-conversation'
 import { SidebarProjects } from './sidebar-projects'
 import type { NavigationId } from './navigation'
 import { NavigationIcon } from './navigation-icon'
@@ -14,16 +16,24 @@ export const SidebarWorkflow = ({
   actions,
   routing,
   navigate,
+  search,
 }: {
   actions: WorkspaceActions
   routing: Routing
   navigate: (page: NavigationId) => void
+  search: () => void
 }) => {
   const state = actions.state
   const changingPage = routing.settingsOpen || Boolean(routing.draftProjectId)
   return (
     <div className="sidebar-workflow">
-      <SidebarActions state={state} routing={routing} navigate={navigate} active={!changingPage} />
+      <SidebarActions
+        state={state}
+        routing={routing}
+        navigate={navigate}
+        search={search}
+        active={!changingPage}
+      />
       <SidebarProjectsSection
         actions={actions}
         routing={routing}
@@ -34,58 +44,80 @@ export const SidebarWorkflow = ({
   )
 }
 
-/** 新对话默认进入当前项目，否则进入最近创建的项目；没有项目时先去添加项目。 */
 const SidebarActions = ({
   state,
   routing,
   navigate,
+  search,
   active,
 }: {
   state: WorkspaceSnapshot | undefined
   routing: Routing
   navigate: (page: NavigationId) => void
+  search: () => void
   active: boolean
 }) => {
   const { t } = useI18n()
-  const pending = pendingCount(state)
-  const target = routing.taskContext.projectId || latestProjectId(state)
   return (
     <div className="sidebar-actions">
       <button
         type="button"
-        className="sidebar-new-chat"
+        className="nav-item sidebar-new-chat"
         aria-label={t('新对话')}
         title={t('新对话')}
-        onClick={() => {
-          // 已在新对话页时不重复打开，只把焦点放回输入框，按钮保持可用而不显得失效。
-          if (routing.draftProjectId) return focusComposer()
-          if (target) routing.openTaskCreate(target)
-          else navigate('projects')
-        }}
+        onClick={() => startConversation(state, routing, navigate)}
       >
-        <CreationMark />
+        <Icon name="plus" />
         <span>{t('新对话')}</span>
+        <kbd>{shortcutHint('create')}</kbd>
       </button>
       <button
         type="button"
-        className="sidebar-attention"
-        aria-label={t('需要你处理')}
-        aria-description={pending ? `${t('待处理')} ${pending}` : undefined}
-        title={t('需要你处理')}
-        data-page="attention"
-        aria-current={active && routing.page === 'attention' ? 'page' : undefined}
-        onClick={() => navigate('attention')}
+        className="nav-item"
+        aria-label={t('搜索与命令')}
+        title={t('搜索与命令')}
+        onClick={search}
       >
-        <NavigationIcon name="attention" />
-        <span>{t('需要你处理')}</span>
-        {pending > 0 && <small className="navigation-count">{pending}</small>}
+        <Icon name="search" />
+        <span>{t('搜索')}</span>
+        <kbd>{shortcutHint('palette')}</kbd>
       </button>
+      <AttentionLink
+        pending={pendingCount(state)}
+        current={active && routing.page === 'attention'}
+        open={() => navigate('attention')}
+      />
     </div>
   )
 }
 
-const latestProjectId = (state: WorkspaceSnapshot | undefined) =>
-  [...(state?.projects ?? [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]?.id ?? ''
+const AttentionLink = ({
+  pending,
+  current,
+  open,
+}: {
+  pending: number
+  current: boolean
+  open: () => void
+}) => {
+  const { t } = useI18n()
+  return (
+    <button
+      type="button"
+      className="nav-item sidebar-attention"
+      aria-label={t('需要你处理')}
+      aria-description={pending ? `${t('待处理')} ${pending}` : undefined}
+      title={t('需要你处理')}
+      data-page="attention"
+      aria-current={current ? 'page' : undefined}
+      onClick={open}
+    >
+      <NavigationIcon name="attention" />
+      <span>{t('需要你处理')}</span>
+      {pending > 0 && <small className="navigation-count">{pending}</small>}
+    </button>
+  )
+}
 
 const SidebarProjectsSection = ({
   actions,
@@ -106,14 +138,14 @@ const SidebarProjectsSection = ({
     <div className="sidebar-projects">
       <button
         type="button"
-        className="sidebar-projects-link"
+        className="nav-item sidebar-projects-link"
         data-page="projects"
         aria-label={t('全部项目')}
         aria-current={inCatalog ? 'page' : undefined}
         onClick={manage}
       >
         <NavigationIcon name="projects" />
-        <span className="sidebar-action-label">{t('项目')}</span>
+        <span>{t('项目')}</span>
       </button>
       {state && (
         <SidebarProjects
@@ -127,9 +159,6 @@ const SidebarProjectsSection = ({
     </div>
   )
 }
-
-const focusComposer = () =>
-  document.querySelector<HTMLTextAreaElement>('.quick-task-page textarea[name="goal"]')?.focus()
 
 const pendingCount = (state: WorkspaceSnapshot | undefined) =>
   state

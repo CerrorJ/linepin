@@ -1,3 +1,4 @@
+import { Icon } from './icon'
 import type { Project } from '@linepin/agent-team-kernel/protocol'
 import {
   isCopyableGitAddress,
@@ -34,21 +35,16 @@ const CopyGitAddress = ({ input }: { input: ProjectGitCopyInput }) => {
   return (
     <span className="project-copy-control">
       <button
-        className="project-copy-button"
+        type="button"
+        className="icon-button"
+        data-size="sm"
         aria-label={t('复制 Git 地址')}
         title={t('复制 Git 地址')}
         aria-busy={state === 'copying'}
         disabled={state === 'copying'}
         onClick={() => void copy()}
       >
-        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <path
-            d="M6 13H4V4h9v2 M7 7h10v10H7Z"
-            stroke="currentColor"
-            strokeWidth="1.35"
-            strokeLinejoin="round"
-          />
-        </svg>
+        <Icon name="copy" />
       </button>
       {state === 'copying' && <span role="status">{t('正在复制…')}</span>}
       {state === 'copied' && <span role="status">{t('Git 地址已复制')}</span>}

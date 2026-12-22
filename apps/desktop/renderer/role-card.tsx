@@ -1,10 +1,15 @@
+import { useState } from 'react'
 import type { RoleVersion, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
+import { RoleAvatar } from './avatar'
+import { cliNames } from './cli-identity'
+import { Menu } from './menu'
 import { useI18n } from './preferences'
 import { RoleManagement } from './role-management'
 import { RoleCopy } from './role-copy'
-import { RoleArchive, RoleChannelToggle } from './role-card-extras'
-import { roleCardStatus, roleCardSkills, roleHasActiveTrial } from './role-card-view'
+import { RoleArchive, RoleChannel } from './role-card-extras'
+import { RoleStatus } from './role-status'
+import { roleCardSkills, roleHasActiveTrial } from './role-card-view'
 
 interface Context {
   role: RoleVersion
@@ -14,12 +19,11 @@ interface Context {
   copied: (id: string) => void
 }
 
-export const RoleCard = ({ role, state, actions, edit, copied }: Context) => {
+/** 成员行：点名称编辑；复制、试运行、飞书和删除是低频动作，收在“⋯”里。 */
+export const RoleCard = (context: Context) => {
   const { t } = useI18n()
-  const profile = role.modelProfileSnapshot
-  const modelLabel = profile
-    ? `${profile.name} · v${profile.version}`
-    : role.model || t('CLI 默认模型')
+  const { role, state, edit } = context
+  const [panel, setPanel] = useState<Panel>()
   return (
     <article
       className="role-card"
@@ -28,87 +32,93 @@ export const RoleCard = ({ role, state, actions, edit, copied }: Context) => {
       aria-label={role.name}
     >
       <button
-        className="role-card-main"
+        type="button"
+        className="surface-button role-card-main"
         onClick={edit}
         aria-label={`${t('编辑角色配置')} · ${role.name}`}
       >
-        <span className="role-card-top">
-          <span className="role-avatar" aria-hidden="true">
-            {Array.from(role.name)[0]}
-          </span>
-          <span className="role-card-identity">
-            <strong>{role.name}</strong>
-          </span>
-          <EditMark />
-        </span>
+        <RoleAvatar role={role} />
+        <strong>{role.name}</strong>
         <span className="role-card-description">{role.responsibility}</span>
-        <span className="role-card-runtime">
-          <span>{role.cli}</span>
-          <span>{modelLabel}</span>
-        </span>
-        <RoleSkillTags state={state} role={role} />
       </button>
-      <RoleCardLifecycle role={role} state={state} actions={actions} copied={copied} />
+      <RoleRuntime role={role} state={state} />
+      <RoleStatus role={role} state={state} />
+      <Menu
+        label={`${t('成员操作')} · ${role.name}`}
+        items={[
+          { label: t('编辑'), icon: 'edit', select: edit },
+          { label: t('试运行与启停'), icon: 'refresh', select: () => setPanel('management') },
+          { label: t('复制配置'), icon: 'copy', select: () => setPanel('copy') },
+          { label: t('飞书连接'), icon: 'spark', select: () => setPanel('channel') },
+          { label: t('删除'), icon: 'trash', danger: true, select: () => setPanel('archive') },
+        ]}
+      />
+      <RolePanels {...context} panel={panel} show={setPanel} />
     </article>
   )
 }
 
-const RoleCardLifecycle = ({ role, state, actions, copied }: Omit<Context, 'edit'>) => {
+type Panel = 'management' | 'copy' | 'channel' | 'archive' | undefined
+
+const RolePanels = ({
+  role,
+  state,
+  actions,
+  copied,
+  panel,
+  show,
+}: Context & { panel: Panel; show: (panel: Panel) => void }) => {
   const { t } = useI18n()
+  const close = () => show(undefined)
   return (
     <>
-      <div className="role-card-footer">
-        <span className="badge">{t(roleCardStatus(state, role))}</span>
-        <span>{t(role.permission === 'read-only' ? '只读分析' : '允许修改项目文件')}</span>
-      </div>
       {roleHasActiveTrial(state, role.id) && (
         <p className="role-card-note">{t('有尚未结束的试运行，请在运行设置中核对。')}</p>
       )}
-      <div className="role-card-channel">
-        <RoleChannelToggle role={role} state={state} />
-      </div>
-      <div className="role-card-actions">
-        <RoleManagement role={role} state={state} actions={actions} />
-        <RoleCopy role={role} actions={actions} copied={copied} />
-        {!role.builtin && <RoleArchive role={role} state={state} actions={actions} />}
-      </div>
+      <RoleChannel
+        role={role}
+        state={state}
+        open={panel === 'channel'}
+        toggle={() => show(panel === 'channel' ? undefined : 'channel')}
+      />
+      {panel === 'archive' && (
+        <RoleArchive role={role} state={state} actions={actions} cancel={close} />
+      )}
+      {panel === 'management' && (
+        <RoleManagement role={role} state={state} actions={actions} closed={close} />
+      )}
+      {panel === 'copy' && (
+        <RoleCopy role={role} actions={actions} copied={copied} closed={close} />
+      )}
     </>
   )
 }
 
-const RoleSkillTags = ({ state, role }: Pick<Context, 'state' | 'role'>) => {
+const RoleRuntime = ({ role, state }: Pick<Context, 'role' | 'state'>) => {
   const { t } = useI18n()
+  const model = role.modelProfileSnapshot?.name || role.model || t('CLI 默认模型')
   const skills = roleCardSkills(state, role)
+  const missing = skills.filter((skill) => !skill.available)
   return (
-    <span className="role-card-skills">
-      {skills.length ? (
-        skills.map((skill) => (
-          <span
-            key={skill.id}
-            className={skill.available ? 'role-skill-tag' : 'role-skill-tag unavailable'}
-          >
-            {skill.name}
-            {!skill.available && ` · ${t('不可用')}`}
+    <div className="role-card-runtime">
+      <span>
+        {cliNames[role.cli]} · {model}
+      </span>
+      <small>
+        {t(role.permission === 'read-only' ? '只读分析' : '允许修改项目文件')}
+        {skills.length > 0 && (
+          <span title={skills.map((skill) => skill.name).join('、')}>
+            {' · '}
+            {t('N 项技能').replace('N', String(skills.length))}
           </span>
-        ))
-      ) : (
-        <span className="role-skill-tag">{t('尚未绑定技能')}</span>
-      )}
-    </span>
+        )}
+        {missing.length > 0 && (
+          <span className="error">
+            {' · '}
+            {missing.map((skill) => skill.name).join('、')} {t('不可用')}
+          </span>
+        )}
+      </small>
+    </div>
   )
 }
-
-const EditMark = () => (
-  <svg
-    className="role-card-edit-mark"
-    width="16"
-    height="16"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.5"
-    aria-hidden="true"
-  >
-    <path d="m14 5 5 5M4 20l4-1 12-12-4-4L4 15v5Z" />
-  </svg>
-)

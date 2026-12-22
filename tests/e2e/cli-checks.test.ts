@@ -1,4 +1,4 @@
-import { openSettingsPage, setDisplayPreferences } from './navigation-helpers'
+import { waitModelProfile, openSettingsPage, setDisplayPreferences } from './navigation-helpers'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createFixture, launch, configure, snapshot, quit } from './workflow-helpers'
@@ -130,7 +130,7 @@ test(
       await picker.selectOption(model)
       await page.getByRole('textbox', { name: '配置名称', exact: true }).fill('自动读取模型')
       await page.getByRole('button', { name: '创建模型配置', exact: true }).click()
-      await page.getByText('自动读取模型 · v1', { exact: true }).waitFor()
+      await waitModelProfile(page, '自动读取模型', 1)
       const after = await snapshot(page)
       assert.equal(after.models.at(-1)?.model, model)
       assert.equal(after.models.at(-1)?.cli, 'claude')

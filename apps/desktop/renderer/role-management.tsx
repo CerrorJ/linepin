@@ -14,8 +14,8 @@ interface Context {
   actions: WorkspaceActions
 }
 
-export const RoleManagement = (context: Context) => (
-  <CreateDialog title="角色运行设置" trigger="试运行与启停" primary={false} closeIcon error="">
+export const RoleManagement = ({ closed, ...context }: Context & { closed: () => void }) => (
+  <CreateDialog title="角色运行设置" autoOpen hideTrigger onClosed={closed} closeIcon error="">
     {(close) => <RoleManagementPanel {...context} close={close} />}
   </CreateDialog>
 )

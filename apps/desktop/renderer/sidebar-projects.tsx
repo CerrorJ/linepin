@@ -145,7 +145,7 @@ const SidebarProject = (context: ProjectContext) => {
       {tasks.length > sidebarTaskLimit && (
         <button
           type="button"
-          className="sidebar-show-all"
+          className="nav-item sidebar-show-all"
           aria-expanded={expanded}
           onClick={() => setExpanded((value) => !value)}
         >
@@ -163,7 +163,7 @@ const SidebarProjectRow = ({ project, actions, routing, current, pending }: Proj
     <div className="sidebar-project-row">
       <button
         type="button"
-        className="sidebar-project-open"
+        className="nav-item sidebar-project-open"
         title={`${t('新建对话')} · ${project.name}`}
         aria-current={current ? 'page' : undefined}
         aria-description={pending ? `${t('待处理')} ${pending}` : undefined}
@@ -192,7 +192,7 @@ const SidebarProjectTask = ({ task, state, active, open, actions }: SidebarTaskC
     <div className="sidebar-task-row">
       <button
         type="button"
-        className="sidebar-project-task"
+        className="nav-item sidebar-project-task"
         data-sidebar-task-id={task.id}
         data-state={state}
         aria-current={active ? 'page' : undefined}

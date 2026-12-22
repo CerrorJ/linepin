@@ -12,6 +12,7 @@ import {
 import type { Page } from 'playwright'
 import {
   openHumanPage,
+  openTaskSite,
   openSettingsPage,
   setDisplayPreferences,
   openConversation,
@@ -36,6 +37,10 @@ test(
 
       const detail = page.getByRole('complementary', { name: '任务详情' })
       await detail.getByRole('heading', { name: title, exact: true }).waitFor()
+      // 任务现场默认收起，把宽度留给对话；需要时再展开。
+      const railButton = detail.getByRole('button', { name: '任务现场', exact: true })
+      assert.equal(await railButton.getAttribute('aria-expanded'), 'false')
+      const site = await openTaskSite(page)
       await detail.getByRole('heading', { name: '执行成员' }).waitFor()
       await detail.locator('.execution-members').getByText('测试开发者', { exact: true }).waitFor()
       assert.equal(await detail.evaluate((node) => getComputedStyle(node).position), 'relative')
@@ -47,7 +52,6 @@ test(
       await composer.getByRole('textbox').fill('未保存的补充要求')
       // 对话即任务现场：没有页签，交付与历次执行收在右侧面板。
       assert.equal(await detail.getByRole('tab').count(), 0)
-      const site = detail.getByRole('region', { name: '任务现场', exact: true })
       await site.getByText('执行完成后会在这里显示交付。').waitFor()
       await site.getByRole('region', { name: '历次执行' }).getByText('尚无执行记录').waitFor()
       assert.equal(await composer.getByRole('textbox').inputValue(), '未保存的补充要求')
@@ -64,10 +68,10 @@ test(
       await page.screenshot({ path: '.tmp/evidence/linepin-aligned-light.png' })
       await setDisplayPreferences(page, { theme: 'dark' })
       await page.screenshot({ path: '.tmp/evidence/linepin-aligned-dark.png' })
-      await page.setViewportSize({ width: 700, height: 760 })
-      const railButton = detail.getByRole('button', { name: '任务现场', exact: true })
       await railButton.click()
-      await detail.getByRole('region', { name: '任务现场', exact: true }).waitFor()
+      await site.waitFor({ state: 'hidden' })
+      await page.setViewportSize({ width: 700, height: 760 })
+      await openTaskSite(page)
       assert.equal(await composer.isVisible(), false)
       await page.keyboard.press('Escape')
       await composer.waitFor()
@@ -115,17 +119,18 @@ test(
   },
 )
 
-test('受控交接数据在真实父任务页显示两种 CLI 图标和固定上游交付', { timeout: 60000 }, async () => {
+test('受控交接数据在真实父任务页显示两种 CLI 和固定上游交付', { timeout: 60000 }, async () => {
   const fixture = await prepareTeamHandoffFixture()
   const application = await launch(fixture.data)
   try {
     const page = await application.firstWindow()
     await openHumanPage(page)
     const inbox = page.locator('.attention-page')
-    await inbox.getByText('核对交付', { exact: true }).waitFor()
-    assert.equal(await inbox.locator('tbody tr').count(), 1)
+    const pending = inbox.locator('[data-attention-task]')
+    await pending.getByText('核对交付', { exact: true }).waitFor()
+    assert.equal(await pending.count(), 1)
     assert.equal(await page.locator('.sidebar-attention .navigation-count').innerText(), '1')
-    await inbox.getByText('受控展示项目', { exact: true }).waitFor()
+    await pending.getByText('受控展示项目', { exact: true }).waitFor()
     await page.locator('.sidebar-projects-link').click()
     assert.equal(
       await page
@@ -158,12 +163,12 @@ test('受控交接数据在真实父任务页显示两种 CLI 图标和固定上
       '修复导出并复核',
     )
     await openConversation(page, fixture.taskId)
-    const rail = page.getByRole('region', { name: '任务现场', exact: true })
+    const rail = await openTaskSite(page)
     await rail.getByRole('heading', { name: '团队执行动态' }).waitFor()
     await rail.getByRole('heading', { name: '已接收的交付' }).waitFor()
     await rail.getByText('固定历史角色 → 下游验收角色', { exact: true }).waitFor()
-    for (const cli of ['codex', 'claude'])
-      await rail.locator(`.execution-members .cli-identity[data-cli="${cli}"] svg`).waitFor()
+    for (const cli of ['Codex', 'Claude Code'])
+      await rail.locator('.execution-member').filter({ hasText: cli }).waitFor()
     await quit(application)
   } finally {
     await application.close().catch(() => undefined)

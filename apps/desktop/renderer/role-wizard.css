@@ -1,6 +1,5 @@
 .create-dialog:has(.role-wizard) {
-  width: min(840px, calc(100vw - 48px));
-  height: min(740px, calc(100vh - 56px));
+  width: min(720px, calc(100vw - 48px));
   padding: 0;
   overflow: hidden;
 }
@@ -33,17 +32,17 @@
 }
 
 .role-draft-status {
-  padding: 10px 24px 0;
+  padding: 8px 24px 0;
   flex-shrink: 0;
 }
 
 .role-draft-status > p {
   margin: 0 0 4px;
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .role-draft-status > button {
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .role-steps {
@@ -63,10 +62,10 @@
 .role-steps li {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   white-space: nowrap;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 500;
 }
 
@@ -78,9 +77,9 @@
 .role-steps span {
   display: grid;
   place-items: center;
-  width: 21px;
-  height: 21px;
-  font-size: 11px;
+  width: 20px;
+  height: 20px;
+  font-size: var(--text-xs);
   font-weight: 600;
   border: 1px solid var(--line-strong);
   border-radius: 50%;
@@ -98,19 +97,19 @@
   min-height: 0;
   flex: 1;
   overflow: auto;
-  padding: 14px 24px 20px;
+  padding: 12px 24px 20px;
 }
 
 .role-wizard section[data-role-step] > h3 {
-  margin: 0 0 14px;
-  font-size: 14px;
+  margin: 0 0 12px;
+  font-size: var(--text-md);
   font-weight: 600;
 }
 
 .role-wizard [data-role-step] > label,
 .role-wizard [data-role-step] > .form-pair,
 .role-wizard [data-role-step] > fieldset {
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .role-wizard [data-role-step='0'] textarea {
@@ -122,8 +121,8 @@
 }
 
 .role-environment {
-  margin-top: 18px;
-  padding: 16px 18px;
+  margin-top: 16px;
+  padding: 16px 16px;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--background);
@@ -140,13 +139,9 @@
   border-top: 1px solid var(--line);
   background: var(--sidebar);
   margin: 0;
-  padding: 13px 24px;
+  padding: 12px 24px;
   flex-wrap: wrap;
   flex-shrink: 0;
-}
-
-.role-wizard-footer > button:not(.primary) {
-  background: var(--input-background);
 }
 
 .role-wizard-footer > span {
@@ -156,8 +151,8 @@
 .role-review {
   display: grid;
   grid-template-columns: 110px minmax(0, 1fr);
-  gap: 12px 18px;
-  margin-bottom: 22px;
+  gap: 12px 16px;
+  margin-bottom: 24px;
 }
 
 .role-review dt {
@@ -169,74 +164,21 @@
   overflow-wrap: anywhere;
 }
 
-.role-channel-choices,
-.role-channel-fields {
-  display: grid;
-  gap: 12px;
-  min-width: 0;
-}
-
-.role-channel-fields[hidden] {
-  display: none;
-}
-
-.role-channel-choice {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--input-background);
-  cursor: pointer;
-  transition:
-    border-color var(--duration-fast) var(--ease),
-    background-color var(--duration-fast) var(--ease);
-}
-
-.role-channel-choice:hover {
-  border-color: var(--line-strong);
-}
-
-.role-channel-choice:has(input:checked) {
-  border-color: var(--focus);
-  background: var(--surface);
-}
-
-.role-channel-choice input {
-  width: auto;
-  margin: 3px 0 0;
-  accent-color: var(--focus);
-}
-
-.role-channel-choice small {
-  display: block;
-  margin-top: 4px;
-  color: var(--muted);
-  font-weight: 400;
-}
-
-.role-channel-fields > button {
-  justify-self: start;
-}
-
-.role-channel-fields input[type='checkbox'] {
-  accent-color: var(--focus);
-}
-
 .role-channel-status {
+  display: grid;
+  gap: 8px;
   margin-top: 20px;
   padding-top: 16px;
   border-top: 1px solid var(--line);
 }
 
 .role-channel-status > button {
-  margin: 8px 10px 0 0;
+  justify-self: start;
 }
 
 .role-channel-connection {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   align-items: baseline;
   flex-wrap: wrap;
   padding-block: 6px;
@@ -245,12 +187,12 @@
 
 .role-wizard .role-optional {
   border-top: 1px solid var(--line);
-  margin-block: 14px;
-  padding-top: 10px;
+  margin-block: 12px;
+  padding-top: 8px;
 }
 
 .role-wizard .role-optional > summary {
   cursor: pointer;
   font-weight: 600;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }

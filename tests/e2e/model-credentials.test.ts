@@ -1,4 +1,4 @@
-import { openSettingsPage } from './navigation-helpers'
+import { waitModelProfile, openSettingsPage } from './navigation-helpers'
 import {
   openRoleEditor,
   goRoleStep,
@@ -55,7 +55,7 @@ test(
         .getByRole('textbox', { name: '模型标识（可选）', exact: true })
         .fill('synthetic-model')
       await page.getByRole('button', { name: '创建模型配置', exact: true }).click()
-      await page.getByText('认证拒绝探针 · v1', { exact: true }).waitFor()
+      await waitModelProfile(page, '认证拒绝探针', 1)
       assert.equal(await page.getByLabel('API 密钥', { exact: true }).count(), 0)
       const initial = (await snapshot(page)).models[0]!
       await page.locator('.primary-navigation [data-page="roles"]').click()
@@ -72,7 +72,7 @@ test(
       assert.equal(await page.getByLabel('API 密钥', { exact: true }).inputValue(), '')
       await page.getByLabel('API 密钥', { exact: true }).fill(secondKey)
       await page.getByRole('button', { name: '保存新版本', exact: true }).click()
-      await page.getByText('认证拒绝探针 · v2', { exact: true }).waitFor()
+      await waitModelProfile(page, '认证拒绝探针', 2)
       const state = await snapshot(page)
       assert.notEqual(state.models.at(-1)?.credentialRef, initial.credentialRef)
       assert.equal(state.roles.at(-1)?.modelProfileSnapshot?.credentialRef, initial.credentialRef)

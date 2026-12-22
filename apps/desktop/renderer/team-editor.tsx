@@ -5,7 +5,7 @@ import { CreateDialog } from './create-dialog'
 import { TextField } from './form-fields'
 import { useI18n } from './preferences'
 import { TeamMemberFields } from './team-member-fields'
-import { CreationMark } from './creation-mark'
+import { Icon } from './icon'
 import { useTeamSubmission, type SavedTeam } from './use-team-submission'
 
 interface Context {
@@ -23,7 +23,7 @@ export const TeamEditor = (props: Context) => {
     <CreateDialog
       title={props.team ? '编辑团队' : '创建团队'}
       trigger={props.team ? '编辑当前版本' : '创建团队'}
-      triggerIcon={props.team ? undefined : <CreationMark />}
+      triggerIcon={props.team ? undefined : <Icon name="plus" />}
       disabled={props.disabled ?? false}
       error={error || props.actions.error}
       onClosed={() => {

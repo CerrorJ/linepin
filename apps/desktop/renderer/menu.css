@@ -1,0 +1,64 @@
+/* “⋯”菜单与命令面板共用的浮层外观。浮层使用 popover 顶层，不会被滚动容器裁切。 */
+.menu-popover {
+  position: fixed;
+  inset: auto;
+  min-width: 168px;
+  max-width: 280px;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--input-background);
+  box-shadow: var(--shadow-lg);
+  color: var(--text);
+}
+
+.menu-popover:popover-open {
+  display: grid;
+  animation: surface-in var(--duration-fast) var(--ease);
+}
+
+.menu-item {
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-height: var(--control-sm);
+  padding: 4px 8px;
+  border-color: transparent;
+  background: none;
+  font-weight: 400;
+  text-align: start;
+}
+
+.menu-item .icon {
+  color: var(--muted);
+}
+
+.menu-item:is(:hover, :focus-visible):not(:disabled) {
+  border-color: transparent;
+  background: var(--surface-hover);
+  outline: none;
+}
+
+.menu-item.danger,
+.menu-item.danger .icon {
+  color: var(--error);
+}
+
+.menu-item.danger:is(:hover, :focus-visible):not(:disabled) {
+  background: var(--error-bg);
+}
+
+@keyframes surface-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.985);
+  }
+}
+
+/* 隐式锚点是触发按钮：默认贴在按钮下方右对齐，空间不足时自动翻到上方。 */
+.menu-popover[role='menu'] {
+  position-area: block-end span-inline-start;
+  position-try-fallbacks: flip-block;
+  margin-block: 4px;
+}

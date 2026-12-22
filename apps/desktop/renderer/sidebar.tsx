@@ -19,7 +19,7 @@ export const Sidebar = ({
   return (
     <aside className="sidebar">
       <div className="brand">
-        <img src="./brand/mark.svg" alt="" width="30" />
+        <img src="./brand/mark.svg" alt="" width="22" />
         <strong>
           Linepin <span>拾线</span>
         </strong>
@@ -30,6 +30,7 @@ export const Sidebar = ({
           {footerNavigation.map((item) => (
             <button
               type="button"
+              className="nav-item"
               key={item.id}
               aria-label={t(item.label)}
               data-page={item.id}

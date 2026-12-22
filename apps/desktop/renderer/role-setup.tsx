@@ -7,6 +7,8 @@ import { useI18n } from './preferences'
 import { RoleForm } from './role-form'
 import { RoleCard } from './role-card'
 import { BuiltinRoleCard } from './builtin-role-card'
+import { EmptyState } from './empty-state'
+import { Icon } from './icon'
 import { PageHeading } from './page-heading'
 import { readSelectedRole, rememberSelectedRole } from './role-draft'
 import { useCreatedRoleFocus } from './use-created-role-focus'
@@ -92,17 +94,7 @@ const RoleCatalogHeading = ({
       <div className="role-catalog-actions">
         <RoleDraftPicker entries={drafts} busy={busy} select={select} />
         <button className="primary role-create-action" onClick={create} disabled={busy}>
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            aria-hidden="true"
-          >
-            <path d="M12 5v14M5 12h14" />
-          </svg>
+          <Icon name="plus" />
           {t('创建角色')}
         </button>
       </div>
@@ -123,7 +115,6 @@ const RoleCardList = ({
   edit: (id: string) => void
   copied: (id: string) => void
 }) => {
-  const { t } = useI18n()
   return (
     <>
       <div className="role-card-grid">
@@ -146,10 +137,11 @@ const RoleCardList = ({
           ))}
       </div>
       {!roles.length && (
-        <div className="empty-state">
-          <h2>{t('还没有角色')}</h2>
-          <p>{t('先创建清晰的职责与权限，再通过真实试运行启用。')}</p>
-        </div>
+        <EmptyState
+          icon="user"
+          title="还没有角色"
+          description="先创建清晰的职责与权限，再通过真实试运行启用。"
+        />
       )}
       <TrialPolicy />
     </>

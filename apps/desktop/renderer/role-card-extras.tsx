@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import type { RoleVersion, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
@@ -11,59 +10,62 @@ export const roleChannelLabel = (role: RoleVersion): string => {
   return role.feishuBinding.enabled ? '飞书绑定已配置' : '飞书绑定未启用'
 }
 
-/** 飞书连接属于角色本身：在成员卡片上展开查看实时连接，配置仍在角色编辑里。 */
-export const RoleChannelToggle = ({
+/** 飞书连接属于角色本身：已有绑定时常驻显示，否则从“⋯”菜单打开；连接状态展开后实时查询。 */
+export const RoleChannel = ({
   role,
   state,
+  open,
+  toggle,
 }: {
   role: RoleVersion
   state: WorkspaceSnapshot
+  open: boolean
+  toggle: () => void
 }) => {
   const { t } = useI18n()
-  const [open, setOpen] = useState(false)
+  if (!open && !role.feishuBinding) return null
   return (
-    <>
+    <div className="role-card-channel">
       <button
         type="button"
-        className="role-channel-toggle"
+        className="link-button role-channel-toggle"
         aria-expanded={open}
-        onClick={() => setOpen((value) => !value)}
+        onClick={toggle}
       >
         {t('飞书')} · {t(roleChannelLabel(role))}
       </button>
       {open && <RoleChannelStatus key={`${role.id}@${role.version}`} role={role} state={state} />}
-    </>
+    </div>
   )
 }
 
 /**
  * 删除即内核归档：成员列表和执行者选择里不再出现，历史记录保留。
- * 先在卡片内确认，避免误点；内核拒绝时（仍在团队中、正在执行）原样显示原因。
+ * 先在原位确认，避免误点；内核拒绝时（仍在团队中、正在执行）原样显示原因。
  */
 export const RoleArchive = ({
   role,
   state,
   actions,
+  cancel,
 }: {
   role: RoleVersion
   state: WorkspaceSnapshot
   actions: WorkspaceActions
+  cancel: () => void
 }) => {
   const { t } = useI18n()
-  const [confirming, setConfirming] = useState(false)
   const readiness = state.roleReadiness.find((item) => item.roleId === role.id)
-  if (!confirming)
-    return (
-      <button type="button" className="role-archive" onClick={() => setConfirming(true)}>
-        {t('删除')}
-      </button>
-    )
   return (
     <div className="role-archive-confirm" role="group" aria-label={t('确认删除执行者')}>
       <p>{t('删除后不能再用于新对话，已有记录保留。')}</p>
+      <button type="button" data-size="sm" autoFocus onClick={cancel}>
+        {t('取消')}
+      </button>
       <button
         type="button"
         className="danger"
+        data-size="sm"
         disabled={actions.busy}
         onClick={() =>
           void actions.execute({
@@ -74,9 +76,6 @@ export const RoleArchive = ({
         }
       >
         {t('确认删除')}
-      </button>
-      <button type="button" onClick={() => setConfirming(false)}>
-        {t('取消')}
       </button>
     </div>
   )

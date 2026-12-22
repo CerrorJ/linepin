@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createFixture, launch, configure, snapshot, createTask, quit } from './workflow-helpers'
 import {
+  waitModelProfile,
+  openTaskSite,
   navigate,
   openSettingsPage,
   openConversation,
@@ -33,7 +35,7 @@ test(
         .getByRole('textbox', { name: '模型标识（可选）', exact: true })
         .fill('synthetic-model')
       await page.getByRole('button', { name: '创建模型配置', exact: true }).click()
-      await page.getByText('合成接口绑定 · v1', { exact: true }).waitFor()
+      await waitModelProfile(page, '合成接口绑定', 1)
       const original = (await snapshot(page)).models[0]!
       await page.getByRole('button', { name: '新建模型配置', exact: true }).click()
       assert.equal(
@@ -92,6 +94,7 @@ test('真实待执行任务负责人读取最新角色名称，旧版本配置�
     const state = await snapshot(page)
     const original = state.roles[0]!
     // 尚未执行的对话在“执行成员”里读取角色当前名称。
+    await openTaskSite(page)
     const members = page.locator('.execution-members')
     await members.getByText(original.name).first().waitFor()
     await navigate(page, '角色管理')

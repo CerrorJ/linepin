@@ -1,0 +1,87 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import type { WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
+import { filterEntries, type PaletteEntry } from '../apps/desktop/renderer/palette-entries'
+import { matchShortcut } from '../apps/desktop/renderer/shortcuts'
+import { attentionItems, resolvedItems } from '../apps/desktop/renderer/attention-items'
+
+const entry = (group: PaletteEntry['group'], label: string, detail = ''): PaletteEntry => ({
+  id: `${group}:${label}`,
+  group,
+  label,
+  detail,
+  icon: 'file',
+  run: () => undefined,
+})
+const key = (value: string, held: Partial<KeyboardEvent> = {}) => ({
+  key: value,
+  ctrlKey: false,
+  metaKey: false,
+  altKey: false,
+  shiftKey: false,
+  ...held,
+})
+
+test('命令面板按空格分词匹配标题与项目名，不区分大小写', () => {
+  const entries = [entry('对话', '增加 CSV 导出', '报表服务'), entry('项目', '报表服务')]
+  const labels = (query: string) => filterEntries(entries, query).map((item) => item.label)
+  assert.deepEqual(labels('csv 报表'), ['增加 CSV 导出'])
+  assert.deepEqual(labels('  '), ['增加 CSV 导出', '报表服务'])
+  assert.deepEqual(labels('不存在'), [])
+})
+
+test('对话过多时只列前 30 条，操作与项目不受影响', () => {
+  const entries = [
+    ...Array.from({ length: 40 }, (_, index) => entry('对话', `对话 ${index}`)),
+    entry('项目', '报表服务'),
+  ]
+  assert.equal(filterEntries(entries, '').length, 31)
+  assert.equal(filterEntries(entries, '对话 39')[0]?.label, '对话 39')
+})
+
+test('快捷键只认平台主修饰键，不抢占输入法、Alt 与 Shift 组合', () => {
+  assert.equal(matchShortcut(key('K', { ctrlKey: true }), false), 'palette')
+  assert.equal(matchShortcut(key('k', { metaKey: true }), true), 'palette')
+  assert.equal(matchShortcut(key('k', { metaKey: true }), false), undefined)
+  assert.equal(matchShortcut(key('k', { ctrlKey: true }), true), undefined)
+  assert.equal(matchShortcut(key('k', { ctrlKey: true, shiftKey: true }), false), undefined)
+  assert.equal(matchShortcut(key('n', { ctrlKey: true, altKey: true }), false), undefined)
+  assert.equal(matchShortcut(key('n'), false), undefined)
+  assert.equal(matchShortcut(key('ArrowDown', { ctrlKey: true }), false), 'next')
+})
+
+test('待处理先列提问与审批，同一对话不重复出现；已处理的请求单独保留', () => {
+  const task = (id: string, status: string) => ({
+    id,
+    status,
+    title: id,
+    projectId: 'p',
+    createdAt: id,
+    dependsOn: [],
+  })
+  const request = (id: string, taskId: string, status: string) => ({
+    id,
+    taskId,
+    runId: 'r',
+    status,
+  })
+  const state = {
+    projects: [{ id: 'p', name: '项目' }],
+    tasks: [task('1', 'in_review'), task('2', 'in_progress'), task('3', 'todo')],
+    runs: [],
+    humanRequests: [request('a', '2', 'pending'), request('b', '3', 'approved')],
+    deliveries: [],
+    acceptances: [],
+  } as unknown as WorkspaceSnapshot
+  assert.deepEqual(
+    attentionItems(state).map((item) => [item.kind, item.task.id, item.project]),
+    [
+      ['request', '2', '项目'],
+      ['task', '1', '项目'],
+    ],
+  )
+  assert.deepEqual(
+    resolvedItems(state).map((item) => item.key),
+    ['b'],
+  )
+})

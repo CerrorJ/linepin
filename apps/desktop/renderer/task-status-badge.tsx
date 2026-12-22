@@ -7,7 +7,11 @@ export const TaskStatusBadge = ({ task, run }: { task: Task; run: Run | undefine
   const { t } = useI18n()
   const attention = !['done', 'in_review'].includes(task.status) && runNeedsRecovery(run)
   return (
-    <span className={`task-status ${task.status}`} data-attention={attention}>
+    <span
+      className={`task-status ${task.status}`}
+      data-attention={attention}
+      data-run-status={run?.status}
+    >
       {t(taskStatusText(task, run))}
     </span>
   )

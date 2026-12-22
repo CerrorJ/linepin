@@ -9,7 +9,7 @@ import { ProjectContextFields, projectFormContext } from './project-context-fiel
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 import { CreateDialog } from './create-dialog'
-import { CreationMark } from './creation-mark'
+import { Icon } from './icon'
 import { formText, TextField } from './form-fields'
 import { workflow } from './desktop-api'
 
@@ -20,7 +20,7 @@ interface Context {
 }
 
 export const ProjectCreate = ({ actions, created, teams }: Context) => (
-  <CreateDialog title="新建项目" triggerIcon={<CreationMark />} error={actions.error} closeIcon>
+  <CreateDialog title="新建项目" triggerIcon={<Icon name="plus" />} error={actions.error} closeIcon>
     {(close, resetError) => (
       <ProjectCreateForm
         actions={actions}

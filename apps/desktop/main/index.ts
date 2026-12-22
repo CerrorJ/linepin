@@ -9,6 +9,7 @@ import { ModelVault } from './model-vault'
 import { FeishuVault } from './feishu-vault'
 import { registerWorkflowBridge } from './workflow-bridge'
 import { registerAppearance, setNativeMenus } from './appearance'
+import { titleBarOptions } from './title-bar'
 import { DiagnosticReports } from './diagnostic-reports'
 import { DesktopNotifications } from './desktop-notifications'
 
@@ -41,7 +42,7 @@ const createWindow = (): void => {
     minHeight: 540,
     title: 'Linepin · 拾线',
     autoHideMenuBar: true,
-    backgroundColor: '#f7f7f5',
+    ...titleBarOptions(),
     webPreferences: {
       preload: join(root, 'preload.cjs'),
       sandbox: true,

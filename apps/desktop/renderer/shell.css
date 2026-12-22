@@ -1,5 +1,83 @@
-/* 按外壳、内容、任务与响应式职责装配；响应式规则保持最后覆盖。 */
-@import './shell-navigation.css';
+/* 外壳：侧栏 + 主区。窗口自身不滚动，只有各页面内容区滚动，标题栏始终可拖动。 */
 @import './workspace-panels.css';
 @import './task-interface.css';
-@import './shell-responsive.css';
+
+.workspace {
+  --titlebar-height: 44px;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: 248px minmax(0, 1fr);
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.main-shell {
+  display: grid;
+  grid-template-rows: var(--titlebar-height) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+
+.workspace-primary:not([hidden]) {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+}
+
+/* 标题栏：Windows 的窗口按钮由系统叠加在右上角，宽度按 titlebar-area 变量留白。 */
+.topbar,
+.brand {
+  -webkit-app-region: drag;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 0 calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 24px) 0 24px;
+}
+
+.topbar :is(button, input),
+.brand :is(button, input) {
+  -webkit-app-region: no-drag;
+}
+
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.breadcrumbs > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.breadcrumbs strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* macOS 的红绿灯占据侧栏左上角，品牌行向右让位。 */
+:root[data-platform='darwin'] .brand {
+  padding-left: 72px;
+}
+
+@media (max-width: 1150px) {
+  .workspace {
+    grid-template-columns: 216px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 580px) {
+  .workspace {
+    grid-template-columns: 60px minmax(0, 1fr);
+  }
+}

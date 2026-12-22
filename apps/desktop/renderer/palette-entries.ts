@@ -1,0 +1,104 @@
+import type { WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
+import type { IconName } from './icon-paths'
+import type { NavigationId } from './navigation'
+import { shortcutHint } from './shortcuts'
+
+export interface PaletteEntry {
+  id: string
+  group: '操作' | '对话' | '项目'
+  label: string
+  detail?: string
+  hint?: string
+  icon: IconName
+  run: () => void
+}
+
+export interface PaletteTargets {
+  create: () => void
+  navigate: (page: NavigationId) => void
+  openTask: (id: string) => void
+  openProject: (id: string) => void
+  toggleTheme: () => void
+}
+
+const conversationLimit = 30
+
+/** 操作在前，其次是对话（新的在前）和项目；用户输入的标题原样显示，不翻译。 */
+export const paletteEntries = (
+  state: WorkspaceSnapshot | undefined,
+  targets: PaletteTargets,
+  t: (text: string) => string,
+): PaletteEntry[] => [
+  ...actionEntries(targets, t),
+  ...conversationEntries(state, targets),
+  ...(state?.projects ?? []).map((project) => ({
+    id: `project:${project.id}`,
+    group: '项目' as const,
+    label: project.name,
+    detail: t('新建对话'),
+    icon: 'folder' as const,
+    run: () => targets.openProject(project.id),
+  })),
+]
+
+const actionEntries = (targets: PaletteTargets, t: (text: string) => string): PaletteEntry[] => {
+  const page = (id: NavigationId, label: string, icon: IconName) => ({
+    id: `page:${id}`,
+    group: '操作' as const,
+    label: t(label),
+    icon,
+    run: () => targets.navigate(id),
+  })
+  return [
+    {
+      id: 'create',
+      group: '操作',
+      label: t('新对话'),
+      hint: shortcutHint('create'),
+      icon: 'plus',
+      run: targets.create,
+    },
+    page('attention', '需要你处理', 'inbox'),
+    page('projects', '全部项目', 'folder'),
+    page('roles', '执行者', 'user'),
+    page('teams', '团队', 'team'),
+    page('skills', '技能', 'spark'),
+    { ...page('settings', '设置', 'settings'), hint: shortcutHint('settings') },
+    {
+      id: 'theme',
+      group: '操作',
+      label: t('切换明暗主题'),
+      icon: 'refresh',
+      run: targets.toggleTheme,
+    },
+  ]
+}
+
+const conversationEntries = (
+  state: WorkspaceSnapshot | undefined,
+  targets: PaletteTargets,
+): PaletteEntry[] => {
+  const projects = new Map(state?.projects.map((item) => [item.id, item.name]))
+  return (state?.tasks ?? [])
+    .filter((task) => !task.archivedAt && !task.parentTaskId && task.purpose !== 'role_trial')
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .map((task) => ({
+      id: `task:${task.id}`,
+      group: '对话' as const,
+      label: task.title,
+      detail: projects.get(task.projectId) ?? '',
+      icon: 'file' as const,
+      run: () => targets.openTask(task.id),
+    }))
+}
+
+/** 按空格分词，标题或项目名包含全部词即匹配；无输入时只列最近的对话。 */
+export const filterEntries = (entries: PaletteEntry[], query: string): PaletteEntry[] => {
+  const words = query.toLocaleLowerCase().split(/\s+/).filter(Boolean)
+  const matched = entries.filter((entry) => {
+    const text = `${entry.label} ${entry.detail ?? ''}`.toLocaleLowerCase()
+    return words.every((word) => text.includes(word))
+  })
+  let conversations = 0
+  return matched.filter((entry) => entry.group !== '对话' || ++conversations <= conversationLimit)
+}

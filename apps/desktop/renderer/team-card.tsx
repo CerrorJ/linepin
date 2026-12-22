@@ -18,17 +18,15 @@ export const TeamCard = ({
   const roles = latestVersions(state.roles)
   const projects = state.projects.filter((project) => project.defaultTeamId === team.id)
   return (
-    <article className="team-card" data-team-id={team.id}>
+    <article className="team-card" data-team-id={team.id} data-team-version={team.version}>
       <div className="team-card-heading">
         <h2>{team.name}</h2>
         <span className="badge">
-          {team.roleIds.length === 1 ? t('1 位成员') : `${team.roleIds.length} ${t('位成员')}`} · v
-          {team.version}
+          {team.roleIds.length === 1 ? t('1 位成员') : `${team.roleIds.length} ${t('位成员')}`}
         </span>
       </div>
-      <p className="team-description">{team.description || t('尚未记录团队说明')}</p>
+      {team.description && <p className="team-description">{team.description}</p>}
       <TeamMembers team={team} roles={roles} />
-      <TeamCollaboration />
       <div className="team-card-actions">
         <span>
           {projects.length === 1
@@ -43,22 +41,5 @@ export const TeamCard = ({
         />
       </div>
     </article>
-  )
-}
-
-const TeamCollaboration = () => {
-  const { t } = useI18n()
-  return (
-    <div className="team-collaboration">
-      <h3>{t('默认协作流程')}</h3>
-      <ol>
-        {['制定子任务与依赖', '成员独立执行', '逐项人工验收'].map((label) => (
-          <li key={label}>{t(label)}</li>
-        ))}
-      </ol>
-      <p className="field-note">
-        {t('每次计划明确设置子任务依赖；上游交付须人工验收后才交接下游。')}
-      </p>
-    </div>
   )
 }

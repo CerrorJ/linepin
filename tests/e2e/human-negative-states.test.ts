@@ -3,7 +3,12 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { prepareHumanStateFixture } from './human-state-fixture'
 import { launch, quit, snapshot, waitForSnapshot } from './workflow-helpers'
-import { setDisplayPreferences, openHumanPage, openConversation } from './navigation-helpers'
+import {
+  setDisplayPreferences,
+  openHumanPage,
+  openConversation,
+  selectAttention,
+} from './navigation-helpers'
 import { assertNegativeViews, assertOldDecisionsRejected } from './human-negative-views'
 
 const waitUntilAfter = async (expiresAt: string) => {
@@ -14,12 +19,13 @@ const waitUntilAfter = async (expiresAt: string) => {
 
 const expireOrRejectClick = async (
   page: Awaited<ReturnType<Awaited<ReturnType<typeof launch>>['firstWindow']>>,
-  requestId: string,
+  { id: requestId, taskId }: { id: string; taskId: string },
 ) => {
   const status = (await snapshot(page)).humanRequests.find((item) => item.id === requestId)?.status
   if (status === 'expired') return
   assert.equal(status, 'pending', '到期操作前请求已被其他操作改变；保留现场并停止测试')
   try {
+    await page.locator(`[data-attention-task="${taskId}"]`).click({ timeout: 2000 })
     await page
       .getByRole('article', { name: '单次操作审批', exact: true })
       .getByRole('button', { name: '批准本次操作并继续', exact: true })
@@ -44,7 +50,10 @@ test(
       const expiring = initial.humanRequests.find((item) => item.taskId === fixture.tasks[0])!
       const rejecting = initial.humanRequests.find((item) => item.taskId === fixture.tasks[1])!
       const cancelling = initial.humanRequests.find((item) => item.taskId === fixture.tasks[2])!
+      await selectAttention(page, rejecting.taskId)
       const plan = page.getByRole('article', { name: '方案确认', exact: true })
+      // 拒绝会结束执行，先展开再写原因。
+      await plan.getByRole('button', { name: '拒绝…', exact: true }).click()
       const reject = plan.getByRole('button', { name: '拒绝并结束本次执行', exact: true })
       assert.equal(await reject.isDisabled(), true)
       await plan.getByRole('textbox', { name: '拒绝原因', exact: true }).fill('   ')
@@ -83,7 +92,7 @@ test(
       await openHumanPage(page)
       // 等待协议允许的真实60秒期限，不改数据库时间或应用时钟。
       await waitUntilAfter(expiring.expiresAt)
-      await expireOrRejectClick(page, expiring.id)
+      await expireOrRejectClick(page, expiring)
       const expired = await waitForSnapshot({
         page,
         timeout: 10000,
@@ -113,6 +122,7 @@ test(
       await assertNegativeViews(page, fixture.tasks)
       await openHumanPage(page)
       await page.getByRole('checkbox', { name: '包含已处理记录', exact: true }).check()
+      await selectAttention(page, rejecting.taskId, /已拒绝/)
       const history = page.getByRole('article', { name: '方案确认', exact: true })
       await history.getByText(reason, { exact: true }).waitFor()
       assert.equal(await page.locator('.human-request button').count(), 0)
@@ -128,12 +138,15 @@ test(
       await page.getByRole('checkbox', { name: '包含已处理记录', exact: true }).check()
       await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
       await page.setViewportSize({ width: 700, height: 820 })
-      for (const label of ['Rejected', 'Expired', 'Cancelled'])
-        await page
-          .locator('.human-request .badge')
-          .filter({ hasText: new RegExp(`^${label} · v2$`) })
-          .waitFor()
-      assert.equal(await page.locator('.human-request button').count(), 0)
+      for (const [label, request] of [
+        ['Cancelled', cancelling],
+        ['Expired', expiring],
+        ['Rejected', rejecting],
+      ] as const) {
+        await selectAttention(page, request.taskId, new RegExp(label))
+        await page.locator('.human-request .badge').getByText(label, { exact: true }).waitFor()
+        assert.equal(await page.locator('.human-request button').count(), 0)
+      }
       assert.deepEqual(await snapshot(page), expired)
       await page.keyboard.press('Escape')
       await page.getByRole('article', { name: 'Plan review', exact: true }).scrollIntoViewIfNeeded()

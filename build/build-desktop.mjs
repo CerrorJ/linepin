@@ -1,5 +1,6 @@
 import { build } from 'esbuild'
-import { cp, mkdir, readFile, writeFile } from 'node:fs/promises'
+import { cp, mkdir, readFile, realpath, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { existsSync } from 'node:fs'
 
 if (!existsSync('.kernel/package/artifact-lock.json'))
@@ -37,10 +38,18 @@ await cp('apps/desktop/renderer/index.html', 'dist/renderer/index.html')
 await cp('assets/brand', 'dist/renderer/brand', { recursive: true })
 await cp('.kernel/package', 'dist/kernel', { recursive: true })
 await cp('config/kernel-lock.json', 'dist/kernel-lock.json')
+// 打包进渲染层的第三方代码都要随附许可；highlight.js 是 lowlight 的依赖，从它的位置解析。
+const lowlight = await realpath('node_modules/lowlight')
+const licenses = {
+  react: 'node_modules/react/LICENSE',
+  'react-dom': 'node_modules/react-dom/LICENSE',
+  zod: 'node_modules/zod/LICENSE',
+  marked: 'node_modules/marked/LICENSE',
+  lowlight: 'node_modules/lowlight/license',
+  'highlight.js': join(lowlight, '../highlight.js/LICENSE'),
+}
 const notices = await Promise.all(
-  ['react', 'react-dom', 'zod'].map(
-    async (name) => `${name}\n${await readFile(`node_modules/${name}/LICENSE`, 'utf8')}`,
-  ),
+  Object.entries(licenses).map(async ([name, path]) => `${name}\n${await readFile(path, 'utf8')}`),
 )
 await writeFile('dist/THIRD-PARTY-NOTICES.txt', notices.join('\n\n'))
 const metadata = JSON.parse(await readFile('package.json', 'utf8'))

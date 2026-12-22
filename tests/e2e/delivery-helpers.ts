@@ -1,9 +1,9 @@
 import type { Page } from 'playwright'
 
-/** 改动卡片是交付决定的唯一入口；等待其出现并返回卡片定位。 */
+/** 输入框上方的验收条是交付决定的唯一入口；等待其出现并返回定位。 */
 export const openDeliveryReview = async (page: Page) => {
   const card = page
-    .getByRole('region', { name: /^(改动|Changes)$/, exact: true })
+    .getByRole('region', { name: /^(验收决定|Review decision)$/, exact: true })
     .filter({ has: page.getByRole('button', { name: /^(验收通过|Accept delivery)$/ }) })
     .first()
   await card.waitFor({ timeout: 90000 })

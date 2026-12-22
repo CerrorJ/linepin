@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { Icon } from './icon'
 import { useI18n } from './preferences'
 import type { Run, Task, Project } from '@linepin/agent-team-kernel/protocol'
 import { InlineLaunch } from './task-preflight'
@@ -85,11 +86,14 @@ const StopRun = ({ run, actions }: { run: Run; actions: WorkspaceActions }) => {
   return (
     <div className="run-controls">
       <button
+        type="button"
+        data-shortcut="stop"
         disabled={actions.busy}
         onClick={() => {
           void actions.execute({ type: 'run.stop', runId: run.id, expectedVersion: run.version })
         }}
       >
+        <Icon name="stop" />
         {t('停止')}
       </button>
     </div>

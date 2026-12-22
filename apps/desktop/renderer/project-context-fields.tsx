@@ -56,7 +56,7 @@ const ProjectDefaultTeamField = ({
         {missing && <option value={selected}>{t('原团队不可用')}</option>}
         {teams.map((team) => (
           <option key={team.id} value={team.id}>
-            {team.name} · v{team.version}
+            {team.name}
           </option>
         ))}
       </select>

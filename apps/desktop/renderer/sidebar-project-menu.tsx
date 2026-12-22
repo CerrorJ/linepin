@@ -5,7 +5,7 @@ import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 import { ProjectSettings } from './project-settings'
 import { latestVersions } from './object-versions'
-import { SidebarMenu } from './sidebar-menu'
+import { Menu } from './menu'
 
 export const SidebarProjectMenu = ({
   project,
@@ -26,15 +26,13 @@ export const SidebarProjectMenu = ({
   }
   return (
     <div className="sidebar-project-menu">
-      <SidebarMenu label={`${t('项目操作')} · ${project.name}`}>
-        {(close) => (
-          <ProjectMenuActions
-            close={close}
-            settings={() => setSettings(true)}
-            folder={openFolder}
-          />
-        )}
-      </SidebarMenu>
+      <Menu
+        label={`${t('项目操作')} · ${project.name}`}
+        items={[
+          { label: t('项目设置'), icon: 'settings', select: () => setSettings(true) },
+          { label: t('在文件夹中打开'), icon: 'folder', select: openFolder },
+        ]}
+      />
       {failed && (
         <p className="sidebar-menu-error" role="alert">
           {t('无法打开项目文件夹')}
@@ -53,41 +51,5 @@ export const SidebarProjectMenu = ({
           document.body,
         )}
     </div>
-  )
-}
-
-const ProjectMenuActions = ({
-  close,
-  settings,
-  folder,
-}: {
-  close: () => void
-  settings: () => void
-  folder: () => void
-}) => {
-  const { t } = useI18n()
-  return (
-    <>
-      <button
-        type="button"
-        role="menuitem"
-        onClick={() => {
-          close()
-          settings()
-        }}
-      >
-        {t('项目设置')}
-      </button>
-      <button
-        type="button"
-        role="menuitem"
-        onClick={() => {
-          close()
-          folder()
-        }}
-      >
-        {t('在文件夹中打开')}
-      </button>
-    </>
   )
 }

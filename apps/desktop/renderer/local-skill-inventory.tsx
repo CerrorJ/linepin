@@ -1,3 +1,4 @@
+import { Icon } from './icon'
 import { useEffect, useState } from 'react'
 import {
   localSkillsSchema,
@@ -47,26 +48,15 @@ const LocalSkillRefresh = ({ loading, refresh }: { loading: boolean; refresh: ()
   return (
     <button
       type="button"
-      className="local-skill-refresh"
+      className="icon-button"
+      data-size="sm"
       title={t('重新扫描')}
       aria-label={t('重新扫描')}
       aria-busy={loading}
       disabled={loading}
       onClick={refresh}
     >
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.65"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M20 4v5h-5M4 20v-5h5M5 9a7.5 7.5 0 0 1 12.2-3.6L20 9M4 15l2.8 3.6A7.5 7.5 0 0 0 19 15" />
-      </svg>
+      <Icon name="refresh" />
     </button>
   )
 }

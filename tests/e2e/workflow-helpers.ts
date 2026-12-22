@@ -17,10 +17,16 @@ import {
 } from './role-helpers'
 import { prepareElectronTest } from './electron-test-session'
 
+/** 并行运行时窗口会互相遮挡；Windows 上被遮挡的页面会暂停绘制，使等待与点击偶发超时。 */
+const unthrottled = [
+  '--disable-features=CalculateNativeWinOcclusion',
+  '--disable-backgrounding-occluded-windows',
+]
+
 export const launch = async (data: string, env: NodeJS.ProcessEnv = {}) => {
   const executablePath = process.env.WEFTPILOT_PACKAGED_EXE
   const application = await electron.launch({
-    ...(executablePath ? { executablePath, args: [] } : { args: ['.'] }),
+    ...(executablePath ? { executablePath, args: unthrottled } : { args: [...unthrottled, '.'] }),
     env: { ...process.env, ...env, WEFTPILOT_TEST_DATA: data },
   })
   return prepareElectronTest(application)

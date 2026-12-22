@@ -8,7 +8,8 @@ import { TeamActivity } from './team-activity'
 import { runDelivery, taskRuns } from './task-run-history'
 import { DeliveryReview } from './delivery-review'
 import { RunHistory } from './run-snapshot'
-import { CliIdentity } from './cli-identity'
+import { cliNames } from './cli-identity'
+import { RoleAvatar } from './avatar'
 
 interface ExecutionRailProps {
   id: string
@@ -53,10 +54,10 @@ export const TaskExecutionRail = ({ id, task, state, selectTask, actions }: Exec
           openTask={selectTask}
         />
       )}
-      <ExecutionEnvironment run={run} />
       {run && <RunActivity key={run.id} runId={run.id} cursor={state.cursor} />}
       <ExecutionEvidence task={task} run={run} state={state} actions={actions} />
       <RunHistory task={task} runs={taskRuns(state, task.id)} state={state} actions={actions} />
+      <ExecutionEnvironment run={run} />
     </section>
   )
 }
@@ -75,24 +76,22 @@ const ExecutionMember = ({
   const { t } = useI18n()
   const content = (
     <>
+      <RoleAvatar role={role} />
       <strong>{role?.name ?? t('未分配角色')}</strong>
-      {role && (
-        <span>
-          <CliIdentity cli={role.cli} /> · {role.model || t('CLI 默认模型')}
-        </span>
-      )}
-      <small>
-        {item.title} · {t(taskStatusText(item, run))}
-      </small>
+      <span>
+        {role && !role.builtin && `${cliNames[role.cli]} · `}
+        {t(taskStatusText(item, run))}
+      </span>
+      {open && <small>{item.title}</small>}
       {run?.waitingReason === 'dependency_acceptance' && <small>{t('等待上游验收')}</small>}
     </>
   )
   return open ? (
-    <button type="button" onClick={open}>
+    <button type="button" className="surface-button execution-member" onClick={open}>
       {content}
     </button>
   ) : (
-    <div>{content}</div>
+    <div className="execution-member">{content}</div>
   )
 }
 
@@ -101,22 +100,27 @@ const runBranch = (run: Run | undefined, t: (text: string) => string) => {
   return run?.executionBranch || t('待准备')
 }
 
+/** 分支与目录只在排查时需要，默认折叠。 */
 const ExecutionEnvironment = ({ run }: { run: Run | undefined }) => {
   const { t } = useI18n()
   return (
-    <section className="task-environment">
-      <h3>{t('执行环境')}</h3>
+    <details className="rail-technical">
+      <summary>{t('技术详情')}</summary>
       <dl>
         <div>
+          <dt>{t('模型')}</dt>
+          <dd>{run?.roleSnapshot.model || t('CLI 默认模型')}</dd>
+        </div>
+        <div>
           <dt>{t('分支')}</dt>
-          <dd title={run?.executionBranch}>{runBranch(run, t)}</dd>
+          <dd>{runBranch(run, t)}</dd>
         </div>
         <div>
           <dt>{t('工作目录')}</dt>
-          <dd title={run?.workDirectory}>{run?.workDirectory || t('待准备')}</dd>
+          <dd>{run?.workDirectory || t('待准备')}</dd>
         </div>
       </dl>
-    </section>
+    </details>
   )
 }
 

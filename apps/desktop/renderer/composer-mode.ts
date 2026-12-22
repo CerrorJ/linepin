@@ -1,6 +1,9 @@
 import type { Task, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import { deliveryReviewView, taskRuns } from './task-run-history'
 
+/** 输入框的稳定 ID；“要求修改”只把焦点交给输入框，由输入框提交退回理由并重新执行。 */
+export const composerInputId = (taskId: string) => `task-composer-${taskId}`
+
 /**
  * 输入框在不同任务阶段的含义：
  * - revise：交付待决定，明确点击“要求修改并重新执行”并按退回理由新建 Run；

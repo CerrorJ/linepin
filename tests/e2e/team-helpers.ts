@@ -20,9 +20,6 @@ export const waitTeamCard = async (page: Page, name: string, version: number) =>
   const card = page
     .locator('.team-card')
     .filter({ has: page.getByRole('heading', { name, exact: true }) })
-  await card
-    .locator('.team-card-heading .badge')
-    .filter({ hasText: new RegExp(`v${version}$`) })
-    .waitFor()
+  await card.and(page.locator(`[data-team-version="${version}"]`)).waitFor()
   return card
 }

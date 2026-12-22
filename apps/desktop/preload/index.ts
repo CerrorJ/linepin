@@ -67,6 +67,8 @@ const workflow: WorkflowBridge = {
 contextBridge.exposeInMainWorld(
   'weftpilot',
   Object.freeze({
+    // 仅用于标题栏留白和快捷键提示的平台差异。
+    platform: process.platform,
     diagnostics: (): Promise<unknown> => ipcRenderer.invoke('weftpilot:diagnostics'),
     exportDiagnostics: (input: unknown): Promise<unknown> =>
       ipcRenderer.invoke('weftpilot:exportDiagnostics', input),

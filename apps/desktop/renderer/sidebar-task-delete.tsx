@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import type { Task } from '@linepin/agent-team-kernel/protocol'
 import { CreateDialog } from './create-dialog'
 import { useI18n } from './preferences'
-import { SidebarMenu } from './sidebar-menu'
+import { Menu } from './menu'
 import type { WorkspaceActions } from './use-workspace'
 
 export const SidebarTaskDelete = ({ task, actions }: { task: Task; actions: WorkspaceActions }) => {
@@ -11,21 +11,12 @@ export const SidebarTaskDelete = ({ task, actions }: { task: Task; actions: Work
   const [basis, setBasis] = useState<Task>()
   return (
     <>
-      <SidebarMenu label={`${t('对话操作')} · ${task.title}`}>
-        {(close) => (
-          <button
-            type="button"
-            role="menuitem"
-            className="sidebar-delete-item"
-            onClick={() => {
-              close()
-              setBasis(task)
-            }}
-          >
-            {t('从列表移除')}
-          </button>
-        )}
-      </SidebarMenu>
+      <Menu
+        label={`${t('对话操作')} · ${task.title}`}
+        items={[
+          { label: t('从列表移除'), icon: 'trash', danger: true, select: () => setBasis(task) },
+        ]}
+      />
       {basis &&
         createPortal(
           <CreateDialog

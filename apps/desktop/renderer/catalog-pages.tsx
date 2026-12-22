@@ -107,9 +107,15 @@ const MembersTabs = ({
 }) => {
   const { t } = useI18n()
   return (
-    <div className="project-tabs members-tabs" role="group" aria-label={t('成员')}>
+    <div className="tabs" role="group" aria-label={t('成员')}>
       {(['roles', 'teams'] as const).map((id) => (
-        <button type="button" key={id} aria-pressed={page === id} onClick={() => navigate(id)}>
+        <button
+          type="button"
+          className="tab"
+          key={id}
+          aria-pressed={page === id}
+          onClick={() => navigate(id)}
+        >
           {t(id === 'roles' ? '执行者' : '团队')}
         </button>
       ))}

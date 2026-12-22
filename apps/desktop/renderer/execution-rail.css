@@ -1,0 +1,152 @@
+/* 任务现场：默认收起，需要时展开。技术字段放在“技术详情”里。 */
+.task-execution-rail {
+  align-self: stretch;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior-y: contain;
+  padding: 16px;
+  border-left: 1px solid var(--line);
+  background: var(--sidebar);
+}
+
+.task-detail:not([data-rail-open='true']) .task-execution-rail {
+  display: none;
+}
+
+.task-execution-rail > * + *,
+.task-execution-rail .run-history {
+  margin: 16px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.task-execution-rail h3 {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.task-execution-rail p,
+.task-execution-rail summary {
+  font-size: var(--text-xs);
+}
+
+.execution-members {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task-execution-rail > .execution-members {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.execution-members li {
+  border-radius: var(--radius-md);
+  overflow-wrap: anywhere;
+}
+
+.execution-members li:has(button):hover {
+  background: var(--surface-hover);
+}
+
+.execution-member {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 12px;
+  align-items: center;
+  padding: 8px;
+}
+
+.execution-member .avatar {
+  grid-row: span 2;
+}
+
+.execution-member strong {
+  color: var(--emphasis);
+  font-size: var(--text-sm);
+}
+
+.execution-member > span:not(.avatar),
+.execution-member small {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.execution-member small {
+  grid-column: 2;
+}
+
+.task-execution-rail .activity > ol {
+  max-height: 320px;
+  margin: 8px 0 0;
+  padding-left: 0;
+  overflow: auto;
+  list-style: none;
+  font-size: var(--text-xs);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.activity-count {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.task-execution-rail .team-activity {
+  padding-inline: 0;
+  list-style: none;
+}
+
+.team-activity li {
+  display: grid;
+  gap: 4px;
+  padding-block: 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+
+.team-activity li:last-child {
+  border-bottom: 0;
+}
+
+.team-activity time {
+  color: var(--subtle);
+}
+
+.run-history-row > button {
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.run-history-row > button:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+.rail-technical dl {
+  margin-top: 4px;
+  font-size: var(--text-xs);
+}
+
+.rail-technical dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  padding: 4px 0;
+  border: 0;
+  font-size: var(--text-xs);
+}
+
+.rail-technical dd {
+  font-family: var(--font-mono);
+}
