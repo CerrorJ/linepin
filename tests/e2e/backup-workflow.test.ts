@@ -97,6 +97,7 @@ test(
         'default',
       )
       await page.locator('.backup-consent input').check()
+      await page.evaluate(() => document.documentElement.setAttribute('data-before-restore', ''))
       await page.getByRole('button', { name: '恢复到新工作台', exact: true }).click()
       const restored = await waitForSnapshot({
         page,
@@ -104,6 +105,12 @@ test(
         restoring: true,
         predicate: (state) => state.skillSources.length === 0,
       })
+      // 新内核就绪后页面才刷新；等旧文档离开，避免随后的读取被刷新打断。
+      await page.waitForFunction(
+        () =>
+          !document.documentElement.hasAttribute('data-before-restore') &&
+          typeof window.weftpilot?.workflow.snapshot === 'function',
+      )
       assert.deepEqual(restored.projects, original.projects)
       assert.deepEqual(restored.roles, original.roles)
       assert.deepEqual(restored.models, original.models)

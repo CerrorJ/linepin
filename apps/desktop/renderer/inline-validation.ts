@@ -69,20 +69,24 @@ const invalidHandler = (show: (field: Field) => void) => {
     show(event.target)
     if (first) return
     first = event.target
+    // 立即聚焦，提示出现时焦点已经就位；此时仍隐藏的字段无法聚焦，留到下面补做。
+    const focused = reveal(first)
     // 每个监听器结束后都会清空微任务，用宏任务才能等到整批事件结束、隐藏的表单区域展开。
     setTimeout(() => {
-      if (first?.isConnected) reveal(first)
+      if (first?.isConnected && !focused) reveal(first)
       first = undefined
     })
   }
 }
 
-const reveal = (field: Field) => {
+/** 返回字段是否真正得到焦点；所在区域隐藏时浏览器会忽略聚焦。 */
+const reveal = (field: Field): boolean => {
   const details = field.closest('details')
   if (details) details.open = true
   const anchor = field.closest('label') ?? field
   anchor.scrollIntoView({ block: 'nearest' })
   field.focus({ preventScroll: true })
+  return document.activeElement === field
 }
 
 const placeHint = (field: Field, message: string): HTMLElement => {
