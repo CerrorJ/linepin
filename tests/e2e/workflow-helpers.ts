@@ -11,6 +11,7 @@ import type { WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import { openRoleEditor, goRoleStep, saveRoleEditor, waitRoleCard } from './role-helpers'
 import { prepareElectronTest } from './electron-test-session'
 import { holdExecution } from './execution-guard'
+import { placeholderCli } from './placeholder-cli'
 
 /** 并行运行时窗口会互相遮挡；Windows 上被遮挡的页面会暂停绘制，使等待与点击偶发超时。 */
 const unthrottled = [
@@ -18,9 +19,15 @@ const unthrottled = [
   '--disable-backgrounding-occluded-windows',
 ]
 
-/** 默认拦住执行；只有以环境变量显式开启的真实 CLI 用例才使用 launchWithCli。 */
+/**
+ * 默认拦住执行并使用占位 CLI，CI 与装有 CLI 的开发机走同一条路径；
+ * 只有以环境变量显式开启的真实 CLI 用例才使用 launchWithCli。
+ */
 export const launch = async (data: string, env: NodeJS.ProcessEnv = {}) => {
-  const application = await launchWithCli(data, env)
+  const application = await launchWithCli(data, {
+    ...(await placeholderCli(dirname(data))),
+    ...env,
+  })
   await holdExecution(application)
   return application
 }

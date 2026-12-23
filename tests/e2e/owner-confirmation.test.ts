@@ -3,11 +3,8 @@ import { mkdir, rename } from 'node:fs/promises'
 import { test } from 'node:test'
 import type { ElectronApplication, Page } from 'playwright'
 import { openConversation, openSettingsPage, setDisplayPreferences } from './navigation-helpers'
-import {
-  createCrashedWorkspace,
-  createFeishuBackup,
-  placeholderCli,
-} from './owner-confirmation-fixture'
+import { createCrashedWorkspace, createFeishuBackup } from './owner-confirmation-fixture'
+import { placeholderCli } from './placeholder-cli'
 import {
   createFixture,
   launch,
