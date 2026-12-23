@@ -8,7 +8,7 @@
 
 ## 当前状态
 
-2026-12-23 分支 `feat/align-agent-team` 锁定 Agent-Team `ccc6bac`，内核 0.24.0、协议 1、数据版本 16。按[第一原则](../../AGENTS.md#第一原则)与 Agent-Team 对齐，流程见[现行交互](../product/interaction-redesign.md#2026-12-23-按-agent-team-对齐后的现行流程)。
+2026-12-23 分支 `feat/align-agent-team` 锁定 Agent-Team `0d5ca1a`，内核 0.24.0、协议 1、数据版本 16。按[第一原则](../../AGENTS.md#第一原则)与 Agent-Team 对齐，流程见[现行交互](../product/interaction-redesign.md#2026-12-23-按-agent-team-对齐后的现行流程)。
 
 - 角色与 CLI 分离，角色保存即可用。试运行、自动启用和相关界面已移除。
 - 一段对话沿用同一个 CLI 会话和工作目录，已完成的对话可以继续。
@@ -25,7 +25,7 @@ Windows 验证结果：
 - 真实 CLI 用例另行开启后通过：Codex 负责人派活给 Claude Code 并在团队内部验收，单角色退回重试与验收，停止与完全退出，启动后立即停止。
 - 真实窗口加真实 Claude Code 核对了定时任务的准时执行、同一对话续接、暂停与恢复、关窗后执行、重启后保留时间、立即执行和删除。“上一轮未结束时跳过”只有内核测试覆盖。
 - 修复重新执行时短暂闪出“暂时无法开始”的问题。
-- 内核提交 `ccc6bac` 的 CI 在 Windows 和 macOS 均通过。真实飞书租户和 macOS 用户设备未验证。
+- 内核提交 `ccc6bac` 的 CI 在 Windows 和 macOS 均通过。`0d5ca1a` 只增加构建前清空输出目录，运行代码逐字节一致；此前旧声明文件混进产物，桌面 CI 因摘要不符拒绝装配。真实飞书租户和 macOS 用户设备未验证。
 
 2026-12-22 桌面 `main` 锁定 Agent-Team `b68d3a4`，内核 0.22.0、协议 1、数据版本 14。两仓均已于 2026-12-23 合入各自的 `main`。Windows 上已在干净检出中从 GitHub 取回并装配，产物摘要与锁文件一致。
 
