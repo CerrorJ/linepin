@@ -52,6 +52,9 @@ const createWindow = (): void => {
       sandbox: true,
       contextIsolation: true,
       nodeIntegration: false,
+      // 关窗只是隐藏，自动试运行等流程仍由页面推进。默认的后台节流会拖慢页面；
+      // 界面刚更新就隐藏时，页面还可能完全停住，直到窗口再次显示。
+      backgroundThrottling: false,
     },
   })
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
