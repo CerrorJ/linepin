@@ -5,11 +5,14 @@ import type {
   WorkspaceSnapshot,
 } from '@linepin/agent-team-kernel/protocol'
 import { AgentHeading } from './agent-heading'
+import { compactionText } from './compaction'
+import { ConversationSchedules } from './conversation-schedules'
 import { conversationTurns, type ConversationTurn } from './conversation-turns'
 import { Icon } from './icon'
 import { Markdown } from './markdown'
 import { useI18n } from './preferences'
 import { runFailureText } from './run-failure-text'
+import { schedulesFromRun } from './schedule-origin'
 import { dateTimeText } from './schedule-timing'
 import { TaskRunPreview, TeamRunPreviews } from './task-run-preview'
 import { isFixedPlanTeam } from './team-progress'
@@ -17,10 +20,11 @@ import { isFixedPlanTeam } from './team-progress'
 interface ConversationContext {
   task: Task
   state: WorkspaceSnapshot
+  openSchedules: () => void
 }
 
 /** 一次对话的全部往来：每次执行依次显示新增消息、退回理由和回复，最后是尚未带上的消息。 */
-export const TaskConversation = ({ task, state }: ConversationContext) => {
+export const TaskConversation = ({ task, state, openSchedules }: ConversationContext) => {
   const { turns, pending } = conversationTurns(state, task)
   return (
     <>
@@ -30,6 +34,7 @@ export const TaskConversation = ({ task, state }: ConversationContext) => {
           turn={turn}
           task={task}
           state={state}
+          openSchedules={openSchedules}
           latest={index === turns.length - 1}
         />
       ))}
@@ -44,6 +49,7 @@ const Turn = ({
   turn,
   task,
   state,
+  openSchedules,
   latest,
 }: ConversationContext & { turn: ConversationTurn; latest: boolean }) => {
   const { t, language } = useI18n()
@@ -75,6 +81,8 @@ const Turn = ({
       )}
       {/* 失败时可能已有部分回复，原因仍要说明，不能让人误以为已经完成。 */}
       <RunFailure run={run} latest={latest} />
+      <ConversationSchedules schedules={schedulesFromRun(state, task, run)} open={openSchedules} />
+      {task.compaction?.runId === run.id && <CompactionNote task={task} />}
     </>
   )
 }
@@ -85,7 +93,7 @@ const Unanswered = ({
   task,
   state,
   latest,
-}: ConversationContext & { run: Run; latest: boolean }) => {
+}: Omit<ConversationContext, 'openSchedules'> & { run: Run; latest: boolean }) => {
   const { t } = useI18n()
   if (latest && run.status === 'waiting_team')
     return <TeamRunPreviews taskId={task.id} state={state} />
@@ -93,6 +101,16 @@ const Unanswered = ({
     return <TaskRunPreview key={run.id} run={run} />
   if (run.status !== 'stopped' && run.status !== 'cancelled') return null
   return <p className="task-turn-note">{t(run.status === 'stopped' ? '已停止' : '已取消')}</p>
+}
+
+const CompactionNote = ({ task }: { task: Task }) => {
+  const { t } = useI18n()
+  const text = compactionText(task)
+  return text ? (
+    <p className="task-turn-note" role="status">
+      {t(text)}
+    </p>
+  ) : null
 }
 
 /** 执行失败或被中断时用一句话说明原因；失败码和日志在任务现场的执行快照中。 */

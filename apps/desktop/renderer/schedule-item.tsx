@@ -45,6 +45,7 @@ export const ScheduleItem = ({ schedule, state, actions, openTask }: ItemContext
         <span>{executorName(state, schedule)}</span>
       </p>
       <NextRun schedule={schedule} />
+      <SourceConversation schedule={schedule} state={state} openTask={openTask} />
       <RecentRuns runs={runs} />
       {task && (
         <button type="button" className="quiet" onClick={() => openTask(task.id)}>
@@ -58,6 +59,25 @@ export const ScheduleItem = ({ schedule, state, actions, openTask }: ItemContext
         <ScheduleDelete schedule={schedule} actions={actions} closed={closed} />
       )}
     </li>
+  )
+}
+
+/** 在对话里创建的计划可以回到当时的对话；对话已移除时不显示。 */
+const SourceConversation = ({
+  schedule,
+  state,
+  openTask,
+}: Pick<ItemContext, 'schedule' | 'state' | 'openTask'>) => {
+  const { t } = useI18n()
+  const source = state.tasks.find((item) => item.id === schedule.sourceTaskId && !item.archivedAt)
+  if (!source) return null
+  return (
+    <p className="schedule-source">
+      <span>{t('创建自对话')}</span>
+      <button type="button" className="link-button" onClick={() => openTask(source.id)}>
+        {source.title}
+      </button>
+    </p>
   )
 }
 

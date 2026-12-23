@@ -4,6 +4,7 @@ import { useI18n } from './preferences'
 import type { Run, Task, Project } from '@linepin/agent-team-kernel/protocol'
 import { InlineLaunch } from './task-preflight'
 import { RunReconcile } from './run-reconcile'
+import { isCompacting } from './compaction'
 import { useLaunchRequests } from './launch-requests'
 import type { WorkspaceActions } from './use-workspace'
 interface ControlsContext {
@@ -63,7 +64,10 @@ const useLaunchState = (task: Task, run: Run | undefined) => {
   const launches = useLaunchRequests()
   // 团队成员由负责人派活，不能单独启动；停止仍然可用。
   const startable =
-    !task.dispatch && task.status === 'ready' && (!run || run.processState === 'confirmed_ended')
+    !task.dispatch &&
+    !isCompacting(task) &&
+    task.status === 'ready' &&
+    (!run || run.processState === 'confirmed_ended')
   const requested = launches.requested(task.id)
   // 内核已建 Run 后立即清除意图，避免该 Run 失败回到可启动时被自动重试。
   useEffect(() => {

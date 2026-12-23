@@ -29,7 +29,7 @@ export const command = async (kernel: EmbeddedKernel, command: BusinessCommand) 
   return (response.result as { id: string }).id
 }
 
-const snapshot = async (kernel: EmbeddedKernel) => {
+export const readKernelState = async (kernel: EmbeddedKernel) => {
   const response = await kernel.dispatch({
     protocolVersion: 1,
     requestId: randomUUID(),
@@ -41,7 +41,7 @@ const snapshot = async (kernel: EmbeddedKernel) => {
 
 const waitForRun = async (kernel: EmbeddedKernel, id: string) => {
   for (let attempt = 0; attempt < 200; attempt++) {
-    const state = await snapshot(kernel)
+    const state = await readKernelState(kernel)
     const run = state.runs.find((item) => item.id === id)
     if (run?.processState === 'confirmed_ended') {
       assert.equal(run.status, 'succeeded')
@@ -54,10 +54,10 @@ const waitForRun = async (kernel: EmbeddedKernel, id: string) => {
 
 export const waitForState = async (
   kernel: EmbeddedKernel,
-  ready: (state: Awaited<ReturnType<typeof snapshot>>) => boolean,
+  ready: (state: Awaited<ReturnType<typeof readKernelState>>) => boolean,
 ) => {
   for (let attempt = 0; attempt < 200; attempt++) {
-    if (ready(await snapshot(kernel))) return
+    if (ready(await readKernelState(kernel))) return
     await new Promise((resolve) => setTimeout(resolve, 25))
   }
   throw new Error('CONTROLLED_FIXTURE_TIMEOUT')
@@ -122,8 +122,9 @@ const restoreCrash = async (directory: string) => {
 export const prepareControlledFixture = async <Result>(
   seed: (kernel: EmbeddedKernel, projectId: string, roleId: string) => Promise<Result>,
   execute = controlledAnswer,
-  options: { crash?: boolean } = {},
+  options: { crash?: boolean } & Pick<KernelOptions, 'skillFetch' | 'sessions'> = {},
 ) => {
+  const { crash, ...ports } = options
   const fixture = await createFixture()
   const lock = JSON.parse(await readFile('config/kernel-lock.json', 'utf8')) as {
     sourceCommit: string
@@ -133,6 +134,7 @@ export const prepareControlledFixture = async <Result>(
     dataDirectory: directory,
     sourceCommit: lock.sourceCommit,
     execute,
+    ...ports,
   })
   let completed = false
   try {
@@ -144,13 +146,13 @@ export const prepareControlledFixture = async <Result>(
     })
     const roleId = await saveRole(kernel)
     const result = await seed(kernel, projectId, roleId)
-    if (options.crash) crashCopy(directory)
+    if (crash) crashCopy(directory)
     completed = true
     return { ...fixture, ...result, roleId }
   } finally {
     await kernel.shutdown()
     if (!completed) await fixture.cleanup()
-    else if (options.crash) await restoreCrash(directory)
+    else if (crash) await restoreCrash(directory)
   }
 }
 
@@ -221,7 +223,7 @@ export const prepareTeamHandoffFixture = () =>
       ],
     })
     await command(kernel, { type: 'team.start', taskId, expectedVersion: 1 })
-    const initial = await snapshot(kernel)
+    const initial = await readKernelState(kernel)
     const sourceTask = initial.tasks.find(
       (task) => task.parentTaskId === taskId && task.roleId === roleId,
     )!

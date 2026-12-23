@@ -112,3 +112,34 @@
   font-size: var(--text-sm);
   overflow-wrap: anywhere;
 }
+
+/* 方案原文按需展开；长文档在卡片内滚动，确认按钮始终在附近。 */
+.spec-documents {
+  display: grid;
+  gap: 8px;
+}
+
+.spec-documents details {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.spec-documents summary {
+  padding: 8px 12px;
+  color: var(--text);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.spec-documents summary code {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.spec-documents details > :not(summary) {
+  max-height: min(480px, 50vh);
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+  overflow: auto;
+}

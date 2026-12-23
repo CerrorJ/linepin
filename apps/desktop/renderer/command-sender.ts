@@ -102,6 +102,8 @@ const sendExecution = (
       return api.createTask({ key, input: command })
     case 'task.archive':
       return api.archiveTask({ key, input: command })
+    case 'task.compact':
+      return api.compactTask({ key, input: command })
     case 'delivery.accept':
       return api.acceptDelivery({ key, input: command })
     case 'team.createTask':

@@ -5,6 +5,7 @@ import {
   preflightInputSchema,
   taskTimelineInputSchema,
   cliCheckInputSchema,
+  cliSessionsInputSchema,
   projectInspectionInputSchema,
 } from '@linepin/agent-team-kernel/protocol'
 import type { KernelClient } from '../../../packages/kernel-client/client'
@@ -40,6 +41,7 @@ const commandTypes = {
   createTask: 'task.create',
   archiveTask: 'task.archive',
   updateTaskRunInput: 'task.updateRunInput',
+  compactTask: 'task.compact',
   startRun: 'run.start',
   stopRun: 'run.stop',
   retryRun: 'run.retry',
@@ -129,6 +131,10 @@ const registerQueries = (options: {
   ipcMain.handle('workflow:checkCli', (event, raw: unknown) => {
     options.assertSender(event)
     return options.client().checkCli(parseInput(cliCheckInputSchema, raw))
+  })
+  ipcMain.handle('workflow:cliSessions', (event, raw: unknown) => {
+    options.assertSender(event)
+    return options.client().cliSessions(parseInput(cliSessionsInputSchema, raw))
   })
   for (const method of ['delivery', 'run', 'activity', 'runPreview'] as const)
     ipcMain.handle(`workflow:${method}`, (event, raw: unknown) => {

@@ -1,3 +1,4 @@
+import { ConversationMenu } from './conversation-menu'
 import { ConversationTopic } from './conversation-topic'
 import type { ReactNode } from 'react'
 import type { Run, Task, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
@@ -26,6 +27,7 @@ interface TaskContext {
   state: WorkspaceSnapshot
   actions: WorkspaceActions
   selectTask: (id: string) => void
+  openSchedules: () => void
 }
 
 export const TaskDetail = (context: TaskContext & { back: ReactNode }) => {
@@ -37,7 +39,9 @@ export const TaskDetail = (context: TaskContext & { back: ReactNode }) => {
   return (
     <article className="task-detail" data-rail-open={rail.open} onKeyDown={rail.escape}>
       <div className="task-detail-main">
-        <TaskDetailHead task={task} run={run} back={back} rail={rail} />
+        <TaskDetailHead task={task} run={run} back={back} rail={rail}>
+          <ConversationMenu task={task} state={state} actions={actions} />
+        </TaskDetailHead>
         {/* 对话即任务现场：执行记录与交付详情收进右侧面板，不再分页签。 */}
         <section className="task-detail-content" aria-label={t('对话')} ref={scroll}>
           <div className="conversation-thread">
@@ -82,11 +86,13 @@ const TaskDetailHead = ({
   run,
   back,
   rail,
+  children,
 }: {
   task: Task
   run: Run | undefined
   back: ReactNode
   rail: ReturnType<typeof useTaskRail>
+  children: ReactNode
 }) => {
   const { t } = useI18n()
   return (
@@ -97,6 +103,7 @@ const TaskDetailHead = ({
         <TaskStatusBadge task={task} run={run} />
         <div className="task-detail-tools">
           <ConversationTopic key={task.id} task={task} />
+          {children}
           <button
             type="button"
             className="icon-button task-rail-shortcut"
@@ -123,12 +130,13 @@ const TaskConversationBody = ({
   state,
   actions,
   selectTask,
+  openSchedules,
 }: TaskContext & { run: Run | undefined }) => {
   const project = state.projects.find((item) => item.id === task.projectId)
   return (
     <>
       <TaskGoals task={task} />
-      <TaskConversation task={task} state={state} />
+      <TaskConversation task={task} state={state} openSchedules={openSchedules} />
       <TaskRelations task={task} state={state} selectTask={selectTask} />
       {run && <RunHumanRequests key={run.id} runId={run.id} actions={actions} />}
       <MemberRequests task={task} state={state} actions={actions} selectTask={selectTask} />
@@ -150,7 +158,12 @@ const TaskConversationBody = ({
 }
 
 /** 成员的提问和审批直接在团队对话里处理，不必先找到是哪个子任务。 */
-const MemberRequests = ({ task, state, actions, selectTask }: TaskContext) => {
+const MemberRequests = ({
+  task,
+  state,
+  actions,
+  selectTask,
+}: Omit<TaskContext, 'openSchedules'>) => {
   if (!isAutonomousTeam(task)) return null
   const runs = new Set(teamSteps(state, task.id).map((step) => step.run?.id))
   return state.humanRequests
@@ -170,6 +183,11 @@ const TaskGoals = ({ task }: { task: Task }) => {
   return (
     <section className="task-goals task-owner-message" aria-label={t('任务目标')}>
       <p className="preserve-text">{task.goal}</p>
+      {task.historySession && (
+        <small className="task-message-meta">
+          {t('接着历史会话')} · {task.historySession.title}
+        </small>
+      )}
       {/* 未单独填写验收条件时内核沿用目标原文，此时不重复显示。 */}
       {task.acceptanceCriteria.trim() !== task.goal.trim() && (
         <>

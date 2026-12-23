@@ -43,6 +43,10 @@ test('时间写成一句话：工作日、星期、其他时区与无法简写�
   const text = (rule: ScheduleRule) => ruleText(rule, same, 'zh-CN')
   assert.equal(text(cron('0 9 * * *')), '每天 09:00')
   assert.equal(text(cron('0 9 * * 1,2,3,4,5')), '工作日 09:00')
+  // 在对话里创建时，模型通常写成范围。
+  assert.equal(text(cron('0 9 * * 1-5')), '工作日 09:00')
+  assert.equal(text(cron('0 9 * * 1-3,5')), '周一、周二、周三、周五 09:00')
+  assert.deepEqual(timingDraft(cron('0 9 * * 1-5')).days, [1, 2, 3, 4, 5])
   assert.equal(text(cron('30 18 * * 0,1')), '周一、周日 18:30')
   assert.equal(text(cron('0 9 1 * *')), 'Cron 0 9 1 * *')
   assert.equal(text(cron('99 9 * * *')), 'Cron 99 9 * * *')

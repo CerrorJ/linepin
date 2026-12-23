@@ -10,7 +10,7 @@ interface Context {
   actions: WorkspaceActions
 }
 
-/** 同意是一次点击；拒绝会结束执行，需要先展开并写明原因。 */
+/** 同意是一次点击；拒绝会结束执行，要求修改方案会让角色接着改，两者都要先写明原因。 */
 export const HumanRequestForm = ({ request, actions }: Context) => {
   const [rejecting, setRejecting] = useState(false)
   const resolve = (response: HumanDecision) =>
@@ -24,10 +24,21 @@ export const HumanRequestForm = ({ request, actions }: Context) => {
   if (rejecting)
     return (
       <div className="human-request-form">
-        <RejectionForm busy={actions.busy} resolve={resolve} cancel={() => setRejecting(false)} />
+        <RejectionForm
+          revising={request.payload.kind === 'spec'}
+          busy={actions.busy}
+          resolve={resolve}
+          cancel={() => setRejecting(false)}
+        />
       </div>
     )
-  const decline = <DeclineButton busy={actions.busy} open={() => setRejecting(true)} />
+  const decline = (
+    <DeclineButton
+      label={request.payload.kind === 'spec' ? '要求修改…' : '拒绝…'}
+      busy={actions.busy}
+      open={() => setRejecting(true)}
+    />
+  )
   return (
     <div className="human-request-form">
       {request.payload.kind === 'clarification' ? (
@@ -44,13 +55,28 @@ export const HumanRequestForm = ({ request, actions }: Context) => {
   )
 }
 
-const DeclineButton = ({ busy, open }: { busy: boolean; open: () => void }) => {
+const DeclineButton = ({
+  label,
+  busy,
+  open,
+}: {
+  label: string
+  busy: boolean
+  open: () => void
+}) => {
   const { t } = useI18n()
   return (
     <button type="button" disabled={busy} onClick={open}>
-      {t('拒绝…')}
+      {t(label)}
     </button>
   )
+}
+
+const approveLabels: Record<HumanRequest['payload']['kind'], string> = {
+  clarification: '',
+  plan: '确认方案并继续',
+  spec: '确认方案',
+  operation: '批准本次操作并继续',
 }
 
 const ApproveActions = ({
@@ -72,7 +98,7 @@ const ApproveActions = ({
         disabled={actions.busy}
         onClick={() => void resolve({ decision: 'approved' })}
       >
-        {request.payload.kind === 'plan' ? t('确认方案并继续') : t('批准本次操作并继续')}
+        {t(approveLabels[request.payload.kind])}
       </button>
       {children}
     </div>

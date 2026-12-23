@@ -78,6 +78,13 @@ const writesFiles = (
   )
 }
 
+/** 自定义模型服务：可能是这次改选的，也可能来自角色的默认模型。 */
+export const usesModelProfile = ({ model, role, cli }: ExecutorChoice): boolean => {
+  const fallback = roleDefaultModel(role, cli)
+  const selection = engineModel(model, fallback)
+  return Boolean(selection ? selection.modelProfileRef : fallback?.modelProfileSnapshot)
+}
+
 /** 提交的引擎与界面显示一致：CLI 总是写明，模型仅在用户改选后写明。 */
 export const taskEngine = (choice: ExecutorChoice): NonNullable<Task['engine']> => {
   const selection = engineModel(choice.model, roleDefaultModel(choice.role, choice.cli))

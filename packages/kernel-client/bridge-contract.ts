@@ -3,6 +3,7 @@ import type {
   PreflightInput,
   TaskTimelineInput,
   CliCheckInput,
+  CliSessionsInput,
   FeishuRestoreInput,
   FeishuRestoreStatus,
   ProjectFeishuInput,
@@ -38,6 +39,7 @@ export interface WorkflowBridge {
   preflight(input: PreflightInput): Promise<unknown>
   taskTimeline(input: TaskTimelineInput): Promise<unknown>
   checkCli(input: CliCheckInput): Promise<unknown>
+  cliSessions(input: CliSessionsInput): Promise<unknown>
   selectProjectFolder(language: 'zh-CN' | 'en'): Promise<unknown>
   createProject(
     input: Submission<Omit<Input<'project.create'>, 'repositoryPath'> & { ticket: string }>,
@@ -59,6 +61,7 @@ export interface WorkflowBridge {
   startTeam(input: Submission<Input<'team.start'>>): Promise<unknown>
   createTask(input: Submission<Input<'task.create'>>): Promise<unknown>
   archiveTask(input: Submission<Input<'task.archive'>>): Promise<unknown>
+  compactTask(input: Submission<Input<'task.compact'>>): Promise<unknown>
   updateTaskRunInput(input: Submission<Input<'task.updateRunInput'>>): Promise<unknown>
   startRun(input: Submission<Input<'run.start'>>): Promise<unknown>
   stopRun(input: Submission<Input<'run.stop'>>): Promise<unknown>

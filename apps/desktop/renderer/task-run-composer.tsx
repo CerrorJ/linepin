@@ -1,12 +1,14 @@
-import type { KeyboardEvent } from 'react'
+import type { FormEvent, KeyboardEvent } from 'react'
 import {
   taskSupplementLength,
   type Task,
   type WorkspaceSnapshot,
 } from '@linepin/agent-team-kernel/protocol'
+import { compactCommand, isCompacting } from './compaction'
 import { composerCopy, composerInputId, composerMode, hasComposer } from './composer-mode'
 import { EngineFields } from './engine-fields'
 import { useI18n } from './preferences'
+import { useCompactCommand } from './use-compact-command'
 import { useRevision } from './use-revision'
 import { useTaskRunInput } from './use-task-run-input'
 import type { WorkspaceActions } from './use-workspace'
@@ -21,33 +23,55 @@ interface ComposerContext {
 export const TaskRunComposer = (props: ComposerContext) =>
   hasComposer(props.task) ? <TaskRunInputForm {...props} /> : null
 
-const TaskRunInputForm = ({ task, state, actions }: ComposerContext) => {
-  const { t } = useI18n()
+/** 同一个输入框的三种用途：发消息、要求修改和整理上下文；由任务阶段与输入内容决定。 */
+const useComposer = ({ task, state, actions }: ComposerContext) => {
   const mode = composerMode(task, state)
   const input = useTaskRunInput({ task, state, actions, mode })
   const revision = useRevision(task, state, actions)
   const revising = mode === 'revise'
   const active = revising ? revision : input
-  const blocked = !revising && input.full
-  const copy = composerCopy[mode]
+  const compact = useCompactCommand({ task, state, actions, cli: input.cli })
+  const command = compactCommand(active.text)
+  const submit = (event: FormEvent<HTMLFormElement>) =>
+    command ? compact.submit(event, command, () => active.setText('')) : active.submit(event)
+  return {
+    mode,
+    input,
+    revising,
+    active,
+    blocked: !revising && input.full,
+    submit,
+    submitLabel: command ? '整理上下文' : composerCopy[mode].submit,
+    canSubmit: command ? compact.available : active.canSave && !isCompacting(task),
+    note: compact.note(command) || active.status,
+    // 退回会记录验收决定，不能误按回车提交；整理上下文不影响验收。
+    enterSubmits: !revising || Boolean(command),
+  }
+}
+
+const TaskRunInputForm = (props: ComposerContext) => {
+  const { t } = useI18n()
+  const { task, state, actions } = props
+  const composer = useComposer(props)
+  const { mode, input, revising, active, blocked } = composer
+  const { placeholder } = composerCopy[mode]
   return (
     <form
       className="task-run-composer"
       aria-label={t('下次执行输入')}
       data-mode={mode}
-      onSubmit={(event) => void active.submit(event)}
+      onSubmit={(event) => void composer.submit(event)}
     >
       <textarea
         id={composerInputId(task.id)}
-        aria-label={t(copy.placeholder)}
-        placeholder={t(blocked ? '已达补充上限' : copy.placeholder)}
+        aria-label={t(placeholder)}
+        placeholder={t(blocked ? '已达补充上限' : placeholder)}
         rows={1}
         maxLength={revising ? 20000 : taskSupplementLength}
         value={active.text}
         disabled={blocked || actions.busy}
         onChange={(event) => active.setText(event.target.value)}
-        // 退回会记录验收决定，不能误按回车提交。
-        onKeyDown={revising ? undefined : submitOnEnter}
+        onKeyDown={composer.enterSubmits ? submitOnEnter : undefined}
       />
       <div className="task-composer-fields">
         {input.cli && (
@@ -60,12 +84,22 @@ const TaskRunInputForm = ({ task, state, actions }: ComposerContext) => {
             disabled={actions.busy || revising}
           />
         )}
-        <SubmitButton label={t(copy.submit)} disabled={actions.busy || !active.canSave} />
+        <SubmitButton
+          label={t(composer.submitLabel)}
+          disabled={actions.busy || !composer.canSubmit}
+        />
       </div>
-      <p className="task-composer-note" role="status" hidden={!active.status}>
-        {t(active.status)}
-      </p>
+      <ComposerNote text={composer.note} />
     </form>
+  )
+}
+
+const ComposerNote = ({ text }: { text: string }) => {
+  const { t } = useI18n()
+  return (
+    <p className="task-composer-note" role="status" hidden={!text}>
+      {t(text)}
+    </p>
   )
 }
 

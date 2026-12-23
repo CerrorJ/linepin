@@ -18,6 +18,7 @@ export const ProjectSetup = ({
   state,
   actions,
   openTask,
+  openSchedules,
   entry,
   openTaskCreate,
   setTaskContext,
@@ -25,6 +26,7 @@ export const ProjectSetup = ({
   state: WorkspaceSnapshot
   actions: WorkspaceActions
   openTask: (id: string) => void
+  openSchedules: () => void
   entry: TaskEntry
   openTaskCreate: (projectId: string) => void
   setTaskContext: (context: { projectId: string; taskId: string }) => void
@@ -41,6 +43,7 @@ export const ProjectSetup = ({
           state={state}
           actions={actions}
           openTask={openTask}
+          openSchedules={openSchedules}
           setTaskContext={setTaskContext}
         />
       ) : (

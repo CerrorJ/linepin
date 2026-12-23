@@ -13,12 +13,14 @@ export const ConversationPage = ({
   state,
   actions,
   openTask,
+  openSchedules,
   setTaskContext,
 }: {
   task: Task
   state: WorkspaceSnapshot
   actions: WorkspaceActions
   openTask: (id: string) => void
+  openSchedules: () => void
   setTaskContext: (context: { projectId: string; taskId: string }) => void
 }) => {
   useEffect(
@@ -37,6 +39,7 @@ export const ConversationPage = ({
           state={state}
           actions={actions}
           selectTask={openTask}
+          openSchedules={openSchedules}
           back={null}
         />
       </aside>

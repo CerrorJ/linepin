@@ -7,6 +7,7 @@ import { cliDisplayName } from './default-executors'
 import { ExecutionScope } from './execution-scope'
 import { resolveExecutor, type ExecutorChoice } from './executor-choice'
 import { ExecutorFields } from './executor-fields'
+import { HistorySessionPicker } from './history-session'
 import { useLaunchRequests } from './launch-requests'
 import { startConversation, suggestedTitle } from './conversation-submission'
 
@@ -23,6 +24,8 @@ const useConversation = ({ project, state, actions, saved, drafts }: Context) =>
   const pending = useRef(false)
   const draft = drafts.read(project.id)
   const choice = resolveExecutor(state, draft)
+  // 换了 CLI 就打不开原来的会话；换回来时仍保留之前的选择。
+  const history = draft.history?.cli === choice.cli ? draft.history : undefined
   const change = (patch: Partial<typeof draft>) => drafts.write(project.id, patch)
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -37,23 +40,24 @@ const useConversation = ({ project, state, actions, saved, drafts }: Context) =>
         goal,
         acceptanceCriteria: goal,
         guidance: draft.guidance,
+        history,
       })
       if (!id) return
       launches.request(id)
       // 只清掉本次内容；引擎和角色留作下一次对话的起点。
-      change({ goal: '', guidance: '' })
+      change({ goal: '', guidance: '', history: undefined })
       saved(id)
     } finally {
       pending.current = false
     }
   }
-  return { draft, choice, change, submit }
+  return { draft, choice, history, change, submit }
 }
 
 export const NewConversationForm = (props: Context) => {
   const { project, state, actions } = props
   const { t } = useI18n()
-  const { draft, choice, change, submit } = useConversation(props)
+  const { draft, choice, history, change, submit } = useConversation(props)
   return (
     <form className="new-conversation-composer" onSubmit={(event) => void submit(event)}>
       <div className="new-conversation-box">
@@ -73,7 +77,16 @@ export const NewConversationForm = (props: Context) => {
       {choice.team && (
         <TeamGuidance value={draft.guidance} change={(guidance) => change({ guidance })} />
       )}
-      <ExecutionScope project={project} writable={choice.writable} />
+      <div className="new-conversation-context">
+        <ExecutionScope project={project} writable={choice.writable} />
+        <HistorySessionPicker
+          project={project}
+          choice={choice}
+          value={history}
+          change={(value) => change({ history: value })}
+          disabled={actions.busy}
+        />
+      </div>
       {!draft.goal && <ExamplePrompts fill={(goal) => change({ goal })} />}
     </form>
   )

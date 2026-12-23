@@ -1,5 +1,6 @@
 import type { BusinessCommand, Project } from '@linepin/agent-team-kernel/protocol'
 import { taskEngine, type ExecutorChoice } from './executor-choice'
+import type { HistoryChoice } from './history-session'
 import type { WorkspaceActions } from './use-workspace'
 
 interface ConversationInput {
@@ -9,6 +10,7 @@ interface ConversationInput {
   goal: string
   acceptanceCriteria: string
   guidance?: string
+  history?: Pick<HistoryChoice, 'id' | 'title'> | undefined
 }
 
 /**
@@ -26,7 +28,7 @@ export const startConversation = async (
 
 const conversationCommand = async (
   actions: WorkspaceActions,
-  { project, choice, title, goal, acceptanceCriteria, guidance }: ConversationInput,
+  { project, choice, title, goal, acceptanceCriteria, guidance, history }: ConversationInput,
 ): Promise<BusinessCommand | undefined> => {
   const shared = {
     projectId: project.id,
@@ -35,6 +37,7 @@ const conversationCommand = async (
     acceptanceCriteria,
     engine: taskEngine(choice),
     requirementRef: null,
+    ...(history ? { historySession: { id: history.id, title: history.title } } : {}),
   }
   if (choice.team)
     return {

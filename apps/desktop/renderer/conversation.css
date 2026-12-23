@@ -246,3 +246,47 @@
   color: var(--muted);
   font-size: var(--text-xs);
 }
+
+/* 对话中创建的定时任务：跟在回复后面，一行一个。 */
+.conversation-schedules {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.conversation-schedules li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 8px 8px 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.conversation-schedules .icon {
+  flex: none;
+  color: var(--muted);
+}
+
+.conversation-schedules li > span {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.conversation-schedules strong {
+  overflow-wrap: anywhere;
+  font-size: var(--text-sm);
+}
+
+.conversation-schedules small {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.conversation-schedules button {
+  flex: none;
+}

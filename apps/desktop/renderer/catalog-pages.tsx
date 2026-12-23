@@ -49,7 +49,12 @@ export const CatalogPage = ({
       </>
     )
   if (page === 'projects' && actions.state)
-    return <ProjectEntry {...{ entry, actions, openTask, openTaskCreate, setTaskContext }} />
+    return (
+      <ProjectEntry
+        {...{ entry, actions, openTask, openTaskCreate, setTaskContext }}
+        openSchedules={() => navigate('schedules')}
+      />
+    )
   if (page === 'teams' && actions.state)
     return (
       <>
@@ -70,10 +75,12 @@ const ProjectEntry = ({
   entry,
   actions,
   openTask,
+  openSchedules,
   openTaskCreate,
   setTaskContext,
 }: {
   entry: TaskEntry
+  openSchedules: () => void
   actions: WorkspaceActions
   openTask: (id: string) => void
   openTaskCreate: (projectId: string) => void
@@ -91,6 +98,7 @@ const ProjectEntry = ({
       state={state}
       actions={actions}
       openTask={openTask}
+      openSchedules={openSchedules}
       openTaskCreate={openTaskCreate}
       setTaskContext={setTaskContext}
     />

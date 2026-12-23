@@ -1,10 +1,13 @@
 import { useState } from 'react'
 import { emptyExecutorDraft, type ExecutorDraft } from './executor-choice'
+import type { HistoryChoice } from './history-session'
 
 export interface Draft extends ExecutorDraft {
   goal: string
   /** 仅团队使用：给负责人的分工说明，可不填。 */
   guidance: string
+  /** 要接着继续的 CLI 历史会话；只对选它时的 CLI 有效。 */
+  history?: HistoryChoice | undefined
 }
 
 const emptyDraft: Draft = { goal: '', guidance: '', ...emptyExecutorDraft }
