@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createFixture, launch, configure, snapshot, quit } from './workflow-helpers'
-import { openRoleEditor, goRoleStep, roleDialog } from './role-helpers'
+import { openRoleEditor, goRoleStep, roleDialog, savedRole } from './role-helpers'
 
 test(
-  '两步角色配置：技能市场往返保留、下一步不提交、确切保存后待试运行、返回修改新增版本',
+  '两步角色配置：技能市场往返保留、下一步不提交、保存即可用、返回修改新增版本',
   { timeout: 60000 },
   async () => {
     const fixture = await createFixture()
@@ -18,7 +18,7 @@ test(
       await page.getByLabel('输入要求', { exact: true }).fill('明确输入')
       await page.getByLabel('交付要求', { exact: true }).fill('可追踪交付')
       await goRoleStep(page, 1)
-      await page.getByRole('combobox', { name: 'CLI', exact: true }).selectOption('claude')
+      await page.getByRole('combobox', { name: '默认 CLI', exact: true }).selectOption('claude')
       await roleDialog(page).getByRole('combobox', { name: '模型', exact: true }).waitFor()
       assert.equal(await roleDialog(page).getByLabel('配置版本', { exact: true }).count(), 0)
       await goRoleStep(page, 2)
@@ -32,24 +32,18 @@ test(
       assert.equal(await page.getByLabel('输入要求', { exact: true }).inputValue(), '明确输入')
       await goRoleStep(page, 1)
       assert.equal(
-        await page.getByRole('combobox', { name: 'CLI', exact: true }).inputValue(),
+        await page.getByRole('combobox', { name: '默认 CLI', exact: true }).inputValue(),
         'claude',
       )
-      await goRoleStep(page, 3)
-      await page.getByRole('combobox', { name: '最大并发任务数', exact: true }).selectOption('2')
       await goRoleStep(page, 5)
       // 进入最后一步仍不能产生任何角色版本或Run，必须再显式点击保存。
       assert.equal((await snapshot(page)).roles.length, 1)
       assert.equal((await snapshot(page)).runs.length, 0)
       await page.getByRole('button', { name: '保存角色配置', exact: true }).click()
-      const dialog = roleDialog(page)
-      await dialog.locator('.role-health').waitFor()
-      assert.equal(
-        await dialog.getByRole('button', { name: '启用角色', exact: true }).isDisabled(),
-        true,
-      )
+      await savedRole(page, 1).waitFor()
+      await roleDialog(page).getByRole('heading', { name: '角色已保存，可以使用' }).waitFor()
       const original = (await snapshot(page)).roles.find((role) => role.name === '六步配置角色')!
-      assert.equal(original.maxConcurrency, 2)
+      assert.equal(original.cli, 'claude')
       assert.equal(original.inputRequirements, '明确输入')
       await goRoleStep(page, 0)
       await roleDialog(page).getByText('角色工作要求', { exact: true }).click()
@@ -57,7 +51,7 @@ test(
       await goRoleStep(page, 5)
       assert.equal((await snapshot(page)).roles.length, 2)
       await page.getByRole('button', { name: '保存新版本', exact: true }).click()
-      await dialog.locator('.role-health').getByText(/v2/).waitFor()
+      await savedRole(page, 2).waitFor()
       const state = await snapshot(page)
       assert.deepEqual(
         state.roles.find((role) => role.id === original.id && role.version === 1),
@@ -131,7 +125,7 @@ test(
       await page.getByLabel('角色名称', { exact: true }).fill('重新确认后的配置')
       await goRoleStep(page, 5)
       await page.getByRole('button', { name: '保存新版本', exact: true }).click()
-      await roleDialog(page).locator('.role-health').getByText(/v3/).waitFor()
+      await savedRole(page, 3).waitFor()
       const recovered = await snapshot(page)
       assert.equal(recovered.roles.length, 3)
       assert.deepEqual(

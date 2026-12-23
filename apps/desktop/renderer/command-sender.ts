@@ -1,5 +1,6 @@
 import type { BusinessCommand } from '@linepin/agent-team-kernel/protocol'
 import { workflow } from './desktop-api'
+import { isScheduleCommand, sendScheduleCommand } from './schedule-command-sender'
 import { isSkillCommand, sendSkillCommand } from './skill-command-sender'
 
 type ConfigurationOrDecisionCommand = Extract<
@@ -21,10 +22,15 @@ type ConfigurationOrDecisionCommand = Extract<
       | 'skill.import'
       | 'skill.activate'
       | 'skill.uninstall'
+      | 'schedule.save'
+      | 'schedule.setStatus'
+      | 'schedule.run'
+      | 'schedule.delete'
   }
 >
 export const sendCommand = (command: BusinessCommand, key: string): Promise<unknown> => {
   if (isSkillCommand(command)) return sendSkillCommand(command, key)
+  if (isScheduleCommand(command)) return sendScheduleCommand(command, key)
   if (isProductConfiguration(command)) return sendProductConfiguration(command, key)
   const api = workflow()
   switch (command.type) {
@@ -129,19 +135,17 @@ const sendRunCommand = (command: RunCommand, key: string): Promise<unknown> => {
 
 type RoleLifecycleCommand = Extract<
   BusinessCommand,
-  { type: 'role.ensureBuiltin' | 'role.trial' | 'role.setEnabled' | 'role.archive' }
+  { type: 'role.ensureBuiltin' | 'role.setEnabled' | 'role.archive' }
 >
 
 const isRoleLifecycle = (command: BusinessCommand): command is RoleLifecycleCommand =>
-  ['role.ensureBuiltin', 'role.trial', 'role.setEnabled', 'role.archive'].includes(command.type)
+  ['role.ensureBuiltin', 'role.setEnabled', 'role.archive'].includes(command.type)
 
 const sendRoleLifecycle = (command: RoleLifecycleCommand, key: string): Promise<unknown> => {
   const api = workflow()
   switch (command.type) {
     case 'role.ensureBuiltin':
       return api.ensureBuiltinRole({ key, input: command })
-    case 'role.trial':
-      return api.trialRole({ key, input: command })
     case 'role.setEnabled':
       return api.setRoleEnabled({ key, input: command })
     case 'role.archive':

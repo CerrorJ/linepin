@@ -8,6 +8,7 @@ import {
   roleDialog,
   saveRoleEditor,
   openModelProfiles,
+  savedRole,
 } from './role-helpers'
 
 const saveModelVersion = (page: Page, version: number, id?: string) =>
@@ -147,7 +148,7 @@ test(
       await page.getByLabel('职责', { exact: true }).fill('保留同一逻辑角色。')
       await goRoleStep(page, 5)
       await page.getByRole('button', { name: '保存角色配置', exact: true }).click()
-      await roleDialog(page).locator('.role-health').waitFor()
+      await savedRole(page).waitFor()
       const original = (await snapshot(page)).roles.find((role) => role.name === '新建身份验证')!
       await goRoleStep(page, 0)
       await page.getByLabel('角色名称', { exact: true }).fill('保存后旧草稿')
@@ -223,11 +224,11 @@ test('明确切换CLI后关闭重开，草稿不带回旧引擎的模型引用',
     await page
       .getByRole('combobox', { name: '模型配置', exact: true })
       .selectOption(`${model.id}@1`)
-    await page.getByRole('combobox', { name: 'CLI', exact: true }).selectOption('claude')
+    await page.getByRole('combobox', { name: '默认 CLI', exact: true }).selectOption('claude')
     await page.getByRole('button', { name: '取消', exact: true }).click()
     await openRoleEditor(page, original.id)
     assert.equal(
-      await page.getByRole('combobox', { name: 'CLI', exact: true }).inputValue(),
+      await page.getByRole('combobox', { name: '默认 CLI', exact: true }).inputValue(),
       'claude',
     )
     assert.equal(await page.getByRole('combobox', { name: '模型', exact: true }).inputValue(), '')

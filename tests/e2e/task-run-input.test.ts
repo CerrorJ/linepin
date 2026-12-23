@@ -46,20 +46,38 @@ test(
       let page = await configure(application, fixture.repository)
       await saveProfiles(page)
       const form = await openProjectComposer(page)
+      await form.getByRole('combobox', { name: '执行 CLI', exact: true }).selectOption('codex')
       await form.getByLabel('任务目标').fill('核对 CSV 字段')
       await form.getByRole('button', { name: '发送', exact: true }).click()
       const blocked = page.getByRole('region', { name: '暂时无法开始' })
-      await blocked.getByRole('alert').filter({ hasText: '还没有试运行' }).waitFor()
+      await blocked.getByRole('alert').waitFor()
+      await blocked.getByRole('button', { name: '取消', exact: true }).click()
+      await page.locator('.run-controls').getByRole('button', { name: '开始执行' }).waitFor()
+      // 重新检查时直接进入“正在检查”，不能先闪出没有原因的阻塞卡片。
+      await page.evaluate(() => {
+        const scope = window as typeof window & { __unexplained?: number }
+        scope.__unexplained = 0
+        new MutationObserver(() => {
+          const card = document.querySelector('.inline-launch-blocked')
+          if (card && !card.querySelector('[role="alert"]')) scope.__unexplained!++
+        }).observe(document.body, { childList: true, subtree: true })
+      })
+      await page.locator('.run-controls').getByRole('button', { name: '开始执行' }).click()
+      await blocked.getByRole('alert').waitFor()
+      assert.equal(await page.evaluate('window.__unexplained'), 0)
       await blocked.getByRole('button', { name: '取消', exact: true }).click()
       await page.locator('.run-controls').getByRole('button', { name: '开始执行' }).waitFor()
       const before = await snapshot(page)
       const taskId = before.tasks[0]!.id
       const profile = before.models.find((item) => item.cli === 'codex')!
-      const expected = `${profile.id}@${profile.version}`
+      const expected = `profile:${profile.id}@${profile.version}`
       let composer = page.getByRole('form', { name: '下次执行输入' })
-      const picker = composer.getByRole('combobox', { name: '下次执行模型' })
+      // 对话建立后 CLI 固定，只能换模型和推理强度。
+      assert.equal(await composer.locator('select[name="cli"]').count(), 0)
+      const picker = composer.getByRole('combobox', { name: '模型', exact: true })
       await picker.selectOption(expected)
       assert.equal(await picker.getByText(/受控 claude 配置/).count(), 0)
+      await composer.getByRole('combobox', { name: '推理强度', exact: true }).selectOption('high')
       const note = '下次核对当前项目的 CSV 字段。'
       await composer.getByRole('textbox', { name: '补充要求，下次执行时带上' }).fill(note)
       await composer.getByRole('button', { name: '保存给下次' }).click()
@@ -71,7 +89,10 @@ test(
       application = await launch(fixture.data)
       page = await application.firstWindow()
       composer = await openTask(page, taskId)
-      assert.equal(await composer.getByRole('combobox').inputValue(), expected)
+      const restored = composer.getByRole('combobox', { name: '模型', exact: true })
+      assert.equal(await restored.inputValue(), expected)
+      const effort = composer.getByRole('combobox', { name: '推理强度', exact: true })
+      assert.equal(await effort.inputValue(), 'high')
       await page.locator('.task-supplement-message').getByText(note, { exact: true }).waitFor()
       assert.equal((await snapshot(page)).runs.length, 0)
       await quit(application)
@@ -93,9 +114,12 @@ test(
       const before = await snapshot(page)
       const composer = await openTask(page, fixture.taskId)
       await composer.getByRole('textbox', { name: '说明要修改什么' }).waitFor()
-      assert.equal(await composer.getByRole('combobox').isDisabled(), true)
       assert.equal(
-        await composer.getByRole('button', { name: '要求修改并重新执行' }).isDisabled(),
+        await composer.getByRole('combobox', { name: '模型', exact: true }).isDisabled(),
+        true,
+      )
+      assert.equal(
+        await composer.getByRole('button', { name: '要求修改并继续' }).isDisabled(),
         true,
       )
       const card = await openDeliveryReview(page)

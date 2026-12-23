@@ -51,7 +51,8 @@ const usePreflightQuery = (current: PreflightInput) => {
   latest.current = current
   const [checked, setChecked] = useState<CheckedPreflight>()
   const [error, setError] = useState('')
-  const [querying, setQuerying] = useState(false)
+  // 打开即检查；从首帧起就是检查中，避免先闪出没有原因的“暂时无法开始”。
+  const [querying, setQuerying] = useState(true)
   const [needsRefresh, setNeedsRefresh] = useState(false)
   const generation = useRef(0)
   const refresh = useCallback(async () => {

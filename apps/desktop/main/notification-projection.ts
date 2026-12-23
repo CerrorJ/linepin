@@ -12,7 +12,7 @@ export interface NotificationCandidate {
   taskId: string
   kind: 'human' | 'review' | 'failure'
 }
-type NotificationTask = Pick<Task, 'id' | 'purpose' | 'status' | 'archivedAt'>
+type NotificationTask = Pick<Task, 'id' | 'purpose' | 'status' | 'archivedAt' | 'dispatch'>
 type NotificationRun = Pick<Run, 'id' | 'taskId' | 'attempt' | 'status'>
 export interface NotificationSnapshot {
   tasks: NotificationTask[]
@@ -30,7 +30,8 @@ export const notificationCandidates = (state: NotificationSnapshot): Notificatio
     const run = latestTaskRun(state.runs, task.id)
     if (!run) continue
     candidates.push(...humanCandidates(state, task, run), ...reviewCandidates(state, task, run))
-    if (task.status !== 'in_review' && run.status === 'failed') {
+    // 成员失败由主理人接手，只有整段协作失败才提醒用户。
+    if (!task.dispatch && task.status !== 'in_review' && run.status === 'failed') {
       candidates.push({ key: `failure:${run.id}`, taskId: task.id, kind: 'failure' })
     }
   }

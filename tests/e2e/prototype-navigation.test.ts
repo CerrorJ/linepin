@@ -16,7 +16,7 @@ test(
       page.on('pageerror', (error) => errors.push(error.message))
       const pages = [
         ['项目管理', '项目'],
-        ['角色管理', '执行者'],
+        ['角色管理', '角色'],
         ['团队管理', '团队'],
         ['技能中心', '技能'],
         ['设置', '设置'],

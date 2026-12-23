@@ -28,8 +28,6 @@ export const englishTeams: Record<string, string> = {
   '历史版本只读，请选择当前版本后编辑。':
     'Historical versions are read-only. Select the current version to edit.',
   '正在读取团队版本…': 'Loading team version…',
-  '负责人自动加入团队。保存只新增配置版本，不启用角色或启动任务；已有计划与执行保留原快照。':
-    'The lead is included as a member. Saving creates a configuration version without enabling roles or starting tasks. Existing plans and runs retain their snapshots.',
   '最多选择12名成员，请先移除其他成员。': 'Select up to 12 members. Remove another member first.',
   还没有团队: 'No teams yet',
   '选择已有角色和负责人，组建第一个真实团队。':

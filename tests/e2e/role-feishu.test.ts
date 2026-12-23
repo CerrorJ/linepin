@@ -13,7 +13,7 @@ import {
   waitForSnapshot,
   quit,
 } from './workflow-helpers'
-import { openRoleEditor, goRoleStep, roleDialog } from './role-helpers'
+import { openRoleEditor, goRoleStep, roleDialog, savedRole } from './role-helpers'
 import { holdRoleReceipt, releaseRoleReceipt, waitRoleReceipt } from './role-feishu-receipts'
 
 const openManualChannel = (page: Page) =>
@@ -34,10 +34,7 @@ const saveVersion = async (page: Page, version: number) => {
   await goRoleStep(page, 5)
   const dialog = roleDialog(page)
   await dialog.getByRole('button', { name: /^(保存角色配置|保存新版本)$/, exact: true }).click()
-  await dialog
-    .locator('.role-health')
-    .getByText(new RegExp(` · v${version} · `))
-    .waitFor()
+  await savedRole(page, version).waitFor()
 }
 
 test(
@@ -263,10 +260,8 @@ test(
         bound,
       )
       assert.equal(after.runs.length, 0)
-      assert.equal(
-        after.roleReadiness.some((role) => role.enabled),
-        false,
-      )
+      // 角色保存即可用；飞书配置不改变启用状态。
+      assert.ok(after.roleReadiness.every((role) => role.enabled))
       const result = await page.evaluate(async (roleId) => {
         try {
           await window.weftpilot!.workflow.connectRoleFeishu({ roleId, expectedRoleVersion: 4 })

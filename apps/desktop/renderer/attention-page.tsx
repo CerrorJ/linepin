@@ -51,7 +51,7 @@ export const AttentionPage = ({
         <EmptyState
           icon="check"
           title="没有需要你处理的事项"
-          description="执行者需要你批准、回答或验收时，会出现在这里。"
+          description="需要你批准、回答或验收时，会出现在这里。"
         />
       )}
     </section>

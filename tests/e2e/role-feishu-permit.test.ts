@@ -9,16 +9,13 @@ import {
   waitForSnapshot,
   quit,
 } from './workflow-helpers'
-import { openRoleEditor, goRoleStep, roleDialog, waitRoleCard } from './role-helpers'
+import { openRoleEditor, goRoleStep, roleDialog, waitRoleCard, savedRole } from './role-helpers'
 
 const saveVersion = async (page: Page, version: number) => {
   await goRoleStep(page, 5)
   const dialog = roleDialog(page)
   await dialog.getByRole('button', { name: '保存新版本', exact: true }).click()
-  await dialog
-    .locator('.role-health')
-    .getByText(new RegExp(` · v${version} · `))
-    .waitFor()
+  await savedRole(page, version).waitFor()
 }
 
 test(
@@ -162,10 +159,8 @@ test(
         disabled,
       )
       assert.equal(state.runs.length, 0)
-      assert.equal(
-        state.roleReadiness.some((role) => role.enabled),
-        false,
-      )
+      // 角色保存即可用；飞书配置不改变启用状态。
+      assert.ok(state.roleReadiness.every((role) => role.enabled))
       await roleDialog(page).getByRole('button', { name: '关闭配置', exact: true }).click()
       await quit(application)
     } finally {

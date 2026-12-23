@@ -1,11 +1,10 @@
-import { activeRoles } from './active-roles'
 import { useEffect, useRef, useState } from 'react'
 import { useI18n } from './preferences'
 import type { Project } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { NewConversationForm } from './new-conversation-form'
 import { ExecutorSetup } from './executor-setup'
-import { enabledRoles } from './default-executors'
+import { selectableRoles } from './active-roles'
 import type { DraftStore } from './conversation-drafts'
 
 interface ConversationContext {
@@ -28,7 +27,6 @@ export const QuickTaskCreate = ({
   const { t } = useI18n()
   const { panel, dismiss } = usePanelFocus(cancel)
   const [attempted, setAttempted] = useState(false)
-  const roles = actions.state ? activeRoles(actions.state) : []
   return (
     <section
       ref={panel}
@@ -41,18 +39,20 @@ export const QuickTaskCreate = ({
     >
       <header className="quick-task-intro">
         <h1>{project.name}</h1>
-        <p>{t('描述要做的事，选择执行者。团队任务会先预览分工。')}</p>
+        <p>{t('描述要做的事，选好 CLI 就能开始；需要固定职责时再选角色。')}</p>
       </header>
       <div className="new-conversation-input">
         {attempted && actions.error && <QuickTaskError message={t(actions.error)} />}
         <ExecutorNotice actions={actions} openMembers={openMembers} />
-        <NewConversationForm
-          project={project}
-          roles={roles}
-          actions={actions}
-          saved={created}
-          drafts={drafts}
-        />
+        {actions.state && (
+          <NewConversationForm
+            project={project}
+            state={actions.state}
+            actions={actions}
+            saved={created}
+            drafts={drafts}
+          />
+        )}
       </div>
     </section>
   )
@@ -74,10 +74,12 @@ const ExecutorNotice = ({
 }: {
   actions: WorkspaceActions
   openMembers: () => void
-}) =>
-  actions.state && !enabledRoles(actions.state).length ? (
-    <ExecutorSetup actions={actions} openMembers={openMembers} />
-  ) : null
+}) => {
+  const state = actions.state
+  if (!state || state.roles.some((role) => role.builtin) || selectableRoles(state).length)
+    return null
+  return <ExecutorSetup actions={actions} openMembers={openMembers} />
+}
 
 /** 打开时聚焦输入框；关闭后把焦点还给打开它的入口。 */
 const usePanelFocus = (cancel: () => void) => {

@@ -116,7 +116,7 @@ const RoleDraftStatus = ({
     <div className="role-draft-status">
       {volatile && <p role="alert">{t('本窗口草稿暂存于内存，重载或退出后无法恢复。')}</p>}
       {wizard.baseMissing && (
-        <p role="alert">{t('草稿对应的角色版本不可用，不能保存或试运行；表单仍保留。')}</p>
+        <p role="alert">{t('草稿对应的角色版本不可用，不能保存；表单仍保留。')}</p>
       )}
       {stale && (
         <>

@@ -339,20 +339,8 @@ summary::-webkit-details-marker {
   list-style: none;
 }
 
-.review-record,
-.role-health {
+.review-record {
   padding: 16px 0;
-}
-
-.role-health {
-  border-top: 1px solid var(--line);
-}
-
-.plan-step {
-  display: grid;
-  gap: 12px;
-  min-width: 0;
-  margin: 12px 0;
 }
 
 .task-links {

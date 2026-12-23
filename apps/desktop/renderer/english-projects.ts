@@ -61,7 +61,6 @@ export const englishProjects: Record<string, string> = {
   创建对话: 'Create chat',
   返回项目对话: 'Back to project chats',
   '正在读取对话…': 'Loading chat…',
-  '这次想做什么？': 'What would you like to do?',
   还没有对话: 'No chats yet',
   '新建对话，开始处理这个项目。': 'Start a chat to work on this project.',
   '描述要做的事，发送后立即开始执行。':

@@ -7,11 +7,11 @@ import {
   runSchema,
 } from '@linepin/agent-team-kernel/protocol'
 import {
-  roleCardStatus,
-  roleTrialPassed,
-  roleTrials,
-  roleHasActiveTrial,
   roleCardSkills,
+  roleCardStatus,
+  roleHasUnresolvedTrial,
+  roleReadinessVersion,
+  roleTrials,
 } from '../apps/desktop/renderer/role-card-view'
 
 test('卡片技能使用固定摘要且读取最新可用性，不把已卸载或不同内容显示为可用', () => {
@@ -74,61 +74,33 @@ const fixture = () => {
   return { role, readiness, run }
 }
 
-test('已停用但确切版本试运行通过仍能展示重新启用，旧/失败/未知/普通Run不能当启用证明', () => {
-  const f = fixture()
-  assert.equal(roleTrialPassed(f.role, f.run), true)
-  assert.equal(roleCardStatus({ roleReadiness: [f.readiness] }, f.role), '已停用')
-  assert.equal(roleTrialPassed({ ...f.role, version: 2 }, f.run), false)
-  assert.equal(roleTrialPassed(f.role, { ...f.run, status: 'failed' }), false)
-  assert.equal(roleTrialPassed(f.role, { ...f.run, processState: 'uncertain' }), false)
-  assert.equal(roleTrialPassed(f.role, { ...f.run, purpose: 'task' }), false)
-  assert.equal(roleTrialPassed(f.role, undefined), false)
-})
-
-test('新版本不继承旧就绪，缺少启用证明及失败/运行中/未启用分开投影，不写权威状态', () => {
+test('角色只有可用与已停用：没有记录或旧试运行未通过都可用，停用不随新版本改变', () => {
   const f = fixture()
   const state = { roleReadiness: [f.readiness] }
   const before = JSON.stringify(state)
-  assert.equal(roleCardStatus(state, { ...f.role, version: 2 }), '待试运行')
-  assert.equal(
-    roleCardStatus(
-      { roleReadiness: [{ ...f.readiness, state: 'draft', failureCode: 'FIXTURE_FAILED' }] },
-      f.role,
-    ),
-    '试运行未通过',
-  )
-  assert.equal(
-    roleCardStatus({ roleReadiness: [{ ...f.readiness, state: 'trial_running' }] }, f.role),
-    '试运行中',
-  )
-  assert.equal(
-    roleCardStatus({ roleReadiness: [{ ...f.readiness, state: 'ready' }] }, f.role),
-    '待启用',
-  )
-  assert.equal(
-    roleCardStatus({ roleReadiness: [{ ...f.readiness, state: 'ready', enabled: true }] }, f.role),
-    '已启用',
-  )
+  assert.equal(roleCardStatus({ roleReadiness: [] }, f.role), '可用')
+  assert.equal(roleReadinessVersion({ roleReadiness: [] }, f.role), 0)
+  assert.equal(roleCardStatus(state, f.role), '已停用')
+  const edited = { ...f.role, version: 2 }
+  assert.equal(roleCardStatus(state, edited), '已停用')
+  assert.equal(roleReadinessVersion(state, f.role), 4)
+  const usable = { ...f.readiness, state: 'ready' as const, enabled: true }
+  assert.equal(roleCardStatus({ roleReadiness: [usable] }, f.role), '可用')
   assert.equal(JSON.stringify(state), before)
 })
 
-test('旧版本未结束试运行仍可见且阻止新试运行提示，普通任务不混入试运行历史', () => {
+test('旧试运行仍可查看，只有状态未知的需要核对；普通任务不混入', () => {
   const f = fixture()
-  const active = {
+  const uncertain = {
     ...f.run,
     id: randomUUID(),
     status: 'stopping' as const,
     processState: 'uncertain' as const,
   }
-  const business = {
-    ...f.run,
-    id: randomUUID(),
-    purpose: 'task' as const,
-    processState: 'active' as const,
-  }
-  const state = { runs: [f.run, active, business] }
-  assert.deepEqual(roleTrials(state, f.role.id), [f.run, active])
-  assert.equal(roleHasActiveTrial(state, f.role.id), true)
-  assert.equal(roleHasActiveTrial({ runs: [f.run, business] }, f.role.id), false)
-  assert.equal(roleHasActiveTrial(state, randomUUID()), false)
+  const business = { ...uncertain, id: randomUUID(), purpose: 'task' as const }
+  const state = { runs: [f.run, uncertain, business] }
+  assert.deepEqual(roleTrials(state, f.role.id), [f.run, uncertain])
+  assert.equal(roleHasUnresolvedTrial(state, f.role.id), true)
+  assert.equal(roleHasUnresolvedTrial({ runs: [f.run, business] }, f.role.id), false)
+  assert.equal(roleHasUnresolvedTrial(state, randomUUID()), false)
 })

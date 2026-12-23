@@ -15,8 +15,8 @@ const availabilityLabels: Record<CliAvailability, string> = {
 }
 
 /**
- * 没有可用执行者时在输入框上方原位给出修复入口：检测本机 CLI，为找到的 CLI 准备内置执行者。
- * 内置执行者配置固定、无需试运行；只读检测由所有者点击后才开始。
+ * 本机还没有找到 CLI、也没有角色时，在输入框上方原位给出修复入口。
+ * 只读检测由所有者点击后才开始。
  */
 export const ExecutorSetup = ({
   actions,
@@ -33,10 +33,10 @@ export const ExecutorSetup = ({
     if (actions.state) await ensureBuiltins(actions, missingBuiltins(actions.state, installed))
   }
   return (
-    <section className="executor-setup" aria-label={t('准备执行者')}>
+    <section className="executor-setup" aria-label={t('准备 CLI')}>
       <header>
-        <strong>{t('还没有可用的执行者')}</strong>
-        <p>{t('检测本机的 Claude Code 与 Codex，找到后直接作为内置执行者使用。')}</p>
+        <strong>{t('还没有找到可用的 CLI')}</strong>
+        <p>{t('检测本机的 Claude Code 与 Codex，找到后就能直接对话。')}</p>
       </header>
       <ul>
         {executorClis.map((cli) => (
@@ -48,7 +48,7 @@ export const ExecutorSetup = ({
       </ul>
       <div className="executor-setup-actions">
         <button type="button" onClick={openMembers}>
-          {t('手动配置')}
+          {t('创建角色')}
         </button>
         <button type="button" className="primary" disabled={busy} onClick={() => void start()}>
           {t(busy ? '正在准备…' : '检测并准备')}

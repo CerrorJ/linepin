@@ -29,35 +29,9 @@ export const chooseMemberAction = async (card: Locator, name: string | RegExp) =
   await card.getByRole('menuitem', { name, exact: true }).click()
 }
 
-export const openRoleManagement = async (page: Page, id?: string) => {
-  const card = id ? page.locator(`[data-role-id="${id}"]`) : page.locator('.role-card').first()
-  await chooseMemberAction(card, /^(试运行与启停|Trial & activation)$/)
-  return page.getByRole('dialog', { name: /^(角色运行设置|Role execution settings)$/, exact: true })
-}
-
-export const closeRoleManagement = async (page: Page) => {
-  const dialog = page.getByRole('dialog', {
-    name: /^(角色运行设置|Role execution settings)$/,
-    exact: true,
-  })
-  await dialog
-    .getByRole('button', { name: /^(关闭|Close)$/, exact: true })
-    .last()
-    .click()
-  await dialog.waitFor({ state: 'hidden' })
-}
-
-/** 从卡片的真实运行设置试运行并显式启用，不重新保存角色或增加配置版本。 */
-export const activateSavedRole = async (page: Page, id?: string) => {
-  const dialog = await openRoleManagement(page, id)
-  await dialog.getByRole('button', { name: /^(真实试运行|Run real trial)$/, exact: true }).click()
-  await dialog
-    .getByRole('button', { name: /^(启用角色|Enable role)$/, exact: true })
-    .and(page.locator(':enabled'))
-    .click({ timeout: 120000 })
-  await dialog.getByRole('button', { name: /^(停用角色|Disable role)$/, exact: true }).waitFor()
-  await closeRoleManagement(page)
-}
+/** 保存后的确切版本由编辑器回显；版本号只在标记里，不在界面上占位置。 */
+export const savedRole = (page: Page, version?: number) =>
+  roleDialog(page).locator(version ? `.role-saved[data-role-version="${version}"]` : '.role-saved')
 
 /** 测试走正式角色创建入口，不从隐藏字段或旧版平铺表单绕过用户流程。 */
 export const openRoleEditor = async (page: Page, id?: string) => {
@@ -96,7 +70,7 @@ export const goRoleStep = async (page: Page, step: number) => {
     await dialog.getByRole('button', { name: label, exact: true }).click()
   }
   await dialog.locator(`[data-role-step="${target}"]`).waitFor({ state: 'visible' })
-  const option = step === 2 ? 'skills' : step === 3 ? 'advanced' : step === 4 ? 'feishu' : undefined
+  const option = step === 2 ? 'skills' : step === 4 ? 'feishu' : undefined
   if (option) {
     const details = dialog.locator(`details[data-role-options="${option}"]`)
     if ((await details.getAttribute('open')) === null) await details.locator('summary').click()
@@ -112,7 +86,7 @@ export const saveRoleEditor = async (page: Page) => {
       exact: true,
     })
     .click()
-  await dialog.locator('.role-health').waitFor()
+  await savedRole(page).waitFor()
   await dialog
     .getByRole('button', { name: /^(关闭配置|Close configuration)$/, exact: true })
     .click()

@@ -8,14 +8,10 @@ import { DatabaseSync } from 'node:sqlite'
 import { _electron as electron, type ElectronApplication, type Page } from 'playwright'
 import type {} from '../../apps/desktop/renderer/desktop-api'
 import type { WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
-import {
-  openRoleEditor,
-  goRoleStep,
-  saveRoleEditor,
-  activateSavedRole,
-  waitRoleCard,
-} from './role-helpers'
+import { openRoleEditor, goRoleStep, saveRoleEditor, waitRoleCard } from './role-helpers'
 import { prepareElectronTest } from './electron-test-session'
+import { holdExecution } from './execution-guard'
+import { placeholderCli } from './placeholder-cli'
 
 /** 并行运行时窗口会互相遮挡；Windows 上被遮挡的页面会暂停绘制，使等待与点击偶发超时。 */
 const unthrottled = [
@@ -23,7 +19,20 @@ const unthrottled = [
   '--disable-backgrounding-occluded-windows',
 ]
 
+/**
+ * 默认拦住执行并使用占位 CLI，CI 与装有 CLI 的开发机走同一条路径；
+ * 只有以环境变量显式开启的真实 CLI 用例才使用 launchWithCli。
+ */
 export const launch = async (data: string, env: NodeJS.ProcessEnv = {}) => {
+  const application = await launchWithCli(data, {
+    ...(await placeholderCli(dirname(data))),
+    ...env,
+  })
+  await holdExecution(application)
+  return application
+}
+
+export const launchWithCli = async (data: string, env: NodeJS.ProcessEnv = {}) => {
   const executablePath = process.env.WEFTPILOT_PACKAGED_EXE
   const application = await electron.launch({
     ...(executablePath ? { executablePath, args: unthrottled } : { args: [...unthrottled, '.'] }),
@@ -83,7 +92,7 @@ export const waitForSnapshot = async (options: {
   throw new Error('WORKSPACE_STATE_TIMEOUT')
 }
 
-/** 业务闭环断言不把角色健康检查当作用户任务，但原始 snapshot 保留完整试运行历史。 */
+/** 升级前的角色试运行不算用户任务；原始 snapshot 仍保留完整记录。 */
 export const businessSnapshot = async (page: Page): Promise<WorkspaceSnapshot> => {
   const state = await snapshot(page)
   const runs = state.runs.filter((run) => run.purpose !== 'role_trial')
@@ -130,7 +139,7 @@ export const createFixture = async () => {
 export const configure = async (
   application: ElectronApplication,
   repository: string,
-  options: { activate?: boolean; projectName?: string } = {},
+  options: { projectName?: string } = {},
 ) => {
   const page = await application.firstWindow()
   // 仅替代系统目录选择；业务创建、协议、数据库、Git 与执行器全部使用真实实现。
@@ -152,16 +161,12 @@ export const configure = async (
   await page
     .getByLabel('职责', { exact: true })
     .fill('仅操作本任务的隔离工作目录；不访问网络或其他目录。')
-  await goRoleStep(page, 3)
+  await goRoleStep(page, 1)
+  await page.getByRole('combobox', { name: '默认 CLI', exact: true }).selectOption('codex')
   await page.getByLabel('允许角色做什么').selectOption('workspace-write')
   await saveRoleEditor(page)
   await waitRoleCard(page, '测试开发者', 1)
-  if (options.activate) await activateRole(page)
   return page
-}
-
-const activateRole = async (page: Page): Promise<void> => {
-  await activateSavedRole(page)
 }
 
 const cleanupFixture = async (directory: string, parentDirectory: string): Promise<void> => {

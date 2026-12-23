@@ -87,6 +87,10 @@ const SidebarActions = ({
         current={active && routing.page === 'attention'}
         open={() => navigate('attention')}
       />
+      <ScheduleLink
+        current={active && routing.page === 'schedules'}
+        open={() => navigate('schedules')}
+      />
     </div>
   )
 }
@@ -115,6 +119,23 @@ const AttentionLink = ({
       <NavigationIcon name="attention" />
       <span>{t('需要你处理')}</span>
       {pending > 0 && <small className="navigation-count">{pending}</small>}
+    </button>
+  )
+}
+
+const ScheduleLink = ({ current, open }: { current: boolean; open: () => void }) => {
+  const { t } = useI18n()
+  return (
+    <button
+      type="button"
+      className="nav-item"
+      title={t('定时任务')}
+      data-page="schedules"
+      aria-current={current ? 'page' : undefined}
+      onClick={open}
+    >
+      <NavigationIcon name="schedules" />
+      <span>{t('定时任务')}</span>
     </button>
   )
 }

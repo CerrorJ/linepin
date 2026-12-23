@@ -1,10 +1,12 @@
-import type { Run, Task, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
+import type { RoleVersion, Run, Task, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { latestVersions } from './object-versions'
 import { useI18n } from './preferences'
 import { RunActivity } from './run-activity'
 import { latestTaskRun, taskStatusText } from './task-display'
 import { TeamActivity } from './team-activity'
+import { TeamHandoffs } from './team-handoffs'
+import { isAutonomousTeam } from './team-progress'
 import { runDelivery, taskRuns } from './task-run-history'
 import { DeliveryReview } from './delivery-review'
 import { RunHistory } from './run-snapshot'
@@ -25,28 +27,15 @@ export const TaskExecutionRail = ({ id, task, state, selectTask, actions }: Exec
   const scope = task.parentTaskId ?? task.id
   const children = state.tasks.filter((item) => item.parentTaskId === scope)
   const members = children.length ? children : [task]
-  const roles = latestVersions(state.roles)
   const runs = members.map((item) => latestTaskRun(state.runs, item.id))
   const run = latestTaskRun(state.runs, task.id)
   return (
     <section id={id} className="task-execution-rail" aria-label={t('任务现场')}>
-      <h3>{t('执行成员')}</h3>
-      <ul className="execution-members">
-        {members.map((item, index) => {
-          const latest = runs[index]
-          const role = latest?.roleSnapshot ?? roles.find((entry) => entry.id === item.roleId)
-          return (
-            <li key={item.id}>
-              <ExecutionMember
-                item={item}
-                run={latest}
-                role={role}
-                open={item.id === task.id ? undefined : () => selectTask(item.id)}
-              />
-            </li>
-          )
-        })}
-      </ul>
+      {isAutonomousTeam(task) ? (
+        <TeamHandoffs task={task} state={state} openTask={selectTask} />
+      ) : (
+        <ExecutionMembers task={task} members={members} state={state} selectTask={selectTask} />
+      )}
       {children.length > 0 && !task.parentTaskId && (
         <TeamActivity
           state={state}
@@ -63,6 +52,40 @@ export const TaskExecutionRail = ({ id, task, state, selectTask, actions }: Exec
   )
 }
 
+const ExecutionMembers = ({
+  task,
+  members,
+  state,
+  selectTask,
+}: Pick<ExecutionRailProps, 'task' | 'state' | 'selectTask'> & { members: Task[] }) => {
+  const { t } = useI18n()
+  const roles = latestVersions(state.roles)
+  return (
+    <>
+      <h3>{t('执行成员')}</h3>
+      <ul className="execution-members">
+        {members.map((item) => {
+          const run = latestTaskRun(state.runs, item.id)
+          return (
+            <li key={item.id}>
+              <ExecutionMember
+                item={item}
+                run={run}
+                role={run?.roleSnapshot ?? roles.find((entry) => entry.id === item.roleId)}
+                open={item.id === task.id ? undefined : () => selectTask(item.id)}
+              />
+            </li>
+          )
+        })}
+      </ul>
+    </>
+  )
+}
+
+/** 实际执行过的以快照为准，其次是对话选定的 CLI，最后才是角色默认值。 */
+const memberCli = (item: Task, run: Run | undefined, role: RoleVersion | undefined) =>
+  run?.roleSnapshot.cli ?? item.engine?.cli ?? role?.cli
+
 const ExecutionMember = ({
   item,
   run,
@@ -71,16 +94,17 @@ const ExecutionMember = ({
 }: {
   item: Task
   run: Run | undefined
-  role: Run['roleSnapshot'] | undefined
+  role: RoleVersion | undefined
   open: (() => void) | undefined
 }) => {
   const { t } = useI18n()
+  const cli = role?.builtin ? undefined : memberCli(item, run, role)
   const content = (
     <>
       <RoleAvatar role={role} />
       <strong>{role?.name ?? t('未分配角色')}</strong>
       <span>
-        {role && !role.builtin && `${cliNames[role.cli]} · `}
+        {cli && `${cliNames[cli]} · `}
         {t(taskStatusText(item, run))}
       </span>
       {open && <small>{item.title}</small>}

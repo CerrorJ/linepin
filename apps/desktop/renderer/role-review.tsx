@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from 'react'
 import type { RoleVersion, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import { useI18n } from './preferences'
+import { cliNames } from './cli-identity'
 
 export const RoleConfigurationReview = ({
   role,
@@ -19,14 +20,14 @@ export const RoleConfigurationReview = ({
   const fields: [string, ReactNode][] = [
     ['角色', role.name],
     [
-      '执行配置',
-      `${role.cli === 'codex' ? 'Codex' : 'Claude Code'} · ${model ? `${model.name} · v${model.version}` : role.model || t('由 CLI 决定')}`,
+      '默认引擎',
+      role.cli
+        ? `${cliNames[role.cli]} · ${model ? `${model.name} · v${model.version}` : role.model || t('由 CLI 决定')}`
+        : t('对话时选择 CLI'),
     ],
     ['Skills', skills.join('、') || t('未绑定')],
-    [
-      '权限范围',
-      `${t(role.permission === 'read-only' ? '只读分析' : '允许修改项目文件')} · ${t('最大并发任务数')} ${role.maxConcurrency ?? 1}`,
-    ],
+    ['权限范围', t(role.permission === 'read-only' ? '只读分析' : '允许修改项目文件')],
+    ...(role.group ? [['分组', role.group] as [string, ReactNode]] : []),
     ['飞书连接', channelReview(role, t)],
   ]
   return (

@@ -1,0 +1,165 @@
+import type { WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
+import { CliGlyph } from './cli-glyph'
+import {
+  profileOptions,
+  type ModelChoice,
+  type ReasoningEffort,
+  type roleDefaultModel,
+} from './conversation-engine'
+import { cliDisplayName, executorClis, type ExecutorCli } from './default-executors'
+import { useI18n } from './preferences'
+import { readCliModels, useCliModels } from './use-cli-models'
+import './engine-fields.css'
+
+interface EngineContext {
+  state: Pick<WorkspaceSnapshot, 'models'>
+  cli: ExecutorCli
+  choice: ModelChoice
+  /** 角色在当前 CLI 上的默认模型；没有时“默认”就是 CLI 自己的默认模型。 */
+  fallback: ReturnType<typeof roleDefaultModel>
+  change: (choice: ModelChoice) => void
+  disabled: boolean
+}
+
+/** 用什么做：CLI、模型和推理强度。对话建立后 CLI 固定，只显示不可改。 */
+export const EngineFields = ({
+  changeCli,
+  ...context
+}: EngineContext & { changeCli?: (cli: ExecutorCli) => void }) => (
+  <div className="engine-fields">
+    <CliField cli={context.cli} change={changeCli} disabled={context.disabled} />
+    <ModelField key={context.cli} {...context} />
+    <EffortField {...context} />
+  </div>
+)
+
+const CliField = ({
+  cli,
+  change,
+  disabled,
+}: {
+  cli: ExecutorCli
+  change: ((cli: ExecutorCli) => void) | undefined
+  disabled: boolean
+}) => {
+  const { t } = useI18n()
+  if (!change)
+    return (
+      <span className="engine-cli" title={t('对话开始后 CLI 固定，模型可以更换')}>
+        <CliGlyph cli={cli} size={14} />
+        {cliDisplayName[cli]}
+      </span>
+    )
+  return (
+    <span className="engine-cli">
+      <CliGlyph cli={cli} size={14} />
+      <select
+        name="cli"
+        aria-label={t('执行 CLI')}
+        value={cli}
+        disabled={disabled}
+        onChange={(event) => change(event.target.value as ExecutorCli)}
+      >
+        {executorClis.map((item) => (
+          <option key={item} value={item}>
+            {cliDisplayName[item]}
+          </option>
+        ))}
+      </select>
+    </span>
+  )
+}
+
+const readOption = '$read'
+
+const ModelField = ({ state, cli, choice, fallback, change, disabled }: EngineContext) => {
+  const { t } = useI18n()
+  const catalog = useCliModels(cli)
+  const profiles = profileOptions(state.models, cli, choice.model)
+  const native = catalog.models.map((model) => ({ key: `model:${model.id}`, label: model.name }))
+  const known = [...profiles, ...native].some((option) => option.key === choice.model)
+  return (
+    <select
+      name="model"
+      aria-label={t('模型')}
+      value={choice.model}
+      disabled={disabled}
+      onChange={(event) => {
+        if (event.target.value === readOption) return void readCliModels(cli)
+        change({ ...choice, model: event.target.value })
+      }}
+    >
+      <option value="">{defaultLabel(fallback, t)}</option>
+      {choice.model && !known && (
+        <option value={choice.model}>{unlistedLabel(choice.model, t)}</option>
+      )}
+      {profiles.length > 0 && (
+        <optgroup label={t('模型配置')}>
+          {profiles.map((option) => (
+            <option key={option.key} value={option.key}>
+              {option.label}
+              {option.outdated && ` · ${t('旧版本')}`}
+            </option>
+          ))}
+        </optgroup>
+      )}
+      <optgroup label={t('CLI 模型')}>
+        {native.map((option) => (
+          <option key={option.key} value={option.key}>
+            {option.label}
+          </option>
+        ))}
+        {catalog.state !== 'ready' && (
+          <option value={readOption} disabled={catalog.state === 'reading'}>
+            {t(catalogLabels[catalog.state])}
+          </option>
+        )}
+      </optgroup>
+    </select>
+  )
+}
+
+const catalogLabels = {
+  idle: '读取 CLI 模型列表',
+  reading: '正在读取 CLI 模型列表…',
+  failed: '读取失败，点此重试',
+} as const
+
+type Translate = (text: string) => string
+
+const defaultLabel = (fallback: EngineContext['fallback'], t: Translate) => {
+  const model = fallback?.modelProfileSnapshot?.name || fallback?.model
+  return model ? `${t('角色默认')} · ${model}` : t('默认模型')
+}
+
+/** CLI 列表尚未读取时仍按原名称显示已选模型；模型配置被删除则如实说明。 */
+const unlistedLabel = (model: string, t: Translate) =>
+  model.startsWith('model:') ? model.slice('model:'.length) : t('原模型配置不可用')
+
+const efforts: [ReasoningEffort, string][] = [
+  ['', '默认强度'],
+  ['low', '低强度'],
+  ['medium', '中强度'],
+  ['high', '高强度'],
+  ['xhigh', '超高强度'],
+  ['max', '最高强度'],
+]
+
+const EffortField = ({ choice, change, disabled }: EngineContext) => {
+  const { t } = useI18n()
+  return (
+    <select
+      name="effort"
+      aria-label={t('推理强度')}
+      value={choice.effort}
+      disabled={disabled}
+      onChange={(event) => change({ ...choice, effort: event.target.value as ReasoningEffort })}
+    >
+      {efforts.map(([value, label]) => (
+        <option key={value} value={value}>
+          {t(label)}
+        </option>
+      ))}
+    </select>
+  )
+}

@@ -3,7 +3,6 @@ import {
   openRoleEditor,
   goRoleStep,
   saveRoleEditor,
-  openRoleManagement,
   waitRoleCard,
   openModelProfiles,
 } from './role-helpers'
@@ -14,9 +13,10 @@ import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
   createFixture,
-  launch,
+  launchWithCli,
   quit,
   configure,
+  openProjectComposer,
   snapshot,
   waitForSnapshot,
 } from './workflow-helpers'
@@ -26,7 +26,7 @@ test(
   { timeout: 120000, skip: process.env.WEFTPILOT_CREDENTIAL_PROBE !== '1' },
   async () => {
     const fixture = await createFixture()
-    let application = await launch(fixture.data)
+    let application = await launchWithCli(fixture.data)
     const firstKey = 'synthetic-weftpilot-v1-key'
     const secondKey = 'synthetic-weftpilot-v2-key'
     const requests: boolean[] = []
@@ -108,11 +108,14 @@ test(
         .waitFor()
       assert.equal((await snapshot(page)).models.length, 2)
       await quit(application)
-      application = await launch(fixture.data)
+      application = await launchWithCli(fixture.data)
       page = await application.firstWindow()
-      await page.locator('.primary-navigation [data-page="roles"]').click()
-      await openRoleManagement(page)
-      await page.getByRole('button', { name: '真实试运行', exact: true }).click()
+      const composer = await openProjectComposer(page)
+      await composer
+        .getByRole('combobox', { name: '角色或团队', exact: true })
+        .selectOption((await snapshot(page)).roles[0]!.id)
+      await composer.getByLabel('任务目标', { exact: true }).fill('只回复 OK，不使用任何工具。')
+      await composer.getByRole('button', { name: '发送', exact: true }).click()
       await waitForSnapshot({
         page,
         timeout: 70000,
@@ -128,7 +131,6 @@ test(
       )
       assert.ok(requests.every(Boolean), '旧角色必须仍使用旧版本密钥')
       const final = await snapshot(page)
-      assert.equal(final.roleReadiness[0]?.enabled, false)
       assert.equal(final.deliveries.length, 0)
       assert.equal(JSON.stringify(final).includes(firstKey), false)
       await quit(application)

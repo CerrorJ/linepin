@@ -66,9 +66,7 @@ const TeamEditorForm = ({
         changeMembers={setMembers}
       />
       <p className="field-note">
-        {t(
-          '负责人自动加入团队。保存只新增配置版本，不启用角色或启动任务；已有计划与执行保留原快照。',
-        )}
+        {t('负责人自动加入团队，由负责人决定派给谁并在团队内验收。已有对话保留原来的团队版本。')}
       </p>
       <button className="primary" disabled={actions.busy || !leader || members.length > 12}>
         {t(basis.team ? '保存新版本' : '创建团队')}

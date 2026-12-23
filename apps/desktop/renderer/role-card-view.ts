@@ -1,46 +1,25 @@
-import type {
-  RoleVersion,
-  RoleReadiness,
-  Run,
-  WorkspaceSnapshot,
-} from '@linepin/agent-team-kernel/protocol'
+import type { RoleVersion, Run, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
+import { roleDisabled } from './active-roles'
 import { latestVersions } from './object-versions'
 
-/** 只投影版本匹配的证明；可见按钮不是授权，实际启用仍由内核CAS与试运行校验决定。 */
-export const roleTrialPassed = (role: RoleVersion, run: Run | undefined): boolean =>
-  run?.purpose === 'role_trial' &&
-  run.roleSnapshot.id === role.id &&
-  run.roleSnapshot.version === role.version &&
-  run.status === 'succeeded' &&
-  run.processState === 'confirmed_ended'
-
+/** 升级前留下的试运行；新版本不再产生，只供查看和核对。 */
 export const roleTrials = (state: Pick<WorkspaceSnapshot, 'runs'>, roleId: string): Run[] =>
   state.runs.filter((run) => run.purpose === 'role_trial' && run.roleSnapshot.id === roleId)
 
-export const roleHasActiveTrial = (
+export const roleHasUnresolvedTrial = (
   state: Pick<WorkspaceSnapshot, 'runs'>,
   roleId: string,
-): boolean => roleTrials(state, roleId).some((run) => run.processState !== 'confirmed_ended')
+): boolean => roleTrials(state, roleId).some((run) => run.processState === 'uncertain')
 
-export const roleReadiness = (state: Pick<WorkspaceSnapshot, 'roleReadiness'>, role: RoleVersion) =>
-  state.roleReadiness.find((item) => item.roleId === role.id && item.roleVersion === role.version)
-
-const stateLabels: Record<RoleReadiness['state'], string> = {
-  draft: '待试运行',
-  trial_running: '试运行中',
-  ready: '待启用',
-  disabled: '已停用',
-}
+export const roleReadinessVersion = (
+  state: Pick<WorkspaceSnapshot, 'roleReadiness'>,
+  role: Pick<RoleVersion, 'id'>,
+): number => state.roleReadiness.find((item) => item.roleId === role.id)?.version ?? 0
 
 export const roleCardStatus = (
   state: Pick<WorkspaceSnapshot, 'roleReadiness'>,
-  role: RoleVersion,
-): string => {
-  const readiness = roleReadiness(state, role)
-  if (!readiness) return '待试运行'
-  if (readiness.state === 'draft' && readiness.failureCode) return '试运行未通过'
-  return readiness.enabled ? '已启用' : stateLabels[readiness.state]
-}
+  role: Pick<RoleVersion, 'id'>,
+): '可用' | '已停用' => (roleDisabled(state, role) ? '已停用' : '可用')
 
 export const roleCardSkills = (
   state: {

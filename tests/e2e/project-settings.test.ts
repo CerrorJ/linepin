@@ -145,176 +145,75 @@ test(
   },
 )
 
-test(
-  '项目默认团队计划：固定打开版本、后台更新不清草稿、项目及团队CAS冲突、快照与键盘返回',
-  { timeout: 60000 },
-  async () => {
-    const fixture = await createFixture()
-    const application = await launch(fixture.data)
-    try {
-      const page = await configure(application, fixture.repository)
-      const team = await seedTeam(page)
-      const project = (await snapshot(page)).projects[0]!
-      await page.evaluate(
-        async ({ project, team }) =>
-          window.weftpilot!.workflow.configureProject({
-            key: crypto.randomUUID(),
-            input: {
-              projectId: project.id,
-              expectedVersion: project.version,
-              name: project.name,
-              goal: '默认团队目标',
-              description: '',
-              defaultTeamId: team.id,
-            },
-          }),
-        { project, team },
-      )
-      // 团队任务从项目的新对话页发起，执行团队默认取项目的默认团队。
-      const composer = await openProjectComposer(page, project.id)
-      await composer.getByLabel('执行者', { exact: true }).selectOption('team:' + team.id)
-      const open = composer.getByRole('button', { name: '预览分工', exact: true })
-      await open.click()
-      const dialog = page.getByRole('dialog', { name: '创建团队任务', exact: true })
-      assert.equal(await dialog.getByLabel('所属项目', { exact: true }).isDisabled(), true)
-      assert.equal(await dialog.getByLabel('执行团队', { exact: true }).inputValue(), team.id)
-      await fillPlan(page, '旧版团队草稿')
-      await page.evaluate(
-        async (team) =>
-          window.weftpilot!.workflow.saveTeam({
-            key: crypto.randomUUID(),
-            input: {
-              id: team.id,
-              expectedVersion: 1,
-              name: '新团队版本',
-              coordinatorRoleId: team.coordinatorRoleId,
-              roleIds: team.roleIds,
-            },
-          }),
-        team,
-      )
-      await waitForSnapshot({
-        page,
-        timeout: 5000,
-        predicate: (state) => state.teams.some((item) => item.name === '新团队版本'),
-      })
-      assert.equal(
-        await dialog.getByLabel('团队任务名称', { exact: true }).inputValue(),
-        '旧版团队草稿',
-      )
-      assert.equal(
-        await dialog.getByLabel('执行团队', { exact: true }).locator('option:checked').innerText(),
-        team.name,
-      )
-      await dialog.getByRole('button', { name: '确认分工并执行', exact: true }).click()
-      await dialog.getByRole('alert').filter({ hasText: '数据已变化' }).waitFor()
-      assert.equal((await snapshot(page)).tasks.length, 0)
-      await page.keyboard.press('Escape')
-      await dialog.waitFor({ state: 'detached' })
-      // role查询在原生隐藏时就会失配；CSS等待真正卸载，确保close回调已完成。
-      await page.locator('.quick-task-page dialog').waitFor({ state: 'detached' })
-      assert.equal(await open.evaluate((element) => document.activeElement === element), true)
-      await open.click()
-      await fillPlan(page, '项目版本冲突草稿')
-      const base = (await snapshot(page)).projects[0]!
-      await page.evaluate(
-        async (project) =>
-          window.weftpilot!.workflow.configureProject({
-            key: crypto.randomUUID(),
-            input: {
-              projectId: project.id,
-              expectedVersion: project.version,
-              name: project.name,
-              goal: '新项目目标',
-              description: '',
-              defaultTeamId: project.defaultTeamId ?? null,
-            },
-          }),
-        base,
-      )
-      await waitForSnapshot({
-        page,
-        timeout: 5000,
-        predicate: (state) => state.projects[0]?.goal === '新项目目标',
-      })
-      await dialog.getByRole('button', { name: '确认分工并执行', exact: true }).click()
-      await dialog.getByRole('alert').filter({ hasText: '数据已变化' }).waitFor()
-      assert.equal((await snapshot(page)).tasks.length, 0)
-      assert.equal(
-        await dialog.getByLabel('团队任务名称', { exact: true }).inputValue(),
-        '项目版本冲突草稿',
-      )
-      await page.keyboard.press('Escape')
-      await dialog.waitFor({ state: 'detached' })
-      await page.locator('.quick-task-page dialog').waitFor({ state: 'detached' })
-      // 已填写目标的旧项目保留“项目目标”一格，便于修改或清空。
-      const legacy = await openWhenFresh(
-        page,
-        () => openProjectSettings(page, project.id),
-        async (dialog) => {
-          // 旧快照里目标可能为空，此时没有“项目目标”一格，不能直接读取。
-          const goal = dialog.getByLabel('项目目标', { exact: true })
-          return (await goal.count()) > 0 && (await goal.inputValue()) === '新项目目标'
-        },
-      )
-      assert.equal(await legacy.getByLabel('项目目标', { exact: true }).inputValue(), '新项目目标')
-      await page.keyboard.press('Escape')
-      await legacy.waitFor({ state: 'detached' })
-      await open.click()
-      await fillPlan(page, '解除关联时保留草稿')
-      await setProjectTeam(page, null)
-      await waitForSnapshot({
-        page,
-        timeout: 5000,
-        predicate: (state) => state.projects[0]?.defaultTeamId === null,
-      })
-      assert.equal(await dialog.isVisible(), true)
-      assert.equal(
-        await dialog.getByLabel('团队任务名称', { exact: true }).inputValue(),
-        '解除关联时保留草稿',
-      )
-      assert.equal(await dialog.getByLabel('执行团队', { exact: true }).inputValue(), team.id)
-      await dialog.getByRole('button', { name: '确认分工并执行', exact: true }).click()
-      await dialog.getByRole('alert').filter({ hasText: '数据已变化' }).waitFor()
-      assert.equal((await snapshot(page)).tasks.length, 0)
-      await page.keyboard.press('Escape')
-      await dialog.waitFor({ state: 'detached' })
-      await page.locator('.quick-task-page dialog').waitFor({ state: 'detached' })
-      // 清除默认团队后入口仍在新对话页，关闭草稿时焦点回到入口按钮。
-      assert.equal(await open.evaluate((element) => document.activeElement === element), true)
-      const openPlan = async () => {
-        await open.click()
-        return dialog
-      }
-      const selectedTeam = (opened: Locator) =>
-        opened.getByLabel('执行团队', { exact: true }).inputValue()
-      await setProjectTeam(page, team.id)
-      // 计划固定打开时的项目版本：先在项目设置里确认界面已读到最新版本，再打开计划。
-      const latest = (await snapshot(page)).projects[0]!.version
-      const settings = await openWhenFresh(
-        page,
-        () => openProjectSettings(page, project.id),
-        (opened) => opened.getByText(`编辑项目版本 · v${latest}`, { exact: true }).isVisible(),
-      )
-      await page.keyboard.press('Escape')
-      await settings.waitFor({ state: 'detached' })
-      await openPlan()
-      assert.equal(await selectedTeam(dialog), team.id)
-      await fillPlan(page, '固定新团队计划')
-      await dialog.getByRole('button', { name: '确认分工并执行', exact: true }).click()
-      await page.getByRole('heading', { name: '固定新团队计划', exact: true }).waitFor()
-      const result = await snapshot(page)
-      const parent = result.tasks.find((item) => item.title === '固定新团队计划')!
-      assert.equal(parent.projectId, project.id)
-      assert.equal(parent.teamSnapshot?.version, 2)
-      assert.equal(result.tasks.length, 2)
-      assert.equal(result.runs.length, 0)
-    } finally {
-      await quit(application)
-      await fixture.cleanup()
-    }
-  },
-)
+test('团队对话：后台更新不清草稿，发送时固定当时的团队版本和项目', { timeout: 60000 }, async () => {
+  const fixture = await createFixture()
+  const application = await launch(fixture.data)
+  try {
+    const page = await configure(application, fixture.repository)
+    const team = await seedTeam(page)
+    const project = (await snapshot(page)).projects[0]!
+    await page.evaluate(
+      async ({ project, team }) =>
+        window.weftpilot!.workflow.configureProject({
+          key: crypto.randomUUID(),
+          input: {
+            projectId: project.id,
+            expectedVersion: project.version,
+            name: project.name,
+            goal: '默认团队目标',
+            description: '',
+            defaultTeamId: team.id,
+          },
+        }),
+      { project, team },
+    )
+    const composer = await openProjectComposer(page, project.id)
+    const executor = composer.getByRole('combobox', { name: '角色或团队', exact: true })
+    const goal = composer.getByLabel('任务目标', { exact: true })
+    await executor.selectOption('team:' + team.id)
+    await goal.fill('跟随最新团队')
+    await page.evaluate(
+      async (team) =>
+        window.weftpilot!.workflow.saveTeam({
+          key: crypto.randomUUID(),
+          input: {
+            id: team.id,
+            expectedVersion: 1,
+            name: '新团队版本',
+            coordinatorRoleId: team.coordinatorRoleId,
+            roleIds: team.roleIds,
+          },
+        }),
+      team,
+    )
+    await executor
+      .getByRole('option', { name: '新团队版本', exact: true })
+      .waitFor({ state: 'attached' })
+    // 团队改版只更新名称，已选团队和正在写的内容保留。
+    assert.equal(await executor.inputValue(), 'team:' + team.id)
+    assert.equal(await goal.inputValue(), '跟随最新团队')
+    await setProjectTeam(page, null)
+    await waitForSnapshot({
+      page,
+      timeout: 5000,
+      predicate: (state) => state.projects[0]?.defaultTeamId === null,
+    })
+    assert.equal(await goal.inputValue(), '跟随最新团队')
+    // 项目刚在别处改过；界面下一次刷新（1.5 秒）后才按新版本提交，否则内核会拒绝旧版本。
+    await page.waitForTimeout(2000)
+    await composer.getByRole('button', { name: '发送', exact: true }).click()
+    await page.getByRole('heading', { name: '跟随最新团队', exact: true }).waitFor()
+    const result = await snapshot(page)
+    const parent = result.tasks[0]!
+    assert.equal(parent.projectId, project.id)
+    assert.equal(parent.teamSnapshot?.version, 2)
+    assert.equal(result.tasks.length, 1, '成员由负责人派活，发送时不预建子任务')
+    assert.equal(result.runs.length, 0)
+  } finally {
+    await quit(application)
+    await fixture.cleanup()
+  }
+})
 
 const seedTeam = async (page: Page) => {
   const role = (await snapshot(page)).roles[0]!
@@ -373,14 +272,4 @@ const openWhenFresh = async (
     await page.waitForTimeout(300)
   }
   throw new Error('UI_SNAPSHOT_NOT_REFRESHED')
-}
-
-const fillPlan = async (page: Page, title: string) => {
-  const dialog = page.getByRole('dialog', { name: '创建团队任务', exact: true })
-  await dialog.getByLabel('团队任务名称', { exact: true }).fill(title)
-  await dialog.getByLabel('团队目标', { exact: true }).fill('真实团队计划')
-  await dialog.getByLabel('团队验收条件', { exact: true }).fill('人工核验')
-  await dialog.getByLabel('子任务名称', { exact: true }).fill('第一步')
-  await dialog.getByLabel('子任务目标', { exact: true }).fill('执行前人工检查')
-  await dialog.getByLabel('子任务验收条件', { exact: true }).fill('检查真实产物')
 }

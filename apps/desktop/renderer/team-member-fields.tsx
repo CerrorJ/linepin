@@ -10,6 +10,8 @@ interface Context {
   changeMembers: (update: (current: string[]) => string[]) => void
 }
 
+const memberLabel = (role: RoleVersion) => (role.group ? `${role.name} · ${role.group}` : role.name)
+
 export const TeamMemberFields = (props: Context) => {
   const { t } = useI18n()
   const label = useId()
@@ -30,7 +32,7 @@ export const TeamMemberFields = (props: Context) => {
           )}
           {props.roles.map((role) => (
             <option key={role.id} value={role.id}>
-              {role.name} · {role.cli}
+              {memberLabel(role)}
             </option>
           ))}
         </select>
@@ -44,7 +46,7 @@ const TeamMembers = ({ roles, leader, members, changeMembers }: Context) => {
   const { t } = useI18n()
   const missing = members.filter((id) => !roles.some((role) => role.id === id))
   const choices = [
-    ...roles.map((role) => ({ id: role.id, label: `${role.name} · ${role.cli}` })),
+    ...roles.map((role) => ({ id: role.id, label: memberLabel(role) })),
     ...missing.map((id) => ({ id, label: `${t('角色不可用')} · ${id}` })),
   ]
   return (

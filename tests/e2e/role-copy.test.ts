@@ -3,76 +3,10 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { prepareDeliveryFixture } from './delivery-fixture'
 import { launch, snapshot, quit, createFixture, configure } from './workflow-helpers'
-import {
-  chooseMemberAction,
-  waitRoleCard,
-  openRoleManagement,
-  closeRoleManagement,
-  activateSavedRole,
-} from './role-helpers'
+import { chooseMemberAction, waitRoleCard } from './role-helpers'
+
 test(
-  '真实Codex：已启用来源的副本必须完成自己的试运行，不继承来源证明',
-  { timeout: 300000, skip: process.env.WEFTPILOT_REAL_ROLE_COPY !== '1' },
-  async () => {
-    const fixture = await createFixture()
-    const application = await launch(fixture.data)
-    try {
-      const page = await configure(application, fixture.repository, { activate: true })
-      const before = await snapshot(page)
-      const source = before.roles[0]!
-      const sourceReadiness = before.roleReadiness.find((role) => role.roleId === source.id)!
-      assert.equal(sourceReadiness.enabled, true)
-      assert.equal(before.runs.length, 1)
-      await chooseMemberAction(page.locator(`[data-role-id="${source.id}"]`), '复制配置')
-      const dialog = page.getByRole('dialog', { name: '复制角色配置', exact: true })
-      await dialog.getByRole('textbox', { name: '副本名称', exact: true }).fill('真实复制执行验证')
-      await dialog.getByRole('textbox', { name: '副本标识', exact: true }).fill('real-copy-trial')
-      await dialog.getByRole('button', { name: '复制为未启用角色', exact: true }).click()
-      await dialog.waitFor({ state: 'hidden' })
-      await waitRoleCard(page, '真实复制执行验证', 1)
-      const copiedState = await snapshot(page)
-      const copied = copiedState.roles.find((role) => role.slug === 'real-copy-trial')!
-      const copiedReadiness = copiedState.roleReadiness.find((role) => role.roleId === copied.id)!
-      assert.equal(copiedReadiness.enabled, false)
-      assert.equal(copiedReadiness.latestTrialRunId, null)
-      assert.deepEqual(copiedState.runs, before.runs)
-      await activateSavedRole(page, copied.id)
-      const after = await snapshot(page)
-      const ready = after.roleReadiness.find((role) => role.roleId === copied.id)!
-      assert.equal(ready.enabled, true)
-      assert.equal(after.roles.length, 2)
-      assert.equal(after.runs.length, 2)
-      const ownTrial = after.runs.find((run) => run.id === ready.latestTrialRunId)!
-      assert.equal(ownTrial.roleSnapshot.id, copied.id)
-      assert.equal(ownTrial.roleSnapshot.version, 1)
-      assert.notEqual(ownTrial.id, sourceReadiness.latestTrialRunId)
-      assert.notEqual(ownTrial.workDirectory, before.runs[0]!.workDirectory)
-      for (const run of after.runs) {
-        assert.equal(run.purpose, 'role_trial')
-        assert.equal(run.status, 'succeeded')
-        assert.equal(run.processState, 'confirmed_ended')
-      }
-      assert.deepEqual(
-        after.runs.find((run) => run.id === before.runs[0]!.id),
-        before.runs[0],
-      )
-      assert.deepEqual(
-        after.roles.find((role) => role.id === source.id),
-        source,
-      )
-      assert.deepEqual(
-        after.roleReadiness.find((role) => role.roleId === source.id),
-        sourceReadiness,
-      )
-      await quit(application)
-    } finally {
-      await application.close().catch(() => undefined)
-      await fixture.cleanup()
-    }
-  },
-)
-test(
-  '受控历史夹具+真实复制：唯一标识拒绝保留，双提交仅一个未启用副本，原Run不变并重启保留',
+  '受控历史夹具+真实复制：唯一标识拒绝保留，双提交仅一个副本且直接可用，原Run不变并重启保留',
   { timeout: 90000 },
   async () => {
     const fixture = await prepareDeliveryFixture()
@@ -86,7 +20,7 @@ test(
       const dialog = page.getByRole('dialog', { name: '复制角色配置', exact: true })
       await dialog.getByRole('textbox', { name: '副本名称', exact: true }).fill('独立配置副本')
       await dialog.getByRole('textbox', { name: '副本标识', exact: true }).fill(source.slug!)
-      await dialog.getByRole('button', { name: '复制为未启用角色', exact: true }).click()
+      await dialog.getByRole('button', { name: '复制角色', exact: true }).click()
       await dialog.getByRole('alert').filter({ hasText: 'ROLE_IDENTIFIER_TAKEN' }).waitFor()
       assert.equal(
         await dialog.getByRole('textbox', { name: '副本名称', exact: true }).inputValue(),
@@ -126,20 +60,14 @@ test(
         after.roles.find((role) => role.id === source.id),
         source,
       )
-      const readiness = after.roleReadiness.find((role) => role.roleId === copied.id)!
-      assert.equal(readiness.enabled, false)
-      assert.equal(readiness.state, 'draft')
-      assert.equal(readiness.latestTrialRunId, null)
       await page.waitForFunction(
         (id) => document.activeElement?.closest('.role-card')?.getAttribute('data-role-id') === id,
         copied.id,
       )
-      const management = await openRoleManagement(page, copied.id)
-      assert.equal(
-        await management.getByRole('button', { name: '启用角色', exact: true }).isDisabled(),
-        true,
-      )
-      await closeRoleManagement(page)
+      await page
+        .locator(`[data-role-id="${copied.id}"]`)
+        .getByText('可用', { exact: true })
+        .waitFor()
       await quit(application)
       application = await launch(fixture.data)
       page = await application.firstWindow()
@@ -148,7 +76,6 @@ test(
       const restored = await snapshot(page)
       assert.deepEqual(restored.roles, after.roles)
       assert.deepEqual(restored.runs, before.runs)
-      assert.equal(restored.roleReadiness.find((role) => role.roleId === copied.id)?.enabled, false)
       await quit(application)
     } finally {
       await application.close().catch(() => undefined)
@@ -191,7 +118,7 @@ test(
         source.id,
       )
       const before = await snapshot(page)
-      await dialog.getByRole('button', { name: 'Create disabled copy', exact: true }).click()
+      await dialog.getByRole('button', { name: 'Copy role', exact: true }).click()
       await dialog.getByRole('alert').filter({ hasText: 'VERSION_CONFLICT' }).waitFor()
       assert.equal(
         await dialog.getByRole('textbox', { name: 'Copy name', exact: true }).inputValue(),

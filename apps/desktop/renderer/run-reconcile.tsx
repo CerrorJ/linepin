@@ -26,7 +26,7 @@ export const RunReconcile = ({ run, actions }: { run: Run; actions: WorkspaceAct
       <h3>{t('无法确认上次执行是否已经结束')}</h3>
       <p>{t('为避免两个进程同时改动文件，新的执行已暂停。请核对下面的执行是否还在运行。')}</p>
       <dl>
-        <dt>{t('执行者')}</dt>
+        <dt>{t('角色')}</dt>
         <dd>
           {run.roleSnapshot.name} · {run.roleSnapshot.cli}
         </dd>

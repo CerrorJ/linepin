@@ -37,13 +37,10 @@ export const englishPreflight: Record<string, string> = {
   开始前检查: 'Before starting',
   '正在检查实际配置与仓库…': 'Checking the actual configuration and repository…',
   执行前检查未完成: 'The preflight check did not complete.',
-  '角色已启用，任务与技能版本引用可用':
-    'Role enabled; task and skill version references are available',
   '仓库与默认分支检查通过，现有工作区干净':
     'Repository and default branch checks passed; the working directory is clean',
   当前有可用执行槽位: 'An execution slot is currently available',
   等待上游任务人工验收: 'Waiting for acceptance of upstream tasks',
-  等待同项目执行结束: 'Waiting for the current project execution to end',
   等待角色并发名额: 'Waiting for role capacity',
   等待本机执行槽位: 'Waiting for local execution capacity',
   'CLI 登录状态尚未验证': 'CLI sign-in is not verified',

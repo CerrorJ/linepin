@@ -57,7 +57,7 @@ export const RoleArchive = ({
   const { t } = useI18n()
   const readiness = state.roleReadiness.find((item) => item.roleId === role.id)
   return (
-    <div className="role-archive-confirm" role="group" aria-label={t('确认删除执行者')}>
+    <div className="role-archive-confirm" role="group" aria-label={t('确认删除角色')}>
       <p>{t('删除后不能再用于新对话，已有记录保留。')}</p>
       <button type="button" data-size="sm" autoFocus onClick={cancel}>
         {t('取消')}

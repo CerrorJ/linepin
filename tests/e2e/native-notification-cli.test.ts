@@ -7,7 +7,7 @@ import {
   configure,
   createFixture,
   createTask,
-  launch,
+  launchWithCli,
   quit,
   waitForSnapshot,
 } from './workflow-helpers'
@@ -19,9 +19,9 @@ test(
   { timeout: 300000, skip: process.env.WEFTPILOT_REAL_NOTIFICATIONS !== '1' },
   async () => {
     const fixture = await createFixture()
-    const application = await launch(fixture.data)
+    const application = await launchWithCli(fixture.data)
     try {
-      const page = await configure(application, fixture.repository, { activate: true })
+      const page = await configure(application, fixture.repository)
       await createTask(
         page,
         'In this isolated repository create hello.txt containing exactly WEFTPILOT_M1_OK followed by a newline. Do not use network, install anything, touch other directories, commit or push. Reply briefly.',

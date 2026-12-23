@@ -1,43 +1,34 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import type { KeyboardEvent } from 'react'
 import {
-  taskSupplementLimit,
   taskSupplementLength,
   type Task,
   type WorkspaceSnapshot,
 } from '@linepin/agent-team-kernel/protocol'
+import { composerCopy, composerInputId, composerMode, hasComposer } from './composer-mode'
+import { EngineFields } from './engine-fields'
 import { useI18n } from './preferences'
-import { modelRefKey, taskModelOptions } from './task-model-options'
-import type { WorkspaceActions } from './use-workspace'
-import { composerCopy, composerInputId, composerMode, type ComposerMode } from './composer-mode'
 import { useRevision } from './use-revision'
-import { useLaunchRequests } from './launch-requests'
+import { useTaskRunInput } from './use-task-run-input'
+import type { WorkspaceActions } from './use-workspace'
 import './task-run-composer.css'
 
-export const TaskRunComposer = (props: {
+interface ComposerContext {
   task: Task
   state: WorkspaceSnapshot
   actions: WorkspaceActions
-}) => {
-  const { task } = props
-  if (task.status === 'done' || task.purpose === 'role_trial' || task.purpose === 'team_parent')
-    return null
-  return <TaskRunInputForm {...props} />
 }
 
-const TaskRunInputForm = ({
-  task,
-  state,
-  actions,
-}: {
-  task: Task
-  state: WorkspaceSnapshot
-  actions: WorkspaceActions
-}) => {
+export const TaskRunComposer = (props: ComposerContext) =>
+  hasComposer(props.task) ? <TaskRunInputForm {...props} /> : null
+
+const TaskRunInputForm = ({ task, state, actions }: ComposerContext) => {
   const { t } = useI18n()
   const mode = composerMode(task, state)
-  const input = useTaskRunInput(task, state, actions, mode)
+  const input = useTaskRunInput({ task, state, actions, mode })
   const revision = useRevision(task, state, actions)
-  const active = mode === 'revise' ? revision : input
+  const revising = mode === 'revise'
+  const active = revising ? revision : input
+  const blocked = !revising && input.full
   const copy = composerCopy[mode]
   return (
     <form
@@ -46,19 +37,29 @@ const TaskRunInputForm = ({
       data-mode={mode}
       onSubmit={(event) => void active.submit(event)}
     >
+      <textarea
+        id={composerInputId(task.id)}
+        aria-label={t(copy.placeholder)}
+        placeholder={t(blocked ? '已达补充上限' : copy.placeholder)}
+        rows={1}
+        maxLength={revising ? 20000 : taskSupplementLength}
+        value={active.text}
+        disabled={blocked || actions.busy}
+        onChange={(event) => active.setText(event.target.value)}
+        // 退回会记录验收决定，不能误按回车提交。
+        onKeyDown={revising ? undefined : submitOnEnter}
+      />
       <div className="task-composer-fields">
-        <textarea
-          id={composerInputId(task.id)}
-          aria-label={t(copy.placeholder)}
-          placeholder={t(mode !== 'revise' && input.full ? '已达补充上限' : copy.placeholder)}
-          rows={1}
-          maxLength={mode === 'revise' ? 20000 : taskSupplementLength}
-          value={active.text}
-          disabled={(mode !== 'revise' && input.full) || actions.busy}
-          onChange={(event) => active.setText(event.target.value)}
-          onKeyDown={mode === 'revise' ? undefined : submitOnEnter}
-        />
-        <ModelSelection input={input} busy={actions.busy || mode === 'revise'} />
+        {input.cli && (
+          <EngineFields
+            state={state}
+            cli={input.cli}
+            choice={input.choice}
+            fallback={input.fallback}
+            change={input.setChoice}
+            disabled={actions.busy || revising}
+          />
+        )}
         <SubmitButton label={t(copy.submit)} disabled={actions.busy || !active.canSave} />
       </div>
       <p className="task-composer-note" role="status" hidden={!active.status}>
@@ -74,126 +75,8 @@ const SubmitButton = ({ label, disabled }: { label: string; disabled: boolean })
   </button>
 )
 
-const submitOnEnter = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+const submitOnEnter = (event: KeyboardEvent<HTMLTextAreaElement>) => {
   if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
   event.preventDefault()
   event.currentTarget.form?.requestSubmit()
-}
-
-const ModelSelection = ({
-  input,
-  busy,
-}: {
-  input: ReturnType<typeof useTaskRunInput>
-  busy: boolean
-}) => {
-  const { t } = useI18n()
-  return (
-    <select
-      aria-label={t('下次执行模型')}
-      aria-description={t('所选模型用于该任务后续执行，直到切回跟随角色或改选。')}
-      title={input.selected?.name || input.role?.model || t('跟随角色')}
-      value={input.choice}
-      onChange={(event) => input.setChoice(event.target.value)}
-      disabled={busy || !input.role}
-    >
-      <option value="">
-        {t('跟随角色')} · {input.role?.model || t('CLI 默认模型')}
-      </option>
-      {input.choice && !input.selected && (
-        <option value={input.choice}>{t('原模型配置不可用')}</option>
-      )}
-      {input.options.map((model) => (
-        <option value={modelRefKey(model)} key={modelRefKey(model)}>
-          {model.name} · {model.model || t('CLI 默认模型')}
-          {model.baseUrl ? ` · ${model.baseUrl}` : ''}
-          {input.options.some((item) => item.id === model.id && item.version > model.version) &&
-            ` · ${t('旧版本')}`}
-        </option>
-      ))}
-    </select>
-  )
-}
-
-const useTaskRunInput = (
-  task: Task,
-  state: WorkspaceSnapshot,
-  actions: WorkspaceActions,
-  mode: ComposerMode,
-) => {
-  const launches = useLaunchRequests()
-  const [text, setText] = useState('')
-  const [status, setStatus] = useState('')
-  const model = useModelChoice(task, state)
-  const { models, modelChanged } = model
-  const showSavedSupplement = useSavedSupplementVisibility(task)
-  const pending = useRef<{ id: string; text: string } | undefined>(undefined)
-  const full = (task.supplements?.length ?? 0) >= taskSupplementLimit
-  const supplementText = full ? '' : text.trim()
-  const canSave = Boolean(supplementText) || modelChanged
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    if (!canSave || actions.busy) return
-    if (supplementText && pending.current?.text !== supplementText)
-      pending.current = { id: crypto.randomUUID(), text: supplementText }
-    void actions
-      .execute(
-        runInputCommand(task, supplementText ? pending.current : undefined, models, modelChanged),
-      )
-      .then((receipt) => {
-        if (!receipt) return setStatus('保存未确认，输入已保留')
-        if (supplementText && pending.current) showSavedSupplement(pending.current.id)
-        pending.current = undefined
-        setText('')
-        model.setChoice(undefined)
-        afterSave()
-      })
-  }
-  // 上次执行已结束时，发送即带着补充重新执行；否则只保存给下次。
-  const afterSave = () => {
-    if (mode !== 'retry') return setStatus('已保存给下次执行')
-    setStatus('')
-    launches.request(task.id)
-  }
-  const { choice, setChoice } = model
-  return { ...models, choice, setChoice, text, setText, full, status, submit, canSave }
-}
-
-/** 未保存的模型选择；与已持久化的任务模型比较判断是否需要提交。 */
-const useModelChoice = (task: Task, state: WorkspaceSnapshot) => {
-  const [draft, setChoice] = useState<string>()
-  const persisted = task.runModelProfileRef ? modelRefKey(task.runModelProfileRef) : ''
-  const choice = draft ?? persisted
-  const models = taskModelOptions(state, task, choice)
-  const modelChanged = choice !== persisted && (!choice || !!models.selected)
-  return { choice, setChoice, models, modelChanged }
-}
-
-/** 只提交有变化的部分：补充与模型切换各自可选，版本号保护并发修改。 */
-const runInputCommand = (
-  task: Task,
-  supplement: { id: string; text: string } | undefined,
-  models: ReturnType<typeof taskModelOptions>,
-  modelChanged: boolean,
-) => {
-  const profile = models.selected
-  const taskModel = profile ? { id: profile.id, version: profile.version } : null
-  return {
-    type: 'task.updateRunInput' as const,
-    taskId: task.id,
-    expectedVersion: task.version,
-    ...(supplement ? { supplement } : {}),
-    ...(modelChanged ? { modelProfileRef: taskModel } : {}),
-  }
-}
-
-const useSavedSupplementVisibility = (task: Task) => {
-  const [savedId, setSavedId] = useState('')
-  const persisted = task.supplements?.some((note) => note.id === savedId)
-  useEffect(() => {
-    if (persisted) {
-      document.getElementById(`task-supplement-${savedId}`)?.scrollIntoView({ block: 'nearest' })
-    }
-  }, [persisted, savedId])
-  return setSavedId
 }

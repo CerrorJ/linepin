@@ -2,7 +2,7 @@ import { setDisplayPreferences } from './navigation-helpers'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createFixture, launch, configure, snapshot, quit } from './workflow-helpers'
-import { openRoleEditor, goRoleStep, roleDialog } from './role-helpers'
+import { openRoleEditor, goRoleStep, roleDialog, savedRole } from './role-helpers'
 
 const variants = [
   {
@@ -58,7 +58,7 @@ for (const words of variants)
         await goRoleStep(page, 1)
         const save = dialog.getByRole('button', { name: words.save, exact: true })
         await save.click()
-        await roleDialog(page).locator('.role-health').waitFor()
+        await savedRole(page).waitFor()
         const state = await snapshot(page)
         assert.equal(state.roles.length, 2)
         assert.match(

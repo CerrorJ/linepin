@@ -1,9 +1,8 @@
-import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
-import { delimiter, join } from 'node:path'
+import { mkdir } from 'node:fs/promises'
+import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import {
   createKernel,
@@ -56,7 +55,7 @@ const until = async (
   throw new Error('OWNER_CONFIRMATION_FIXTURE_TIMEOUT')
 }
 
-/** 普通文件夹项目与一个已启用的角色；试运行由受控端口应答，不证明真实 CLI。 */
+/** 普通文件夹项目与一个已保存的角色。 */
 const seed = async (kernel: EmbeddedKernel, repositoryPath: string) => {
   await mkdir(repositoryPath)
   const projectId = await issue(kernel, {
@@ -74,24 +73,6 @@ const seed = async (kernel: EmbeddedKernel, repositoryPath: string) => {
     model: '',
     permission: 'read-only',
   })
-  const trial = await issue(kernel, {
-    type: 'role.trial',
-    roleId,
-    projectId,
-    expectedRoleVersion: 1,
-  })
-  const state = await until(kernel, ({ runs }) =>
-    runs.some((run) => run.id === trial && run.processState === 'confirmed_ended'),
-  )
-  const readiness = state.roleReadiness.find((item) => item.roleId === roleId)
-  assert.ok(readiness)
-  await issue(kernel, {
-    type: 'role.setEnabled',
-    roleId,
-    expectedRoleVersion: 1,
-    expectedReadinessVersion: readiness.version,
-    enabled: true,
-  })
   const taskId = await issue(kernel, {
     type: 'task.create',
     projectId,
@@ -101,24 +82,6 @@ const seed = async (kernel: EmbeddedKernel, repositoryPath: string) => {
     acceptanceCriteria: '受控执行',
   })
   return { projectId, taskId }
-}
-
-/**
- * 执行前检查只确认 CLI 文件存在。占位文件排在 PATH 最前，使结果不取决于本机装了什么；
- * 它不能执行，也就不会误调用真实 CLI。
- */
-export const placeholderCli = async (directory: string): Promise<NodeJS.ProcessEnv> => {
-  const tools = join(directory, 'placeholder-cli')
-  await mkdir(tools)
-  if (process.platform === 'win32') await writeFile(join(tools, 'codex.exe'), '')
-  else await writeFile(join(tools, 'codex'), '#!/bin/sh\nexit 1\n', { mode: 0o755 })
-  const path = [tools, process.env.PATH ?? ''].join(delimiter)
-  return { PATH: path, Path: path }
-}
-
-const answerTrial = async (cwd: string) => {
-  const trial = (await readdir(cwd)).find((name) => /^weftpilot-trial-.*\.input\.txt$/.test(name))
-  return trial ? { answer: (await readFile(join(cwd, trial), 'utf8')).trim() } : undefined
 }
 
 /**
@@ -137,8 +100,6 @@ export const createCrashedWorkspace = async (directory: string, data: string) =>
     await exited
   }
   const execute: NonNullable<KernelOptions['execute']> = async (input) => {
-    const trial = await answerTrial(input.cwd)
-    if (trial) return trial
     input.onProcessStart?.(child.pid!)
     return new Promise((_resolve, reject) => {
       input.signal?.addEventListener('abort', () => reject(new Error('cancelled')), { once: true })
@@ -174,7 +135,7 @@ export const createFeishuBackup = async (directory: string): Promise<string> => 
   const kernel = createKernel({
     dataDirectory: source,
     sourceCommit: 'a'.repeat(40),
-    execute: async (input) => (await answerTrial(input.cwd)) ?? { answer: '' },
+    execute: async () => ({ answer: '' }),
   })
   try {
     await seed(kernel, join(directory, 'backup folder'))

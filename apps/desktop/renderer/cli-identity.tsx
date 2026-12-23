@@ -1,7 +1,6 @@
-import type { RoleVersion } from '@linepin/agent-team-kernel/protocol'
+import type { ExecutorCli as Cli } from './default-executors'
 import { CliAvatar } from './avatar'
 
-type Cli = RoleVersion['cli']
 export const cliNames: Record<Cli, string> = { claude: 'Claude Code', codex: 'Codex' }
 
 export const CliIdentity = ({ cli }: { cli: Cli }) => (

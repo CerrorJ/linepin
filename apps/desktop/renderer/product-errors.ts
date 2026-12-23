@@ -12,8 +12,8 @@ export const productErrors: Record<string, [string, string]> = {
     'This model profile needs secure credentials.',
   ],
   CLI_MODEL_MISMATCH: [
-    '所选模型配置与角色 CLI 不兼容',
-    'The model profile does not match the role CLI.',
+    '所选模型配置与当前 CLI 不兼容',
+    'The model profile does not match the CLI.',
   ],
   TEAM_CONFIG_INVALID: [
     '团队成员必须唯一，协调者必须在成员中',
@@ -27,25 +27,15 @@ export const productErrors: Record<string, [string, string]> = {
     '需求或依赖必须属于同一项目',
     'Requirements and dependencies must belong to the same project.',
   ],
-  ROLE_NOT_READY: [
-    '角色未通过本版本试运行或尚未启用',
-    'The role must pass a trial for this version and be enabled.',
-  ],
-  ROLE_TRIAL_ACTIVE: [
-    '该角色已有在途或状态待确认的试运行',
-    'This role already has an active or uncertain trial.',
-  ],
-  ROLE_TRIAL_OUTPUT_INVALID: [
-    '试运行没有生成匹配的真实输出',
-    'The trial did not produce the expected output.',
-  ],
+  ROLE_DISABLED: ['该角色已停用，请先恢复使用', 'This role is disabled. Enable it first.'],
+  ENGINE_REQUIRED: ['请先选择用哪个 CLI 执行', 'Choose a CLI to run with first.'],
   TASK_NOT_EXECUTABLE: [
-    '此记录需要使用对应的试运行或团队入口',
-    'Use the trial or team entry point for this record.',
+    '成员的子任务由负责人安排，请在所属团队对话里继续',
+    'The lead assigns member subtasks. Continue in the team conversation.',
   ],
   TASK_INPUT_CLOSED: [
-    '已验收任务不能保存后续执行输入',
-    'Accepted tasks are closed to further run input.',
+    '对话已完成，请发送新消息后继续',
+    'This conversation is finished. Send a new message to continue.',
   ],
   TASK_SUPPLEMENT_LIMIT: [
     '已达到单个任务的补充说明上限',

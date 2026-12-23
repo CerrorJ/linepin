@@ -10,6 +10,10 @@ export interface PaletteEntry {
   detail?: string
   hint?: string
   icon: IconName
+  /** 只参与匹配、不显示的正文，例如对话目标。 */
+  text?: string
+  /** 团队子任务归在团队对话里，只在输入搜索词后出现。 */
+  nested?: boolean
   run: () => void
 }
 
@@ -59,8 +63,9 @@ const actionEntries = (targets: PaletteTargets, t: (text: string) => string): Pa
       run: targets.create,
     },
     page('attention', '需要你处理', 'inbox'),
+    page('schedules', '定时任务', 'clock'),
     page('projects', '全部项目', 'folder'),
-    page('roles', '执行者', 'user'),
+    page('roles', '角色', 'user'),
     page('teams', '团队', 'team'),
     page('skills', '技能', 'spark'),
     { ...page('settings', '设置', 'settings'), hint: shortcutHint('settings') },
@@ -80,23 +85,26 @@ const conversationEntries = (
 ): PaletteEntry[] => {
   const projects = new Map(state?.projects.map((item) => [item.id, item.name]))
   return (state?.tasks ?? [])
-    .filter((task) => !task.archivedAt && !task.parentTaskId && task.purpose !== 'role_trial')
+    .filter((task) => !task.archivedAt && task.purpose !== 'role_trial')
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .map((task) => ({
       id: `task:${task.id}`,
       group: '对话' as const,
       label: task.title,
       detail: projects.get(task.projectId) ?? '',
+      text: task.goal,
+      nested: Boolean(task.parentTaskId),
       icon: 'file' as const,
       run: () => targets.openTask(task.id),
     }))
 }
 
-/** 按空格分词，标题或项目名包含全部词即匹配；无输入时只列最近的对话。 */
+/** 按空格分词，标题、项目名或对话目标包含全部词即匹配；无输入时只列最近的对话。 */
 export const filterEntries = (entries: PaletteEntry[], query: string): PaletteEntry[] => {
   const words = query.toLocaleLowerCase().split(/\s+/).filter(Boolean)
   const matched = entries.filter((entry) => {
-    const text = `${entry.label} ${entry.detail ?? ''}`.toLocaleLowerCase()
+    if (entry.nested && !words.length) return false
+    const text = [entry.label, entry.detail, entry.text].join(' ').toLocaleLowerCase()
     return words.every((word) => text.includes(word))
   })
   let conversations = 0

@@ -13,7 +13,8 @@ export const roleDraftSchema = z
     ...roleFeishuDraftFields,
     name: z.string().max(200),
     responsibility: z.string().max(20_000),
-    cli: z.enum(['codex', 'claude']),
+    /** 空字符串表示角色不预设引擎，开始对话时再选。 */
+    cli: z.enum(['', 'codex', 'claude']),
     profile: z.string().max(100),
     model: z.string().max(200),
     permission: z.enum(['read-only', 'workspace-write']),
@@ -21,9 +22,11 @@ export const roleDraftSchema = z
     slug: z.string().max(64).default(''),
     inputRequirements: z.string().max(20_000).default(''),
     deliveryRequirements: z.string().max(20_000).default(''),
-    maxConcurrency: z.number().int().min(1).max(2).default(1),
+    group: z.string().max(40).default(''),
     step: z.number().int().min(0).max(5).default(0),
     baseVersion: z.number().int().nonnegative().default(0),
+    /** 已取消；只为继续读取升级前的草稿而接受，不再使用。 */
+    maxConcurrency: z.unknown().optional(),
   })
   .strict()
 export type RoleDraft = z.infer<typeof roleDraftSchema>
@@ -33,7 +36,7 @@ export const initialRoleDraft = (role: RoleVersion | undefined): RoleDraft => {
       ...initialRoleFeishuDraft(role),
       name: '',
       responsibility: '',
-      cli: 'codex',
+      cli: '',
       profile: '',
       model: '',
       permission: 'read-only',
@@ -41,7 +44,7 @@ export const initialRoleDraft = (role: RoleVersion | undefined): RoleDraft => {
       slug: `role-${crypto.randomUUID().slice(0, 8)}`,
       inputRequirements: '',
       deliveryRequirements: '',
-      maxConcurrency: 1,
+      group: '',
       step: 0,
       baseVersion: 0,
     }
@@ -50,7 +53,7 @@ export const initialRoleDraft = (role: RoleVersion | undefined): RoleDraft => {
     ...initialRoleFeishuDraft(role),
     name: role.name,
     responsibility: role.responsibility,
-    cli: role.cli,
+    cli: role.cli ?? '',
     profile: profile ? `${profile.id}@${profile.version}` : '',
     model: role.model,
     permission: role.permission,
@@ -58,7 +61,7 @@ export const initialRoleDraft = (role: RoleVersion | undefined): RoleDraft => {
     slug: role.slug ?? `role-${role.id.replaceAll('-', '')}`,
     inputRequirements: role.inputRequirements ?? '',
     deliveryRequirements: role.deliveryRequirements ?? '',
-    maxConcurrency: role.maxConcurrency ?? 1,
+    group: role.group ?? '',
     step: 0,
     baseVersion: role.version,
   }
@@ -99,6 +102,7 @@ export const writeRoleDraft = (
       'slug',
       'inputRequirements',
       'deliveryRequirements',
+      'group',
       'feishuAppId',
       'feishuTenantKey',
       'feishuOwnerOpenId',
@@ -114,7 +118,6 @@ export const writeRoleDraft = (
     feishuManual: form.has('roleFeishuManual'),
     feishuEnabled: readRoleFeishuEnabled(element, previous?.feishuEnabled),
     skills: selectedSkills(form),
-    maxConcurrency: Number(form.get('maxConcurrency')),
     step: step ?? Number(form.get('step')),
     baseVersion: Number(form.get('baseVersion')),
   })

@@ -1,0 +1,111 @@
+.schedule-list {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.schedule-item {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  min-width: 0;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--input-background);
+}
+
+.schedule-item > header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.schedule-item > header > strong {
+  flex: 1;
+  min-width: 0;
+  color: var(--emphasis);
+  overflow-wrap: anywhere;
+}
+
+.schedule-item p {
+  margin: 0;
+}
+
+.schedule-summary,
+.schedule-runs p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.schedule-summary > :first-child {
+  color: var(--text);
+}
+
+.schedule-summary,
+.schedule-next,
+.schedule-runs {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.schedule-runs {
+  display: grid;
+  gap: 4px;
+}
+
+.schedule-runs details p {
+  margin-top: 4px;
+}
+
+.schedule-runs [data-status='failed'] > :nth-child(n + 2) {
+  color: var(--error);
+}
+
+.schedule-item > button.quiet {
+  margin-inline-start: -13px;
+}
+
+.schedule-form,
+.schedule-timing {
+  display: grid;
+  gap: 16px;
+}
+
+.schedule-form > button[type='submit'] {
+  justify-self: end;
+}
+
+.schedule-executor {
+  display: grid;
+  gap: 4px;
+}
+
+.schedule-executor > span {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+.schedule-interval {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.schedule-weekdays {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.schedule-weekdays button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--status-active-bg);
+  color: var(--status-active);
+  opacity: 1;
+}

@@ -52,7 +52,7 @@ test('状态筛选使用权威快照：人工/交付/不确定状态不冒充执
   assert.equal(JSON.stringify(state), before)
 })
 
-test('团队父任务没有Run：按实际子任务投影，待处理优先，全部停止不冒充活动，权威验收状态保留', () => {
+test('升级前的固定分工没有父任务Run：按实际子任务投影，待处理优先，全部停止不冒充活动，权威验收状态保留', () => {
   const parent = { ...task('in_progress'), purpose: 'team_parent' as const }
   const child = { ...task('in_progress'), parentTaskId: parent.id }
   const other = { ...task('in_progress'), parentTaskId: parent.id }
@@ -97,4 +97,51 @@ test('团队父任务没有Run：按实际子任务投影，待处理优先，�
     false,
   )
   assert.equal(parent.status, 'in_progress')
+})
+
+test('自主协作以负责人的执行为准：等成员算执行中，成员提问找用户，成员失败交回负责人', () => {
+  const parent = {
+    ...task('in_progress'),
+    purpose: 'team_parent' as const,
+    collaboration: { maxRounds: 16 },
+  }
+  const child = {
+    ...task('in_progress'),
+    parentTaskId: parent.id,
+    dispatch: { leadRunId: randomUUID(), round: 1, review: false, returned: false },
+  }
+  const lead = run(parent, 'waiting_team', 1, 'confirmed_ended')
+  const state = {
+    tasks: [parent, child],
+    runs: [lead, run(child, 'running', 1, 'active')],
+    humanRequests: [],
+  }
+  assert.deepEqual(taskGroups(state).running, [parent, child])
+  const asking = {
+    ...state,
+    runs: [lead, run(child, 'waiting_input')],
+    humanRequests: [{ taskId: child.id, status: 'pending' as const }],
+  }
+  assert.deepEqual(taskGroups(asking).pending, [child])
+  const failed = {
+    ...state,
+    tasks: [parent, { ...child, status: 'ready' as const }],
+    runs: [lead, run(child, 'failed', 1, 'confirmed_ended')],
+  }
+  assert.deepEqual(taskGroups(failed).pending, [])
+  assert.deepEqual(taskGroups(failed).running, [parent])
+  const unknown = { ...failed, runs: [lead, run(child, 'interrupted', 1, 'uncertain')] }
+  assert.deepEqual(
+    taskGroups(unknown).pending.map((item) => item.id),
+    [child.id],
+  )
+  const limited = {
+    ...failed,
+    tasks: [{ ...parent, status: 'ready' as const }, child],
+    runs: [run(parent, 'failed', 1, 'confirmed_ended')],
+  }
+  assert.deepEqual(
+    taskGroups(limited).pending.map((item) => item.id),
+    [parent.id],
+  )
 })

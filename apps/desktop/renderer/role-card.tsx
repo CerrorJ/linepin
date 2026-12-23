@@ -1,15 +1,21 @@
 import { useState } from 'react'
 import type { RoleVersion, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
+import { roleDisabled } from './active-roles'
 import { RoleAvatar } from './avatar'
 import { cliNames } from './cli-identity'
-import { Menu } from './menu'
+import { Menu, type MenuItem } from './menu'
 import { useI18n } from './preferences'
-import { RoleManagement } from './role-management'
 import { RoleCopy } from './role-copy'
 import { RoleArchive, RoleChannel } from './role-card-extras'
 import { RoleStatus } from './role-status'
-import { roleCardSkills, roleHasActiveTrial } from './role-card-view'
+import { RoleTrialHistory } from './role-trial-history'
+import {
+  roleCardSkills,
+  roleHasUnresolvedTrial,
+  roleReadinessVersion,
+  roleTrials,
+} from './role-card-view'
 
 interface Context {
   role: RoleVersion
@@ -19,7 +25,9 @@ interface Context {
   copied: (id: string) => void
 }
 
-/** 成员行：点名称编辑；复制、试运行、飞书和删除是低频动作，收在“⋯”里。 */
+type Panel = 'trials' | 'copy' | 'channel' | 'archive' | undefined
+
+/** 角色行：点名称编辑；启停、复制、飞书和删除是低频动作，收在“⋯”里。 */
 export const RoleCard = (context: Context) => {
   const { t } = useI18n()
   const { role, state, edit } = context
@@ -43,22 +51,38 @@ export const RoleCard = (context: Context) => {
       </button>
       <RoleRuntime role={role} state={state} />
       <RoleStatus role={role} state={state} />
-      <Menu
-        label={`${t('成员操作')} · ${role.name}`}
-        items={[
-          { label: t('编辑'), icon: 'edit', select: edit },
-          { label: t('试运行与启停'), icon: 'refresh', select: () => setPanel('management') },
-          { label: t('复制配置'), icon: 'copy', select: () => setPanel('copy') },
-          { label: t('飞书连接'), icon: 'spark', select: () => setPanel('channel') },
-          { label: t('删除'), icon: 'trash', danger: true, select: () => setPanel('archive') },
-        ]}
-      />
+      <Menu label={`${t('角色操作')} · ${role.name}`} items={useRoleMenu(context, setPanel)} />
       <RolePanels {...context} panel={panel} show={setPanel} />
     </article>
   )
 }
 
-type Panel = 'management' | 'copy' | 'channel' | 'archive' | undefined
+/** 停用只阻止新的执行，已经开始的执行不受影响；配置和历史都保留，可随时恢复。 */
+const useRoleMenu = (
+  { role, state, actions, edit }: Context,
+  show: (panel: Panel) => void,
+): MenuItem[] => {
+  const { t } = useI18n()
+  const disabled = roleDisabled(state, role)
+  const toggle = () =>
+    void actions.execute({
+      type: 'role.setEnabled',
+      roleId: role.id,
+      expectedRoleVersion: role.version,
+      expectedReadinessVersion: roleReadinessVersion(state, role),
+      enabled: disabled,
+    })
+  return [
+    { label: t('编辑'), icon: 'edit', select: edit },
+    { label: t(disabled ? '恢复使用' : '停用'), icon: disabled ? 'check' : 'stop', select: toggle },
+    { label: t('复制配置'), icon: 'copy', select: () => show('copy') },
+    { label: t('飞书连接'), icon: 'spark', select: () => show('channel') },
+    ...(roleTrials(state, role.id).length
+      ? [{ label: t('历史试运行'), icon: 'clock' as const, select: () => show('trials') }]
+      : []),
+    { label: t('删除'), icon: 'trash', danger: true, select: () => show('archive') },
+  ]
+}
 
 const RolePanels = ({
   role,
@@ -72,8 +96,8 @@ const RolePanels = ({
   const close = () => show(undefined)
   return (
     <>
-      {roleHasActiveTrial(state, role.id) && (
-        <p className="role-card-note">{t('有尚未结束的试运行，请在运行设置中核对。')}</p>
+      {roleHasUnresolvedTrial(state, role.id) && (
+        <p className="role-card-note">{t('有状态未知的旧试运行，请在“历史试运行”中核对。')}</p>
       )}
       <RoleChannel
         role={role}
@@ -84,8 +108,8 @@ const RolePanels = ({
       {panel === 'archive' && (
         <RoleArchive role={role} state={state} actions={actions} cancel={close} />
       )}
-      {panel === 'management' && (
-        <RoleManagement role={role} state={state} actions={actions} closed={close} />
+      {panel === 'trials' && (
+        <RoleTrialHistory role={role} state={state} actions={actions} closed={close} />
       )}
       {panel === 'copy' && (
         <RoleCopy role={role} actions={actions} copied={copied} closed={close} />
@@ -94,6 +118,7 @@ const RolePanels = ({
   )
 }
 
+/** 角色只保存默认引擎；没有默认值时在开始对话时选择。 */
 const RoleRuntime = ({ role, state }: Pick<Context, 'role' | 'state'>) => {
   const { t } = useI18n()
   const model = role.modelProfileSnapshot?.name || role.model || t('CLI 默认模型')
@@ -101,11 +126,10 @@ const RoleRuntime = ({ role, state }: Pick<Context, 'role' | 'state'>) => {
   const missing = skills.filter((skill) => !skill.available)
   return (
     <div className="role-card-runtime">
-      <span>
-        {cliNames[role.cli]} · {model}
-      </span>
+      <span>{role.cli ? `${cliNames[role.cli]} · ${model}` : t('对话时选择 CLI')}</span>
       <small>
         {t(role.permission === 'read-only' ? '只读分析' : '允许修改项目文件')}
+        {role.group && ` · ${t('分组')} ${role.group}`}
         {skills.length > 0 && (
           <span title={skills.map((skill) => skill.name).join('、')}>
             {' · '}

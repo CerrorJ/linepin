@@ -54,7 +54,6 @@ export interface WorkflowBridge {
   saveTeam(input: Submission<Input<'team.save'>>): Promise<unknown>
   ensureBuiltinRole(input: Submission<Input<'role.ensureBuiltin'>>): Promise<unknown>
   archiveRole(input: Submission<Input<'role.archive'>>): Promise<unknown>
-  trialRole(input: Submission<Input<'role.trial'>>): Promise<unknown>
   setRoleEnabled(input: Submission<Input<'role.setEnabled'>>): Promise<unknown>
   createTeamTask(input: Submission<Input<'team.createTask'>>): Promise<unknown>
   startTeam(input: Submission<Input<'team.start'>>): Promise<unknown>
@@ -68,6 +67,10 @@ export interface WorkflowBridge {
   confirmProjectDirectory(input: Submission<Input<'project.confirmDirectory'>>): Promise<unknown>
   acceptDelivery(input: Submission<Input<'delivery.accept'>>): Promise<unknown>
   resolveHuman(input: Submission<Input<'human.resolve'>>): Promise<unknown>
+  saveSchedule(input: Submission<Input<'schedule.save'>>): Promise<unknown>
+  setScheduleStatus(input: Submission<Input<'schedule.setStatus'>>): Promise<unknown>
+  runSchedule(input: Submission<Input<'schedule.run'>>): Promise<unknown>
+  deleteSchedule(input: Submission<Input<'schedule.delete'>>): Promise<unknown>
   saveFeishu(input: Submission<FeishuSubmission>): Promise<unknown>
   connectFeishu(): Promise<unknown>
   disconnectFeishu(): Promise<unknown>

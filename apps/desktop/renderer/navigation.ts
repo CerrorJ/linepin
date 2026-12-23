@@ -1,7 +1,8 @@
 export const navigation = [
   { id: 'projects', label: '项目' },
   { id: 'attention', label: '需要你处理' },
-  { id: 'roles', label: '执行者' },
+  { id: 'schedules', label: '定时任务' },
+  { id: 'roles', label: '角色' },
   { id: 'teams', label: '团队' },
   { id: 'skills', label: '技能' },
   { id: 'settings', label: '设置' },

@@ -5,6 +5,7 @@ import { skillErrors } from './skill-errors'
 import { backupErrors } from './english-backup'
 import { ownerConfirmationErrors } from './english-owner-confirmation'
 import { notificationErrors } from './english-settings-runtime'
+import { scheduleErrors } from './english-schedules'
 const messages: Record<string, [string, string]> = {
   ...notificationErrors,
   GIT_INSPECTION_FAILED: [
@@ -37,6 +38,7 @@ const messages: Record<string, [string, string]> = {
   ...skillErrors,
   ...backupErrors,
   ...ownerConfirmationErrors,
+  ...scheduleErrors,
   PROJECT_SELECTION_STALE: [
     '仓库选择已失效，请重新选择文件夹。',
     'The folder selection expired. Choose the folder again.',
@@ -68,20 +70,20 @@ const messages: Record<string, [string, string]> = {
   ],
   VERSION_CONFLICT: ['数据已变化，请刷新后操作', 'Data changed. Refresh before trying again.'],
   BUILTIN_ROLE_FIXED: [
-    '内置执行者的配置固定，请复制为新角色后再修改',
-    'Built-in executors cannot be changed. Copy one as a new role to edit it.',
+    '内置角色的配置固定，请复制为新角色后再修改',
+    'Built-in roles cannot be changed. Copy one as a new role to edit it.',
   ],
   ROLE_ARCHIVED: [
-    '该执行者已删除，不能再执行或修改',
-    'This executor was deleted and can no longer run or be edited.',
+    '该角色已删除，不能再执行或修改',
+    'This role was deleted and can no longer run or be edited.',
   ],
   ROLE_IN_TEAM: [
-    '该执行者仍在团队中，请先从团队里移除',
-    'This executor is still in a team. Remove it from the team first.',
+    '该角色仍在团队中，请先从团队里移除',
+    'This role is still in a team. Remove it from the team first.',
   ],
   ROLE_RUN_ACTIVE: [
-    '该执行者有正在执行的任务，结束后再删除',
-    'This executor has a run in progress. Delete it after the run ends.',
+    '该角色有正在执行的任务，结束后再删除',
+    'This role has a run in progress. Delete it after the run ends.',
   ],
   CLI_DISCOVERY: [
     '未找到所选 CLI，请先安装并重启应用',

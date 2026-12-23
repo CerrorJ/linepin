@@ -4,92 +4,118 @@ import type {
   TaskSupplement,
   WorkspaceSnapshot,
 } from '@linepin/agent-team-kernel/protocol'
-import { TaskRunPreview, TeamRunPreviews } from './task-run-preview'
 import { AgentHeading } from './agent-heading'
+import { conversationTurns, type ConversationTurn } from './conversation-turns'
 import { Icon } from './icon'
 import { Markdown } from './markdown'
 import { useI18n } from './preferences'
-import { runDelivery } from './task-run-history'
 import { runFailureText } from './run-failure-text'
+import { dateTimeText } from './schedule-timing'
+import { TaskRunPreview, TeamRunPreviews } from './task-run-preview'
+import { isFixedPlanTeam } from './team-progress'
 
 interface ConversationContext {
   task: Task
-  run: Run | undefined
   state: WorkspaceSnapshot
 }
 
-export const TaskConversation = ({ task, run, state }: ConversationContext) => {
-  const notes = task.supplements ?? []
-  const captured = new Set(run?.supplementSnapshot?.map((note) => note.id))
-  const delivery = run ? runDelivery(state, run.id) : undefined
-  const label = task.status === 'done' ? '已保存' : '供后续执行'
-  if (!run || !delivery?.answer)
-    return (
-      <>
-        <SupplementMessages notes={notes} captured={captured} label={label} />
-        <PendingReply task={task} run={run} state={state} />
-      </>
-    )
-  const before = notes.filter((note) => note.createdAt <= delivery.createdAt)
-  const after = notes.filter((note) => note.createdAt > delivery.createdAt)
+/** 一次对话的全部往来：每次执行依次显示新增消息、退回理由和回复，最后是尚未带上的消息。 */
+export const TaskConversation = ({ task, state }: ConversationContext) => {
+  const { turns, pending } = conversationTurns(state, task)
   return (
     <>
-      <SupplementMessages notes={before} captured={captured} label={label} />
-      <section
-        className="task-agent-message"
-        data-conversation-focus={task.status === 'in_review' ? '' : undefined}
-      >
-        <AgentHeading run={run} />
-        <Markdown text={delivery.answer} />
-      </section>
-      <SupplementMessages notes={after} captured={captured} label={label} />
+      {turns.map((turn, index) => (
+        <Turn
+          key={turn.run.id}
+          turn={turn}
+          task={task}
+          state={state}
+          latest={index === turns.length - 1}
+        />
+      ))}
+      {/* 升级前的固定分工没有负责人自己的执行，进展来自各子任务。 */}
+      {isFixedPlanTeam(task) && <TeamRunPreviews taskId={task.id} state={state} />}
+      <OwnerMessages notes={pending} label={task.status === 'done' ? '已保存' : '供后续执行'} />
     </>
   )
 }
 
-/** 还没有交付：显示正在进行的执行、失败原因，或团队成员各自的进展。 */
-const PendingReply = ({ task, run, state }: ConversationContext) =>
-  run ? (
+const Turn = ({
+  turn,
+  task,
+  state,
+  latest,
+}: ConversationContext & { turn: ConversationTurn; latest: boolean }) => {
+  const { t, language } = useI18n()
+  const { run, delivery } = turn
+  return (
     <>
-      <ActiveRunPreview run={run} />
-      <RunFailure run={run} />
+      {run.scheduledFor && (
+        <p className="task-turn-schedule">
+          {t('定时执行')} · {dateTimeText(run.scheduledFor, language)}
+        </p>
+      )}
+      {turn.feedback && (
+        <section className="task-owner-message" aria-label={t('要求修改')}>
+          <p className="preserve-text">{turn.feedback}</p>
+          <small className="task-message-meta">{t('要求修改')}</small>
+        </section>
+      )}
+      <OwnerMessages notes={turn.notes} />
+      {delivery?.answer ? (
+        <section
+          className="task-agent-message"
+          data-conversation-focus={latest && task.status === 'in_review' ? '' : undefined}
+        >
+          <AgentHeading run={run} />
+          <Markdown text={delivery.answer} />
+        </section>
+      ) : (
+        <Unanswered run={run} task={task} state={state} latest={latest} />
+      )}
+      {/* 失败时可能已有部分回复，原因仍要说明，不能让人误以为已经完成。 */}
+      <RunFailure run={run} latest={latest} />
     </>
-  ) : (
-    <TeamRunPreviews taskId={task.id} state={state} />
   )
+}
 
-/** 执行失败或被中断且没有交付时，在对话里用一句话说明原因；失败码和日志在任务现场的执行快照中。 */
-const RunFailure = ({ run }: { run: Run }) => {
+/** 还没有回复：显示正在进行的执行；团队等待成员时显示成员各自的进展。 */
+const Unanswered = ({
+  run,
+  task,
+  state,
+  latest,
+}: ConversationContext & { run: Run; latest: boolean }) => {
+  const { t } = useI18n()
+  if (latest && run.status === 'waiting_team')
+    return <TeamRunPreviews taskId={task.id} state={state} />
+  if (latest && run.status === 'running' && run.processState === 'active')
+    return <TaskRunPreview key={run.id} run={run} />
+  if (run.status !== 'stopped' && run.status !== 'cancelled') return null
+  return <p className="task-turn-note">{t(run.status === 'stopped' ? '已停止' : '已取消')}</p>
+}
+
+/** 执行失败或被中断时用一句话说明原因；失败码和日志在任务现场的执行快照中。 */
+const RunFailure = ({ run, latest }: { run: Run; latest: boolean }) => {
   const { t } = useI18n()
   if (run.status !== 'failed' && run.status !== 'interrupted') return null
   return (
     <section className="task-agent-message task-run-failure">
       <AgentHeading run={run} />
-      <p role="alert">
+      <p role={latest ? 'alert' : undefined}>
         <Icon name="alert" />
         <span>
           {t(runFailureText(run.failureCode))}{' '}
-          <span className="task-run-failure-hint">{t('可在任务现场查看执行日志。')}</span>
+          {latest && (
+            <span className="task-run-failure-hint">{t('可在任务现场查看执行日志。')}</span>
+          )}
         </span>
       </p>
     </section>
   )
 }
 
-const ActiveRunPreview = ({ run }: { run: Run }) =>
-  run.status === 'running' && run.processState === 'active' ? (
-    <TaskRunPreview key={run.id} run={run} />
-  ) : null
-
-const SupplementMessages = ({
-  notes,
-  captured,
-  label,
-}: {
-  notes: TaskSupplement[]
-  captured: Set<string>
-  label: string
-}) => {
+const OwnerMessages = ({ notes, label }: { notes: TaskSupplement[]; label?: string }) => {
   const { t } = useI18n()
   return notes.map((note) => (
     <section
@@ -99,7 +125,7 @@ const SupplementMessages = ({
       id={`task-supplement-${note.id}`}
     >
       <p className="preserve-text">{note.text}</p>
-      {!captured.has(note.id) && <small className="task-message-meta">{t(label)}</small>}
+      {label && <small className="task-message-meta">{t(label)}</small>}
     </section>
   ))
 }

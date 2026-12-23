@@ -1,10 +1,10 @@
 import type { ModelProfile } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
+import { RoleSavedSummary } from './role-saved-summary'
 import type { RoleWizard } from './use-role-wizard'
 import { RoleBasics, RolePermission } from './role-configuration-fields'
 import { RoleRuntime } from './role-runtime'
 import { RoleSkills } from './role-skills'
-import { RoleWizardTrial } from './role-wizard-trial'
 import { useI18n } from './preferences'
 import { RoleChannel } from './role-channel'
 
@@ -40,11 +40,11 @@ export const RoleWizardFields = ({
         <RoleChannel draft={wizard.initial} role={wizard.base} />
       </details>
     </>,
-    wizard.saved ? <RoleWizardTrial wizard={wizard} actions={actions} /> : null,
+    wizard.saved ? <RoleSavedSummary role={wizard.savedRole} state={actions.state} /> : null,
   ]
   return sections.map((content, index) => (
     <section key={index} data-role-step={index} hidden={step !== index}>
-      <h3 tabIndex={-1}>{t(roleSteps[index] ?? '角色已保存')}</h3>
+      <h3 tabIndex={-1}>{t(roleSteps[index] ?? '角色已保存，可以使用')}</h3>
       {content}
     </section>
   ))

@@ -1,4 +1,3 @@
-import { autoTrialEnabled } from './role-auto-trial'
 import { activeRoles } from './active-roles'
 import { useState } from 'react'
 import type { WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
@@ -6,7 +5,6 @@ import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 import { RoleForm } from './role-form'
 import { RoleCard } from './role-card'
-import { BuiltinRoleCard } from './builtin-role-card'
 import { EmptyState } from './empty-state'
 import { Icon } from './icon'
 import { PageHeading } from './page-heading'
@@ -17,7 +15,8 @@ import { RoleDraftPicker } from './role-draft-picker'
 import { restoreRoleCatalogFocus } from './role-catalog-focus'
 import './role-cards.css'
 
-export const roleCatalogDescription = '从职责、能力到权限，让每位成员都具备明确的工作边界。'
+export const roleCatalogDescription =
+  '角色说明谁来做：职责、技能和权限。用哪个 CLI 和模型，在开始对话时选。'
 interface Context {
   state: WorkspaceSnapshot
   actions: WorkspaceActions
@@ -38,7 +37,8 @@ export const RoleSetup = ({
   const { t } = useI18n()
   const [selected, setSelected] = useState(() => initialRoleId ?? readSelectedRole())
   const [opening, setOpening] = useState(false)
-  const roles = activeRoles(state)
+  // 内置角色只是“直接用某个 CLI”，已由输入框的 CLI 选择代替，不在这里配置。
+  const roles = activeRoles(state).filter((item) => !item.builtin)
   const copied = useCreatedRoleFocus(roles)
   const role = roles.find((item) => item.id === selected)
   const edit = (id: string) => {
@@ -90,7 +90,7 @@ const RoleCatalogHeading = ({
 }) => {
   const { t } = useI18n()
   return (
-    <PageHeading title="执行者" description={roleCatalogDescription}>
+    <PageHeading title="角色" description={roleCatalogDescription}>
       <div className="role-catalog-actions">
         <RoleDraftPicker entries={drafts} busy={busy} select={select} />
         <button className="primary role-create-action" onClick={create} disabled={busy}>
@@ -118,45 +118,24 @@ const RoleCardList = ({
   return (
     <>
       <div className="role-card-grid">
-        {roles
-          .filter((item) => item.builtin)
-          .map((item) => (
-            <BuiltinRoleCard key={item.id} role={item} actions={actions} copied={copied} />
-          ))}
-        {roles
-          .filter((item) => !item.builtin)
-          .map((item) => (
-            <RoleCard
-              key={item.id}
-              role={item}
-              state={state}
-              actions={actions}
-              edit={() => edit(item.id)}
-              copied={copied}
-            />
-          ))}
+        {roles.map((item) => (
+          <RoleCard
+            key={item.id}
+            role={item}
+            state={state}
+            actions={actions}
+            edit={() => edit(item.id)}
+            copied={copied}
+          />
+        ))}
       </div>
       {!roles.length && (
         <EmptyState
           icon="user"
           title="还没有角色"
-          description="先创建清晰的职责与权限，再通过真实试运行启用。"
+          description="不建角色也能直接用 CLI 对话。需要固定职责、技能或权限时再创建。"
         />
       )}
-      <TrialPolicy />
     </>
-  )
-}
-
-const TrialPolicy = () => {
-  const { t } = useI18n()
-  return (
-    <p className="role-catalog-note">
-      {t(
-        autoTrialEnabled()
-          ? '保存自定义角色后会调用模型试运行，通过后自动启用。'
-          : '自动试运行已关闭。保存自定义角色后，请手动试运行并启用。',
-      )}
-    </p>
   )
 }

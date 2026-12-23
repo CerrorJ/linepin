@@ -22,8 +22,8 @@ export const saveRoleConfiguration = async (input: {
     slug: formText(form, 'slug'),
     inputRequirements: formText(form, 'inputRequirements'),
     deliveryRequirements: formText(form, 'deliveryRequirements'),
-    maxConcurrency: Number(form.get('maxConcurrency')),
-    cli: formText(form, 'cli') === 'claude' ? 'claude' : 'codex',
+    group: formText(form, 'group'),
+    ...defaultCli(formText(form, 'cli')),
     modelProfileRef: selectedModel(formText(form, 'profile')),
     model: formText(form, 'model'),
     permission: form.get('permission') === 'workspace-write' ? 'workspace-write' : 'read-only',
@@ -39,6 +39,10 @@ const clearSubmittedSecret = (field: Element | RadioNodeList | null, submitted: 
   if (field instanceof HTMLInputElement && field.isConnected && field.value === submitted)
     field.value = ''
 }
+
+/** 不预设 CLI 时省略字段，由每次对话选择。 */
+const defaultCli = (value: string): { cli?: 'codex' | 'claude' } =>
+  value === 'codex' || value === 'claude' ? { cli: value } : {}
 
 const selectedModel = (value: string) => {
   if (!value) return null

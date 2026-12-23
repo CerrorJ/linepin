@@ -39,6 +39,17 @@ test('对话过多时只列前 30 条，操作与项目不受影响', () => {
   assert.equal(filterEntries(entries, '对话 39')[0]?.label, '对话 39')
 })
 
+test('对话目标也能搜到；团队子任务只在有搜索词时出现', () => {
+  const entries = [
+    { ...entry('对话', '修复登录'), text: '验证码过期后无法重试' },
+    { ...entry('对话', '复核登录'), nested: true },
+  ]
+  const labels = (query: string) => filterEntries(entries, query).map((item) => item.label)
+  assert.deepEqual(labels(''), ['修复登录'])
+  assert.deepEqual(labels('验证码'), ['修复登录'])
+  assert.deepEqual(labels('登录'), ['修复登录', '复核登录'])
+})
+
 test('快捷键只认平台主修饰键，不抢占输入法、Alt 与 Shift 组合', () => {
   assert.equal(matchShortcut(key('K', { ctrlKey: true }), false), 'palette')
   assert.equal(matchShortcut(key('k', { metaKey: true }), true), 'palette')

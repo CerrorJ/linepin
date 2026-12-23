@@ -1,5 +1,4 @@
 import type { CliCheckInput, CliCheckResult } from '@linepin/agent-team-kernel/protocol'
-import type { ReactNode } from 'react'
 import { useI18n } from './preferences'
 import type { useCliCheck } from './use-cli-check'
 import './cli-checks.css'
@@ -17,24 +16,13 @@ export const RoleEnvironment = ({
       <h4>
         {cli} · {t('CLI分项检查')}
       </h4>
-      <CliCheckFields checks={checks}>
-        <div className="cli-check-row">
-          <strong>{t('模型连接')}</strong>
-          <span>{t('尚未验证，保存后可试运行')}</span>
-        </div>
-      </CliCheckFields>
+      <CliCheckFields checks={checks} />
       <p className="field-note">{t('登录检查使用 CLI 默认账户。')}</p>
     </section>
   )
 }
 
-export const CliCheckFields = ({
-  checks,
-  children,
-}: {
-  checks: ReturnType<typeof useCliCheck>
-  children?: ReactNode
-}) => {
+export const CliCheckFields = ({ checks }: { checks: ReturnType<typeof useCliCheck> }) => {
   const { t } = useI18n()
   const { results, busy, error, check } = checks
   const uncertain = Object.values(results).some((result) => result?.processState === 'uncertain')
@@ -51,7 +39,6 @@ export const CliCheckFields = ({
             check={() => void check(kind)}
           />
         ))}
-        {children}
       </div>
       {error && <p role="alert">{t(error)}</p>}
     </>

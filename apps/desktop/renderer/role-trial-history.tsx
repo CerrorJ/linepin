@@ -1,28 +1,38 @@
-import type { RoleVersion, Run, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
+import type { RoleVersion, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
+import { CreateDialog } from './create-dialog'
 import { useI18n } from './preferences'
-import { roleReadiness, roleTrials } from './role-card-view'
+import { roleTrials } from './role-card-view'
 import { RunSnapshotButton } from './run-snapshot'
 import { RunReconcile } from './run-reconcile'
 import { runLabel } from './task-status'
 
-/** 版本变更不隐藏旧试运行；停止绑定旧Run版本，不对当前角色或新Run作决定。 */
-export const RoleTrialHistory = ({
-  role,
-  state,
-  actions,
-}: {
+interface Context {
   role: RoleVersion
   state: WorkspaceSnapshot
   actions: WorkspaceActions
-}) => {
+}
+
+/** 试运行已取消；升级前的记录仍可查看，状态未知的进程仍须在这里核对。 */
+export const RoleTrialHistory = ({ closed, ...context }: Context & { closed: () => void }) => (
+  <CreateDialog
+    title="历史试运行"
+    autoOpen
+    hideTrigger
+    closeIcon
+    onClosed={closed}
+    error={context.actions.error}
+  >
+    {() => <TrialRecords {...context} />}
+  </CreateDialog>
+)
+
+const TrialRecords = ({ role, state, actions }: Context) => {
   const { t } = useI18n()
   const runs = roleTrials(state, role.id)
-  const latestTrial = roleReadiness(state, role)?.latestTrialRunId
-  if (!runs.length) return null
   return (
     <section className="role-trial-history">
-      <h3>{t('历次试运行')}</h3>
+      <p className="field-note">{t('角色保存后即可使用，不再需要试运行。以下是升级前的记录。')}</p>
       {runs
         .filter((run) => run.processState === 'uncertain')
         .map((run) => (
@@ -36,29 +46,9 @@ export const RoleTrialHistory = ({
               v{run.roleSnapshot.version} · {t(runLabel(run))}
             </span>
             {task && <RunSnapshotButton task={task} run={run} state={state} actions={actions} />}
-            {run.id !== latestTrial && <StopHistoricalTrial run={run} actions={actions} />}
           </div>
         )
       })}
     </section>
-  )
-}
-
-const StopHistoricalTrial = ({ run, actions }: { run: Run; actions: WorkspaceActions }) => {
-  const { t } = useI18n()
-  if (
-    run.processState === 'uncertain' ||
-    !['queued', 'preparing', 'running', 'waiting_input', 'waiting_approval'].includes(run.status)
-  )
-    return null
-  return (
-    <button
-      disabled={actions.busy}
-      onClick={() => {
-        void actions.execute({ type: 'run.stop', runId: run.id, expectedVersion: run.version })
-      }}
-    >
-      {t('停止此试运行')}
-    </button>
   )
 }

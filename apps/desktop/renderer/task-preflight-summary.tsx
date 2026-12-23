@@ -98,7 +98,7 @@ const PreflightMember = ({ task }: { task: TaskPreflight['tasks'][number] }) => 
       <PreflightModel role={role} />
       <p className="muted">
         {t(role.permission === 'read-only' ? '只读' : '工作区写入')} · {t('技能')}{' '}
-        {role.skills.length} · {t('并发上限')} {role.maxConcurrency ?? 1}
+        {role.skills.length}
       </p>
       <details>
         <summary>{task.title}</summary>
@@ -145,12 +145,13 @@ const PreflightModel = ({ role }: { role: TaskPreflight['tasks'][number]['role']
 }
 
 const checkLabels: Record<string, string> = {
-  CONFIGURATION_READY: '角色已启用，任务与技能版本引用可用',
+  CONFIGURATION_READY: '角色、任务与技能版本可用',
   GIT_BASELINE_READY: '仓库与默认分支检查通过，现有工作区干净',
   SHARED_FOLDER_READY: '普通文件夹：直接在项目文件夹中执行，不隔离改动',
+  CONVERSATION_WORKSPACE_READY: '沿用这段对话的工作目录和已有改动',
   QUEUE_AVAILABLE: '当前有可用执行槽位',
   DEPENDENCY_NOT_ACCEPTED: '等待上游任务人工验收',
-  PROJECT_BUSY: '等待同项目执行结束',
+  PROJECT_BUSY: '同一工作目录正在使用，结束后自动开始',
   ROLE_BUSY: '等待角色并发名额',
   MACHINE_CAPACITY: '等待本机执行槽位',
   LIVE_AUTHENTICATION_UNVERIFIED: 'CLI 登录状态尚未验证',

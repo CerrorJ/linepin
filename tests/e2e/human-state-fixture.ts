@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { readdir, readFile } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
   createKernel,
@@ -44,11 +44,7 @@ const waitForEnded = async (kernel: EmbeddedKernel, id: string) => {
 // 只生成展示用等待态；真正的决定、超时、停止和持久化全部走未修改的内核。
 const controlledRequests = (): NonNullable<KernelOptions['execute']> => {
   let businessCalls = 0
-  return async (input) => {
-    const trial = (await readdir(input.cwd)).find((name) =>
-      /^weftpilot-trial-.*\.input\.txt$/.test(name),
-    )
-    if (trial) return { answer: (await readFile(join(input.cwd, trial), 'utf8')).trim() }
+  return async () => {
     const index = businessCalls++
     assert.ok(index < 3, '夹具不允许隐式续接或额外执行')
     const humanRequest =
@@ -68,8 +64,8 @@ const controlledRequests = (): NonNullable<KernelOptions['execute']> => {
   }
 }
 
-const enableRole = async (kernel: EmbeddedKernel, projectId: string) => {
-  const roleId = await issue(kernel, {
+const saveRole = (kernel: EmbeddedKernel) =>
+  issue(kernel, {
     type: 'role.save',
     expectedVersion: 0,
     name: '受控审批角色',
@@ -78,24 +74,6 @@ const enableRole = async (kernel: EmbeddedKernel, projectId: string) => {
     model: '',
     permission: 'read-only',
   })
-  const trialId = await issue(kernel, {
-    type: 'role.trial',
-    roleId,
-    projectId,
-    expectedRoleVersion: 1,
-  })
-  const state = await waitForEnded(kernel, trialId)
-  assert.equal(state.runs.find((run) => run.id === trialId)?.status, 'succeeded')
-  const readiness = state.roleReadiness.find((item) => item.roleId === roleId)!
-  await issue(kernel, {
-    type: 'role.setEnabled',
-    roleId,
-    expectedRoleVersion: 1,
-    expectedReadinessVersion: readiness.version,
-    enabled: true,
-  })
-  return roleId
-}
 
 export const prepareHumanStateFixture = async () => {
   const fixture = await createFixture()
@@ -115,7 +93,7 @@ export const prepareHumanStateFixture = async () => {
       repositoryPath: fixture.repository,
       defaultBranch: 'main',
     })
-    const roleId = await enableRole(kernel, projectId)
+    const roleId = await saveRole(kernel)
     const tasks: string[] = []
     // 最后创建短有效期请求，避免其他夹具准备耗尽它的等待时间。
     for (const [index, kind] of ['拒绝', '撤销', '到期'].entries()) {

@@ -3,13 +3,7 @@ import { confirmPreflight } from './preflight-helpers'
 import { acceptDelivery } from './delivery-helpers'
 import { setDisplayPreferences, openHumanPage, openConversation } from './navigation-helpers'
 import { assertHumanCrossPagePhase } from './human-cross-page-helpers'
-import {
-  openRoleEditor,
-  goRoleStep,
-  saveRoleEditor,
-  activateSavedRole,
-  waitRoleCard,
-} from './role-helpers'
+import { openRoleEditor, goRoleStep, saveRoleEditor, waitRoleCard } from './role-helpers'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { randomUUID } from 'node:crypto'
@@ -18,7 +12,7 @@ import { join } from 'node:path'
 import type { Page } from 'playwright'
 import {
   createFixture,
-  launch,
+  launchWithCli,
   configure,
   snapshot,
   waitForSnapshot,
@@ -31,9 +25,9 @@ for (const cli of ['codex', 'claude'] as const)
     { timeout: 240000, skip: process.env.WEFTPILOT_REAL_HUMAN !== '1' },
     async () => {
       const fixture = await createFixture()
-      let application = await launch(fixture.data)
+      let application = await launchWithCli(fixture.data)
       try {
-        let page = await configure(application, fixture.repository, { activate: cli === 'codex' })
+        let page = await configure(application, fixture.repository)
         if (cli === 'claude') await configureClaude(page)
         const taskId = await createHumanTask(page, cli)
         await confirmPreflight(page)
@@ -54,7 +48,7 @@ for (const cli of ['codex', 'claude'] as const)
         await assert.rejects(access(join(run.workDirectory, 'answer.txt')))
         await assertHumanCrossPagePhase({ page, taskId, phase: 'pending', cli })
         await quit(application)
-        application = await launch(fixture.data)
+        application = await launchWithCli(fixture.data)
         page = await application.firstWindow()
         await openHumanPage(page)
         const restored = await snapshot(page)
@@ -127,10 +121,9 @@ for (const cli of ['codex', 'claude'] as const)
 const configureClaude = async (page: Page) => {
   await openRoleEditor(page, (await snapshot(page)).roles[0]!.id)
   await goRoleStep(page, 1)
-  await page.getByRole('combobox', { name: 'CLI', exact: true }).selectOption('claude')
+  await page.getByRole('combobox', { name: '默认 CLI', exact: true }).selectOption('claude')
   await saveRoleEditor(page)
   await waitRoleCard(page, '测试开发者', 2)
-  await activateSavedRole(page)
 }
 
 const createHumanTask = async (page: Page, cli: 'codex' | 'claude'): Promise<string> => {

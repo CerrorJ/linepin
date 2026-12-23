@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { readdir, readFile, writeFile } from 'node:fs/promises'
+import { readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
 import {
   createKernel,
   type EmbeddedKernel,
@@ -9,17 +10,14 @@ import {
 } from '@linepin/agent-team-kernel/kernel'
 import { workspaceSnapshotSchema, type BusinessCommand } from '@linepin/agent-team-kernel/protocol'
 import { createFixture } from './workflow-helpers'
+import { teamLeadSteps } from './team-fixture-steps'
 
 // 受控执行端口仅生成可审计的展示夹具；不作为真实CLI/认证/模型或进程终止证明。
-const controlledAnswer: NonNullable<KernelOptions['execute']> = async (input) => {
-  const trial = (await readdir(input.cwd)).find((name) =>
-    /^weftpilot-trial-.*\.input\.txt$/.test(name),
-  )
-  if (trial) return { answer: (await readFile(join(input.cwd, trial), 'utf8')).trim() }
-  return { answer: 'CONTROLLED_DELIVERY_ONLY · 不代表真实CLI执行。' }
-}
+const controlledAnswer: NonNullable<KernelOptions['execute']> = async () => ({
+  answer: 'CONTROLLED_DELIVERY_ONLY · 不代表真实CLI执行。',
+})
 
-const command = async (kernel: EmbeddedKernel, command: BusinessCommand) => {
+export const command = async (kernel: EmbeddedKernel, command: BusinessCommand) => {
   const response = await kernel.dispatch({
     protocolVersion: 1,
     requestId: randomUUID(),
@@ -54,12 +52,19 @@ const waitForRun = async (kernel: EmbeddedKernel, id: string) => {
   throw new Error('CONTROLLED_FIXTURE_TIMEOUT')
 }
 
-const enableRole = async (
+export const waitForState = async (
   kernel: EmbeddedKernel,
-  projectId: string,
-  cli: 'codex' | 'claude' = 'codex',
+  ready: (state: Awaited<ReturnType<typeof snapshot>>) => boolean,
 ) => {
-  const roleId = await command(kernel, {
+  for (let attempt = 0; attempt < 200; attempt++) {
+    if (ready(await snapshot(kernel))) return
+    await new Promise((resolve) => setTimeout(resolve, 25))
+  }
+  throw new Error('CONTROLLED_FIXTURE_TIMEOUT')
+}
+
+const saveRole = (kernel: EmbeddedKernel, cli: 'codex' | 'claude' = 'codex') =>
+  command(kernel, {
     type: 'role.save',
     expectedVersion: 0,
     name: cli === 'codex' ? '固定历史角色' : '下游验收角色',
@@ -67,24 +72,8 @@ const enableRole = async (
     cli,
     model: '',
     permission: 'read-only',
+    ...(cli === 'claude' ? { slug: 'reviewer' } : {}),
   })
-  const id = await command(kernel, {
-    type: 'role.trial',
-    roleId,
-    projectId,
-    expectedRoleVersion: 1,
-  })
-  const state = await waitForRun(kernel, id)
-  const readiness = state.roleReadiness.find((item) => item.roleId === roleId)!
-  await command(kernel, {
-    type: 'role.setEnabled',
-    roleId,
-    expectedRoleVersion: 1,
-    expectedReadinessVersion: readiness.version,
-    enabled: true,
-  })
-  return roleId
-}
 
 const createHistory = async (
   kernel: EmbeddedKernel,
@@ -117,16 +106,31 @@ const createHistory = async (
   return { taskId, firstId, secondId, state }
 }
 
-const prepareControlledFixture = async <Result>(
+/** 复制此刻的数据库，等价于应用意外退出：不经过正常退出时停止等待中协作的步骤。 */
+const crashCopy = (directory: string) => {
+  const database = new DatabaseSync(join(directory, 'kernel.sqlite'))
+  database.prepare('VACUUM INTO ?').run(join(directory, 'crashed.sqlite'))
+  database.close()
+}
+
+const restoreCrash = async (directory: string) => {
+  for (const suffix of ['-wal', '-shm'])
+    await rm(join(directory, `kernel.sqlite${suffix}`), { force: true })
+  await rename(join(directory, 'crashed.sqlite'), join(directory, 'kernel.sqlite'))
+}
+
+export const prepareControlledFixture = async <Result>(
   seed: (kernel: EmbeddedKernel, projectId: string, roleId: string) => Promise<Result>,
   execute = controlledAnswer,
+  options: { crash?: boolean } = {},
 ) => {
   const fixture = await createFixture()
   const lock = JSON.parse(await readFile('config/kernel-lock.json', 'utf8')) as {
     sourceCommit: string
   }
+  const directory = join(fixture.data, 'kernel')
   const kernel = createKernel({
-    dataDirectory: join(fixture.data, 'kernel'),
+    dataDirectory: directory,
     sourceCommit: lock.sourceCommit,
     execute,
   })
@@ -138,13 +142,15 @@ const prepareControlledFixture = async <Result>(
       repositoryPath: fixture.repository,
       defaultBranch: 'main',
     })
-    const roleId = await enableRole(kernel, projectId)
+    const roleId = await saveRole(kernel)
     const result = await seed(kernel, projectId, roleId)
+    if (options.crash) crashCopy(directory)
     completed = true
     return { ...fixture, ...result, roleId }
   } finally {
     await kernel.shutdown()
     if (!completed) await fixture.cleanup()
+    else if (options.crash) await restoreCrash(directory)
   }
 }
 
@@ -178,7 +184,7 @@ export const prepareChangedDeliveryFixture = () =>
 
 export const prepareTeamHandoffFixture = () =>
   prepareControlledFixture(async (kernel, projectId, roleId) => {
-    const reviewerId = await enableRole(kernel, projectId, 'claude')
+    const reviewerId = await saveRole(kernel, 'claude')
     const teamId = await command(kernel, {
       type: 'team.save',
       expectedVersion: 0,
@@ -252,4 +258,37 @@ const controlledTeamAnswer: NonNullable<KernelOptions['execute']> = async (input
     }
   }
   return controlledAnswer(input)
+}
+
+/** 自主协作：负责人派活、成员交回、再派人复核后汇总；只有模型输出受控，派活与验收都由内核完成。 */
+export const prepareAutonomousTeamFixture = (options: { asking?: boolean } = {}) => {
+  // 正常退出会停止等待中的协作；成员提问要留到下次启动，只能来自意外退出。
+  return prepareControlledFixture(
+    async (kernel, projectId, roleId) => {
+      const reviewerId = await saveRole(kernel, 'claude')
+      const teamId = await command(kernel, {
+        type: 'team.save',
+        expectedVersion: 0,
+        name: '受控自主团队',
+        description: '',
+        roleIds: [roleId, reviewerId],
+        coordinatorRoleId: roleId,
+      })
+      const taskId = await command(kernel, {
+        type: 'team.createTask',
+        teamId,
+        expectedTeamVersion: 1,
+        projectId,
+        title: '受控自主协作',
+        goal: '产出一份说明并复核',
+        acceptanceCriteria: '说明经过复核',
+      })
+      const runId = await command(kernel, { type: 'run.start', taskId, expectedVersion: 1 })
+      if (!options.asking) await waitForRun(kernel, runId)
+      else await waitForState(kernel, (state) => state.humanRequests.length > 0)
+      return { taskId, runId, reviewerId }
+    },
+    teamLeadSteps(options),
+    { crash: Boolean(options.asking) },
+  )
 }

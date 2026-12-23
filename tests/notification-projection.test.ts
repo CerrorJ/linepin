@@ -40,3 +40,25 @@ test('通知投影只取当前Run的未决请求/未验收交付和失败，排�
   ])
   assert.deepEqual(state, before)
 })
+
+test('团队成员失败由负责人接手不提醒，成员的提问仍提醒', () => {
+  const dispatch = { leadRunId: 'lead', round: 1, review: false, returned: false }
+  const state: NotificationSnapshot = {
+    tasks: [
+      { id: 'failed-member', status: 'ready', dispatch },
+      { id: 'asking-member', status: 'in_progress', dispatch },
+    ],
+    runs: [
+      { id: 'failed-run', taskId: 'failed-member', attempt: 1, status: 'failed' },
+      { id: 'asking-run', taskId: 'asking-member', attempt: 1, status: 'waiting_input' },
+    ],
+    humanRequests: [
+      { id: 'question', taskId: 'asking-member', runId: 'asking-run', status: 'pending' },
+    ],
+    deliveries: [],
+    acceptances: [],
+  }
+  assert.deepEqual(notificationCandidates(state), [
+    { key: 'human:question', taskId: 'asking-member', kind: 'human' },
+  ])
+})

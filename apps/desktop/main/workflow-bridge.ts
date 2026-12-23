@@ -34,7 +34,6 @@ const commandTypes = {
   saveTeam: 'team.save',
   ensureBuiltinRole: 'role.ensureBuiltin',
   archiveRole: 'role.archive',
-  trialRole: 'role.trial',
   setRoleEnabled: 'role.setEnabled',
   createTeamTask: 'team.createTask',
   startTeam: 'team.start',
@@ -48,6 +47,10 @@ const commandTypes = {
   confirmProjectDirectory: 'project.confirmDirectory',
   acceptDelivery: 'delivery.accept',
   resolveHuman: 'human.resolve',
+  saveSchedule: 'schedule.save',
+  setScheduleStatus: 'schedule.setStatus',
+  runSchedule: 'schedule.run',
+  deleteSchedule: 'schedule.delete',
 } as const
 
 /** 系统目录选择与业务命令分开；所有操作验证顶层渲染进程来源。 */

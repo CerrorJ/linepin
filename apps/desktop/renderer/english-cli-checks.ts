@@ -12,8 +12,6 @@ export const englishCliChecks: Record<string, string> = {
   未结束的任务: 'Active tasks',
   打开任务: 'Open task',
   '登录检查使用 CLI 默认账户。': 'Sign-in checks use the default CLI account.',
-  '登录检查使用 CLI 默认账户。模型连接可通过角色试运行确认。':
-    'Sign-in checks use the default CLI account. Run a role trial to verify the model connection.',
   CLI版本: 'CLI version',
   CLI登录状态: 'CLI sign-in status',
   模型连接: 'Model connection',
@@ -21,7 +19,6 @@ export const englishCliChecks: Record<string, string> = {
   读取版本: 'Read version',
   检查登录状态: 'Check sign-in status',
   '检查中，正在等待CLI返回。': 'Checking. Waiting for the CLI to return.',
-  '尚未验证，保存后可试运行': 'Unverified. Save to run a trial.',
   已读取版本: 'Version read',
   已登录: 'Signed in',
   未登录: 'Signed out',

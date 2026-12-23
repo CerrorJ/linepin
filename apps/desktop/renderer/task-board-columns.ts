@@ -1,5 +1,6 @@
 import type { Run, Task } from '@linepin/agent-team-kernel/protocol'
 import { latestTaskRun } from './task-display'
+import { isFixedPlanTeam } from './team-progress'
 
 export const boardColumnNames = {
   ready: '未开始',
@@ -19,6 +20,7 @@ const runColumns: Record<Run['status'], BoardColumn> = {
   stopping: 'working',
   waiting_input: 'working',
   waiting_approval: 'working',
+  waiting_team: 'working',
   stopped: 'ended',
   succeeded: 'ended',
   failed: 'ended',
@@ -40,7 +42,7 @@ export const taskBoardColumns = (state: BoardState, tasks: Task[]): Record<Board
   const columns: Record<BoardColumn, Task[]> = { ready: [], working: [], review: [], ended: [] }
   for (const task of [...tasks].reverse()) {
     let column = taskColumn(task, state)
-    if (task.purpose === 'team_parent' && task.status === 'in_progress')
+    if (isFixedPlanTeam(task) && task.status === 'in_progress')
       column = parentColumn(task.id, state)
     columns[column].push(task)
   }

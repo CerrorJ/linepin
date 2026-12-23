@@ -24,7 +24,7 @@ const waitForBuiltins = async (page: Page): Promise<WorkspaceSnapshot> => {
 
 /** 只运行 CLI 的只读版本探针，不调用模型；需要本机已安装 Claude Code 与 Codex。 */
 test(
-  '内置执行者：启动时为本机 CLI 自动准备，成员页置顶且不可编辑，新对话分组并默认选中 Claude Code',
+  '内置角色：启动时为本机 CLI 自动准备，不出现在角色页；新对话不指定角色即直接使用所选 CLI',
   { timeout: 120000, skip: process.env.WEFTPILOT_REAL_BUILTIN !== '1' },
   async () => {
     process.env.LINEPIN_E2E_BUILTIN = '1'
@@ -35,36 +35,24 @@ test(
       const state = await waitForBuiltins(page)
       const builtins = state.roles.filter((role) => role.builtin)
       assert.deepEqual(builtins.map((role) => role.name).sort(), ['Claude Code', 'Codex'])
-      for (const role of builtins) {
-        const readiness = state.roleReadiness.find((item) => item.roleId === role.id)
-        assert.equal(readiness?.enabled, true)
-      }
-
-      const cards = page.locator('.role-card-grid .role-card')
-      await page.locator('.role-card.builtin').first().waitFor()
-      assert.match((await cards.first().getAttribute('class')) ?? '', /builtin/)
-      const claude = page.locator('.role-card.builtin', { hasText: 'Claude Code' })
-      await claude.getByText('内置', { exact: true }).waitFor()
-      assert.equal(await claude.getByRole('button', { name: /编辑角色配置/ }).count(), 0)
-      await claude.locator('.menu-trigger').click()
-      await claude.getByRole('menuitem', { name: '复制配置', exact: true }).waitFor()
-      await page.keyboard.press('Escape')
+      assert.equal(await page.locator('.role-card').count(), 1, '角色页只列自建角色')
 
       const form = await openProjectComposer(page)
-      const select = form.getByRole('combobox', { name: '执行者', exact: true })
-      const claudeId = builtins.find((role) => role.cli === 'claude')!.id
-      assert.equal(await select.inputValue(), claudeId)
-      assert.deepEqual(
-        await select
-          .locator('optgroup')
-          .evaluateAll((groups) => groups.map((group) => (group as HTMLOptGroupElement).label)),
-        ['内置', '自定义角色'],
-      )
+      const role = form.getByRole('combobox', { name: '角色或团队', exact: true })
+      assert.equal(await role.inputValue(), '')
+      assert.deepEqual(await role.locator('option').allTextContents(), ['不指定角色', '测试开发者'])
+      const cli = form.getByRole('combobox', { name: '执行 CLI', exact: true })
+      await cli.selectOption('codex')
+      await form.getByLabel('任务目标', { exact: true }).fill('不指定角色的对话')
+      await form.getByRole('button', { name: '发送', exact: true }).click()
+      await page.getByRole('heading', { name: '不指定角色的对话', exact: true }).waitFor()
+      const task = (await snapshot(page)).tasks[0]!
+      assert.equal(task.roleId, builtins.find((item) => item.builtin === 'codex')!.id)
+      assert.equal(task.engine?.cli, 'codex')
       await mkdir('.tmp/evidence', { recursive: true })
       await page.screenshot({ path: '.tmp/evidence/builtin-composer.png' })
       await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
       await page.locator('.primary-navigation [data-page="roles"]').click()
-      await page.locator('.role-card.builtin').getByText('Built-in').first().waitFor()
       await page.screenshot({ path: '.tmp/evidence/builtin-members-en-dark.png' })
       await quit(application)
     } finally {

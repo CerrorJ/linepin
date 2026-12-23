@@ -143,8 +143,8 @@ export const RunFacts = ({ run }: { run: Run }) => {
       </>,
     ],
     ['模型配置快照', profileLabel],
+    ['推理强度', run.reasoningEffort || profile?.reasoningEffort || t('CLI 默认')],
     ['权限快照', t(run.roleSnapshot.permission === 'read-only' ? '只读' : '工作区写入')],
-    ['角色并发上限', String(run.roleSnapshot.maxConcurrency ?? 1)],
     [
       'Skills',
       run.roleSnapshot.skills

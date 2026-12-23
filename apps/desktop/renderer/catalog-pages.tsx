@@ -8,7 +8,7 @@ import { useI18n } from './preferences'
 
 const titles = {
   projects: ['项目', '每一项工作，都有清晰的归属。'],
-  roles: ['执行者', roleCatalogDescription],
+  roles: ['角色', roleCatalogDescription],
   teams: ['团队', '让不同角色，围绕共同目标协作。'],
 } as const
 type CatalogId = keyof typeof titles
@@ -116,7 +116,7 @@ const MembersTabs = ({
           aria-pressed={page === id}
           onClick={() => navigate(id)}
         >
-          {t(id === 'roles' ? '执行者' : '团队')}
+          {t(id === 'roles' ? '角色' : '团队')}
         </button>
       ))}
     </div>

@@ -24,17 +24,10 @@ export const prepareElectronTest = async (
     phase = 'lifecycle'
     if (env.WEFTPILOT_E2E_LIFECYCLE === '1') await observeLifecycle(application)
     phase = 'preferences'
-    // 受控用例不发起真实试运行，也不让开发机已装 CLI 改变执行者列表。
-    await page.evaluate(
-      ({ autoTrial, builtin }) => {
-        if (!autoTrial) localStorage.setItem('linepin.role-auto-trial', 'off')
-        if (!builtin) localStorage.setItem('linepin.builtin-executors', 'off')
-      },
-      {
-        autoTrial: env.LINEPIN_E2E_AUTO_TRIAL === '1',
-        builtin: env.LINEPIN_E2E_BUILTIN === '1',
-      },
-    )
+    // 不让开发机已装的 CLI 改变角色列表。
+    await page.evaluate((builtin) => {
+      if (!builtin) localStorage.setItem('linepin.builtin-executors', 'off')
+    }, env.LINEPIN_E2E_BUILTIN === '1')
     return application
   } catch (error) {
     const { exitCode, signalCode } = application.process()

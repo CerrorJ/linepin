@@ -20,7 +20,16 @@ const runFailureTexts: Record<string, string> = {
   CREDENTIAL_CHANNEL_BUSY: '读取安全凭据的请求较多，请稍后重试。',
   HUMAN_REQUEST_INCOMPLETE: 'CLI 没有完整提交需要你处理的请求。',
   HUMAN_REQUEST_INVALID: 'CLI 提交的请求格式不正确。',
-  ROLE_ARCHIVED: '该执行者已删除。',
+  ROLE_ARCHIVED: '该角色已删除。',
+  ROLE_DISABLED: '该角色已停用。',
+  TEAM_ROUND_LIMIT: '协作达到轮次上限，成员的结果已保留。发一条消息就能接着做。',
+  TEAM_DISPATCH_INVALID: '负责人提交的派活内容不完整，可以重新执行。',
+  PROVIDER_RATE_LIMITED: '模型服务正在限流，请稍后重试或换一个模型。',
+  PROVIDER_QUOTA_EXHAUSTED: '模型额度已用完，请等待恢复或换一个模型。',
+  PROVIDER_BILLING: '模型服务的余额或订阅不可用，请检查账户。',
+  PROVIDER_AUTH_FAILED: '模型服务拒绝了登录或密钥，请重新登录 CLI 或检查密钥。',
+  PROVIDER_CONFIG_INVALID: '模型名称或服务地址不可用，请检查模型配置。',
+  PROVIDER_UNAVAILABLE: '模型服务暂时不可用，请稍后重试。',
 }
 
 export const runFailureText = (code: string | null | undefined): string =>
