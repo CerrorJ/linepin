@@ -8,7 +8,7 @@ export const modelDraft = (form: FormData, profile: ModelProfile | undefined): M
   name: formText(form, 'name'),
   cli: formText(form, 'cli') === 'claude' ? 'claude' : 'codex',
   model: formText(form, 'model'),
-  reasoningEffort: formText(form, 'effort') as ModelProfile['reasoningEffort'],
+  reasoningEffort: formText(form, 'effort'),
   ...providerDraft(form, profile),
 })
 

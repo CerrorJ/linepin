@@ -6,9 +6,12 @@ export const CliModelCatalog = ({
   model,
   disabled,
   checks,
+  changed,
 }: {
   model: string
   disabled: boolean
+  /** 所选模型变化时通知，供强度等随模型变化的选项使用。 */
+  changed?: (model: string) => void
   checks: ReturnType<typeof useCliCheck>
 }) => {
   const { check, results, busy, checking, errorCheck } = checks
@@ -18,7 +21,12 @@ export const CliModelCatalog = ({
   const showRead = !disabled && !models.length
   return (
     <fieldset className="field-group cli-model-catalog" disabled={disabled}>
-      <ModelPicker model={model} models={models} describedBy={showRead ? list : undefined} />
+      <ModelPicker
+        model={model}
+        models={models}
+        describedBy={showRead ? list : undefined}
+        changed={changed}
+      />
       {showRead && (
         <ModelStatus
           id={list}
@@ -36,13 +44,19 @@ const ModelPicker = ({
   model,
   models,
   describedBy,
+  changed,
 }: {
   model: string
   models: { id: string; name: string }[]
   describedBy: string | undefined
+  changed: ((model: string) => void) | undefined
 }) => {
   const { t } = useI18n()
-  const [value, setValue] = useState(model)
+  const [value, store] = useState(model)
+  const setValue = (next: string) => {
+    store(next)
+    changed?.(next)
+  }
   const [custom, setCustom] = useState(false)
   const unlisted = value && !models.some((item) => item.id === value)
   return (

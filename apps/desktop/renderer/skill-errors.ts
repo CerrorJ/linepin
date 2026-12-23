@@ -59,6 +59,18 @@ export const skillErrors: Record<string, [string, string]> = {
     '技能源HTTP请求未成功，请核对来源后手动重新导入',
     'The source HTTP request failed. Check the source before importing again manually.',
   ],
+  SKILL_SEARCH_FAILED: [
+    '公开技能目录返回的内容无法识别，请稍后重试',
+    'The public skill directory returned an unexpected response. Try again later.',
+  ],
+  SKILL_NOT_LOCATED: [
+    '仓库中没有与该技能同名的目录，不能直接安装，可到仓库核对后手动添加',
+    'The repository has no directory with this skill name. Check the repository and add it manually.',
+  ],
+  SKILL_LICENSE_MISSING: [
+    '仓库中没有找到许可证文件，不能确认使用条件，未下载',
+    'No license file was found, so the terms of use are unknown. Nothing was downloaded.',
+  ],
   SKILL_PREVIEW_REQUIRED: [
     '请先查看本版本技能及许可证，再确认安装',
     'Review this version and its license before installing.',

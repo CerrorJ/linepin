@@ -6,6 +6,8 @@ import {
   taskTimelineInputSchema,
   cliCheckInputSchema,
   cliSessionsInputSchema,
+  skillLocateInputSchema,
+  skillSearchInputSchema,
   projectInspectionInputSchema,
 } from '@linepin/agent-team-kernel/protocol'
 import type { KernelClient } from '../../../packages/kernel-client/client'
@@ -99,10 +101,28 @@ export const registerWorkflowBridge = (options: {
   })
 }
 
-const registerQueries = (options: {
+interface QueryOptions {
   assertSender: (event: IpcMainInvokeEvent) => BrowserWindow
   client: () => KernelClient
-}): void => {
+}
+
+const registerSkillQueries = (options: QueryOptions): void => {
+  ipcMain.handle('workflow:localSkills', (event) => {
+    options.assertSender(event)
+    return options.client().request('workspace.localSkills')
+  })
+  ipcMain.handle('workflow:searchSkills', (event, raw: unknown) => {
+    options.assertSender(event)
+    return options.client().searchSkills(parseInput(skillSearchInputSchema, raw))
+  })
+  ipcMain.handle('workflow:locateSkill', (event, raw: unknown) => {
+    options.assertSender(event)
+    return options.client().locateSkill(parseInput(skillLocateInputSchema, raw))
+  })
+}
+
+const registerQueries = (options: QueryOptions): void => {
+  registerSkillQueries(options)
   ipcMain.handle('workflow:snapshot', (event) => {
     options.assertSender(event)
     return options.client().request('workspace.snapshot')
@@ -110,10 +130,6 @@ const registerQueries = (options: {
   ipcMain.handle('workflow:health', (event) => {
     options.assertSender(event)
     return options.client().request('kernel.health')
-  })
-  ipcMain.handle('workflow:localSkills', (event) => {
-    options.assertSender(event)
-    return options.client().request('workspace.localSkills')
   })
   ipcMain.handle('workflow:preflight', (event, raw: unknown) => {
     options.assertSender(event)

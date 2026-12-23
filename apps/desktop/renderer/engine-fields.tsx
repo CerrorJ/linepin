@@ -1,12 +1,9 @@
 import type { WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import { CliGlyph } from './cli-glyph'
-import {
-  profileOptions,
-  type ModelChoice,
-  type ReasoningEffort,
-  type roleDefaultModel,
-} from './conversation-engine'
+import { profileOptions, type ModelChoice, type roleDefaultModel } from './conversation-engine'
 import { cliDisplayName, executorClis, type ExecutorCli } from './default-executors'
+import { EffortOptions } from './effort-options'
+import { effortTarget, keepSupportedEffort, supportedEfforts } from './model-efforts'
 import { useI18n } from './preferences'
 import { readCliModels, useCliModels } from './use-cli-models'
 import './engine-fields.css'
@@ -86,7 +83,10 @@ const ModelField = ({ state, cli, choice, fallback, change, disabled }: EngineCo
       disabled={disabled}
       onChange={(event) => {
         if (event.target.value === readOption) return void readCliModels(cli)
-        change({ ...choice, model: event.target.value })
+        // 各模型支持的档位不同，换模型后不沿用新模型没有的强度。
+        const next = { ...choice, model: event.target.value }
+        const target = effortTarget(next, fallback, state.models)
+        change(keepSupportedEffort(next, supportedEfforts(catalog.models, target)))
       }}
     >
       <option value="">{defaultLabel(fallback, t)}</option>
@@ -136,30 +136,36 @@ const defaultLabel = (fallback: EngineContext['fallback'], t: Translate) => {
 const unlistedLabel = (model: string, t: Translate) =>
   model.startsWith('model:') ? model.slice('model:'.length) : t('原模型配置不可用')
 
-const efforts: [ReasoningEffort, string][] = [
-  ['', '默认强度'],
-  ['low', '低强度'],
-  ['medium', '中强度'],
-  ['high', '高强度'],
-  ['xhigh', '超高强度'],
-  ['max', '最高强度'],
-]
-
-const EffortField = ({ choice, change, disabled }: EngineContext) => {
+const EffortField = ({ state, cli, choice, fallback, change, disabled }: EngineContext) => {
   const { t } = useI18n()
+  const catalog = useCliModels(cli)
+  const target = effortTarget(choice, fallback, state.models)
+  const efforts = supportedEfforts(catalog.models, target)
+  const unread = target.custom || catalog.state === 'ready' ? undefined : catalog.state
   return (
     <select
       name="effort"
       aria-label={t('推理强度')}
+      title={efforts.length ? undefined : t('当前模型不能调整强度')}
       value={choice.effort}
       disabled={disabled}
-      onChange={(event) => change({ ...choice, effort: event.target.value as ReasoningEffort })}
+      onChange={(event) => {
+        if (event.target.value === readOption) return void readCliModels(cli)
+        change({ ...choice, effort: event.target.value })
+      }}
     >
-      {efforts.map(([value, label]) => (
-        <option key={value} value={value}>
-          {t(label)}
+      <EffortOptions efforts={efforts} selected={choice.effort} emptyLabel="默认强度" />
+      {unread && (
+        <option value={readOption} disabled={unread === 'reading'}>
+          {t(effortCatalogLabels[unread])}
         </option>
-      ))}
+      )}
     </select>
   )
 }
+
+const effortCatalogLabels = {
+  idle: '读取模型支持的强度',
+  reading: '正在读取 CLI 模型列表…',
+  failed: '读取失败，点此重试',
+} as const

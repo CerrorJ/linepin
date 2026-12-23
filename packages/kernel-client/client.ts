@@ -12,6 +12,8 @@ import {
   type TaskTimelineInput,
   type CliCheckInput,
   type CliSessionsInput,
+  type SkillLocateInput,
+  type SkillSearchInput,
   type ProjectFeishuInput,
   type FeishuRestoreInput,
   type FeishuRestoreStatus,
@@ -132,6 +134,23 @@ export class KernelClient {
     return this.sendRequest(
       { protocolVersion: 1, requestId: randomUUID(), method: 'workspace.cliSessions', input },
       60_000,
+    )
+  }
+
+  searchSkills(input: SkillSearchInput): Promise<unknown> {
+    return this.sendRequest({
+      protocolVersion: 1,
+      requestId: randomUUID(),
+      method: 'workspace.skillSearch',
+      input,
+    })
+  }
+
+  /** 依次读取提交和文件清单，两次网络请求各有 15 秒时限。 */
+  locateSkill(input: SkillLocateInput): Promise<unknown> {
+    return this.sendRequest(
+      { protocolVersion: 1, requestId: randomUUID(), method: 'workspace.skillLocate', input },
+      45_000,
     )
   }
 

@@ -1,8 +1,20 @@
 export const englishSkills: Record<string, string> = {
-  开源市场: 'Open-source marketplace',
-  公开来源: 'Public sources',
-  已添加的来源: 'Added sources',
-  'OpenAI Skills（历史目录）': 'OpenAI Skills (archived catalog)',
+  '搜索公开技能，如 pdf、react': 'Search public skills, e.g. pdf, react',
+  '另有 N 项不是公共 GitHub 仓库或名称不合规范，未列出。':
+    'N more are not listed because they are not in public GitHub repositories or have unsupported names.',
+  重试: 'Retry',
+  热门技能: 'Popular skills',
+  搜索结果: 'Search results',
+  已下载: 'Downloaded',
+  '换个关键词再试。': 'Try a different search term.',
+  '内容实时读取，搜索词会发送到 skills.sh。安装前仍需核对技能内容与许可证。':
+    'Loaded live. Your search is sent to skills.sh. Review the content and license before installing.',
+  '正在读取公开目录…': 'Loading the public directory…',
+  '暂时无法读取公开目录。': 'The public directory is unavailable right now.',
+  'N 次安装': 'N installs',
+  选择技能: 'Choose skills',
+  正在定位并下载: 'Locating and downloading',
+  查看已有版本: 'View existing version',
   本机技能: 'Local skills',
   本机发现: 'Found on this computer',
   拾线已安装: 'Installed in Linepin',
@@ -15,9 +27,6 @@ export const englishSkills: Record<string, string> = {
   没有找到匹配的本机技能: 'No matching local skills',
   未发现本机技能: 'No local skills found',
   下载预览: 'Download preview',
-  市场技能详情: 'Marketplace skill details',
-  许可证: 'License',
-  '正在准备预览…': 'Preparing preview…',
   '下载后可查看完整技能说明、许可证原文和文件清单。':
     'Download to review the full skill instructions, original license, and file list.',
   '创建新下载记录并保留本次失败；下载后仍需核对内容与许可证。':

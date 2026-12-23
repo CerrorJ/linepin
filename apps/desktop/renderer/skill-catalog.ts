@@ -3,7 +3,6 @@ import type {
   SkillPackage,
   WorkspaceSnapshot,
 } from '@linepin/agent-team-kernel/protocol'
-import { marketPresetForEntry } from './skill-market-sources'
 
 export interface SkillCatalogEntry {
   id: string
@@ -65,7 +64,6 @@ export const filterSkillCatalog = (
       entry.source.repository,
       entry.source.commit,
       entry.directory,
-      ...(marketPresetForEntry(entry)?.summary ?? []),
     ]
       .join(' ')
       .toLocaleLowerCase()

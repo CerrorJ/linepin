@@ -1,10 +1,12 @@
 import { useSyncExternalStore } from 'react'
-import { cliCheckResultSchema } from '@linepin/agent-team-kernel/protocol'
+import { cliCheckResultSchema, type CliCheckResult } from '@linepin/agent-team-kernel/protocol'
 import type { ExecutorCli } from './default-executors'
+
+export type CliModel = NonNullable<CliCheckResult['models']>[number]
 
 export interface CliModels {
   state: 'idle' | 'reading' | 'ready' | 'failed'
-  models: { id: string; name: string }[]
+  models: CliModel[]
 }
 
 const idle: CliModels = { state: 'idle', models: [] }

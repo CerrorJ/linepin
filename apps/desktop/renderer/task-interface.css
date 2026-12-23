@@ -2,7 +2,9 @@
 .create-dialog {
   width: min(560px, calc(100vw - 48px));
   max-height: calc(100vh - 96px);
-  padding: 20px 24px 24px;
+  padding: 0 24px 24px;
+  /* 键盘移动焦点时，目标不能停在固定标题栏下面。 */
+  scroll-padding-block: 72px 24px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-lg);
   background: var(--input-background);
@@ -23,11 +25,18 @@
   -webkit-app-region: no-drag;
 }
 
+/* 标题和关闭按钮固定在顶部，内容在其下滚动；负边距让底色盖满弹窗内边距。 */
 .dialog-heading {
+  position: sticky;
+  z-index: 2;
+  top: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  margin-inline: -24px;
+  padding: 16px 24px 12px;
+  background: var(--input-background);
 }
 
 .dialog-heading h2 {

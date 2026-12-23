@@ -74,16 +74,6 @@ const ModelForm = ({
     <form onSubmit={(event) => submitModel(event, profile, actions, onSaved)}>
       <TextField label={t('配置名称')} name="name" value={profile?.name ?? ''} />
       <ModelProviderFields profile={profile} />
-      <label>
-        {t('推理强度')}
-        <select name="effort" defaultValue={profile?.reasoningEffort ?? ''}>
-          {['', 'low', 'medium', 'high', 'xhigh', 'max'].map((value) => (
-            <option key={value} value={value}>
-              {value || t('CLI 默认')}
-            </option>
-          ))}
-        </select>
-      </label>
       <p className="field-note">{t('模型和推理强度是否可用，以实际执行结果为准。')}</p>
       <SubmissionError message={actions.error} />
       {profile && <p className="field-note">{t('已使用此配置的角色和对话会继续使用原版本。')}</p>}
