@@ -200,6 +200,10 @@ input[type='radio']::before {
   transition: transform var(--duration-fast) var(--ease);
 }
 
+:is(input[type='checkbox'], input[type='radio'])[aria-invalid='true'] {
+  border-color: var(--error);
+}
+
 :is(input[type='checkbox'], input[type='radio']):checked {
   border-color: var(--action);
   background-color: var(--action);

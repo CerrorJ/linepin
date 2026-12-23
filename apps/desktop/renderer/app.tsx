@@ -17,6 +17,7 @@ import { useNotificationNavigation } from './use-notification-navigation'
 import { WorkspaceNotices } from './workspace-notices'
 import { SidebarWorkflow } from './sidebar-workflow'
 import { usePalette } from './use-palette'
+import { useInlineValidation } from './inline-validation'
 import { LaunchRequestsProvider } from './launch-requests'
 
 export const App = () => (
@@ -28,6 +29,7 @@ export const App = () => (
 )
 
 const AppShell = () => {
+  useInlineValidation()
   const routing = useWorkspaceNavigation()
   const roles = useRoleNavigation(routing.navigate)
   useNotificationNavigation(routing.openTask)

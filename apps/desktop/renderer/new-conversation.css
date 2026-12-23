@@ -87,6 +87,11 @@
   min-height: 72px;
 }
 
+/* 与输入框的文字左对齐。 */
+.new-conversation-box > .field-validation-error {
+  padding-inline: 4px;
+}
+
 .new-conversation-box textarea:focus-visible,
 .task-composer-fields textarea:focus-visible {
   outline: none;

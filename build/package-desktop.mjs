@@ -14,6 +14,7 @@ const paths = await packager({
   name: 'Linepin',
   executableName: 'Linepin',
   appBundleId: 'io.linepin.desktop',
+  ...(process.platform === 'win32' ? { icon: 'assets/brand/app-icon.ico' } : {}),
   electronVersion: '42.0.0',
   overwrite: false,
   prune: true,

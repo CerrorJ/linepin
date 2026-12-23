@@ -34,3 +34,4 @@ Squirrel并非当前目标，显式不执行传递electron-winstaller安装脚�
 SQLite 使用 Node 内建 node:sqlite，在真实 Electron 工具进程中验证；不引入需重编译 ABI 的 SQLite 扩展。
 系统凭据使用 Electron safeStorage，Windows 可用性已测，macOS Keychain 仍待原生验证。
 托盘 PNG 为 assets/brand/mark-mono.svg 原创几何路径的 40px 栅格化副本，不含第三方素材。
+应用图标 app-icon.ico、app-icon.png 由 assets/brand/app-icon.svg 栅格化生成；修改 SVG 后运行 `electron build/render-icons.mjs <输出目录>`，用输出的 icon.ico、icon.png 覆盖。

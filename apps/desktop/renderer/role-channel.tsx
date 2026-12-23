@@ -102,6 +102,7 @@ const RoleChannelIdentity = ({ draft, role }: Context) => {
           required
           maxLength={200}
           pattern="cli_[0-9a-fA-F]{16}"
+          data-pattern-hint="请填写 cli_ 开头加 16 位字符的 App ID"
           autoComplete="off"
         />
       </label>

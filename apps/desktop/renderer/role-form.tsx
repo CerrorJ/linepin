@@ -44,7 +44,6 @@ const RoleWizardForm = ({
       ref={wizard.form}
       className="role-wizard"
       noValidate
-      onInput={(event) => wizard.clearInvalid(event.target)}
       onChange={() => wizard.persist()}
       onSubmit={(event) => submitRoleStep(event, wizard)}
     >
