@@ -64,8 +64,8 @@ export const skillErrors: Record<string, [string, string]> = {
     'The public skill directory returned an unexpected response. Try again later.',
   ],
   SKILL_NOT_LOCATED: [
-    '仓库中没有与该技能同名的目录，不能直接安装，可到仓库核对后手动添加',
-    'The repository has no directory with this skill name. Check the repository and add it manually.',
+    '仓库中没有与该技能同名的目录，无法安装',
+    'The repository has no directory with this skill name. It cannot be installed.',
   ],
   SKILL_LICENSE_MISSING: [
     '仓库中没有找到许可证文件，不能确认使用条件，未下载',

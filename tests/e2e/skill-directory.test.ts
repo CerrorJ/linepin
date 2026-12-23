@@ -90,6 +90,61 @@ test(
 )
 
 test(
+  '热门榜首次读取显示占位，重启后先显示上次内容，更新失败可重试',
+  { timeout: 60000 },
+  async () => {
+    const fixture = await createFixture()
+    let application = await launch(fixture.data)
+    try {
+      let page = await configure(application, fixture.repository)
+      await application.evaluate(({ ipcMain }) => {
+        ipcMain.removeHandler('workflow:searchSkills')
+        ipcMain.handle('workflow:searchSkills', async () => {
+          await new Promise((resolve) => setTimeout(resolve, 2500))
+          return {
+            skills: [{ repository: 'https://github.com/example/hot', name: 'hot', installs: 9 }],
+            omitted: 0,
+          }
+        })
+      })
+      await openDirectory(page)
+      await page.locator('.skill-card-loading').first().waitFor()
+      await mkdir('.tmp/evidence', { recursive: true })
+      await page.screenshot({ path: '.tmp/evidence/skill-directory-loading.png' })
+      await page.locator('[data-skill-repository="example/hot"]').waitFor()
+      assert.equal(await page.locator('.skill-card-loading').count(), 0)
+      // 把读取时间改早，模拟隔天再打开。
+      await page.evaluate(() => {
+        const key = 'weftpilot.popular-skills'
+        const stored = JSON.parse(localStorage.getItem(key)!) as { readAt: number }
+        localStorage.setItem(key, JSON.stringify({ ...stored, readAt: stored.readAt - 86_400_000 }))
+      })
+      await quit(application)
+      application = await launch(fixture.data)
+      page = await application.firstWindow()
+      await stubSkillSearch(application, { '': 'fail' })
+      await openDirectory(page)
+      await page.locator('[data-skill-repository="example/hot"]').waitFor()
+      await page.getByRole('alert').filter({ hasText: '更新失败，先显示' }).waitFor()
+      await page.screenshot({ path: '.tmp/evidence/skill-directory-stale.png' })
+      await stubSkillSearch(application, {
+        '': {
+          skills: [{ repository: 'https://github.com/example/new', name: 'new', installs: 9 }],
+          omitted: 0,
+        },
+      })
+      await page.getByRole('button', { name: '重试', exact: true }).click()
+      await page.locator('[data-skill-repository="example/new"]').waitFor()
+      assert.equal(await page.getByRole('alert').count(), 0)
+      await quit(application)
+    } finally {
+      await application.close().catch(() => undefined)
+      await fixture.cleanup()
+    }
+  },
+)
+
+test(
   '真实公开目录：搜索、定位到固定提交并下载预览，不自动安装',
   { timeout: 90000, skip: process.env.WEFTPILOT_REAL_SKILLS !== '1' },
   async () => {

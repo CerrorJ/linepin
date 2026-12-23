@@ -14,9 +14,8 @@ test(
       await openRoleEditor(page)
       await page.getByLabel('角色名称', { exact: true }).fill('六步配置角色')
       await page.getByLabel('职责', { exact: true }).fill('完成已确认的需求。')
-      await roleDialog(page).getByText('角色工作要求', { exact: true }).click()
-      await page.getByLabel('输入要求', { exact: true }).fill('明确输入')
-      await page.getByLabel('交付要求', { exact: true }).fill('可追踪交付')
+      // 与 Agent-Team 一致：角色只有职责说明，没有单独的输入、交付要求。
+      assert.equal(await page.getByLabel(/^(输入要求|交付要求)$/).count(), 0)
       await goRoleStep(page, 1)
       await page.getByRole('combobox', { name: '默认 CLI', exact: true }).selectOption('claude')
       await roleDialog(page).getByRole('combobox', { name: '模型', exact: true }).waitFor()
@@ -29,7 +28,10 @@ test(
       await roleDialog(page).locator('[data-role-step="1"]').waitFor({ state: 'visible' })
       await goRoleStep(page, 0)
       assert.equal(await page.getByLabel('角色名称', { exact: true }).inputValue(), '六步配置角色')
-      assert.equal(await page.getByLabel('输入要求', { exact: true }).inputValue(), '明确输入')
+      assert.equal(
+        await page.getByLabel('职责', { exact: true }).inputValue(),
+        '完成已确认的需求。',
+      )
       await goRoleStep(page, 1)
       assert.equal(
         await page.getByRole('combobox', { name: '默认 CLI', exact: true }).inputValue(),
@@ -44,10 +46,9 @@ test(
       await roleDialog(page).getByRole('heading', { name: '角色已保存，可以使用' }).waitFor()
       const original = (await snapshot(page)).roles.find((role) => role.name === '六步配置角色')!
       assert.equal(original.cli, 'claude')
-      assert.equal(original.inputRequirements, '明确输入')
+      assert.equal(original.responsibility, '完成已确认的需求。')
       await goRoleStep(page, 0)
-      await roleDialog(page).getByText('角色工作要求', { exact: true }).click()
-      await page.getByLabel('输入要求', { exact: true }).fill('新的明确输入')
+      await page.getByLabel('职责', { exact: true }).fill('完成需求并附上测试结果。')
       await goRoleStep(page, 5)
       assert.equal((await snapshot(page)).roles.length, 2)
       await page.getByRole('button', { name: '保存新版本', exact: true }).click()
@@ -58,9 +59,8 @@ test(
         original,
       )
       assert.equal(
-        state.roles.find((role) => role.id === original.id && role.version === 2)
-          ?.inputRequirements,
-        '新的明确输入',
+        state.roles.find((role) => role.id === original.id && role.version === 2)?.responsibility,
+        '完成需求并附上测试结果。',
       )
       assert.equal(state.runs.length, 0)
       await page.getByRole('button', { name: '关闭配置', exact: true }).click()

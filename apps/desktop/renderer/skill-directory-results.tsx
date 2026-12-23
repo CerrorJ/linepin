@@ -7,7 +7,7 @@ import type { SkillCatalogEntry } from './skill-catalog'
 import { installCount } from './skill-counts'
 import { groupSkillListings, type SkillRepository } from './skill-directory'
 import { SkillDirectoryDetail } from './skill-directory-detail'
-import { useSkillSearch } from './use-skill-search'
+import { useSkillSearch, type SkillSearch } from './use-skill-search'
 import type { WorkspaceActions } from './use-workspace'
 
 interface DirectoryContext {
@@ -31,19 +31,59 @@ export const SkillDirectoryResults = ({
           {t('内容实时读取，搜索词会发送到 skills.sh。安装前仍需核对技能内容与许可证。')}
         </small>
       </div>
-      {search.state === 'searching' && <p role="status">{t('正在读取公开目录…')}</p>}
-      {search.state === 'failed' && (
-        <p role="alert">
-          {t('暂时无法读取公开目录。')}{' '}
-          <button type="button" onClick={search.retry}>
-            {t('重试')}
-          </button>
-        </p>
-      )}
-      {search.result && <DirectoryGrid result={search.result} {...context} />}
+      <DirectoryStatus search={search} />
+      {search.answer && <DirectoryGrid result={search.answer.result} {...context} />}
     </section>
   )
 }
+
+const DirectoryStatus = ({ search }: { search: SkillSearch }) => {
+  const { t, language } = useI18n()
+  const readAt =
+    search.answer && new Date(search.answer.readAt).toLocaleString(language, timeFormat)
+  if (search.state === 'ready') return null
+  if (search.state === 'failed')
+    return (
+      <p role="alert">
+        {t(readAt ? '更新失败，先显示 N 读取的内容。' : '暂时无法读取公开目录。').replace(
+          'N',
+          readAt ?? '',
+        )}{' '}
+        <button type="button" onClick={search.retry}>
+          {t('重试')}
+        </button>
+      </p>
+    )
+  if (readAt)
+    return (
+      <p role="status" className="muted">
+        {t('正在更新，先显示 N 读取的内容。').replace('N', readAt)}
+      </p>
+    )
+  return (
+    <>
+      <p role="status" className="visually-hidden">
+        {t('正在读取公开目录…')}
+      </p>
+      <div className="skill-catalog-grid" aria-hidden="true">
+        {Array.from({ length: 6 }, (_, index) => (
+          <div key={index} className="skill-catalog-card skill-card-loading">
+            <span />
+            <span />
+            <span />
+          </div>
+        ))}
+      </div>
+    </>
+  )
+}
+
+const timeFormat = {
+  month: 'numeric',
+  day: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+} as const
 
 const DirectoryGrid = ({
   result,

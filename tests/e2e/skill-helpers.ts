@@ -9,37 +9,37 @@ export const skillFixtureCommits = [
 export const skillProofV1 = 'weftpilot-skill-integration-f936a5d1-80b9-4c0c-95da-ec75fe2d15f4\n'
 export const fixtureSkillDirectory = 'tests/fixtures/skills/weftpilot-verification'
 
-/** 下载真实公共提交，不替换网络、安装器或内核；本仓原创MIT资源免于复制第三方技能。 */
+/** 界面只从公开目录登记来源；测试需要固定的旧提交，经同一命名接口登记，再走真实下载与界面确认。 */
 export const importFixtureSkill = async (page: Page, version: 1 | 2 = 1) => {
   await page.locator('.primary-navigation [data-page="skills"]').click()
   await page.getByRole('button', { name: /^(添加技能|Add skills)$/, exact: true }).click()
-  await page.getByRole('button', { name: '添加来源 / 预览技能', exact: true }).click()
-  if (version === 2) {
-    const source = (await snapshot(page)).skillSources[0]!
-    await page.getByRole('combobox', { name: '编辑来源', exact: true }).selectOption(source.id)
-  }
-  await page.getByLabel('来源名称', { exact: true }).fill('纬舟原创验收技能')
-  await page.getByLabel('公共仓库地址', { exact: true }).fill('https://github.com/CerrorJ/linepin')
-  await page
-    .getByLabel('固定提交（40位 SHA）', { exact: true })
-    .fill(skillFixtureCommits[version - 1]!)
-  await page
-    .getByRole('button', { name: version === 1 ? '添加来源' : '保存来源新版本', exact: true })
-    .click()
+  const saved = (await snapshot(page)).skillSources[0]
+  await page.evaluate(
+    async (input) =>
+      window.weftpilot!.workflow.saveSkillSource({ key: crypto.randomUUID(), input }),
+    {
+      ...(saved && { id: saved.id }),
+      expectedVersion: version - 1,
+      name: '纬舟原创验收技能',
+      repository: 'https://github.com/CerrorJ/linepin',
+      commit: skillFixtureCommits[version - 1]!,
+    },
+  )
   const sources = await waitForSnapshot({
     page,
     timeout: 10000,
     predicate: (state) => state.skillSources.length === version,
   })
   const source = sources.skillSources.find((item) => item.version === version)!
-  await page
-    .getByRole('combobox', { name: '来源版本', exact: true })
-    .selectOption(`${source.id}@${source.version}`)
-  await page.getByLabel('技能目录（仓库内）', { exact: true }).fill(fixtureSkillDirectory)
-  await page
-    .getByLabel('许可证文件（仓库内）', { exact: true })
-    .fill(`${fixtureSkillDirectory}/LICENSE`)
-  await page.getByRole('button', { name: '下载并校验预览', exact: true }).click()
+  await page.evaluate(
+    async (input) => window.weftpilot!.workflow.importSkill({ key: crypto.randomUUID(), input }),
+    {
+      sourceId: source.id,
+      sourceVersion: source.version,
+      directory: fixtureSkillDirectory,
+      licensePath: `${fixtureSkillDirectory}/LICENSE`,
+    },
+  )
   const result = await waitForSnapshot({
     page,
     timeout: 60000,
@@ -56,6 +56,7 @@ export const importFixtureSkill = async (page: Page, version: 1 | 2 = 1) => {
     result.skills.some((skill) => skill.id === item.id),
     false,
   )
+  await openSkillDetail(page, item.id)
   const record = page.locator(`[data-import-id="${item.id}"]`)
   await record.getByRole('button', { name: '确认安装此版本', exact: true }).click()
   assert.equal(

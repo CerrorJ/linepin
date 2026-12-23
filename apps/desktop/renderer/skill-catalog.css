@@ -161,6 +161,10 @@
   margin: 0;
 }
 
+.skill-directory-heading ~ p {
+  margin-block: 0 12px;
+}
+
 .skill-directory-list {
   margin: 0;
   padding: 0;
@@ -193,4 +197,26 @@
 .skill-directory-list [role='alert'] {
   grid-column: 1 / -1;
   margin: 0;
+}
+
+.skill-card-loading {
+  min-height: 190px;
+  animation: skill-loading 1.4s ease-in-out infinite alternate;
+}
+
+.skill-card-loading span {
+  width: 55%;
+  height: 12px;
+  border-radius: var(--radius-lg);
+  background: var(--line);
+}
+
+.skill-card-loading span + span {
+  width: 90%;
+}
+
+@keyframes skill-loading {
+  to {
+    opacity: 0.45;
+  }
 }

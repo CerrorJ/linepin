@@ -59,3 +59,25 @@ test('角色表单草稿绑定编辑起始版本；读最新配置不能静默�
     else Reflect.deleteProperty(globalThis, 'sessionStorage')
   }
 })
+
+test('旧角色的输入与交付要求并入职责，不丢内容也不重复', () => {
+  const role: RoleVersion = {
+    id: randomUUID(),
+    version: 1,
+    name: '旧角色',
+    responsibility: '负责前端',
+    model: '',
+    skills: [],
+    permission: 'read-only',
+    createdAt: new Date().toISOString(),
+    inputRequirements: '设计稿',
+    deliveryRequirements: '测试结果',
+  }
+  const draft = initialRoleDraft(role)
+  assert.equal(draft.responsibility, '负责前端\n输入要求：设计稿\n交付要求：测试结果')
+  assert.equal(draft.inputRequirements + draft.deliveryRequirements, '')
+  assert.equal(
+    initialRoleDraft({ ...role, inputRequirements: '', deliveryRequirements: '' }).responsibility,
+    '负责前端',
+  )
+})

@@ -13,24 +13,13 @@ export const RoleBasics = ({ draft }: { draft: RoleDraft }) => {
         value={draft.name}
         placeholder={t('例如：全栈开发')}
       />
-      <TextField name="responsibility" label={t('职责')} value={draft.responsibility} multiline />
-      <details className="role-optional">
-        <summary>{t('角色工作要求')}</summary>
-        <TextField
-          name="inputRequirements"
-          label={t('输入要求')}
-          value={draft.inputRequirements}
-          multiline
-          optional
-        />
-        <TextField
-          name="deliveryRequirements"
-          label={t('交付要求')}
-          value={draft.deliveryRequirements}
-          multiline
-          optional
-        />
-      </details>
+      <TextField
+        name="responsibility"
+        label={t('职责')}
+        value={draft.responsibility}
+        placeholder={t('例如：负责前端开发。动手前先确认需求，交付时说明改动和测试结果。')}
+        multiline
+      />
     </>
   )
 }

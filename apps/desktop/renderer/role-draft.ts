@@ -20,6 +20,7 @@ export const roleDraftSchema = z
     permission: z.enum(['read-only', 'workspace-write']),
     skills: z.array(skillReferenceSchema).max(12),
     slug: z.string().max(64).default(''),
+    /** 已取消，Agent-Team 的角色只有职责说明；只为读取升级前的草稿而接受，读取后并入职责。 */
     inputRequirements: z.string().max(20_000).default(''),
     deliveryRequirements: z.string().max(20_000).default(''),
     group: z.string().max(40).default(''),
@@ -30,6 +31,19 @@ export const roleDraftSchema = z
   })
   .strict()
 export type RoleDraft = z.infer<typeof roleDraftSchema>
+
+/** 沿用内核写进提示词的格式，合并后执行者看到的要求不变。 */
+const mergedResponsibility = (
+  role: Pick<RoleVersion, 'responsibility' | 'inputRequirements' | 'deliveryRequirements'>,
+): string =>
+  [
+    role.responsibility,
+    role.inputRequirements && `输入要求：${role.inputRequirements}`,
+    role.deliveryRequirements && `交付要求：${role.deliveryRequirements}`,
+  ]
+    .filter(Boolean)
+    .join('\n')
+
 export const initialRoleDraft = (role: RoleVersion | undefined): RoleDraft => {
   if (!role)
     return {
@@ -52,15 +66,15 @@ export const initialRoleDraft = (role: RoleVersion | undefined): RoleDraft => {
   return {
     ...initialRoleFeishuDraft(role),
     name: role.name,
-    responsibility: role.responsibility,
+    responsibility: mergedResponsibility(role),
     cli: role.cli ?? '',
     profile: profile ? `${profile.id}@${profile.version}` : '',
     model: role.model,
     permission: role.permission,
     skills: role.skills,
     slug: role.slug ?? `role-${role.id.replaceAll('-', '')}`,
-    inputRequirements: role.inputRequirements ?? '',
-    deliveryRequirements: role.deliveryRequirements ?? '',
+    inputRequirements: '',
+    deliveryRequirements: '',
     group: role.group ?? '',
     step: 0,
     baseVersion: role.version,
@@ -79,7 +93,13 @@ export const readRoleDraft = (key: string, fallback?: RoleDraft): RoleDraft | un
     )
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined
     const result = roleDraftSchema.safeParse({ ...fallback, ...raw })
-    return result.success ? result.data : undefined
+    if (!result.success) return undefined
+    return {
+      ...result.data,
+      responsibility: mergedResponsibility(result.data),
+      inputRequirements: '',
+      deliveryRequirements: '',
+    }
   } catch {
     return undefined
   }
@@ -100,8 +120,6 @@ export const writeRoleDraft = (
       'model',
       'permission',
       'slug',
-      'inputRequirements',
-      'deliveryRequirements',
       'group',
       'feishuAppId',
       'feishuTenantKey',

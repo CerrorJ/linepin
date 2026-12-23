@@ -26,6 +26,7 @@ export const TextField = ({
           name={name}
           defaultValue={value}
           required={!optional}
+          placeholder={placeholder}
           rows={3}
           maxLength={20000}
         />

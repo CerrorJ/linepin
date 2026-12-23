@@ -1,50 +1,50 @@
 import { useEffect, useState } from 'react'
-import {
-  skillSearchInputSchema,
-  skillSearchResultSchema,
-  type SkillSearchResult,
-} from '@linepin/agent-team-kernel/protocol'
-import { workflow } from './desktop-api'
+import { skillSearchInputSchema } from '@linepin/agent-team-kernel/protocol'
+import { isFresh, lastAnswer, readDirectory, type DirectoryAnswer } from './skill-directory-cache'
 
 const typingPause = 400
 
 export interface SkillSearch {
   state: 'searching' | 'ready' | 'failed'
-  /** 没有关键词或关键词过短时，内容是当前热门榜而不是搜索结果。 */
+  /** 没有关键词或关键词过短时，内容是热门榜而不是搜索结果。 */
   popular: boolean
-  result?: SkillSearchResult
+  /** 更新期间和更新失败时，仍是上次读到的内容。 */
+  answer: DirectoryAnswer | undefined
   retry: () => void
 }
 
-/** 停止输入后才查询公开目录；较早的回复不能覆盖当前关键词的结果。 */
+/** 停止输入后才查询公开目录；已有内容先显示，再在后台更新。 */
 export const useSkillSearch = (text: string): SkillSearch => {
   const input = skillSearchInputSchema.safeParse({ query: text })
-  const query = input.success ? input.data.query : undefined
+  const query = (input.success && input.data.query) || ''
   const [attempt, setAttempt] = useState(0)
-  const [answer, setAnswer] = useState<{ key: string; result?: SkillSearchResult }>()
-  const key = `${attempt}:${query ?? ''}`
+  const [settled, setSettled] = useState({ key: '', failed: false })
+  const key = `${attempt}:${query}`
   useEffect(() => {
     let current = true
+    const settle = (failed: boolean) => {
+      if (current) setSettled({ key, failed })
+    }
     const timer = setTimeout(
       () => {
-        void workflow()
-          .searchSkills(query ? { query } : {})
-          .then((raw) => ({ key, result: skillSearchResultSchema.parse(raw) }))
-          .catch(() => ({ key }))
-          .then((next) => {
-            if (current) setAnswer(next)
-          })
+        readDirectory(query).then(
+          () => settle(false),
+          () => settle(true),
+        )
       },
-      query ? typingPause : 0,
+      query && !lastAnswer(query) ? typingPause : 0,
     )
     return () => {
       current = false
       clearTimeout(timer)
     }
   }, [key, query])
-  const base = { popular: !query, retry: () => setAttempt((count) => count + 1) }
-  if (answer?.key !== key) return { ...base, state: 'searching' }
-  return answer.result
-    ? { ...base, state: 'ready', result: answer.result }
-    : { ...base, state: 'failed' }
+  const answer = lastAnswer(query)
+  const done = settled.key === key
+  return {
+    state: done && settled.failed ? 'failed' : done || isFresh(answer) ? 'ready' : 'searching',
+    popular: !query,
+    answer,
+    retry: () => setAttempt((count) => count + 1),
+  }
 }

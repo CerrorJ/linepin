@@ -20,8 +20,9 @@ export const saveRoleConfiguration = async (input: {
     name: formText(form, 'name'),
     responsibility: formText(form, 'responsibility'),
     slug: formText(form, 'slug'),
-    inputRequirements: formText(form, 'inputRequirements'),
-    deliveryRequirements: formText(form, 'deliveryRequirements'),
+    // 旧要求已并入职责；明确清空，避免内核沿用上一版本而重复写进提示词。
+    inputRequirements: '',
+    deliveryRequirements: '',
     group: formText(form, 'group'),
     ...defaultCli(formText(form, 'cli')),
     modelProfileRef: selectedModel(formText(form, 'profile')),
