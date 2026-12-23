@@ -48,11 +48,24 @@ export const scheduleRule = (draft: TimingDraft): ScheduleRule => {
   return { kind: 'cron', expression: `${minutes} ${hour} * * ${days}`, timezone }
 }
 
-/** 每天、每周的写法由表单生成；其他 Cron 原样显示，不猜测含义。 */
+/** 表单生成逗号列表，对话中创建的常用范围写法（如 1-5）；倒序范围不是合法的 Cron。 */
+const parseDays = (field: string): number[] | undefined => {
+  if (field === '*') return []
+  const days = field.split(',').flatMap((part) => {
+    const [from = 0, to = from] = part.split('-').map(Number)
+    return Array.from({ length: Math.max(0, to - from + 1) }, (_, index) => from + index)
+  })
+  return days.length ? [...new Set(days)] : undefined
+}
+
+/** 每天、每周的写法转成表单能编辑的时间；其他 Cron 原样显示，不猜测含义。 */
 const parseClock = (expression: string) => {
-  const match = /^(\d{1,2}) (\d{1,2}) \* \* (\*|[0-6](?:,[0-6])*)$/.exec(expression)
+  const match = /^(\d{1,2}) (\d{1,2}) \* \* (\*|[0-6](?:-[0-6])?(?:,[0-6](?:-[0-6])?)*)$/.exec(
+    expression,
+  )
   if (!match || Number(match[1]) > 59 || Number(match[2]) > 23) return undefined
-  const days = match[3] === '*' ? [] : match[3]!.split(',').map(Number)
+  const days = parseDays(match[3]!)
+  if (!days) return undefined
   return { time: `${pad(Number(match[2]))}:${pad(Number(match[1]))}`, days }
 }
 

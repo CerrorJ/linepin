@@ -5,6 +5,7 @@ import { useI18n } from './preferences'
 import { HumanRequestForm } from './human-request-form'
 import { Icon, type IconName } from './icon'
 import { Markdown } from './markdown'
+import { SpecDocuments } from './spec-documents'
 import './human-requests.css'
 
 export const RunHumanRequests = ({
@@ -30,9 +31,10 @@ export const RunHumanRequests = ({
 const kinds: Record<HumanRequest['payload']['kind'], { label: string; icon: IconName }> = {
   clarification: { label: '澄清问题', icon: 'spark' },
   plan: { label: '方案确认', icon: 'file' },
+  spec: { label: '产品方案', icon: 'file' },
   operation: { label: '单次操作审批', icon: 'shield' },
 }
-export const requestStatusLabels = {
+const requestStatusLabels = {
   pending: '待处理',
   approved: '已确认',
   answered: '已回答',
@@ -68,7 +70,7 @@ export const HumanRequestCard = ({
           <span className="human-request-kind">{t(kind.label)}</span>
           <h3>{requestTitle(request)}</h3>
         </div>
-        {!pending && <span className="badge">{t(requestStatusLabels[request.status])}</span>}
+        {!pending && <span className="badge">{t(requestStatus(request))}</span>}
       </header>
       {openTask && <RequestSource request={request} actions={actions} openTask={openTask} />}
       <HumanRequestContent request={request} />
@@ -81,8 +83,12 @@ export const HumanRequestCard = ({
   )
 }
 
+/** 方案被退回后角色会接着改，不是拒绝执行。 */
+export const requestStatus = ({ payload, status }: HumanRequest) =>
+  payload.kind === 'spec' && status === 'rejected' ? '已要求修改' : requestStatusLabels[status]
+
 const requestTitle = ({ payload }: HumanRequest) => {
-  if (payload.kind === 'plan') return payload.title
+  if (payload.kind === 'plan' || payload.kind === 'spec') return payload.title
   return payload.kind === 'clarification' ? payload.request.title : payload.request.operation
 }
 
@@ -130,6 +136,7 @@ const HumanRequestContent = ({ request }: { request: HumanRequest }) => {
   if (payload.kind === 'clarification')
     return payload.request.intro ? <Markdown text={payload.request.intro} /> : null
   if (payload.kind === 'plan') return <Markdown text={payload.summary} />
+  if (payload.kind === 'spec') return <SpecDocuments payload={payload} />
   return (
     <>
       <p className="preserve-text human-request-detail">{payload.request.detail}</p>

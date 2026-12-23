@@ -48,6 +48,7 @@
 
 .schedule-summary,
 .schedule-next,
+.schedule-source,
 .schedule-runs {
   color: var(--muted);
   font-size: var(--text-xs);
@@ -56,6 +57,21 @@
 .schedule-runs {
   display: grid;
   gap: 4px;
+}
+
+.schedule-source {
+  display: flex;
+  gap: 8px;
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+.schedule-source .link-button {
+  min-width: 0;
+  overflow: hidden;
+  font-size: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .schedule-runs details p {

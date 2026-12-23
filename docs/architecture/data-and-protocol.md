@@ -2,7 +2,7 @@
 
 状态：v0.2 协议设计草案，按已确认的 Agent-Team 打包内核方向修订；细节由 M0 技术验证。所有业务对象、状态机、数据库和权威事件在 Agent-Team 内核实现并统一维护，拾线只消费协议和投影，不创建第二份业务持久化。本文不表示接口已经实现。
 
-## 0. 内核 0.23.0 与 0.24.0 的变化
+## 0. 内核 0.23.0 至 0.25.0 的变化
 
 2026-12-23 起以下行为已实现，与后文设计草案不同处以此为准：
 
@@ -12,6 +12,11 @@
 - `team.createTask` 不带 `steps` 时创建自主协作任务，经 `run.start` 启动负责人。负责人派活后进入 `waiting_team`，成员结束后自动继续，超过 `collaboration.maxRounds` 时以 `TEAM_ROUND_LIMIT` 结束。
 - 成员子任务带 `dispatch` 标记，由内核完成验收，用户只能停止。带 `steps` 的旧团队任务仍按原规则运行。
 - 0.24.0（数据版本 16）新增 `schedule.save`、`schedule.setStatus`、`schedule.run` 和 `schedule.delete`。快照新增 `schedules` 与 `scheduleRuns`，后者每个计划最多 10 条。由定时任务发起的 Run 带 `scheduledFor`。触发、跳过和错过都由内核判断，桌面只提交规则并显示结果。
+- 0.25.0（数据版本 17）：
+  - 新增 `task.compact` 命令，结果写入 `Task.compaction`，不产生 Run 或交付，也不改变任务状态。
+  - 新增只读查询 `workspace.cliSessions`，创建任务时可带 `historySession`。
+  - 人工请求新增 `spec` 类型。确认后 Run 直接成功并完成交付，退回意见交给原会话继续。
+  - `Run.appTools` 记录本次执行可用的宿主工具，`Schedule.sourceTaskId` 记录计划由哪段对话创建。
 
 ## 1. 领域对象
 

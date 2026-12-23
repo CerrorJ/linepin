@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { AttentionDetail } from './attention-detail'
 import { attentionItems, resolvedItems, type AttentionItem } from './attention-items'
-import { requestStatusLabels } from './human-request-card'
+import { requestStatus } from './human-request-card'
 import { EmptyState } from './empty-state'
 import { PageHeading } from './page-heading'
 import { useI18n } from './preferences'
@@ -92,6 +92,6 @@ const AttentionList = ({
 const ItemStatus = ({ item }: { item: AttentionItem }) => {
   const { t } = useI18n()
   if (item.kind === 'request' && item.request.status !== 'pending')
-    return <span className="badge">{t(requestStatusLabels[item.request.status])}</span>
+    return <span className="badge">{t(requestStatus(item.request))}</span>
   return <TaskStatusBadge task={item.task} run={item.run} />
 }

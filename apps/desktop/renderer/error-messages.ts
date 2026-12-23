@@ -6,6 +6,7 @@ import { backupErrors } from './english-backup'
 import { ownerConfirmationErrors } from './english-owner-confirmation'
 import { notificationErrors } from './english-settings-runtime'
 import { scheduleErrors } from './english-schedules'
+import { agentToolErrors } from './english-agent-tools'
 const messages: Record<string, [string, string]> = {
   ...notificationErrors,
   GIT_INSPECTION_FAILED: [
@@ -39,6 +40,7 @@ const messages: Record<string, [string, string]> = {
   ...backupErrors,
   ...ownerConfirmationErrors,
   ...scheduleErrors,
+  ...agentToolErrors,
   PROJECT_SELECTION_STALE: [
     '仓库选择已失效，请重新选择文件夹。',
     'The folder selection expired. Choose the folder again.',

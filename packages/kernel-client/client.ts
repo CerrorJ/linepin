@@ -11,6 +11,7 @@ import {
   type PreflightInput,
   type TaskTimelineInput,
   type CliCheckInput,
+  type CliSessionsInput,
   type ProjectFeishuInput,
   type FeishuRestoreInput,
   type FeishuRestoreStatus,
@@ -124,6 +125,14 @@ export class KernelClient {
       method: 'kernel.cliCheck',
       input,
     })
+  }
+
+  /** 首次读取需要启动 CLI 自带的服务，沿用较长时限。 */
+  cliSessions(input: CliSessionsInput): Promise<unknown> {
+    return this.sendRequest(
+      { protocolVersion: 1, requestId: randomUUID(), method: 'workspace.cliSessions', input },
+      60_000,
+    )
   }
 
   taskTimeline(input: TaskTimelineInput): Promise<unknown> {

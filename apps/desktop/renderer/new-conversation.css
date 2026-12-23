@@ -168,3 +168,13 @@
   max-height: 160px;
   margin-top: 8px;
 }
+
+/* 发送前的说明：在哪里执行，以及接着哪段历史会话。 */
+.new-conversation-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  min-width: 0;
+}
