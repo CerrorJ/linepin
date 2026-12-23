@@ -10,12 +10,14 @@ import { ChangeCard } from './change-card'
 import { RunControls } from './run-controls'
 import { TaskExecutionRail } from './task-execution-rail'
 import { TaskRelations } from './task-relations'
-import { RunHumanRequests } from './human-request-card'
+import { HumanRequestCard, RunHumanRequests } from './human-request-card'
 import { taskRuns } from './task-run-history'
 import { TaskConversation } from './task-conversation'
 import { ReviewBar } from './review-bar'
 import { useConversationScroll } from './use-conversation-scroll'
 import { TaskRunComposer } from './task-run-composer'
+import { TeamCollaboration } from './team-collaboration'
+import { isAutonomousTeam, teamSteps } from './team-progress'
 import './task-review.css'
 import './task-workspace-detail.css'
 
@@ -44,6 +46,13 @@ export const TaskDetail = (context: TaskContext & { back: ReactNode }) => {
         </section>
         <footer className="task-compose-dock">
           <ReviewBar task={task} run={run} state={state} actions={actions} openTask={selectTask} />
+          <TeamCollaboration
+            task={task}
+            state={state}
+            openTask={selectTask}
+            railOpen={rail.open}
+            openRail={rail.toggle}
+          />
           <TaskRunComposer task={task} state={state} actions={actions} />
         </footer>
       </div>
@@ -60,8 +69,9 @@ export const TaskDetail = (context: TaskContext & { back: ReactNode }) => {
 
 /** 需要用户处理的那一条；变化时重新定位，其余情况只在切换对话时定位。 */
 const conversationAnchor = (task: Task, run: Run | undefined, state: WorkspaceSnapshot) => {
+  const runs = [run, ...teamSteps(state, task.id).map((step) => step.run)]
   const request = state.humanRequests.find(
-    (item) => item.runId === run?.id && item.status === 'pending',
+    (item) => item.status === 'pending' && runs.some((entry) => entry?.id === item.runId),
   )
   if (request) return request.id
   return task.status === 'in_review' ? `review:${run?.id ?? ''}` : ''
@@ -118,9 +128,10 @@ const TaskConversationBody = ({
   return (
     <>
       <TaskGoals task={task} />
-      <TaskConversation task={task} run={run} state={state} />
+      <TaskConversation task={task} state={state} />
       <TaskRelations task={task} state={state} selectTask={selectTask} />
       {run && <RunHumanRequests key={run.id} runId={run.id} actions={actions} />}
+      <MemberRequests task={task} state={state} actions={actions} selectTask={selectTask} />
       <div className="task-run-actions">
         <RunControls task={task} run={run} actions={actions} project={project} />
         {run && (
@@ -136,6 +147,22 @@ const TaskConversationBody = ({
       </div>
     </>
   )
+}
+
+/** 成员的提问和审批直接在团队对话里处理，不必先找到是哪个子任务。 */
+const MemberRequests = ({ task, state, actions, selectTask }: TaskContext) => {
+  if (!isAutonomousTeam(task)) return null
+  const runs = new Set(teamSteps(state, task.id).map((step) => step.run?.id))
+  return state.humanRequests
+    .filter((request) => request.status === 'pending' && runs.has(request.runId))
+    .map((request) => (
+      <HumanRequestCard
+        key={`${request.id}:${request.version}`}
+        request={request}
+        actions={actions}
+        openTask={selectTask}
+      />
+    ))
 }
 
 const TaskGoals = ({ task }: { task: Task }) => {

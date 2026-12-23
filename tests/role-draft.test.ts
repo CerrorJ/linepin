@@ -16,13 +16,16 @@ test('角色表单草稿绑定编辑起始版本；读最新配置不能静默�
     permission: 'read-only',
     createdAt: new Date().toISOString(),
     slug: 'draft-unit-role',
-    maxConcurrency: 2,
+    group: '开发',
   }
   const original = initialRoleDraft(role)
   const current = initialRoleDraft({ ...role, version: 2, name: '新的共享版本' })
   assert.equal(roleDraftKey(role), roleDraftKey({ ...role, version: 2 }))
   const values = new Map([
-    [roleDraftKey(role), JSON.stringify({ ...original, name: '保留的修改', step: 2 })],
+    [
+      roleDraftKey(role),
+      JSON.stringify({ ...original, name: '保留的修改', step: 2, maxConcurrency: 2 }),
+    ],
   ])
   const previous = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage')
   Object.defineProperty(globalThis, 'sessionStorage', {
@@ -48,7 +51,7 @@ test('角色表单草稿绑定编辑起始版本；读最新配置不能静默�
     values.set(`${key}.1`, JSON.stringify(legacy))
     const restored = readRoleDraft(key, original)!
     assert.equal(restored.slug, role.slug)
-    assert.equal(restored.maxConcurrency, 2)
+    assert.equal(restored.group, '开发')
     assert.equal(restored.baseVersion, 1)
     assert.equal(values.has(key), false)
   } finally {

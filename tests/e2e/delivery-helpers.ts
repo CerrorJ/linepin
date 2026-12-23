@@ -25,6 +25,6 @@ export const requestChanges = async (page: Page, reason: string) => {
   const composer = page.getByRole('form', { name: /^(下次执行输入|Next run input)$/ })
   await composer.getByRole('textbox').fill(reason)
   await composer
-    .getByRole('button', { name: /^(要求修改并重新执行|Request changes and run again)$/ })
+    .getByRole('button', { name: /^(要求修改并继续|Request changes and continue)$/ })
     .click()
 }

@@ -17,6 +17,7 @@ const inFlight = new Set<Run['status']>([
   'running',
   'waiting_input',
   'waiting_approval',
+  'waiting_team',
   'stopping',
 ])
 
@@ -67,7 +68,7 @@ export const CliRuntimeDetail = ({
       )}
       <section aria-label={t('CLI分项检查')}>
         <h4>{t('CLI分项检查')}</h4>
-        <p className="muted">{t('登录检查使用 CLI 默认账户。模型连接可通过角色试运行确认。')}</p>
+        <p className="muted">{t('登录检查使用 CLI 默认账户，不验证模型连接。')}</p>
         <CliCheckFields checks={checks} />
       </section>
     </div>

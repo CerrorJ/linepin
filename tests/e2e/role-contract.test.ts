@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { createFixture, launch, configure, snapshot, quit } from './workflow-helpers'
 
 test(
-  '实际锁定内核协议边界：新增角色字段经命名IPC往返，旧客户端继承、不可变标识和试运行守卫',
+  '实际锁定内核协议边界：新增角色字段经命名IPC往返，旧客户端继承、不可变标识，保存即可用且试运行命令已移除',
   { timeout: 45000 },
   async () => {
     const fixture = await createFixture()
@@ -83,23 +83,28 @@ test(
         ),
         /ROLE_IDENTIFIER_IMMUTABLE/,
       )
-      const readiness = state.roleReadiness.find((item) => item.roleId === original.id)!
-      await assert.rejects(
+      // 停用是唯一的可用性开关：没有记录即可用，停用不随新版本失效，也不产生执行。
+      const setEnabled = (enabled: boolean, version: number) =>
         page.evaluate(
-          async ({ role, readiness }) =>
+          async ({ role, enabled, version }) =>
             window.weftpilot!.workflow.setRoleEnabled({
               key: crypto.randomUUID(),
               input: {
                 roleId: role.id,
                 expectedRoleVersion: role.version,
-                expectedReadinessVersion: readiness.version,
-                enabled: true,
+                expectedReadinessVersion: version,
+                enabled,
               },
             }),
-          { role: latest, readiness },
-        ),
-        /ROLE_NOT_READY/,
-      )
+          { role: latest, enabled, version },
+        )
+      const readiness = async () =>
+        (await snapshot(page)).roleReadiness.find((item) => item.roleId === original.id)
+      await setEnabled(false, (await readiness())?.version ?? 0)
+      assert.equal((await readiness())?.enabled, false)
+      await setEnabled(true, (await readiness())!.version)
+      assert.equal((await readiness())?.enabled, true)
+      assert.equal(await page.evaluate(() => 'trialRole' in window.weftpilot!.workflow), false)
       assert.deepEqual((await snapshot(page)).roles, state.roles)
       assert.equal((await snapshot(page)).runs.length, 0)
       await quit(application)

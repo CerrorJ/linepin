@@ -1,0 +1,125 @@
+/* 输入框上方的团队进展卡片；成员多时在卡片内滚动，不把输入框推出视口。 */
+.team-collaboration {
+  margin-bottom: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font-size: var(--text-xs);
+}
+
+.team-collaboration > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0;
+  padding: 6px 12px;
+}
+
+.team-collaboration > header strong {
+  color: var(--text);
+}
+
+.team-collaboration > header > button:last-child,
+.team-changes {
+  margin-inline-start: auto;
+}
+
+.team-changes + button:last-child {
+  margin-inline-start: 0;
+}
+
+.team-changes {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.team-collaboration button.quiet {
+  min-height: var(--control-sm);
+  font-size: var(--text-xs);
+}
+
+.team-collaboration > p {
+  margin: 0;
+  padding: 0 12px 8px;
+}
+
+.team-collaboration > ul {
+  max-height: 152px;
+  margin: 0;
+  padding: 4px;
+  overflow: auto;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.team-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 28px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+}
+
+.team-step:hover {
+  background: var(--surface-hover);
+}
+
+.team-step > svg {
+  flex: none;
+}
+
+.team-step-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.team-step-status {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--muted);
+}
+
+.team-step-status[data-tone='done'] {
+  color: var(--status-complete);
+}
+
+.team-step-status:is([data-tone='attention'], [data-tone='failed']) {
+  color: var(--error);
+  font-weight: 600;
+}
+
+.team-handoffs {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.team-handoffs li {
+  display: grid;
+  gap: 4px;
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+
+.team-handoffs li > strong {
+  color: var(--emphasis);
+  font-size: var(--text-sm);
+}
+
+.team-handoffs .link-button {
+  justify-self: start;
+}
+
+.team-handoffs .preserve-text {
+  max-height: 200px;
+  overflow: auto;
+}

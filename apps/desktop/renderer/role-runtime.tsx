@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { ModelProfile, RoleVersion } from '@linepin/agent-team-kernel/protocol'
 import type { RoleDraft } from './role-draft'
 import { useI18n } from './preferences'
+import type { ExecutorCli } from './default-executors'
 import { CliModelCatalog } from './cli-model-catalog'
 import { latestVersions } from './object-versions'
 import { useCliCheck } from './use-cli-check'
@@ -13,29 +14,34 @@ interface RuntimeProps {
   draft: RoleDraft
 }
 
+/** 角色与 CLI 分离：这里只设默认值，每次对话都可以改选。 */
 export const RoleRuntime = (props: RuntimeProps) => {
+  const { t } = useI18n()
   const [cli, setCli] = useState(props.draft.cli)
   const [diagnosticsOpen, setDiagnosticsOpen] = useState(false)
   return (
     <>
       <label>
-        CLI
+        {t('默认 CLI')}
         <select
           name="cli"
           value={cli}
-          onChange={(event) => setCli(event.target.value as 'codex' | 'claude')}
+          onChange={(event) => setCli(event.target.value as RoleDraft['cli'])}
         >
+          <option value="">{t('不预设，开始对话时选择')}</option>
           <option value="codex">Codex</option>
           <option value="claude">Claude Code</option>
         </select>
       </label>
-      <RoleModelFields
-        key={cli}
-        {...props}
-        cli={cli}
-        diagnosticsOpen={diagnosticsOpen}
-        setDiagnosticsOpen={setDiagnosticsOpen}
-      />
+      {cli && (
+        <RoleModelFields
+          key={cli}
+          {...props}
+          cli={cli}
+          diagnosticsOpen={diagnosticsOpen}
+          setDiagnosticsOpen={setDiagnosticsOpen}
+        />
+      )}
     </>
   )
 }
@@ -48,7 +54,7 @@ const RoleModelFields = ({
   diagnosticsOpen,
   setDiagnosticsOpen,
 }: RuntimeProps & {
-  cli: RoleDraft['cli']
+  cli: ExecutorCli
   diagnosticsOpen: boolean
   setDiagnosticsOpen: (open: boolean) => void
 }) => {
@@ -93,7 +99,7 @@ const CliDiagnostics = ({
   open,
   setOpen,
 }: {
-  cli: RoleDraft['cli']
+  cli: ExecutorCli
   checks: ReturnType<typeof useCliCheck>
   open: boolean
   setOpen: (open: boolean) => void

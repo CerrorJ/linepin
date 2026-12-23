@@ -7,7 +7,7 @@ import { useRoleFormDraft } from './use-role-form-draft'
 
 type WizardField = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
 
-/** 只持有表单和确切版本引用；试运行与就绪状态始终读取共享内核。 */
+/** 只持有表单和确切版本引用；角色是否可用始终读取共享内核。 */
 export const useRoleWizard = (
   role: RoleVersion | undefined,
   actions: WorkspaceActions,

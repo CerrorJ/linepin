@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createFixture, launch, configure, snapshot, createTask, quit } from './workflow-helpers'
+import {
+  createFixture,
+  launch,
+  configure,
+  snapshot,
+  createTask,
+  openProjectComposer,
+  quit,
+} from './workflow-helpers'
 import {
   waitModelProfile,
   openTaskSite,
@@ -90,6 +98,11 @@ test('真实待执行任务负责人读取最新角色名称，旧版本配置�
   const application = await launch(fixture.data)
   try {
     const page = await configure(application, fixture.repository)
+    // 选过的角色会留在项目草稿里，随后的新对话沿用它。
+    const composer = await openProjectComposer(page)
+    await composer
+      .getByRole('combobox', { name: '角色或团队', exact: true })
+      .selectOption({ label: '测试开发者' })
     await createTask(page, '只保存任务，不调用CLI。', '负责人版本验证')
     const state = await snapshot(page)
     const original = state.roles[0]!

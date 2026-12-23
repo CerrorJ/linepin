@@ -41,9 +41,7 @@ const RoleCopyForm = ({ role, actions, copied, close }: Context & { close: () =>
         </strong>
       </p>
       <p className="field-note">
-        {t(
-          '复制职责、固定模型、Skill引用、权限及并发配置；生成新的未启用角色，不复制任务、试运行证明或飞书应用。',
-        )}
+        {t('复制职责、默认引擎、技能引用、权限和分组，不复制任务或飞书应用。')}
       </p>
       <TextField label={t('副本名称')} name="name" value={initial.name} />
       <label>
@@ -57,15 +55,13 @@ const RoleCopyForm = ({ role, actions, copied, close }: Context & { close: () =>
           defaultValue={initial.slug}
         />
       </label>
-      <p className="field-note">
-        {t('来源更新时会拒绝，不会悄悄改用新版本。副本仍需真实试运行后再启用。')}
-      </p>
+      <p className="field-note">{t('来源在此期间更新会拒绝复制，不会悄悄改用新版本。')}</p>
       <div className="role-copy-actions">
         <button type="button" disabled={actions.busy} onClick={close}>
           {t('取消')}
         </button>
         <button className="primary" disabled={actions.busy}>
-          {t('复制为未启用角色')}
+          {t('复制角色')}
         </button>
       </div>
     </form>

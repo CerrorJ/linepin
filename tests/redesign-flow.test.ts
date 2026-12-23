@@ -9,8 +9,8 @@ import {
 } from '@linepin/agent-team-kernel/protocol'
 import { parseUnifiedDiff, visibleDiffLines } from '../apps/desktop/renderer/diff-summary'
 import { launchIntent } from '../apps/desktop/renderer/preflight-command'
-import { composerMode } from '../apps/desktop/renderer/composer-mode'
-import { enabledRoles, readinessStep } from '../apps/desktop/renderer/default-executors'
+import { composerMode, hasComposer } from '../apps/desktop/renderer/composer-mode'
+import { selectableRoles } from '../apps/desktop/renderer/active-roles'
 import { missingBuiltins } from '../apps/desktop/renderer/builtin-executors'
 import { runWorkspaceMode } from '../apps/desktop/renderer/run-workspace-mode'
 import { sidebarTaskStates } from '../apps/desktop/renderer/sidebar-task-state'
@@ -102,7 +102,7 @@ const runOf = (
     processState: status === 'running' ? 'active' : 'confirmed_ended',
   })
 
-test('发送即执行：无 Run 时开始任务或团队计划，有 Run 时重试最新 Run', () => {
+test('发送即执行：无 Run 时开始对话，有 Run 时接着最新 Run；只有旧固定分工走团队入口', () => {
   const single = task('ready')
   assert.deepEqual(launchIntent(single, undefined), {
     operation: 'start',
@@ -111,6 +111,8 @@ test('发送即执行：无 Run 时开始任务或团队计划，有 Run 时重�
   })
   const team = task('ready', 'team_parent')
   assert.equal(launchIntent(team, undefined).operation, 'team')
+  const autonomous = { ...team, collaboration: { maxRounds: 16 } }
+  assert.equal(launchIntent(autonomous, undefined).operation, 'start')
   const run = runOf(single, 'failed')
   assert.deepEqual(launchIntent(single, run), {
     operation: 'retry',
@@ -140,54 +142,44 @@ const snapshotOf = (owner: Task, run: ReturnType<typeof runOf>, delivered: boole
     acceptances: [],
   }) as unknown as WorkspaceSnapshot
 
-test('输入框按任务阶段切换含义：待决定交付为要求修改，结束可重试为重新执行，其余只保存', () => {
+test('输入框按任务阶段切换含义：待决定交付为要求修改，已结束可接着说，执行中只保存', () => {
   const review = task('in_review')
   assert.equal(composerMode(review, snapshotOf(review, runOf(review, 'succeeded'), true)), 'revise')
   const failed = task('ready')
-  assert.equal(composerMode(failed, snapshotOf(failed, runOf(failed, 'failed'), false)), 'retry')
+  assert.equal(composerMode(failed, snapshotOf(failed, runOf(failed, 'failed'), false)), 'continue')
+  const done = task('done')
+  assert.equal(composerMode(done, snapshotOf(done, runOf(done, 'succeeded'), false)), 'continue')
   const running = task('in_progress')
   assert.equal(
     composerMode(running, snapshotOf(running, runOf(running, 'running'), false)),
     'queue',
   )
+  const team = { ...task('in_progress', 'team_parent'), collaboration: { maxRounds: 16 } }
+  const waiting = { ...runOf(team, 'succeeded'), status: 'waiting_team' as const }
+  assert.equal(composerMode(team, snapshotOf(team, waiting, false)), 'team')
+  assert.equal(hasComposer(team), true)
+  assert.equal(hasComposer(task('ready', 'team_parent')), false)
 })
 
-test('内置执行者只按内置标记去重；自建角色就绪按试运行→启用→就绪推进', () => {
-  const owner = task('ready')
-  const role = runOf(owner, 'succeeded').roleSnapshot as unknown as RoleVersion
-  const roles = [role]
-  // 同 CLI 的自建角色不算内置执行者，内置执行者仍会补上。
-  assert.deepEqual(missingBuiltins({ roles }, ['claude', 'codex']), ['claude', 'codex'])
+test('内置角色只按内置标记去重；角色保存即可选，停用和内置的不列出', () => {
+  const role = runOf(task('ready'), 'succeeded').roleSnapshot as unknown as RoleVersion
+  // 同 CLI 的自建角色不算内置角色，内置角色仍会补上。
+  assert.deepEqual(missingBuiltins({ roles: [role] }, ['claude', 'codex']), ['claude', 'codex'])
   const builtin = { ...role, id: randomUUID(), builtin: 'codex' as const }
   assert.deepEqual(missingBuiltins({ roles: [role, builtin] }, ['claude', 'codex']), ['claude'])
-  const view = (readiness: unknown[], runs: unknown[] = []) =>
-    ({ roles, roleReadiness: readiness, runs }) as unknown as WorkspaceSnapshot
-  const readiness = (state: string, enabled: boolean, latestTrialRunId: string | null = null) => ({
+  const state = { roles: [role, builtin], roleReadiness: [] }
+  assert.deepEqual(selectableRoles(state), [role])
+  const disabled = {
     roleId: role.id,
-    roleVersion: role.version,
-    state,
-    enabled,
-    latestTrialRunId,
-    version: 1,
-  })
-  assert.equal(readinessStep(view([]), role), 'trial')
-  const running = runOf(owner, 'running')
-  assert.equal(
-    readinessStep(view([readiness('trial_running', false, running.id)], [running]), role),
-    'running',
-  )
-  const passed = runOf(owner, 'succeeded')
-  assert.equal(
-    readinessStep(view([readiness('ready', false, passed.id)], [passed]), role),
-    'enable',
-  )
-  const failed = runOf(owner, 'failed')
-  assert.equal(
-    readinessStep(view([readiness('draft', false, failed.id)], [failed]), role),
-    'failed',
-  )
-  assert.equal(readinessStep(view([readiness('ready', true, passed.id)], [passed]), role), 'ready')
-  assert.equal(enabledRoles(view([readiness('ready', true)])).length, 1)
+    roleVersion: 1,
+    version: 2,
+    state: 'disabled' as const,
+    enabled: false,
+    latestTrialRunId: null,
+    failureCode: null,
+    updatedAt: now,
+  }
+  assert.deepEqual(selectableRoles({ ...state, roleReadiness: [disabled] }), [])
 })
 
 test('侧栏圆点：失败标红、待验收与待回答标橙、运行中、已完成与主动停止', () => {

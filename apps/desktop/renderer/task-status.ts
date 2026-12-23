@@ -16,6 +16,7 @@ export const runLabel = (run: Pick<Run, 'status' | 'processState'>): string => {
     running: '运行中',
     waiting_input: '待你回答',
     waiting_approval: '待你确认',
+    waiting_team: '成员执行中',
     stopping: '停止中',
     stopped: '已停止',
     succeeded: '执行成功',

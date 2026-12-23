@@ -1,6 +1,6 @@
 import type { Page } from 'playwright'
 
-/** 旧页面名映射到新侧栏：项目目录、成员（执行者/团队页签）、技能与设置。 */
+/** 旧页面名映射到新侧栏：项目目录、成员（角色/团队页签）、技能与设置。 */
 const pageAliases: Record<string, string> = {
   项目管理: 'projects',
   角色管理: 'roles',

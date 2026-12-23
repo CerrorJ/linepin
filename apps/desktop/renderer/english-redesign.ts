@@ -30,9 +30,6 @@ export const englishRedesign: Record<string, string> = {
   要求修改: 'Request changes',
   接受: 'Accept',
   说明要修改什么: 'Describe what to change',
-  要求修改并重新执行: 'Request changes and run again',
-  补充说明后重新执行: 'Add a note and run again',
-  发送并重新执行: 'Send and run again',
   '补充要求，下次执行时带上': 'Add a note for the next run',
   '提交未确认，输入已保留': 'Not confirmed. Your text is kept.',
   查看交付详情: 'Delivery details',
@@ -53,11 +50,6 @@ export const englishRedesign: Record<string, string> = {
   'Agent 在等你决定的事项都在这里。': 'Everything an agent is waiting on you for.',
   项目: 'Projects',
   团队: 'Teams',
-  准备执行者: 'Set up executors',
-  还没有可用的执行者: 'No executor is ready yet',
-  '检测本机的 Claude Code 与 Codex，找到后直接作为内置执行者使用。':
-    'Detect Claude Code and Codex on this computer and use each one found as a built-in executor.',
-  手动配置: 'Configure manually',
   '正在准备…': 'Setting up…',
   检测并准备: 'Detect and set up',
   尚未检测: 'Not checked yet',
@@ -68,13 +60,9 @@ export const englishRedesign: Record<string, string> = {
   检测失败: 'Check failed',
   '准备试运行…': 'Preparing a trial run…',
   '正在确认能正常工作…': 'Confirming it works…',
-  '试运行通过，正在启用…': 'Trial passed. Enabling…',
-  已就绪: 'Ready',
   '试运行未通过，请到成员页查看': 'Trial failed. Open Members for details.',
   开始使用: 'Getting started',
   添加项目文件夹: 'Add a project folder',
-  '本机装好 Claude Code 或 Codex，就会自动出现在成员里，可以直接使用。':
-    'Once Claude Code or Codex is installed on this computer, it appears in Members and is ready to use.',
   发送第一条消息: 'Send your first message',
   '写下想做的事，回车即开始执行，完成后在对话里查看改动。':
     'Describe what you want and press Enter to start. Review the changes in the chat when it finishes.',
@@ -83,20 +71,8 @@ export const englishRedesign: Record<string, string> = {
     'Read this project and explain its structure and main modules',
   找出并修复一个失败的测试: 'Find and fix a failing test',
   为最近改动补充单元测试: 'Add unit tests for recent changes',
-  '添加项目后会自动试运行。': 'A trial run starts automatically once you add a project.',
-  '保存角色后自动试运行，通过即启用': 'Run a trial after saving a role and enable it if it passes',
-  '每次试运行会真实调用一次 CLI 与模型。': 'Each trial run makes a real call to the CLI and model.',
   有执行正在进行: 'A run is in progress',
   执行环境: 'Execution environment',
-  '保存后会自动试运行，通过即启用。':
-    'A trial runs automatically after saving and enables the role if it passes.',
-  '上一版本的试运行结束后，会自动试运行当前版本。':
-    'A trial of this version starts automatically after the previous version’s trial ends.',
-  '正在自动试运行，通过后自动启用。':
-    'Running an automatic trial. The role is enabled if it passes.',
-  '已自动启用。': 'Enabled automatically.',
-  '自动试运行未通过，请查看试运行记录后手动重试。':
-    'The automatic trial failed. Check the trial record and retry manually.',
   '普通文件夹会直接在文件夹里执行；Git 仓库能让每次执行在独立分支里进行并显示改动。':
     'Plain folders run directly in the folder. A Git repository runs each task on its own branch and shows the changes.',
   '直接在项目文件夹中执行，没有改动明细，请在文件夹中查看结果。':
@@ -106,20 +82,8 @@ export const englishRedesign: Record<string, string> = {
   直接在项目文件夹执行: 'Runs directly in the project folder',
   执行方式: 'How it runs',
   项目说明: 'Project notes',
-  '每次执行都会把项目说明带给执行者，可写背景、约定和注意事项。':
-    'Project notes are sent to the executor on every run. Use them for background, conventions and caveats.',
   '本次项目未设置项目说明。': 'This run had no project notes.',
-  执行者还没准备好: 'The executor is not ready yet',
-  '执行者「N」的当前版本还没有试运行。试运行会真实调用一次 CLI 与模型，通过后自动启用。':
-    'The current version of executor “N” has not had a trial run. A trial makes one real call to the CLI and model, and the executor is enabled if it passes.',
-  '执行者「N」正在试运行，通过后会自动启用并开始执行。':
-    'Executor “N” is running its trial. If it passes, it will be enabled and this run will start.',
-  '执行者「N」已通过试运行，还没有启用。': 'Executor “N” passed its trial but is not enabled yet.',
-  '执行者「N」上次试运行没有通过，可以在成员页查看试运行记录，或重新试运行。':
-    'The last trial of executor “N” failed. Check the trial record on the Members page, or run the trial again.',
   重新试运行: 'Run the trial again',
-  试运行并启用: 'Run trial and enable',
-  启用并开始: 'Enable and start',
   内置: 'Built-in',
   其他角色: 'Other roles',
   '团队「N」': 'Team “N”',
@@ -133,7 +97,6 @@ export const englishRedesign: Record<string, string> = {
   收起: 'Show less',
   上次执行未成功: 'Last run did not succeed',
   删除: 'Delete',
-  确认删除执行者: 'Confirm deleting executor',
   '删除后不能再用于新对话，已有记录保留。':
     'It can no longer be used for new chats. Existing records are kept.',
   确认删除: 'Delete',
@@ -172,6 +135,5 @@ export const englishRedesign: Record<string, string> = {
   '当前配置包含尚不支持的能力。': 'This configuration includes an unsupported capability.',
   '项目文件夹不可用，请确认它仍然存在。':
     'The project folder is unavailable. Make sure it still exists.',
-  '该执行者已删除。': 'This executor was deleted.',
   '这次执行没有完成。': 'This run did not finish.',
 }

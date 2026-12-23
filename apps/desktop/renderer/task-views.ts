@@ -1,8 +1,15 @@
 import type { Task, Run, HumanRequest } from '@linepin/agent-team-kernel/protocol'
+import { isFixedPlanTeam } from './team-progress'
 
 export type TaskView = 'all' | 'running' | 'pending' | 'done'
 type Activity = Pick<Run, 'taskId' | 'attempt' | 'status' | 'processState'>
-const active = new Set<Run['status']>(['queued', 'preparing', 'running', 'stopping'])
+const active = new Set<Run['status']>([
+  'queued',
+  'preparing',
+  'running',
+  'waiting_team',
+  'stopping',
+])
 const recovery = new Set<Run['status']>(['failed', 'interrupted'])
 
 export const runNeedsRecovery = (run: Pick<Run, 'status' | 'processState'> | undefined) =>
@@ -23,23 +30,27 @@ export const taskGroups = (state: {
   const views = new Map(tasks.map((task) => [task.id, taskView(task, runs.get(task.id), pending)]))
   for (const task of tasks) {
     groups.all.push(task)
+    const own = views.get(task.id)!
     const view =
-      task.purpose === 'team_parent' && task.status === 'in_progress'
-        ? teamView(task.id, tasks, views)
-        : views.get(task.id)!
-    // 父任务只汇总进度，实际决定归属于子任务；保留无子任务时的历史异常入口。
-    if (
-      view === 'pending' &&
-      task.purpose === 'team_parent' &&
-      tasks.some((child) => child.parentTaskId === task.id && views.get(child.id) === 'pending')
-    )
-      continue
+      isFixedPlanTeam(task) && task.status === 'in_progress' ? teamView(task.id, tasks, views) : own
+    // 决定归属于具体成员时只列该成员一条，不再重复列出所属团队。
+    if (awaitsMember(task, own, { tasks, views })) continue
     if (view !== 'all') groups[view].push(task)
   }
   return groups
 }
 
-/** 父任务没有独立Run；人工处理优先于活动子任务，全停止/失败时不谎报正在执行。 */
+/** 协作中的成员提问或审批由该成员承载；主理人自身也需要处理时两条都列。 */
+const awaitsMember = (
+  task: Task,
+  own: TaskView,
+  { tasks, views }: { tasks: Task[]; views: Map<string, TaskView> },
+): boolean =>
+  task.purpose === 'team_parent' &&
+  (isFixedPlanTeam(task) || (task.status === 'in_progress' && own !== 'pending')) &&
+  tasks.some((child) => child.parentTaskId === task.id && views.get(child.id) === 'pending')
+
+/** 仅用于升级前的固定分工：父任务没有独立Run；人工处理优先于活动子任务，全停止/失败时不谎报正在执行。 */
 const teamView = (id: string, tasks: Task[], views: Map<string, TaskView>): TaskView => {
   const children = tasks
     .filter((task) => task.parentTaskId === id)
@@ -49,8 +60,13 @@ const teamView = (id: string, tasks: Task[], views: Map<string, TaskView>): Task
   return 'all'
 }
 
+/** 成员失败会交回负责人处理，不找用户；提问、审批和状态未知仍要用户处理。 */
+const returnsToLead = (task: Task, run: Activity | undefined): boolean =>
+  !!task.dispatch && !!run && recovery.has(run.status) && run.processState !== 'uncertain'
+
 const taskView = (task: Task, run: Activity | undefined, pending: Set<string>): TaskView => {
   if (task.status === 'done') return 'done'
+  if (returnsToLead(task, run)) return 'all'
   if (task.status === 'in_review' || pending.has(task.id) || runNeedsRecovery(run)) return 'pending'
   if (task.status === 'in_progress' && run && active.has(run.status)) return 'running'
   return 'all'

@@ -84,9 +84,9 @@ const ModelForm = ({
           ))}
         </select>
       </label>
-      <p className="field-note">{t('模型和推理强度是否可用，以本机真实试运行结果为准。')}</p>
+      <p className="field-note">{t('模型和推理强度是否可用，以实际执行结果为准。')}</p>
       <SubmissionError message={actions.error} />
-      {profile && <p className="field-note">{t('已使用此配置的角色会继续使用原版本。')}</p>}
+      {profile && <p className="field-note">{t('已使用此配置的角色和对话会继续使用原版本。')}</p>}
       <div className="button-row">
         <button type="submit" className="primary" disabled={actions.busy}>
           {t(profile ? '保存新版本' : '创建模型配置')}

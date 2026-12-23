@@ -1,16 +1,24 @@
 import { useState } from 'react'
+import { emptyExecutorDraft, type ExecutorDraft } from './executor-choice'
 
-export interface Draft {
+export interface Draft extends ExecutorDraft {
   goal: string
-  executor: string
+  /** 仅团队使用：给负责人的分工说明，可不填。 */
+  guidance: string
 }
+
+const emptyDraft: Draft = { goal: '', guidance: '', ...emptyExecutorDraft }
 
 /** 草稿只存当前窗口内存，以项目 ID 隔离。同名目录和同名项目也不能共用。 */
 export const useConversationDrafts = () => {
   const [drafts, setDrafts] = useState<Record<string, Draft>>({})
   return {
-    read: (id: string) => drafts[id] ?? { goal: '', executor: '' },
-    write: (id: string, value: Draft) => setDrafts((current) => ({ ...current, [id]: value })),
+    read: (id: string) => drafts[id] ?? emptyDraft,
+    write: (id: string, patch: Partial<Draft>) =>
+      setDrafts((current) => ({
+        ...current,
+        [id]: { ...(current[id] ?? emptyDraft), ...patch },
+      })),
   }
 }
 export type DraftStore = ReturnType<typeof useConversationDrafts>

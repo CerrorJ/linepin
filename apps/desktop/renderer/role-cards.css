@@ -112,12 +112,6 @@
   margin-right: auto;
 }
 
-.role-catalog-note {
-  margin-top: 12px;
-  color: var(--subtle);
-  font-size: var(--text-xs);
-}
-
 .role-catalog-actions,
 .role-copy-actions {
   display: flex;
@@ -161,29 +155,6 @@
   padding: 8px 0;
   border-bottom: 1px solid var(--line);
   font-size: var(--text-xs);
-}
-
-.create-dialog:has(> .role-management-panel) {
-  padding: 0;
-  overflow: hidden;
-}
-
-.create-dialog[open]:has(> .role-management-panel),
-.role-management-panel {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.create-dialog:has(> .role-management-panel) > .dialog-heading {
-  flex-shrink: 0;
-  padding: 16px 24px;
-  border-bottom: 1px solid var(--line);
-}
-
-.role-management-panel .role-health {
-  margin: 0;
-  border: 0;
 }
 
 @media (max-width: 880px) {

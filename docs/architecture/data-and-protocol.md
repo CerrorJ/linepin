@@ -2,6 +2,17 @@
 
 状态：v0.2 协议设计草案，按已确认的 Agent-Team 打包内核方向修订；细节由 M0 技术验证。所有业务对象、状态机、数据库和权威事件在 Agent-Team 内核实现并统一维护，拾线只消费协议和投影，不创建第二份业务持久化。本文不表示接口已经实现。
 
+## 0. 内核 0.23.0 与 0.24.0 的变化
+
+2026-12-23 起以下行为已实现，与后文设计草案不同处以此为准：
+
+- 角色的 `cli` 可省略。任务用 `engine` 固定 CLI，并可单独选择模型和推理强度。模型可用 `task.updateRunInput` 更换，CLI 不能更换。
+- `role.trial` 已移除。角色没有就绪记录时视为可用，`role.setEnabled` 只负责停用和恢复。
+- 同一任务的新 Run 续接上一次的 CLI 会话和工作目录，已完成的任务收到补充消息后可再次执行。
+- `team.createTask` 不带 `steps` 时创建自主协作任务，经 `run.start` 启动负责人。负责人派活后进入 `waiting_team`，成员结束后自动继续，超过 `collaboration.maxRounds` 时以 `TEAM_ROUND_LIMIT` 结束。
+- 成员子任务带 `dispatch` 标记，由内核完成验收，用户只能停止。带 `steps` 的旧团队任务仍按原规则运行。
+- 0.24.0（数据版本 16）新增 `schedule.save`、`schedule.setStatus`、`schedule.run` 和 `schedule.delete`。快照新增 `schedules` 与 `scheduleRuns`，后者每个计划最多 10 条。由定时任务发起的 Run 带 `scheduledFor`。触发、跳过和错过都由内核判断，桌面只提交规则并显示结果。
+
 ## 1. 领域对象
 
 | 对象                             | 核心字段与约束                                                                |
@@ -54,16 +65,17 @@ Project 的仓库地址与本机 checkout 分开：换设备后重新关联本�
 
 ### Run：一次尝试的执行状态
 
-| 当前状态                                 | 允许的主要后继                                               | 依据                                   |
-| ---------------------------------------- | ------------------------------------------------------------ | -------------------------------------- |
-| queued                                   | preparing、cancelled、failed                                 | 获取调度资源、用户取消、无法继续排队   |
-| preparing                                | running、stopping、failed                                    | 工作目录和执行准备完成；准备失败       |
-| running                                  | waiting_input、waiting_approval、stopping、succeeded、failed | 归一化 CLI 事件与内核判断              |
-| waiting_input                            | running、stopping、failed                                    | 有效回答、停止、到期策略               |
-| waiting_approval                         | running、stopping、failed                                    | 有效决定；拒绝或到期不能继续被拒操作   |
-| stopping                                 | stopped、failed                                              | 进程树终止已确认；终止失败进入故障处理 |
-| interrupted                              | 无                                                           | 对账后确认本次执行已无法可靠续接       |
-| succeeded / failed / cancelled / stopped | 无                                                           | 终态，不重置到 running                 |
+| 当前状态                                 | 允许的主要后继                                                             | 依据                                   |
+| ---------------------------------------- | -------------------------------------------------------------------------- | -------------------------------------- |
+| queued                                   | preparing、cancelled、failed                                               | 获取调度资源、用户取消、无法继续排队   |
+| preparing                                | running、stopping、failed                                                  | 工作目录和执行准备完成；准备失败       |
+| running                                  | waiting_input、waiting_approval、waiting_team、stopping、succeeded、failed | 归一化 CLI 事件与内核判断              |
+| waiting_team                             | running、stopping、failed                                                  | 成员交回结果、停止、达到轮次上限       |
+| waiting_input                            | running、stopping、failed                                                  | 有效回答、停止、到期策略               |
+| waiting_approval                         | running、stopping、failed                                                  | 有效决定；拒绝或到期不能继续被拒操作   |
+| stopping                                 | stopped、failed                                                            | 进程树终止已确认；终止失败进入故障处理 |
+| interrupted                              | 无                                                                         | 对账后确认本次执行已无法可靠续接       |
+| succeeded / failed / cancelled / stopped | 无                                                                         | 终态，不重置到 running                 |
 
 重启对账可以把已无存活执行且缺少可靠结束证据的非终态 Run 标记为 `interrupted`；这是恢复路径，不是只凭心跳超时触发的普通转换。若进程身份仍未知，保持状态待确认并阻止自动重跑。
 

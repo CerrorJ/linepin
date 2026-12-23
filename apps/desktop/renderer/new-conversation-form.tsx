@@ -1,100 +1,103 @@
-import { useState, type FormEvent } from 'react'
-import type { Project, RoleVersion, TeamVersion } from '@linepin/agent-team-kernel/protocol'
+import { useRef, type FormEvent } from 'react'
+import type { Project, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
-import { submitTask, TaskRoleSelect } from './task-create'
-import { useLaunchRequests } from './launch-requests'
-import { latestVersions } from './object-versions'
-import { executorGroups } from './executor-groups'
-import { TeamTaskCreate } from './team-task-create'
 import type { DraftStore } from './conversation-drafts'
+import { cliDisplayName } from './default-executors'
 import { ExecutionScope } from './execution-scope'
+import { resolveExecutor, type ExecutorChoice } from './executor-choice'
+import { ExecutorFields } from './executor-fields'
+import { useLaunchRequests } from './launch-requests'
+import { startConversation, suggestedTitle } from './conversation-submission'
 
 interface Context {
   project: Project
-  roles: RoleVersion[]
+  state: WorkspaceSnapshot
   actions: WorkspaceActions
   saved: (id: string) => void
   drafts: DraftStore
 }
 
-const useConversation = ({ project, roles, actions, saved, drafts }: Context) => {
-  const [plan, setPlan] = useState<TeamVersion>()
+const useConversation = ({ project, state, actions, saved, drafts }: Context) => {
   const launches = useLaunchRequests()
-  const teams = latestVersions(actions.state?.teams ?? [])
+  const pending = useRef(false)
   const draft = drafts.read(project.id)
-  teams.sort(
-    (a, b) => Number(b.id === project.defaultTeamId) - Number(a.id === project.defaultTeamId),
-  )
-  const team = teams.find((item) => 'team:' + item.id === draft.executor)
-  const role = draft.executor
-    ? roles.find((item) => item.id === draft.executor)
-    : executorGroups(roles)[0]?.roles[0]
-  const choice = team ? draft.executor : (role?.id ?? '')
-  const change = (goal: string, executor = choice) => drafts.write(project.id, { goal, executor })
-  const finish = (id: string) => {
-    change('', '')
-    saved(id)
-  }
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const choice = resolveExecutor(state, draft)
+  const change = (patch: Partial<typeof draft>) => drafts.write(project.id, patch)
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (actions.busy) return
-    if (team) return setPlan(team)
-    // 纯空白目标也交给统一校验，保留草稿并显示可聚焦的错误提示。
-    if (!role) return
-    submitTask(event, { actions, projectId: project.id }, (id) => {
+    if (actions.busy || pending.current) return
+    pending.current = true
+    const goal = draft.goal.trim()
+    try {
+      const id = await startConversation(actions, {
+        project,
+        choice,
+        title: suggestedTitle(goal),
+        goal,
+        acceptanceCriteria: goal,
+        guidance: draft.guidance,
+      })
+      if (!id) return
       launches.request(id)
-      finish(id)
-    })
+      // 只清掉本次内容；引擎和角色留作下一次对话的起点。
+      change({ goal: '', guidance: '' })
+      saved(id)
+    } finally {
+      pending.current = false
+    }
   }
-  return { plan, setPlan, teams, team, choice, change, goal: draft.goal, finish, submit }
+  return { draft, choice, change, submit }
 }
 
 export const NewConversationForm = (props: Context) => {
-  const { project, roles, actions } = props
+  const { project, state, actions } = props
   const { t } = useI18n()
-  const input = useConversation(props)
+  const { draft, choice, change, submit } = useConversation(props)
   return (
-    <>
-      <form className="new-conversation-composer" onSubmit={input.submit}>
-        <div className="new-conversation-box">
-          <Prompt input={input} busy={actions.busy} />
-          <div className="new-conversation-actions">
-            <TaskRoleSelect
-              roles={roles}
-              teams={input.teams}
-              choice={input.choice}
-              select={(choice) => input.change(input.goal, choice)}
-            />
-            <button type="submit" className="primary" disabled={actions.busy || !input.choice}>
-              {t(input.team ? '预览分工' : '发送')}
-            </button>
-          </div>
+    <form className="new-conversation-composer" onSubmit={(event) => void submit(event)}>
+      <div className="new-conversation-box">
+        <Prompt
+          value={draft.goal}
+          change={(goal) => change({ goal })}
+          choice={choice}
+          busy={actions.busy}
+        />
+        <div className="new-conversation-actions">
+          <ExecutorFields state={state} choice={choice} change={change} disabled={actions.busy} />
+          <button type="submit" className="primary" disabled={actions.busy}>
+            {t('发送')}
+          </button>
         </div>
-        <ExecutionScope
-          project={project}
-          roles={
-            input.team
-              ? roles.filter((item) => input.team?.roleIds.includes(item.id))
-              : roles.filter((item) => item.id === input.choice)
-          }
-        />
-        {!input.goal && <ExamplePrompts fill={(value) => input.change(value)} />}
-      </form>
-      {input.plan && actions.state && (
-        <TeamTaskCreate
-          state={actions.state}
-          project={project}
-          actions={actions}
-          teamId={input.plan.id}
-          goal={input.goal.trim()}
-          onCreated={input.finish}
-          onClosed={() => input.setPlan(undefined)}
-        />
+      </div>
+      {choice.team && (
+        <TeamGuidance value={draft.guidance} change={(guidance) => change({ guidance })} />
       )}
-    </>
+      <ExecutionScope project={project} writable={choice.writable} />
+      {!draft.goal && <ExamplePrompts fill={(goal) => change({ goal })} />}
+    </form>
   )
 }
+
+/** 默认由负责人自行决定怎么分工；用户有明确想法时可以写下来，内核会作为依据交给负责人。 */
+const TeamGuidance = ({ value, change }: { value: string; change: (value: string) => void }) => {
+  const { t } = useI18n()
+  return (
+    <details className="team-guidance">
+      <summary>{t('分工说明（可选）')}</summary>
+      <textarea
+        aria-label={t('分工说明（可选）')}
+        placeholder={t('例如：先让设计出方案，再开发，最后由测试复核')}
+        rows={2}
+        maxLength={8000}
+        value={value}
+        onChange={(event) => change(event.target.value)}
+      />
+      <p className="field-note">{t('不填时由负责人决定派给谁、分几步，并在团队内部验收。')}</p>
+    </details>
+  )
+}
+
 const examples = [
   '阅读这个项目，说明它的结构和主要模块',
   '找出并修复一个失败的测试',
@@ -124,24 +127,40 @@ const ExamplePrompts = ({ fill }: { fill: (value: string) => void }) => {
   )
 }
 
-const Prompt = ({ input, busy }: { input: ReturnType<typeof useConversation>; busy: boolean }) => {
+const promptHint = (choice: ExecutorChoice, t: (text: string) => string) => {
+  if (choice.team) return t('描述目标，由「N」的负责人安排协作').replace('N', choice.team.name)
+  if (choice.role) return t('描述要交给「N」做的事').replace('N', choice.role.name)
+  return t('这次想让 N 做什么？').replace('N', cliDisplayName[choice.cli])
+}
+
+const Prompt = ({
+  value,
+  change,
+  choice,
+  busy,
+}: {
+  value: string
+  change: (goal: string) => void
+  choice: ExecutorChoice
+  busy: boolean
+}) => {
   const { t } = useI18n()
   return (
     <textarea
       name="goal"
       aria-label={t('任务目标')}
-      placeholder={t('这次想做什么？')}
+      placeholder={promptHint(choice, t)}
       rows={3}
       maxLength={20000}
       disabled={busy}
-      value={input.goal}
-      onChange={(event) => input.change(event.target.value)}
+      value={value}
+      onChange={(event) => change(event.target.value)}
       onKeyDown={(event) => {
         if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
         event.preventDefault()
         event.currentTarget.form?.requestSubmit()
       }}
-      required={!input.team}
+      required
     />
   )
 }

@@ -79,9 +79,17 @@ const reviewSummaries = {
   accepted: '此交付已通过人工验收，记录只读保留。',
   returned: '此交付已退回，原因与原产物保留。',
   partial: '保留本次执行已有的结果，未视为成功交付。',
+  team: '由团队自行验收，没有人工验收记录。',
   pending: 'CLI 已成功结束，交付仍需人工验收。',
   historical: '本次执行成功，历史交付只读保留。',
 } as const
+
+const unreviewedText = (view: ReturnType<typeof deliveryReviewView>) => {
+  if (view.summaryKind === 'team') return reviewSummaries.team
+  return view.current
+    ? '当前交付尚不满足验收条件，请先查看本次执行状态。'
+    : '这是历史执行的交付，只读保留；不能用于决定当前执行。'
+}
 
 const ReadOnlyReview = ({ state, run }: ReviewContext) => {
   const { t, language } = useI18n()
@@ -103,13 +111,7 @@ const ReadOnlyReview = ({ state, run }: ReviewContext) => {
           </p>
         </>
       ) : (
-        <p>
-          {t(
-            view.current
-              ? '当前交付尚不满足验收条件，请先查看本次执行状态。'
-              : '这是历史执行的交付，只读保留；不能用于决定当前执行。',
-          )}
-        </p>
+        <p>{t(unreviewedText(view))}</p>
       )}
     </section>
   )

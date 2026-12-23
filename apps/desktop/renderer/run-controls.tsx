@@ -19,6 +19,7 @@ const activeStatuses: Run['status'][] = [
   'running',
   'waiting_input',
   'waiting_approval',
+  'waiting_team',
 ]
 
 /** 可启动时：已登记启动意图则原位检查并启动，否则给出一个“开始/重新执行”按钮。 */
@@ -46,15 +47,23 @@ export const RunControls = ({ task, run, actions, project }: ControlsContext) =>
         disabled={actions.busy}
         onClick={launch.request}
       >
-        {t(run ? '重新执行' : '开始执行')}
+        {t(startLabel(run))}
       </button>
     </div>
   )
 }
 
+/** 上次成功后又补充了消息，是接着做而不是重来。 */
+const startLabel = (run: Run | undefined) => {
+  if (!run) return '开始执行'
+  return run.status === 'succeeded' ? '带上补充继续' : '重新执行'
+}
+
 const useLaunchState = (task: Task, run: Run | undefined) => {
   const launches = useLaunchRequests()
-  const startable = task.status === 'ready' && (!run || run.processState === 'confirmed_ended')
+  // 团队成员由负责人派活，不能单独启动；停止仍然可用。
+  const startable =
+    !task.dispatch && task.status === 'ready' && (!run || run.processState === 'confirmed_ended')
   const requested = launches.requested(task.id)
   // 内核已建 Run 后立即清除意图，避免该 Run 失败回到可启动时被自动重试。
   useEffect(() => {

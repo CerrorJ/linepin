@@ -123,14 +123,6 @@
   display: none;
 }
 
-.sidebar-recent .conversation-search {
-  min-height: var(--control-sm);
-  margin: 2px 0 8px;
-  padding: 2px 8px;
-  border-color: var(--line);
-  font-size: var(--text-xs);
-}
-
 .sidebar-project + .sidebar-project {
   margin-top: 12px;
 }

@@ -9,10 +9,10 @@
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
+  padding-top: 4px;
 }
 
-.task-composer-fields textarea {
-  flex: 1 0 100%;
+.task-run-composer textarea {
   max-height: 160px;
 }
 

@@ -39,17 +39,27 @@ export const ChangeCard = ({ task, run, state, actions, openTask }: ChangeContex
       </header>
       <ChangeSummary files={files} shared={mode === 'shared'} />
       {mode === 'isolated' && files.length > 0 && (
-        <p className="muted">
-          {t('验收仅记录决定，不会自动合并到项目。')} <code>{run.executionBranch}</code>
-        </p>
+        <BranchNote branch={run.executionBranch} team={view.summaryKind === 'team'} />
       )}
       <ReviewOutcome view={view} />
-      {task.status === 'done' && (
+      {task.status === 'done' && !task.dispatch && (
         <footer>
           <FollowUp task={task} run={run} actions={actions} openTask={openTask} />
         </footer>
       )}
     </section>
+  )
+}
+
+const BranchNote = ({ branch, team }: { branch: string; team: boolean }) => {
+  const { t } = useI18n()
+  return (
+    <p className="muted">
+      {t(
+        team ? '改动保留在隔离分支，不会自动合并到项目。' : '验收仅记录决定，不会自动合并到项目。',
+      )}{' '}
+      <code>{branch}</code>
+    </p>
   )
 }
 

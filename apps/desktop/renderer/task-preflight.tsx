@@ -7,7 +7,8 @@ import { SubmissionError } from './submission-error'
 import { PreflightSummary, PreflightChecks } from './task-preflight-summary'
 import { launchIntent } from './preflight-command'
 import { DirectoryBlocker } from './project-directory-check'
-import { RoleReadinessBlocker } from './role-readiness-blocker'
+import { roleReadinessVersion } from './role-card-view'
+import { latestVersions } from './object-versions'
 import './task-preflight.css'
 
 interface LaunchContext {
@@ -57,23 +58,58 @@ type BlockedContext = LaunchContext & { query: PreflightQuery }
 
 /** 有专属下一步的阻断直接给出对应操作，其余显示通用说明与检查明细。 */
 const LaunchBlocked = (context: BlockedContext) => {
-  const { t } = useI18n()
   const { task, project, actions, settle, query } = context
   const code = query.result?.checks.find((check) => check.state === 'blocked')?.code
   const recheck = () => void query.refresh()
   if (query.needsRefresh) return <LaunchBlockedDetails {...context} code={code} />
-  // 执行者未就绪时其余检查明细都与下一步无关，只给出“试运行并启用”。
-  if (code === 'ROLE_NOT_READY')
-    return (
-      <section className="inline-launch-blocked" aria-label={t('暂时无法开始')}>
-        <h3>{t('执行者还没准备好')}</h3>
-        <RoleReadinessBlocker task={task} actions={actions} recheck={recheck} settle={settle} />
-      </section>
-    )
+  // 角色被停用时其余检查明细都与下一步无关，直接给出恢复入口。
+  if (code === 'ROLE_DISABLED')
+    return <DisabledRole task={task} actions={actions} recheck={recheck} settle={settle} />
   // 目录变化须由所有者看过实际位置后确认，再重新检查；确认本身不启动执行。
   if (code === 'PROJECT_DIRECTORY_CHANGED' && project)
     return <DirectoryBlocker project={project} actions={actions} confirmed={recheck} />
   return <LaunchBlockedDetails {...context} code={code} />
+}
+
+const DisabledRole = ({
+  task,
+  actions,
+  recheck,
+  settle,
+}: Pick<LaunchContext, 'task' | 'actions' | 'settle'> & { recheck: () => void }) => {
+  const { t } = useI18n()
+  const state = actions.state
+  const role = latestVersions(state?.roles ?? []).find((item) => item.id === task.roleId)
+  const enable = async () => {
+    if (!state || !role) return
+    const receipt = await actions.execute({
+      type: 'role.setEnabled',
+      roleId: role.id,
+      expectedRoleVersion: role.version,
+      expectedReadinessVersion: roleReadinessVersion(state, role),
+      enabled: true,
+    })
+    if (receipt) recheck()
+  }
+  return (
+    <section className="inline-launch-blocked" aria-label={t('暂时无法开始')}>
+      <h3>{t('角色「N」已停用').replace('N', role?.name ?? '')}</h3>
+      <SubmissionError message={actions.error} />
+      <div className="inline-launch-actions">
+        <button type="button" onClick={settle} disabled={actions.busy}>
+          {t('取消')}
+        </button>
+        <button
+          type="button"
+          className="primary"
+          onClick={() => void enable()}
+          disabled={actions.busy || !role}
+        >
+          {t('恢复使用并继续')}
+        </button>
+      </div>
+    </section>
+  )
 }
 
 const LaunchBlockedDetails = ({

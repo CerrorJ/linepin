@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdir, writeFile } from 'node:fs/promises'
 import {
   launch,
+  launchWithCli,
   quit,
   configure,
   createTask,
@@ -63,8 +64,8 @@ test(
       await revision.fill('为什么这样做？')
       await revision.press('Enter')
       assert.equal(await revision.inputValue(), '为什么这样做？\n')
-      await card.getByRole('button', { name: '单独追问' }).click()
-      const question = page.getByRole('dialog', { name: '单独追问' })
+      await card.getByRole('button', { name: '换 CLI 或角色另开对话' }).click()
+      const question = page.getByRole('dialog', { name: '换 CLI 或角色另开对话' })
       assert.match(
         await question.getByLabel('参考上次交付').inputValue(),
         /CONTROLLED_DELIVERY_ONLY/,
@@ -93,6 +94,7 @@ test(
       await page
         .locator('.task-agent-message')
         .getByText('CONTROLLED_DELIVERY_ONLY · 不代表真实CLI执行。', { exact: true })
+        .last()
         .waitFor()
       await acceptDelivery(page)
       let state = await snapshot(page)
@@ -113,7 +115,7 @@ test(
       assert.equal(state.runs.filter((run) => run.taskId === fixture.taskId).length, 2)
       const restored = page.locator('.task-run-actions').getByRole('region', { name: 'Changes' })
       await restored.getByText('Accepted', { exact: true }).waitFor()
-      await restored.getByRole('button', { name: 'Continue from this result' }).click()
+      await restored.getByRole('button', { name: 'New chat with another CLI or role' }).click()
       await page.getByLabel('Previous delivery for reference').waitFor()
       await page.keyboard.press('Escape')
       assert.equal(
@@ -165,9 +167,9 @@ test(
   { timeout: 240000, skip: process.env.WEFTPILOT_REAL_REVIEW !== '1' },
   async () => {
     const fixture = await createFixture()
-    const application = await launch(fixture.data)
+    const application = await launchWithCli(fixture.data)
     try {
-      const page = await configure(application, fixture.repository, { activate: true })
+      const page = await configure(application, fixture.repository)
       await createTask(
         page,
         'Respond exactly WEFTPILOT_REVIEW_REAL_OK. Do not modify files, run commands, use network, commit or push.',
@@ -258,23 +260,23 @@ test(
   },
 )
 
-test('追问与继续只新建同项目任务，不改写已有验收或运行记录', { timeout: 60000 }, async () => {
+test('另开对话只新建同项目任务，不改写已有验收或运行记录', { timeout: 60000 }, async () => {
   const fixture = await prepareDeliveryFixture()
   const other = await createFixture()
   const application = await launch(fixture.data)
   try {
-    // 使用未启用角色，让真实预检拦住启动，不调用外部模型。
     const page = await configure(application, other.repository)
     const before = await snapshot(page)
     const original = before.tasks.find((item) => item.id === fixture.taskId)!
     const role = before.roles.find((item) => item.name === '测试开发者')!
-    for (const [index, action] of ['单独追问', '基于此结果继续'].entries()) {
+    const action = '换 CLI 或角色另开对话'
+    for (const index of [0, 1]) {
       await openConversation(page, fixture.taskId)
       if (index === 1) await acceptDelivery(page)
       const baseline = await snapshot(page)
       await page.getByRole('button', { name: action, exact: true }).click()
       const dialog = page.getByRole('dialog', { name: action, exact: true })
-      await dialog.getByLabel('执行者', { exact: true }).selectOption(role.id)
+      await dialog.getByRole('combobox', { name: '角色或团队', exact: true }).selectOption(role.id)
       const title = '交付后续 ' + index
       await dialog.getByLabel('新的问题或要求').fill(title)
       await dialog.getByRole('button', { name: '新建对话并执行' }).click()
@@ -282,6 +284,7 @@ test('追问与继续只新建同项目任务，不改写已有验收或运行�
       const after = await snapshot(page)
       const created = after.tasks.find((item) => item.title === title)!
       assert.equal(created.projectId, original.projectId)
+      assert.equal(created.roleId, role.id)
       assert.match(created.goal, /CONTROLLED_DELIVERY_ONLY/)
       assert.equal(after.tasks.length, baseline.tasks.length + 1)
       assert.deepEqual(after.acceptances, baseline.acceptances)

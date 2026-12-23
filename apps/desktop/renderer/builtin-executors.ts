@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import type { RoleVersion, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
+import type { WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { executorClis, type ExecutorCli } from './default-executors'
 import { cliInstalled } from './use-cli-detection'
@@ -15,8 +15,6 @@ const automatic = (): boolean => {
     return true
   }
 }
-
-export const isBuiltin = (role: Pick<RoleVersion, 'builtin'>): boolean => Boolean(role.builtin)
 
 export const missingBuiltins = (
   state: Pick<WorkspaceSnapshot, 'roles'>,

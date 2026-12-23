@@ -88,9 +88,7 @@ const CustomProviderFields = ({ profile }: { profile: ModelProfile | undefined }
           required={!profile?.credentialRef}
         />
       </label>
-      <p className="field-note">
-        {t('修改接口地址需重新填写密钥；旧版本继续使用原密钥。保存后请重新试运行角色。')}
-      </p>
+      <p className="field-note">{t('修改接口地址需重新填写密钥；旧版本继续使用原密钥。')}</p>
     </>
   )
 }

@@ -2,11 +2,7 @@
 export const interfaceEnglish: Record<string, string> = {
   打开对话: 'Open conversation',
   '打开对话查看进展。': 'Open the conversation to see progress.',
-  '执行者需要你批准、回答或验收时，会出现在这里。':
-    'Requests for your approval, answer or review appear here.',
   待处理事项: 'Items to handle',
-  '本机 CLI，配置固定，可以直接使用。': 'Local CLI with a fixed setup, ready to use.',
-  成员操作: 'Member actions',
   'N 个文件': 'N file(s)',
   已复制: 'Copied',
   复制代码: 'Copy code',
@@ -30,8 +26,6 @@ export const interfaceEnglish: Record<string, string> = {
   'N 项技能': 'N skill(s)',
   '已读取 CLI 模型列表': 'CLI model list loaded',
   技术详情: 'Technical details',
-  '团队任务会先拆成子任务，成员各自执行；上一步验收后才交给下一步。':
-    'Team tasks are split into subtasks for each member. A step starts after the previous one is accepted.',
   定位到待决定: 'Go to pending decision',
   上一个对话: 'Previous conversation',
   下一个对话: 'Next conversation',

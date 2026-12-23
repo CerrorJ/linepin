@@ -30,13 +30,8 @@ for (const english of [false, true])
           await panel.getByText(english ? 'Not checked' : '尚未检查', { exact: true }).count(),
           2,
         )
-        await panel
-          .getByText(english ? 'Unverified. Save to run a trial.' : '尚未验证，保存后可试运行', {
-            exact: true,
-          })
-          .waitFor()
         await roleDialog(page)
-          .getByRole('combobox', { name: 'CLI', exact: true })
+          .getByRole('combobox', { name: english ? 'Default CLI' : '默认 CLI', exact: true })
           .selectOption('claude')
         await panel.getByRole('heading', { name: /claude/ }).waitFor()
         assert.equal(
@@ -110,7 +105,9 @@ test(
       await roleDialog(page).getByText('CLI 诊断', { exact: true }).click()
       const panel = roleDialog(page).getByRole('region', { name: 'CLI分项检查', exact: true })
       for (const cli of ['codex', 'claude']) {
-        await roleDialog(page).getByRole('combobox', { name: 'CLI', exact: true }).selectOption(cli)
+        await roleDialog(page)
+          .getByRole('combobox', { name: '默认 CLI', exact: true })
+          .selectOption(cli)
         assert.equal(await panel.getByText('尚未检查', { exact: true }).count(), 2)
         await panel.getByRole('button', { name: '读取版本', exact: true }).click()
         await panel

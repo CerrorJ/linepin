@@ -30,6 +30,9 @@ test(
       const form = await openProjectComposer(page)
       await form.getByRole('heading', { name: '报表服务', exact: true }).waitFor()
       assert.equal(await form.getByLabel('所属项目', { exact: true }).count(), 0)
+      await form
+        .getByRole('combobox', { name: '角色或团队', exact: true })
+        .selectOption({ label: '测试开发者' })
       const title = '增加 CSV 导出'
       const goal = `${title}\n保留当前数据权限`
       await form.getByLabel('任务目标').fill(goal)
@@ -119,62 +122,62 @@ test(
   },
 )
 
-test('受控交接数据在真实父任务页显示两种 CLI 和固定上游交付', { timeout: 60000 }, async () => {
-  const fixture = await prepareTeamHandoffFixture()
-  const application = await launch(fixture.data)
-  try {
-    const page = await application.firstWindow()
-    await openHumanPage(page)
-    const inbox = page.locator('.attention-page')
-    const pending = inbox.locator('[data-attention-task]')
-    await pending.getByText('核对交付', { exact: true }).waitFor()
-    assert.equal(await pending.count(), 1)
-    assert.equal(await page.locator('.sidebar-attention .navigation-count').innerText(), '1')
-    await pending.getByText('受控展示项目', { exact: true }).waitFor()
-    await page.locator('.sidebar-projects-link').click()
-    assert.equal(
-      await page
-        .locator('.project-card-acceptance')
-        .innerText()
-        .then((text) => text.includes('0 / 1')),
-      true,
-    )
-    const search = page.getByRole('searchbox', { name: '搜索项目或对话' })
-    assert.equal(await page.locator('.sidebar-project-task').count(), 1)
-    await search.fill('核对交付')
-    await page.locator('.sidebar-project-task').getByText('核对交付').waitFor()
-    await search.fill('')
-    const composer = await openProjectComposer(page)
-    await composer.getByLabel('任务目标', { exact: true }).fill('修复导出并复核')
-    await composer
-      .getByLabel('执行者', { exact: true })
-      .selectOption('team:' + (await snapshot(page)).teams[0]!.id)
-    await composer.getByRole('button', { name: '预览分工' }).click()
-    const plan = page.getByRole('dialog', { name: '创建团队任务' })
-    await plan.getByText('修复导出并复核', { exact: true }).first().waitFor()
-    await plan.getByRole('button', { name: '编辑分工与验收' }).click()
-    assert.equal(await plan.getByLabel('团队目标', { exact: true }).inputValue(), '修复导出并复核')
-    assert.equal(await plan.locator('.plan-step').count(), 2)
-    assert.equal(await plan.locator('.plan-step').nth(1).getByRole('checkbox').isChecked(), true)
-    await page.keyboard.press('Escape')
-    await composer.locator('dialog').waitFor({ state: 'detached' })
-    assert.equal(
-      await composer.getByLabel('任务目标', { exact: true }).inputValue(),
-      '修复导出并复核',
-    )
-    await openConversation(page, fixture.taskId)
-    const rail = await openTaskSite(page)
-    await rail.getByRole('heading', { name: '团队执行动态' }).waitFor()
-    await rail.getByRole('heading', { name: '已接收的交付' }).waitFor()
-    await rail.getByText('固定历史角色 → 下游验收角色', { exact: true }).waitFor()
-    for (const cli of ['Codex', 'Claude Code'])
-      await rail.locator('.execution-member').filter({ hasText: cli }).waitFor()
-    await quit(application)
-  } finally {
-    await application.close().catch(() => undefined)
-    await fixture.cleanup()
-  }
-})
+test(
+  '升级前的固定分工仍可查看：父任务页显示两种 CLI 和固定上游交付',
+  { timeout: 60000 },
+  async () => {
+    const fixture = await prepareTeamHandoffFixture()
+    const application = await launch(fixture.data)
+    try {
+      const page = await application.firstWindow()
+      await openHumanPage(page)
+      const inbox = page.locator('.attention-page')
+      const pending = inbox.locator('[data-attention-task]')
+      await pending.getByText('核对交付', { exact: true }).waitFor()
+      assert.equal(await pending.count(), 1)
+      assert.equal(await page.locator('.sidebar-attention .navigation-count').innerText(), '1')
+      await pending.getByText('受控展示项目', { exact: true }).waitFor()
+      await page.locator('.sidebar-projects-link').click()
+      assert.equal(
+        await page
+          .locator('.project-card-acceptance')
+          .innerText()
+          .then((text) => text.includes('0 / 1')),
+        true,
+      )
+      // 侧栏只有一个搜索入口；子任务不占侧栏，从命令面板搜到并打开。
+      assert.equal(await page.locator('.sidebar-project-task').count(), 1)
+      assert.equal(await page.getByRole('searchbox').count(), 0)
+      await page.keyboard.press('ControlOrMeta+k')
+      const palette = page.getByRole('dialog', { name: '搜索与命令', exact: true })
+      await palette.getByRole('combobox').fill('核对交付')
+      await palette.getByRole('option', { name: /核对交付/ }).click()
+      await page.getByRole('heading', { name: '核对交付', exact: true }).waitFor()
+      const composer = await openProjectComposer(page)
+      await composer.getByLabel('任务目标', { exact: true }).fill('修复导出并复核')
+      await composer
+        .getByRole('combobox', { name: '角色或团队', exact: true })
+        .selectOption('team:' + (await snapshot(page)).teams[0]!.id)
+      // 新的团队对话不再预排分工，直接发送。
+      assert.equal(await composer.getByRole('button', { name: '预览分工' }).count(), 0)
+      assert.equal(
+        await composer.getByLabel('任务目标', { exact: true }).inputValue(),
+        '修复导出并复核',
+      )
+      await openConversation(page, fixture.taskId)
+      const rail = await openTaskSite(page)
+      await rail.getByRole('heading', { name: '团队执行动态' }).waitFor()
+      await rail.getByRole('heading', { name: '已接收的交付' }).waitFor()
+      await rail.getByText('固定历史角色 → 下游验收角色', { exact: true }).waitFor()
+      for (const cli of ['Codex', 'Claude Code'])
+        await rail.locator('.execution-member').filter({ hasText: cli }).waitFor()
+      await quit(application)
+    } finally {
+      await application.close().catch(() => undefined)
+      await fixture.cleanup()
+    }
+  },
+)
 
 const assertNeutralAppearance = async (page: Page) => {
   const measure = async () => {

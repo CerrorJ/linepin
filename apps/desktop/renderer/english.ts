@@ -21,6 +21,8 @@ import { englishTaskBoard } from './english-task-board'
 import { englishWorkbench } from './english-workbench'
 import { englishSettingsRuntime } from './english-settings-runtime'
 import { englishRedesign } from './english-redesign'
+import { englishAgentTeam } from './english-agent-team'
+import { englishSchedules } from './english-schedules'
 import { englishOwnerConfirmation } from './english-owner-confirmation'
 export const english: Record<string, string> = {
   ...interfaceEnglish,
@@ -47,6 +49,8 @@ export const english: Record<string, string> = {
   ...englishBackup,
   ...englishDiagnostics,
   ...englishOwnerConfirmation,
+  ...englishAgentTeam,
+  ...englishSchedules,
   拾线: 'Linepin',
   'AI 编程协作工作台': 'Workspace for coding agents',
   发起任务: 'Start a task',
@@ -70,9 +74,6 @@ export const english: Record<string, string> = {
   已应用上游交付: 'Upstream delivery applied',
   下次执行输入: 'Next run input',
   补充给下次执行: 'Add a note for the next run',
-  下次执行模型: 'Next run model',
-  '所选模型用于该任务后续执行，直到切回跟随角色或改选。':
-    'The task uses this model for future runs until you change it or return to the role default.',
   原模型配置不可用: 'Previous model profile unavailable',
   跟随角色: 'Role default',
   保存给下次: 'Save for next run',
@@ -117,7 +118,6 @@ export const english: Record<string, string> = {
   '默认分支：': 'Default branch: ',
   选择仓库并添加: 'Choose repository & add',
   '本地仓库（未配置 origin）': 'Local repository (no origin)',
-  执行角色: 'Execution roles',
   '配置变更生成新版本，已有 Run 保留原快照。当前使用 Codex 本机账户；模型认证会在真实执行中验证。':
     'Changes create a new version. Existing runs keep their snapshots. Codex uses the local account; authentication is checked during execution.',
   编辑角色: 'Edit role',
@@ -134,10 +134,8 @@ export const english: Record<string, string> = {
   保存新版本: 'Save new version',
   创建角色: 'Create role',
   创建任务: 'Create task',
-  所属项目: 'Project',
   请先添加项目: 'Add a project first',
   请先创建角色: 'Create a role first',
-  任务名称: 'Task name',
   任务目标: 'Goal',
   验收条件: 'Acceptance criteria',
   创建待执行任务: 'Create task',
@@ -163,7 +161,6 @@ export const english: Record<string, string> = {
   '次执行 ·': ' ·',
   '次 ·': ' ·',
   开始真实执行: 'Start execution',
-  请求停止: 'Request stop',
   '创建新 Run 重试': 'Retry in a new run',
   '内核无法确认原进程是否结束，已阻止重试与继续写入。请保留现场并查看诊断。':
     'The kernel cannot confirm that the previous process ended. Retries and further writes are blocked. Preserve the workspace and inspect diagnostics.',

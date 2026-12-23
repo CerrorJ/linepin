@@ -34,24 +34,6 @@
   margin: 0;
 }
 
-.new-conversation-actions select,
-.task-composer-fields select {
-  width: auto;
-  max-width: 100%;
-  min-height: var(--control-sm);
-  padding: 2px 4px 2px 8px;
-  border-color: transparent;
-  color: var(--muted);
-  font-size: var(--text-xs);
-}
-
-.new-conversation-actions select:hover:not(:disabled),
-.task-composer-fields select:hover:not(:disabled) {
-  border-color: transparent;
-  background-color: var(--surface-hover);
-  color: var(--text);
-}
-
 .new-conversation-box,
 .task-run-composer {
   display: grid;
@@ -70,7 +52,7 @@
 }
 
 .new-conversation-box textarea[name='goal'],
-.task-composer-fields textarea {
+.task-run-composer textarea {
   field-sizing: content;
   min-height: 24px;
   max-height: 240px;
@@ -93,7 +75,7 @@
 }
 
 .new-conversation-box textarea:focus-visible,
-.task-composer-fields textarea:focus-visible {
+.task-run-composer textarea:focus-visible {
   outline: none;
   box-shadow: none;
 }
@@ -176,28 +158,13 @@
   font-size: var(--text-xs);
 }
 
-.plan-editor:not([hidden]) {
-  display: grid;
-  gap: 12px;
-}
-
-.team-preview ol {
-  margin: 12px 0;
-  padding-inline-start: 24px;
-}
-
-.team-preview li {
-  padding: 8px 0;
+.team-guidance summary {
   color: var(--muted);
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
 }
 
-.team-preview strong {
-  color: var(--text);
-}
-
-.team-preview .preserve-text {
-  max-height: 140px;
-  overflow: auto;
-  overflow-wrap: anywhere;
+.team-guidance textarea {
+  field-sizing: content;
+  max-height: 160px;
+  margin-top: 8px;
 }

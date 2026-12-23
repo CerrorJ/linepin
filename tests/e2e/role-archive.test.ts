@@ -11,7 +11,7 @@ import {
 } from './workflow-helpers'
 
 test(
-  '真实删除成员：卡片内确认后归档，成员列表与执行者选择不再出现，记录保留',
+  '真实删除成员：卡片内确认后归档，成员列表与角色选择不再出现，记录保留',
   { timeout: 60000 },
   async () => {
     const fixture = await createFixture()
@@ -22,7 +22,7 @@ test(
       const role = before.roles.find((item) => item.name === '测试开发者')!
       const card = page.locator(`[data-role-id="${role.id}"]`)
       await chooseMemberAction(card, '删除')
-      const confirm = card.getByRole('group', { name: '确认删除执行者', exact: true })
+      const confirm = card.getByRole('group', { name: '确认删除角色', exact: true })
       // 取消不改动任何状态。
       await confirm.getByRole('button', { name: '取消', exact: true }).click()
       await confirm.waitFor({ state: 'detached' })

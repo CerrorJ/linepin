@@ -1,5 +1,6 @@
 import type { RoleVersion } from '@linepin/agent-team-kernel/protocol'
 import { CliGlyph } from './cli-glyph'
+import type { ExecutorCli } from './default-executors'
 import './avatar.css'
 
 type AvatarSize = 'md' | 'sm'
@@ -14,10 +15,10 @@ export const RoleAvatar = ({
   role,
   size = 'md',
 }: {
-  role: Pick<RoleVersion, 'id' | 'name' | 'cli' | 'builtin'> | undefined
+  role: Pick<RoleVersion, 'id' | 'name' | 'builtin'> | undefined
   size?: AvatarSize
 }) => {
-  if (role?.builtin) return <CliAvatar cli={role.cli} size={size} />
+  if (role?.builtin) return <CliAvatar cli={role.builtin} size={size} />
   return (
     <span
       className="avatar"
@@ -30,7 +31,7 @@ export const RoleAvatar = ({
   )
 }
 
-export const CliAvatar = ({ cli, size = 'md' }: { cli: RoleVersion['cli']; size?: AvatarSize }) => (
+export const CliAvatar = ({ cli, size = 'md' }: { cli: ExecutorCli; size?: AvatarSize }) => (
   <span className="avatar" data-size={size} data-cli={cli} aria-hidden="true">
     <CliGlyph cli={cli} size={size === 'sm' ? 12 : 18} />
   </span>

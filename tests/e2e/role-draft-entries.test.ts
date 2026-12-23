@@ -24,7 +24,7 @@ test(
       await page.getByLabel('角色名称', { exact: true }).fill('草稿 A')
       await page.getByLabel('职责', { exact: true }).fill('独立 A 职责')
       await goRoleStep(page, 1)
-      await page.getByRole('combobox', { name: 'CLI', exact: true }).selectOption('claude')
+      await page.getByRole('combobox', { name: '默认 CLI', exact: true }).selectOption('claude')
       await goRoleStep(page, 2)
       await page.getByRole('button', { name: '去技能市场', exact: true }).click()
       await page.getByRole('button', { name: '返回角色配置', exact: true }).click()
@@ -51,7 +51,7 @@ test(
       assert.equal(await page.getByLabel('职责', { exact: true }).inputValue(), '独立 A 职责')
       await goRoleStep(page, 1)
       assert.equal(
-        await page.getByRole('combobox', { name: 'CLI', exact: true }).inputValue(),
+        await page.getByRole('combobox', { name: '默认 CLI', exact: true }).inputValue(),
         'claude',
       )
       await saveRoleEditor(page)

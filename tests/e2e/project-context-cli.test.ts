@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import {
   createFixture,
-  launch,
+  launchWithCli,
   configure,
   snapshot,
   createTask,
@@ -19,9 +19,9 @@ test(
   { timeout: 240000, skip: process.env.WEFTPILOT_REAL_PROJECT_CONTEXT !== '1' },
   async () => {
     const fixture = await createFixture()
-    const application = await launch(fixture.data)
+    const application = await launchWithCli(fixture.data)
     try {
-      const page = await configure(application, fixture.repository, { activate: true })
+      const page = await configure(application, fixture.repository)
       const project = (await snapshot(page)).projects[0]!
       const goal = randomUUID()
       const description = randomUUID()

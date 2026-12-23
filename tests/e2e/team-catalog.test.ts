@@ -38,9 +38,7 @@ test(
       const editor = await openTeamEditor(page)
       await editor.getByLabel('团队名称', { exact: true }).fill('12人真实团队')
       for (let index = 1; index <= 11; index++)
-        await editor
-          .getByRole('checkbox', { name: `边界角色 ${index} · codex`, exact: true })
-          .check()
+        await editor.getByRole('checkbox', { name: `边界角色 ${index}`, exact: true }).check()
       await page.waitForFunction(
         () =>
           [...document.querySelectorAll('dialog[open] input[name="roles"]')].filter(
@@ -50,14 +48,12 @@ test(
       for (let index = 1; index <= 11; index++)
         assert.equal(
           await editor
-            .getByRole('checkbox', { name: `边界角色 ${index} · codex`, exact: true })
+            .getByRole('checkbox', { name: `边界角色 ${index}`, exact: true })
             .isChecked(),
           true,
         )
       assert.equal(
-        await editor
-          .getByRole('checkbox', { name: '边界角色 12 · codex', exact: true })
-          .isDisabled(),
+        await editor.getByRole('checkbox', { name: '边界角色 12', exact: true }).isDisabled(),
         true,
       )
       await editor.getByLabel('团队负责人', { exact: true }).selectOption(nextLead.id)
@@ -67,12 +63,10 @@ test(
         true,
       )
       assert.equal(
-        await editor
-          .getByRole('checkbox', { name: '边界角色 12 · codex', exact: true })
-          .isChecked(),
+        await editor.getByRole('checkbox', { name: '边界角色 12', exact: true }).isChecked(),
         true,
       )
-      await editor.getByRole('checkbox', { name: `${initial.name} · codex`, exact: true }).uncheck()
+      await editor.getByRole('checkbox', { name: initial.name, exact: true }).uncheck()
       await editor.getByRole('button', { name: '创建团队', exact: true }).click()
       await editor.waitFor({ state: 'detached' })
       const team = (await snapshot(page)).teams[0]!
@@ -83,10 +77,6 @@ test(
         [nextLead.id, ...selected.map((role) => role.id)].sort(),
       )
       assert.equal((await snapshot(page)).runs.length, 0)
-      assert.equal(
-        (await snapshot(page)).roleReadiness.some((role) => role.enabled),
-        false,
-      )
     } finally {
       await quit(application)
       await fixture.cleanup()
@@ -125,9 +115,7 @@ test(
       const lead = editor.getByLabel('团队负责人', { exact: true })
       assert.equal(await lead.inputValue(), firstRole.id)
       assert.equal(
-        await editor
-          .getByRole('checkbox', { name: '测试开发者 · codex', exact: true })
-          .isDisabled(),
+        await editor.getByRole('checkbox', { name: '测试开发者', exact: true }).isDisabled(),
         true,
       )
       for (const value of ['   ', ` ${firstRole.id} `, crypto.randomUUID()]) {
@@ -150,9 +138,9 @@ test(
         await unavailable.waitFor({ state: 'detached' })
       }
       await lead.selectOption(secondRole.id)
-      await editor.getByRole('checkbox', { name: '测试开发者 · codex', exact: true }).uncheck()
+      await editor.getByRole('checkbox', { name: '测试开发者', exact: true }).uncheck()
       assert.equal(
-        await editor.getByRole('checkbox', { name: '评审角色 · claude', exact: true }).isChecked(),
+        await editor.getByRole('checkbox', { name: '评审角色', exact: true }).isChecked(),
         true,
       )
       await editor.getByRole('button', { name: '创建团队', exact: true }).click()
@@ -287,10 +275,6 @@ test(
       )
       assert.equal(after.runs.length, 0)
       assert.equal(after.humanRequests.length, 0)
-      assert.equal(
-        after.roleReadiness.some((role) => role.enabled),
-        false,
-      )
       await page.setViewportSize({ width: 1440, height: 1000 })
       await mkdir('.tmp/evidence', { recursive: true })
       await page.screenshot({ path: '.tmp/evidence/team-catalog-zh-light.png' })

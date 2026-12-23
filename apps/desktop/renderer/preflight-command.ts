@@ -1,3 +1,4 @@
+import { isFixedPlanTeam } from './team-progress'
 import type {
   BusinessCommand,
   PreflightInput,
@@ -28,12 +29,12 @@ export const sameIntent = (left: PreflightInput, right: PreflightInput): boolean
   left.id === right.id &&
   left.expectedVersion === right.expectedVersion
 
-/** 按传入的最新快照生成启动意图：已有 Run 时重试最新 Run，否则开始任务或团队计划。 */
+/** 按传入的最新快照生成启动意图：已有 Run 时重试最新 Run，否则开始对话；升级前的固定分工仍从团队入口启动。 */
 export const launchIntent = (task: Task, run: Run | undefined): PreflightInput =>
   run
     ? { operation: 'retry', id: run.id, expectedVersion: run.version }
     : {
-        operation: task.purpose === 'team_parent' ? 'team' : 'start',
+        operation: isFixedPlanTeam(task) ? 'team' : 'start',
         id: task.id,
         expectedVersion: task.version,
       }

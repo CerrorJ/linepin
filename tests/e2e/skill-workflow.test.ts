@@ -10,6 +10,7 @@ import type { Page } from 'playwright'
 import {
   createFixture,
   launch,
+  launchWithCli,
   configure,
   snapshot,
   waitForSnapshot,
@@ -20,7 +21,6 @@ import {
   openRoleEditor,
   goRoleStep,
   saveRoleEditor,
-  activateSavedRole,
   waitRoleCard,
   resumeRoleDraft,
 } from './role-helpers'
@@ -42,7 +42,7 @@ test(
         .getByRole('textbox', { name: '职责', exact: true })
         .fill('从技能中心回来后保留这段职责。')
       await goRoleStep(page, 1)
-      await page.getByRole('combobox', { name: 'CLI', exact: true }).selectOption('claude')
+      await page.getByRole('combobox', { name: '默认 CLI', exact: true }).selectOption('claude')
       await page.getByRole('button', { name: '保存表单草稿', exact: true }).click()
       const first = await importFixtureSkill(page)
       const second = await importFixtureSkill(page, 2)
@@ -78,7 +78,7 @@ test(
       )
       await goRoleStep(page, 1)
       assert.equal(
-        await page.getByRole('combobox', { name: 'CLI', exact: true }).inputValue(),
+        await page.getByRole('combobox', { name: '默认 CLI', exact: true }).inputValue(),
         'claude',
       )
       await goRoleStep(page, 2)
@@ -149,26 +149,25 @@ test(
 
 for (const cli of ['codex', 'claude'] as const)
   test(
-    `真实${cli}读取固定技能资源，角色试运行与交付不含技能控制文件`,
+    `真实${cli}读取固定技能资源，交付不含技能控制文件`,
     {
       timeout: 240000,
       skip: process.env.WEFTPILOT_REAL_SKILL_CLI !== '1',
     },
     async () => {
       const fixture = await createFixture()
-      const application = await launch(fixture.data)
+      const application = await launchWithCli(fixture.data)
       try {
         const page = await configure(application, fixture.repository)
         const skill = await importFixtureSkill(page)
         await page.locator('.primary-navigation [data-page="roles"]').click()
         await openRoleEditor(page, (await snapshot(page)).roles[0]!.id)
         await goRoleStep(page, 1)
-        await page.getByRole('combobox', { name: 'CLI', exact: true }).selectOption(cli)
+        await page.getByRole('combobox', { name: '默认 CLI', exact: true }).selectOption(cli)
         await goRoleStep(page, 2)
         await page.locator(`input[name="skills"][value="${skill.id}@${skill.digest}"]`).check()
         await saveRoleEditor(page)
         await waitRoleCard(page, '测试开发者', 2)
-        await activateSavedRole(page)
         const taskId = await createSkillTask(page)
         await confirmPreflight(page)
         const finished = await waitForSnapshot({

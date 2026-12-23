@@ -20,9 +20,7 @@ export const ProjectContextFields = ({
         multiline
         optional
       />
-      <p className="field-note">
-        {t('每次执行都会把项目说明带给执行者，可写背景、约定和注意事项。')}
-      </p>
+      <p className="field-note">{t('每次执行都会带上项目说明，可写背景、约定和注意事项。')}</p>
       {/* 目标与说明都会原样进入提示词；只为已填写目标的旧项目保留这一格，便于修改或清空。 */}
       {project?.goal && (
         <TextField label={t('项目目标')} name="goal" value={project.goal} multiline optional />

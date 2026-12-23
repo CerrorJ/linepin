@@ -15,7 +15,9 @@ export const TeamMembers = ({ team, roles }: { team: TeamVersion; roles: RoleVer
             <RoleAvatar role={role} />
             <div>
               <strong>{role?.name ?? t('角色不可用')}</strong>
-              {role && !role.builtin && <small>{cliNames[role.cli]}</small>}
+              {role && !role.builtin && (
+                <small>{role.cli ? cliNames[role.cli] : t('跟随负责人的 CLI')}</small>
+              )}
             </div>
             {id === team.coordinatorRoleId && <span className="badge">{t('负责人')}</span>}
           </li>

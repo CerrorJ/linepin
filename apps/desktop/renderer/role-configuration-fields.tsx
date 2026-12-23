@@ -46,17 +46,21 @@ export const RolePermission = ({ draft }: { draft: RoleDraft }) => {
           <option value="workspace-write">{t('允许修改项目文件')}</option>
         </select>
       </label>
-      <p className="field-note">{t('修改只发生在当前任务的隔离工作目录。')}</p>
+      <p className="field-note">
+        {t('Git 项目的修改只发生在该对话的隔离分支；普通文件夹会直接修改原文件。')}
+      </p>
       <details className="role-optional" data-role-options="advanced">
         <summary>{t('高级执行设置')}</summary>
         <label>
-          {t('最大并发任务数')}
-          <select name="maxConcurrency" defaultValue={draft.maxConcurrency}>
-            <option value="1">1</option>
-            <option value="2">2</option>
-          </select>
+          {t('分组（可选）')}
+          <input
+            name="group"
+            maxLength={40}
+            defaultValue={draft.group}
+            placeholder={t('例如：开发')}
+          />
         </label>
-        <p className="field-note">{t('本机最多同时执行2项任务；同一项目只有一个写者。')}</p>
+        <p className="field-note">{t('团队协作时，成员的模型服务受限会由同组的其他成员接替。')}</p>
       </details>
     </>
   )

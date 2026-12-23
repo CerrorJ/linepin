@@ -6,11 +6,11 @@ import type { NavigationId, TaskEntry } from './navigation'
 import { useWorkspaceNavigation } from './use-workspace-navigation'
 import { Sidebar } from './sidebar'
 import { AttentionPage } from './attention-page'
-import { AutoReadinessRunner } from './auto-readiness-runner'
 import { BuiltinExecutorRunner } from './builtin-executors'
 import { CatalogPage, isCatalog, type RoleNavigation } from './catalog-pages'
 import { SettingsPage } from './settings-page'
 import { SkillPage } from './skill-page'
+import { SchedulePage } from './schedule-page'
 import { QuickTaskCreate } from './quick-task-create'
 import { useRoleNavigation } from './use-role-navigation'
 import { useNotificationNavigation } from './use-notification-navigation'
@@ -63,10 +63,7 @@ const AppShell = () => {
         navigate={navigate}
       />
       {palette.element}
-      <BackgroundRunners
-        actions={actions}
-        projectId={routing.taskContext.projectId || routing.draftProjectId}
-      />
+      <BuiltinExecutorRunner actions={actions} />
     </div>
   )
 }
@@ -75,20 +72,6 @@ const openProjectName = (state: WorkspaceActions['state'], taskId: string) => {
   const task = state?.tasks.find((item) => item.id === taskId)
   return state?.projects.find((item) => item.id === task?.projectId)?.name
 }
-
-/** 不渲染界面：准备内置执行者，并在保存角色后自动试运行。 */
-const BackgroundRunners = ({
-  actions,
-  projectId,
-}: {
-  actions: WorkspaceActions
-  projectId: string
-}) => (
-  <>
-    <BuiltinExecutorRunner actions={actions} />
-    <AutoReadinessRunner actions={actions} projectId={projectId} />
-  </>
-)
 
 interface PageFrameProps extends PageContentProps {
   draftProjectId: string
@@ -214,6 +197,7 @@ const PageContent = (props: PageContentProps) => {
       />
     )
   if (page === 'attention') return <AttentionPage actions={actions} openTask={openTask} />
+  if (page === 'schedules') return <SchedulePage actions={actions} openTask={openTask} />
   if (page === 'skills')
     return <SkillsWithReturn actions={actions} onReturn={roleReturn ? returnRole : undefined} />
   return null

@@ -7,7 +7,6 @@ import { NotificationSettings } from './notification-settings'
 import { BackupPanel } from './backup-panel'
 import { DiagnosticsPanel } from './diagnostics'
 import { ExecutionEnvironment } from './settings-execution'
-import { AutoTrialSetting } from './auto-trial-setting'
 import './settings-runtime.css'
 
 const sections = [
@@ -65,13 +64,10 @@ export const SettingsPage = ({
 const GeneralSettings = () => {
   const { t } = useI18n()
   return (
-    <>
-      <section>
-        <h2>{t('语言与外观')}</h2>
-        <AppearanceSettings />
-      </section>
-      <AutoTrialSetting />
-    </>
+    <section>
+      <h2>{t('语言与外观')}</h2>
+      <AppearanceSettings />
+    </section>
   )
 }
 

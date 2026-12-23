@@ -19,7 +19,6 @@ export const englishReview: Record<string, string> = {
   本机所有者: 'Local owner',
   角色职责与要求快照: 'Responsibility and requirements snapshot',
   模型配置快照: 'Model profile snapshot',
-  角色并发上限: 'Role concurrency limit',
   'CLI 账户配置': 'CLI account configuration',
   '当前交付尚不满足验收条件，请先查看本次执行状态。':
     'This delivery is not ready for acceptance. Check the execution state first.',

@@ -1,8 +1,7 @@
-import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { delimiter, join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import {
@@ -56,7 +55,7 @@ const until = async (
   throw new Error('OWNER_CONFIRMATION_FIXTURE_TIMEOUT')
 }
 
-/** 普通文件夹项目与一个已启用的角色；试运行由受控端口应答，不证明真实 CLI。 */
+/** 普通文件夹项目与一个已保存的角色。 */
 const seed = async (kernel: EmbeddedKernel, repositoryPath: string) => {
   await mkdir(repositoryPath)
   const projectId = await issue(kernel, {
@@ -73,24 +72,6 @@ const seed = async (kernel: EmbeddedKernel, repositoryPath: string) => {
     cli: 'codex',
     model: '',
     permission: 'read-only',
-  })
-  const trial = await issue(kernel, {
-    type: 'role.trial',
-    roleId,
-    projectId,
-    expectedRoleVersion: 1,
-  })
-  const state = await until(kernel, ({ runs }) =>
-    runs.some((run) => run.id === trial && run.processState === 'confirmed_ended'),
-  )
-  const readiness = state.roleReadiness.find((item) => item.roleId === roleId)
-  assert.ok(readiness)
-  await issue(kernel, {
-    type: 'role.setEnabled',
-    roleId,
-    expectedRoleVersion: 1,
-    expectedReadinessVersion: readiness.version,
-    enabled: true,
   })
   const taskId = await issue(kernel, {
     type: 'task.create',
@@ -116,11 +97,6 @@ export const placeholderCli = async (directory: string): Promise<NodeJS.ProcessE
   return { PATH: path, Path: path }
 }
 
-const answerTrial = async (cwd: string) => {
-  const trial = (await readdir(cwd)).find((name) => /^weftpilot-trial-.*\.input\.txt$/.test(name))
-  return trial ? { answer: (await readFile(join(cwd, trial), 'utf8')).trim() } : undefined
-}
-
 /**
  * 执行登记的是测试自己启动的空闲进程；复制此刻的数据库即等价于应用崩溃而 CLI 仍存活。
  */
@@ -137,8 +113,6 @@ export const createCrashedWorkspace = async (directory: string, data: string) =>
     await exited
   }
   const execute: NonNullable<KernelOptions['execute']> = async (input) => {
-    const trial = await answerTrial(input.cwd)
-    if (trial) return trial
     input.onProcessStart?.(child.pid!)
     return new Promise((_resolve, reject) => {
       input.signal?.addEventListener('abort', () => reject(new Error('cancelled')), { once: true })
@@ -174,7 +148,7 @@ export const createFeishuBackup = async (directory: string): Promise<string> => 
   const kernel = createKernel({
     dataDirectory: source,
     sourceCommit: 'a'.repeat(40),
-    execute: async (input) => (await answerTrial(input.cwd)) ?? { answer: '' },
+    execute: async () => ({ answer: '' }),
   })
   try {
     await seed(kernel, join(directory, 'backup folder'))

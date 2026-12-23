@@ -2,6 +2,9 @@ import type { Task, Run, WorkspaceSnapshot } from '@linepin/agent-team-kernel/pr
 import { useI18n } from './preferences'
 import { RunProjectContext } from './run-project-context'
 import { taskLabels } from './task-status'
+import { isAutonomousTeam } from './team-progress'
+
+/** 自主协作的进展在输入框上方的团队卡片里；这里只说明所属团队和升级前的固定分工。 */
 export const TaskRelations = ({
   task,
   state,
@@ -12,6 +15,7 @@ export const TaskRelations = ({
   selectTask: (id: string) => void
 }) => {
   const { t } = useI18n()
+  if (isAutonomousTeam(task)) return null
   const parent = state.tasks.find((item) => item.id === task.parentTaskId)
   const children = state.tasks.filter((item) => item.parentTaskId === task.id)
   const dependencies = state.tasks.filter((item) => task.dependencyTaskIds?.includes(item.id))
@@ -64,9 +68,9 @@ const TaskLinks = ({ tasks, selectTask }: { tasks: Task[]; selectTask: (id: stri
 const waitingLabels: Record<NonNullable<Run['waitingReason']>, string> = {
   uncertain_project: '项目存在待确认进程',
   dependency_acceptance: '等待上游人工验收',
-  project_busy: '等待项目执行槽',
+  project_busy: '同一工作目录正在使用，结束后自动开始',
   role_busy: '等待角色执行槽',
-  capacity: '等待全局执行槽',
+  capacity: '本机执行已满，空出后自动开始',
 }
 export const RunInputs = ({ run, state }: { run: Run; state: WorkspaceSnapshot }) => {
   const { t } = useI18n()

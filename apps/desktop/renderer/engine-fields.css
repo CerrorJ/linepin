@@ -1,0 +1,49 @@
+/* 输入框底部的引擎与角色选择：左侧“用什么做”，分隔线右侧“谁来做”。 */
+.engine-fields,
+.composer-choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.engine-fields select,
+.composer-choices select {
+  width: auto;
+  max-width: 220px;
+  min-height: var(--control-sm);
+  padding: 2px 4px 2px 8px;
+  border-color: transparent;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  field-sizing: content;
+}
+
+.engine-fields select:hover:not(:disabled),
+.composer-choices select:hover:not(:disabled) {
+  border-color: transparent;
+  background-color: var(--surface-hover);
+  color: var(--text);
+}
+
+.engine-cli {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: var(--control-sm);
+  padding-inline: 4px;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.engine-cli > svg {
+  flex: none;
+}
+
+.composer-choices > .task-role-select {
+  margin-inline-start: 6px;
+  padding-inline-start: 6px;
+  border-inline-start: 1px solid var(--line);
+}

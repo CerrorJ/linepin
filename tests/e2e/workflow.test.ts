@@ -8,6 +8,7 @@ import { join } from 'node:path'
 import {
   createFixture,
   launch,
+  launchWithCli,
   quit,
   configure,
   waitForSnapshot,
@@ -30,7 +31,7 @@ test(
       assert.equal(identity.name, identity.packaged ? 'Linepin' : 'Linepin-development')
       assert.equal(identity.userData, fixture.data, '开发身份不能覆盖显式测试目录')
       const page = await configure(application, fixture.repository)
-      // 仓库检查先于执行者就绪：先放入未提交文件，发送后原位阻止并保留文件。
+      // 先放入未提交文件，发送后原位阻止并保留文件。
       await writeFile(join(fixture.repository, 'user-uncommitted.txt'), '必须保留')
       await createTask(page, '在隔离目录创建 hello.txt。')
       const blocked = page.getByRole('region', { name: '暂时无法开始' })
@@ -89,9 +90,9 @@ test(
   { timeout: 300000, skip: process.env.WEFTPILOT_REAL_CLI !== '1' },
   async () => {
     const fixture = await createFixture()
-    const application = await launch(fixture.data)
+    const application = await launchWithCli(fixture.data)
     try {
-      const page = await configure(application, fixture.repository, { activate: true })
+      const page = await configure(application, fixture.repository)
       await createTask(
         page,
         'In this isolated repository create hello.txt containing exactly WEFTPILOT_M1_OK followed by a newline. Do not use network, install anything, touch other directories, commit or push. Reply briefly.',
@@ -109,6 +110,12 @@ test(
       assert.ok(state.deliveries[0]?.diff.includes('WEFTPILOT_M1_OK'))
       await requestChanges(page, '重试验证，保留此前交付')
       await confirmPreflight(page)
+      // 第二次执行出现前，页面上仍是上一次的验收条；等新交付就绪再核对。
+      await waitForSnapshot({
+        page,
+        timeout: 90000,
+        predicate: ({ runs, tasks }) => runs.length === 2 && tasks[0]?.status === 'in_review',
+      })
       await openDeliveryReview(page)
       state = await snapshot(page)
       assert.equal(state.runs.length, 2)
@@ -116,7 +123,7 @@ test(
       assert.equal(state.deliveries[1]?.version, 2)
       assert.equal(state.acceptances[0]?.reason, '重试验证，保留此前交付')
       await acceptDelivery(page)
-      await page.locator('.task-detail-stage').filter({ hasText: '已完成' }).waitFor()
+      await page.locator('.task-status').filter({ hasText: '已完成' }).first().waitFor()
       await page.screenshot({ path: '.tmp/evidence/m1-real-cli-accepted.png' })
       await quit(application)
     } finally {
@@ -131,9 +138,9 @@ test(
   { timeout: 240000, skip: process.env.WEFTPILOT_REAL_CLI !== '1' },
   async () => {
     const fixture = await createFixture()
-    const application = await launch(fixture.data)
+    const application = await launchWithCli(fixture.data)
     try {
-      const page = await configure(application, fixture.repository, { activate: true })
+      const page = await configure(application, fixture.repository)
       await createTask(
         page,
         'For this isolated test, first run a shell command that waits 40 seconds (Start-Sleep on Windows or sleep elsewhere). After the wait write hello.txt containing WEFTPILOT_M1_OK. Do not use network, commit or push.',
@@ -152,7 +159,7 @@ test(
         },
       })
       await page.getByRole('button', { name: '停止', exact: true }).click()
-      await page.getByRole('heading', { name: /已停止/ }).waitFor({ timeout: 15000 })
+      await page.locator('.task-turn-note').getByText('已停止').waitFor({ timeout: 15000 })
       const state = await snapshot(page)
       assert.equal(state.runs[0]?.processState, 'confirmed_ended')
       assert.equal(state.runs[0]?.failureCode, null)
@@ -202,9 +209,9 @@ test(
   { timeout: 180000, skip: process.env.WEFTPILOT_REAL_CLI !== '1' },
   async () => {
     const fixture = await createFixture()
-    const application = await launch(fixture.data)
+    const application = await launchWithCli(fixture.data)
     try {
-      const page = await configure(application, fixture.repository, { activate: true })
+      const page = await configure(application, fixture.repository)
       await createTask(
         page,
         'Create hello.txt containing WEFTPILOT_M1_OK in this isolated directory only. Do not use network, commit or push.',

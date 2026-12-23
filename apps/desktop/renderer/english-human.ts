@@ -35,7 +35,6 @@ export const englishHuman: Record<string, string> = {
   'AI 需要你的决定时，请求会出现在这里。': 'Requests appear here when the AI needs your decision.',
   等待澄清: 'Waiting for clarification',
   等待确认: 'Waiting for confirmation',
-  结束等待并停止: 'End waiting and stop',
   '请求已过期，系统拒绝继续放行': 'The request expired. Further execution was denied.',
   '当前执行已经停止，请求同步撤销': 'The run stopped and its request was cancelled.',
 }
