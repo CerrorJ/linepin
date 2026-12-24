@@ -12,6 +12,7 @@ import { Icon } from './icon'
 import { Markdown } from './markdown'
 import { useI18n } from './preferences'
 import { runFailureText } from './run-failure-text'
+import { usageDetail, usageText } from './run-usage-text'
 import { schedulesFromRun } from './schedule-origin'
 import { dateTimeText } from './schedule-timing'
 import { TaskRunPreview, TeamRunPreviews } from './task-run-preview'
@@ -81,6 +82,7 @@ const Turn = ({
       )}
       {/* 失败时可能已有部分回复，原因仍要说明，不能让人误以为已经完成。 */}
       <RunFailure run={run} latest={latest} />
+      <RunUsage run={run} />
       <ConversationSchedules schedules={schedulesFromRun(state, task, run)} open={openSchedules} />
       {task.compaction?.runId === run.id && <CompactionNote task={task} />}
     </>
@@ -101,6 +103,17 @@ const Unanswered = ({
     return <TaskRunPreview key={run.id} run={run} />
   if (run.status !== 'stopped' && run.status !== 'cancelled') return null
   return <p className="task-turn-note">{t(run.status === 'stopped' ? '已停止' : '已取消')}</p>
+}
+
+/** 这一轮花了多少、会话还剩多少余地；CLI 没有回报时不显示。 */
+const RunUsage = ({ run }: { run: Run }) => {
+  const { t } = useI18n()
+  const text = usageText(run, t)
+  return text ? (
+    <p className="task-turn-note task-run-usage" title={usageDetail(run.usage, t)}>
+      {text}
+    </p>
+  ) : null
 }
 
 const CompactionNote = ({ task }: { task: Task }) => {

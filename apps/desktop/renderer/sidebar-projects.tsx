@@ -4,6 +4,7 @@ import { taskGroups } from './task-views'
 import { useI18n } from './preferences'
 import { NavigationIcon } from './navigation-icon'
 import type { WorkspaceActions } from './use-workspace'
+import { directWorkspace, projectChoice, projectLabel } from './direct-workspace'
 import type { useWorkspaceNavigation } from './use-workspace-navigation'
 import { sidebarStateLabels, sidebarTaskStates, type SidebarTaskState } from './sidebar-task-state'
 import { SidebarProjectMenu } from './sidebar-project-menu'
@@ -36,24 +37,32 @@ export const SidebarProjects = ({
   const states = sidebarTaskStates(state)
   return (
     <section className="sidebar-recent" aria-label={t('项目')}>
-      {[...state.projects]
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-        .map((project) => (
-          <SidebarProject
-            key={project.id}
-            project={project}
-            tasks={recent.get(project.id) ?? []}
-            states={states}
-            actions={actions}
-            routing={routing}
-            activeTask={activeTask}
-            current={project.id === activeProjectId}
-            pending={pending.get(project.id) ?? 0}
-          />
-        ))}
+      {listedProjects(state, recent).map((project) => (
+        <SidebarProject
+          key={project.id}
+          project={project}
+          tasks={recent.get(project.id) ?? []}
+          states={states}
+          actions={actions}
+          routing={routing}
+          activeTask={activeTask}
+          current={projectChoice(state, project.id) === activeProjectId}
+          pending={pending.get(project.id) ?? 0}
+        />
+      ))}
     </section>
   )
 }
+
+/** 不选项目的对话排在最前；默认工作目录里还没有对话时不占位置。 */
+const listedProjects = (state: WorkspaceSnapshot, recent: Map<string, Task[]>) =>
+  state.projects
+    .filter((project) => !project.isDefault || recent.has(project.id))
+    .sort(
+      (a, b) =>
+        Number(Boolean(b.isDefault)) - Number(Boolean(a.isDefault)) ||
+        b.createdAt.localeCompare(a.createdAt),
+    )
 
 // 按执行和验收的最近活动排序。子步骤归到团队对话，正在查看的那一步仍保留；其余从搜索（Ctrl K）定位。
 const recentProjectTasks = (tasks: Task[], state: WorkspaceSnapshot, active: string) => {
@@ -144,13 +153,13 @@ const SidebarProjectRow = ({ project, actions, routing, current, pending }: Proj
       <button
         type="button"
         className="nav-item sidebar-project-open"
-        title={`${t('新建对话')} · ${project.name}`}
+        title={`${t('新建对话')} · ${projectLabel(project, t)}`}
         aria-current={current ? 'page' : undefined}
         aria-description={pending ? `${t('待处理')} ${pending}` : undefined}
-        onClick={() => routing.openProject(project.id)}
+        onClick={() => routing.openProject(project.isDefault ? directWorkspace : project.id)}
       >
         <NavigationIcon name="projects" />
-        <span>{project.name}</span>
+        <span>{projectLabel(project, t)}</span>
       </button>
       <SidebarProjectMenu project={project} actions={actions} />
     </div>

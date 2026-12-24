@@ -58,6 +58,7 @@ export interface WorkflowBridge {
   saveModel(input: Submission<ModelSubmission>): Promise<unknown>
   saveRequirement(input: Submission<Input<'requirement.save'>>): Promise<unknown>
   saveTeam(input: Submission<Input<'team.save'>>): Promise<unknown>
+  ensureDefaultProject(input: Submission<Input<'project.ensureDefault'>>): Promise<unknown>
   ensureBuiltinRole(input: Submission<Input<'role.ensureBuiltin'>>): Promise<unknown>
   archiveRole(input: Submission<Input<'role.archive'>>): Promise<unknown>
   setRoleEnabled(input: Submission<Input<'role.setEnabled'>>): Promise<unknown>

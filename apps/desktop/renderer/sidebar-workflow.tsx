@@ -4,6 +4,7 @@ import { useI18n } from './preferences'
 import { Icon } from './icon'
 import { shortcutHint } from './shortcuts'
 import { startConversation } from './start-conversation'
+import { projectChoice } from './direct-workspace'
 import { SidebarProjects } from './sidebar-projects'
 import type { NavigationId } from './navigation'
 import { NavigationIcon } from './navigation-icon'
@@ -65,7 +66,7 @@ const SidebarActions = ({
         className="nav-item sidebar-new-chat"
         aria-label={t('新对话')}
         title={t('新对话')}
-        onClick={() => startConversation(state, routing, navigate)}
+        onClick={() => startConversation(state, routing)}
       >
         <Icon name="plus" />
         <span>{t('新对话')}</span>
@@ -172,7 +173,9 @@ const SidebarProjectsSection = ({
         <SidebarProjects
           state={state}
           actions={actions}
-          activeProjectId={routing.settingsOpen ? '' : routing.draftProjectId || projectId}
+          activeProjectId={
+            routing.settingsOpen ? '' : routing.draftProjectId || projectChoice(state, projectId)
+          }
           routing={routing}
           activeTask={active ? taskId : ''}
         />

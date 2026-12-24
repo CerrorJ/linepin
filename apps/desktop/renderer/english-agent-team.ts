@@ -91,8 +91,8 @@ export const englishAgentTeam: Record<string, string> = {
   '例如：开发': 'For example: Development',
   '团队协作时，成员的模型服务受限会由同组的其他成员接替。':
     'In a team, another member of the same group takes over when a member’s model service is limited.',
-  'Git 项目的修改只发生在该对话的隔离分支；普通文件夹会直接修改原文件。':
-    'In Git projects, changes stay on the conversation’s isolated branch. Plain folders are edited directly.',
+  'Git 项目在该对话的隔离分支中执行；普通文件夹会直接修改原文件。':
+    'In Git projects, each conversation runs on its own isolated branch. Plain folders are edited directly.',
   '复制职责、默认引擎、技能引用、权限和分组，不复制任务或飞书应用。':
     'Copies responsibilities, default engine, skill references, permission and group. Tasks and the Feishu app are not copied.',
   '来源在此期间更新会拒绝复制，不会悄悄改用新版本。':

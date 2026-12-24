@@ -11,7 +11,6 @@ export const englishSchedules: Record<string, string> = {
   还没有定时任务: 'No scheduled tasks yet',
   '适合每天的巡检、每周的汇总，或者稍后再做的一件事。':
     'Good for a daily check, a weekly summary, or something to do later.',
-  '先添加一个项目，再创建定时任务。': 'Add a project first, then create a scheduled task.',
   要做什么: 'What to do',
   '例如：检查昨天的提交，列出可能的问题':
     "For example: review yesterday's commits and list possible problems",

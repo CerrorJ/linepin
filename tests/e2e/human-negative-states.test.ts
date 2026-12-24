@@ -96,10 +96,12 @@ test(
       const expired = await waitForSnapshot({
         page,
         timeout: 10000,
+        // 到期不放行，由 CLI 在原会话里收尾；这里的占位 CLI 不能执行，因此以执行失败结束。
         predicate: (state) =>
-          state.humanRequests.find((item) => item.id === expiring.id)?.status === 'expired',
+          state.humanRequests.find((item) => item.id === expiring.id)?.status === 'expired' &&
+          state.runs.find((item) => item.id === expiring.runId)?.status === 'failed',
       })
-      assert.equal(
+      assert.notEqual(
         expired.runs.find((item) => item.id === expiring.runId)?.failureCode,
         'HUMAN_REQUEST_EXPIRED',
       )

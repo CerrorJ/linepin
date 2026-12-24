@@ -25,7 +25,7 @@ export const HumanRequestForm = ({ request, actions }: Context) => {
     return (
       <div className="human-request-form">
         <RejectionForm
-          revising={request.payload.kind === 'spec'}
+          kind={request.payload.kind}
           busy={actions.busy}
           resolve={resolve}
           cancel={() => setRejecting(false)}

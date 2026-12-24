@@ -85,7 +85,7 @@ test('待处理先列提问与审批，同一对话不重复出现；已处理�
     acceptances: [],
   } as unknown as WorkspaceSnapshot
   assert.deepEqual(
-    attentionItems(state).map((item) => [item.kind, item.task.id, item.project]),
+    attentionItems(state).map((item) => [item.kind, item.task.id, item.project?.name]),
     [
       ['request', '2', '项目'],
       ['task', '1', '项目'],

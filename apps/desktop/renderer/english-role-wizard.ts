@@ -6,7 +6,7 @@ export const englishRoleWizard: Record<string, string> = {
     'Example: Owns frontend work. Confirms requirements first, then delivers a summary of changes and test results.',
   允许角色做什么: 'What the role can do',
   只读分析: 'Read-only analysis',
-  允许修改项目文件: 'Allow changes to project files',
+  可修改文件和运行命令: 'Edit files and run commands',
   高级执行设置: 'Advanced execution settings',
   角色已保存: 'Role saved',
   'CLI 诊断': 'CLI diagnostics',

@@ -15,7 +15,8 @@ export interface HistoryChoice {
 }
 
 interface PickerContext {
-  project: Project
+  /** 默认工作目录建立前没有可以继续的会话。 */
+  project: Project | undefined
   choice: ExecutorChoice
   value: HistoryChoice | undefined
   change: (value: HistoryChoice | undefined) => void
@@ -24,9 +25,9 @@ interface PickerContext {
 
 /** 接着终端里用过的 CLI 会话继续；自定义模型服务打不开这些会话，因此不提供入口。 */
 export const HistorySessionPicker = (props: PickerContext) => {
-  const { choice, value, change, disabled } = props
+  const { project, choice, value, change, disabled } = props
   if (value) return <SelectedSession value={value} clear={() => change(undefined)} />
-  if (usesModelProfile(choice)) return null
+  if (!project || usesModelProfile(choice)) return null
   return (
     <div className="history-session">
       <CreateDialog
@@ -40,7 +41,8 @@ export const HistorySessionPicker = (props: PickerContext) => {
       >
         {(close) => (
           <SessionList
-            {...props}
+            project={project}
+            choice={choice}
             select={(session) => {
               change({ id: session.id, title: session.title, cli: choice.cli })
               close()
@@ -86,7 +88,11 @@ const SessionList = ({
   project,
   choice,
   select,
-}: PickerContext & { select: (session: Session) => void }) => {
+}: {
+  project: Project
+  choice: ExecutorChoice
+  select: (session: Session) => void
+}) => {
   const { t } = useI18n()
   const name = cliDisplayName[choice.cli]
   const { state, retry } = useHistorySessions(project.id, choice.cli)
@@ -101,7 +107,7 @@ const SessionList = ({
       </div>
     )
   if (!state.sessions.length)
-    return <p>{t('这个项目文件夹里还没有可以继续的 N 会话。').replace('N', name)}</p>
+    return <p>{t('这个文件夹里还没有可以继续的 N 会话。').replace('N', name)}</p>
   return (
     <>
       <p className="field-note">

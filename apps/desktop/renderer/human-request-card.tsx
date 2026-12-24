@@ -1,6 +1,7 @@
 import { TaskStatusBadge } from './task-status-badge'
 import type { HumanRequest } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
+import { projectLabel } from './direct-workspace'
 import { useI18n } from './preferences'
 import { HumanRequestForm } from './human-request-form'
 import { Icon, type IconName } from './icon'
@@ -102,18 +103,19 @@ const RequestSource = ({
   actions: WorkspaceActions
   openTask: (id: string) => void
 }) => {
+  const { t } = useI18n()
   const task = actions.state?.tasks.find((item) => item.id === request.taskId)
   const project = actions.state?.projects.find((item) => item.id === request.projectId)
   if (!task) return null
   if (request.status !== 'pending')
     return (
       <p className="human-request-source">
-        {project?.name} · {task.title}
+        {projectLabel(project, t)} · {task.title}
       </p>
     )
   return (
     <p className="human-request-source">
-      <span>{project?.name}</span>
+      <span>{projectLabel(project, t)}</span>
       <button
         type="button"
         className="link-button"

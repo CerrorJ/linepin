@@ -26,7 +26,7 @@ export const RoleConfigurationReview = ({
         : t('对话时选择 CLI'),
     ],
     ['Skills', skills.join('、') || t('未绑定')],
-    ['权限范围', t(role.permission === 'read-only' ? '只读分析' : '允许修改项目文件')],
+    ['权限范围', t(role.permission === 'read-only' ? '只读分析' : '可修改文件和运行命令')],
     ...(role.group ? [['分组', role.group] as [string, ReactNode]] : []),
     ['飞书连接', channelReview(role, t)],
   ]

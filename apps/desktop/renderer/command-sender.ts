@@ -15,6 +15,7 @@ type ConfigurationOrDecisionCommand = Extract<
       | 'project.create'
       | 'project.configure'
       | 'project.confirmDirectory'
+      | 'project.ensureDefault'
       | 'task.updateRunInput'
       | 'human.resolve'
       | 'feishu.save'
@@ -59,6 +60,7 @@ type ProductConfiguration = Extract<
       | 'project.create'
       | 'project.configure'
       | 'project.confirmDirectory'
+      | 'project.ensureDefault'
   }
 >
 
@@ -70,6 +72,7 @@ const isProductConfiguration = (command: BusinessCommand): command is ProductCon
     'project.create',
     'project.configure',
     'project.confirmDirectory',
+    'project.ensureDefault',
   ].includes(command.type)
 
 const sendProductConfiguration = (command: ProductConfiguration, key: string): Promise<unknown> => {
@@ -85,6 +88,8 @@ const sendProductConfiguration = (command: ProductConfiguration, key: string): P
       return api.configureProject({ key, input: command })
     case 'project.confirmDirectory':
       return api.confirmProjectDirectory({ key, input: command })
+    case 'project.ensureDefault':
+      return api.ensureDefaultProject({ key, input: command })
     case 'project.create':
       throw new Error('项目目录须从系统对话框选择')
   }

@@ -36,6 +36,7 @@ const commandTypes = {
   saveRequirement: 'requirement.save',
   saveTeam: 'team.save',
   ensureBuiltinRole: 'role.ensureBuiltin',
+  ensureDefaultProject: 'project.ensureDefault',
   archiveRole: 'role.archive',
   setRoleEnabled: 'role.setEnabled',
   createTeamTask: 'team.createTask',

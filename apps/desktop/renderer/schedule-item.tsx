@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Schedule, ScheduleRun, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
+import { projectLabel } from './direct-workspace'
 import { cliDisplayName } from './default-executors'
 import { Menu, type MenuItem } from './menu'
 import { latestVersions } from './object-versions'
@@ -41,7 +42,12 @@ export const ScheduleItem = ({ schedule, state, actions, openTask }: ItemContext
       </header>
       <p className="schedule-summary">
         <span>{ruleText(schedule.rule, t, language)}</span>
-        <span>{state.projects.find((item) => item.id === schedule.projectId)?.name}</span>
+        <span>
+          {projectLabel(
+            state.projects.find((item) => item.id === schedule.projectId),
+            t,
+          )}
+        </span>
         <span>{executorName(state, schedule)}</span>
       </p>
       <NextRun schedule={schedule} />

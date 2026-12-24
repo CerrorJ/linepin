@@ -5,7 +5,8 @@ import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 import { ProjectSettings } from './project-settings'
 import { latestVersions } from './object-versions'
-import { Menu } from './menu'
+import { Menu, type MenuItem } from './menu'
+import { projectLabel } from './direct-workspace'
 
 export const SidebarProjectMenu = ({
   project,
@@ -24,12 +25,18 @@ export const SidebarProjectMenu = ({
       .weftpilot!.workflow.openProjectFolder({ projectId: project.id })
       .catch(() => setFailed(true))
   }
+  const configure: MenuItem = {
+    label: t('项目设置'),
+    icon: 'settings',
+    select: () => setSettings(true),
+  }
   return (
     <div className="sidebar-project-menu">
       <Menu
-        label={`${t('项目操作')} · ${project.name}`}
+        label={`${t('项目操作')} · ${projectLabel(project, t)}`}
         items={[
-          { label: t('项目设置'), icon: 'settings', select: () => setSettings(true) },
+          // 默认工作目录由内核管理，没有可以设置的内容。
+          ...(project.isDefault ? [] : [configure]),
           { label: t('在文件夹中打开'), icon: 'folder', select: openFolder },
         ]}
       />
