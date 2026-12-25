@@ -9,17 +9,20 @@ import { AgentHeading } from './agent-heading'
 import { workflow } from './desktop-api'
 import { Markdown } from './markdown'
 import { useI18n } from './preferences'
+import { previewContextText } from './run-usage-text'
 import { RunSteps } from './run-steps'
 
 export const TaskRunPreview = ({ run, taskTitle }: { run: Run; taskTitle?: string }) => {
   const { t } = useI18n()
   const preview = useRunPreview(run.id)
   const cli = run.roleSnapshot.cli
+  const context = previewContextText(preview, t)
   return (
     <section className="task-agent-message task-run-preview" aria-label={t('本次执行回复')}>
       {taskTitle && <p className="muted task-run-preview-title">{taskTitle}</p>}
       <AgentHeading run={run}>
         <small role="status">{t(previewStatus(preview, cli))}</small>
+        {context && <small className="task-run-usage">{context}</small>}
       </AgentHeading>
       {preview && <RunSteps steps={preview.steps} omitted={preview.omittedSteps} />}
       {preview?.text.trim() && <Markdown text={preview.text} />}

@@ -247,6 +247,12 @@
   font-size: var(--text-xs);
 }
 
+/* 用量是参考信息，比正文弱一级，数字等宽避免刷新时跳动。 */
+.task-run-usage {
+  color: var(--subtle);
+  font-variant-numeric: tabular-nums;
+}
+
 /* 对话中创建的定时任务：跟在回复后面，一行一个。 */
 .conversation-schedules {
   display: grid;

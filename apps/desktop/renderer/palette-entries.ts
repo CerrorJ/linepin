@@ -1,5 +1,6 @@
 import type { WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { IconName } from './icon-paths'
+import { directWorkspace, ownProjects, projectLabel } from './direct-workspace'
 import type { NavigationId } from './navigation'
 import { shortcutHint } from './shortcuts'
 
@@ -34,8 +35,16 @@ export const paletteEntries = (
   t: (text: string) => string,
 ): PaletteEntry[] => [
   ...actionEntries(targets, t),
-  ...conversationEntries(state, targets),
-  ...(state?.projects ?? []).map((project) => ({
+  ...conversationEntries(state, targets, t),
+  {
+    id: `project:${directWorkspace}`,
+    group: '项目',
+    label: t('不选项目'),
+    detail: t('新建对话'),
+    icon: 'plus',
+    run: () => targets.openProject(directWorkspace),
+  },
+  ...ownProjects(state).map((project) => ({
     id: `project:${project.id}`,
     group: '项目' as const,
     label: project.name,
@@ -82,8 +91,9 @@ const actionEntries = (targets: PaletteTargets, t: (text: string) => string): Pa
 const conversationEntries = (
   state: WorkspaceSnapshot | undefined,
   targets: PaletteTargets,
+  t: (text: string) => string,
 ): PaletteEntry[] => {
-  const projects = new Map(state?.projects.map((item) => [item.id, item.name]))
+  const projects = new Map(state?.projects.map((item) => [item.id, projectLabel(item, t)]))
   return (state?.tasks ?? [])
     .filter((task) => !task.archivedAt && task.purpose !== 'role_trial')
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))

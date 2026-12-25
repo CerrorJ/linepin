@@ -37,6 +37,13 @@ const saveVersion = async (page: Page, version: number) => {
   await savedRole(page, version).waitFor()
 }
 
+const blockedNetwork = {
+  HTTPS_PROXY: 'http://127.0.0.1:9',
+  https_proxy: 'http://127.0.0.1:9',
+  HTTP_PROXY: 'http://127.0.0.1:9',
+  http_proxy: 'http://127.0.0.1:9',
+}
+
 test(
   '角色飞书真实宿主保存：两种关联选项、草稿不存密钥、系统密文、重启和中英明暗；不连接合成应用',
   { timeout: 90000 },
@@ -133,7 +140,8 @@ test(
       await page.keyboard.press('Escape')
       await page.locator('dialog:has(.role-wizard)').waitFor({ state: 'detached' })
       await quit(application)
-      application = await launch(fixture.data)
+      // 启动后自动连接已启用的机器人；网络出口指向本机关闭的端口，合成应用不会访问飞书。
+      application = await launch(fixture.data, blockedNetwork)
       page = await application.firstWindow()
       await page.locator('html[data-theme="dark"]').waitFor()
       assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark')
@@ -141,13 +149,15 @@ test(
         (await snapshot(page)).roles.find((item) => item.id === role.id),
         role,
       )
+      const restarted = (await page.evaluate(
+        (roleId) => window.weftpilot!.workflow.roleFeishuStatus({ roleId }),
+        role.id,
+      )) as { connections: { appId: string; state: string }[] }
       assert.deepEqual(
-        await page.evaluate(
-          (roleId) => window.weftpilot!.workflow.roleFeishuStatus({ roleId }),
-          role.id,
-        ),
-        status,
+        restarted.connections.map((item) => item.appId),
+        [role.feishuBinding.appId],
       )
+      assert.notEqual(restarted.connections[0]!.state, 'connected')
       await quit(application)
     } finally {
       await application.close().catch(() => undefined)

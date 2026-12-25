@@ -20,8 +20,8 @@ export const englishFeishu: Record<string, string> = {
   飞书协作: 'Feishu collaboration',
   可选: 'Optional',
   已连接: 'Connected',
-  '关联后，每个新对话自动创建一个话题。历史对话需手动选择，未关联也可正常工作。':
-    'Each new conversation gets its own topic. Pick past conversations manually. You can also work without Feishu.',
+  '关联后，每个新对话自动创建一个话题，也可以在群里 @机器人 直接派活。历史对话需手动选择，未关联也可正常工作。':
+    'Each new conversation gets its own topic, and you can @mention the bot in the group to assign work. Pick past conversations manually. You can also work without Feishu.',
   '请先在「成员」中为一个角色授权飞书机器人，其他成员无需授权。':
     'Authorize a Feishu bot for one role under Members. Other team members do not need a bot.',
   项目机器人: 'Project bot',
@@ -31,12 +31,12 @@ export const englishFeishu: Record<string, string> = {
   新建话题群: 'Create a topic group',
   将创建私有话题群并邀请机器人所有者: 'A private topic group will be created with the bot owner',
   '先邀请机器人入群，再填写群 ID': 'Invite the bot first, then enter the chat ID',
-  '群成员可见标题、执行状态、人工请求和交付摘要。只有授权所有者可以处理请求。':
-    'The group can see titles, progress, requests and delivery summaries. Only the authorized owner can respond to requests.',
+  '群成员可见标题、执行状态、人工请求和回答全文。只有授权所有者可以派活和处理请求。':
+    'The group can see titles, progress, requests and full answers. Only the authorized owner can assign work and respond to requests.',
   创建并关联: 'Create and link',
   验证并关联: 'Verify and link',
-  '新对话自动同步。团队步骤和重试沿用原话题。':
-    'New conversations sync automatically. Team steps and retries stay in the same topic.',
+  '新对话自动同步。在群里 @机器人 发消息即新建对话，在话题里 @机器人 会接着做。':
+    'New conversations sync automatically. @mention the bot in the group to start one, or inside a topic to continue it.',
   '解除后停止同步，双方已有记录保留。在途消息仍可能送达。':
     'Unlinking stops sync and keeps both histories. Messages already in transit may still arrive.',
   重新连接: 'Reconnect',

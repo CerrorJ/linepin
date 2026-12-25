@@ -46,13 +46,10 @@ test(
         predicate: (state) => state.tasks.find((t) => t.id === target.id)?.status === 'done',
       })
 
-      // 内核先完成验收，侧栏随后才按最近活动重排；目标仍在末位时没有下一个对话。
-      await page
-        .locator('[data-sidebar-task-id]')
-        .first()
-        .and(page.locator(`[data-sidebar-task-id="${target.id}"]`))
-        .waitFor()
-      await page.keyboard.press('ControlOrMeta+ArrowDown')
+      // 不在项目里时新对话不选项目，归在默认工作目录下，排在各项目之前。
+      const created = (await snapshot(page)).tasks.find((t) => t.title === '键盘新建的对话')!
+      assert.notEqual(created.projectId, target.projectId)
+      await page.keyboard.press('ControlOrMeta+ArrowUp')
       await page
         .getByRole('heading', { name: target.title, exact: true })
         .waitFor({ state: 'hidden' })

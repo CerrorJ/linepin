@@ -15,7 +15,7 @@ export const usePalette = (
 ) => {
   const { setTheme } = useI18n()
   const [open, setOpen] = useState(false)
-  const create = () => startConversation(state, routing, navigate)
+  const create = () => startConversation(state, routing)
   const show = () => setOpen(true)
   useShortcuts({ create, palette: show, settings: () => navigate('settings') })
   const targets = {

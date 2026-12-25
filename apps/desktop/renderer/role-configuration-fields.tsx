@@ -32,11 +32,16 @@ export const RolePermission = ({ draft }: { draft: RoleDraft }) => {
         {t('允许角色做什么')}
         <select name="permission" defaultValue={draft.permission}>
           <option value="read-only">{t('只读分析')}</option>
-          <option value="workspace-write">{t('允许修改项目文件')}</option>
+          <option value="workspace-write">{t('可修改文件和运行命令')}</option>
         </select>
       </label>
       <p className="field-note">
-        {t('Git 项目的修改只发生在该对话的隔离分支；普通文件夹会直接修改原文件。')}
+        {t(
+          '可修改的角色能运行命令和联网，沿用本机 CLI 的配置、MCP 和技能。命令以你的账号权限执行，不限于项目文件夹。',
+        )}
+      </p>
+      <p className="field-note">
+        {t('Git 项目在该对话的隔离分支中执行；普通文件夹会直接修改原文件。')}
       </p>
       <details className="role-optional" data-role-options="advanced">
         <summary>{t('高级执行设置')}</summary>

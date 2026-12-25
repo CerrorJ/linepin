@@ -3,6 +3,7 @@ import { useLayoutEffect } from 'react'
 import { useI18n } from './preferences'
 import type { WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
+import { directWorkspace, ownProjects } from './direct-workspace'
 import { EmptyState } from './empty-state'
 import { PageHeading } from './page-heading'
 import { ProjectCreate } from './project-create'
@@ -63,6 +64,7 @@ const ProjectCatalog = ({
   open: (projectId: string) => void
 }) => {
   const { t } = useI18n()
+  const projects = ownProjects(state)
   return (
     <>
       <PageHeading title="项目">
@@ -70,16 +72,19 @@ const ProjectCatalog = ({
       </PageHeading>
       {actions.error && <p role="alert">{t(actions.error)}</p>}
       <section className="project-catalog" aria-label={t('项目列表')}>
-        {state.projects.map((item) => (
+        {projects.map((item) => (
           <ProjectCard key={item.id} project={item} state={state} open={() => open(item.id)} />
         ))}
       </section>
-      {!state.projects.length && (
+      {!projects.length && (
         <EmptyState
           icon="folder"
           title="还没有项目"
-          description="添加一个本机文件夹，开始组织项目工作。"
+          description="简单的任务不用建项目，可以直接开始对话。"
         >
+          <button type="button" className="primary" onClick={() => open(directWorkspace)}>
+            {t('直接开始对话')}
+          </button>
           <GettingStarted />
         </EmptyState>
       )}
@@ -89,8 +94,8 @@ const ProjectCatalog = ({
 
 const gettingStartedSteps = [
   [
-    '添加项目文件夹',
-    '普通文件夹会直接在文件夹里执行；Git 仓库能让每次执行在独立分支里进行并显示改动。',
+    '需要时添加项目文件夹',
+    '对话会在这个文件夹里执行。普通文件夹会直接修改原文件；Git 仓库能让每次执行在独立分支里进行并显示改动。',
   ],
   ['准备 CLI', '本机装好并登录 Claude Code 或 Codex，就可以在输入框里直接选用。'],
   ['发送第一条消息', '写下想做的事，回车即开始执行，完成后在对话里查看改动。'],

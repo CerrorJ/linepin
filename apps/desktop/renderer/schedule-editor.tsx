@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import type { Project, Schedule, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
+import { directWorkspace, ownProjects } from './direct-workspace'
 import { CreateDialog } from './create-dialog'
 import { resolveExecutor } from './executor-choice'
 import { ExecutorFields } from './executor-fields'
@@ -20,12 +21,7 @@ interface EditorContext {
 }
 
 export const ScheduleCreate = ({ state, actions }: EditorContext) => (
-  <CreateDialog
-    title="新建定时任务"
-    error={actions.error}
-    triggerIcon={<Icon name="plus" />}
-    disabled={!state.projects.length}
-  >
+  <CreateDialog title="新建定时任务" error={actions.error} triggerIcon={<Icon name="plus" />}>
     {(close) => <ScheduleForm state={state} actions={actions} close={close} />}
   </CreateDialog>
 )
@@ -46,8 +42,9 @@ export const ScheduleEdit = ({
   </CreateDialog>
 )
 
-const newestProject = (projects: Project[]) =>
-  [...projects].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]?.id ?? ''
+const newestProject = (state: WorkspaceSnapshot) =>
+  ownProjects(state).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]?.id ??
+  directWorkspace
 
 const ScheduleForm = ({
   state,
@@ -57,9 +54,7 @@ const ScheduleForm = ({
 }: EditorContext & { schedule?: Schedule; close: () => void }) => {
   const { t } = useI18n()
   const [draft, setDraft] = useState<ScheduleDraft>(() =>
-    schedule
-      ? savedScheduleDraft(state, schedule)
-      : newScheduleDraft(newestProject(state.projects)),
+    schedule ? savedScheduleDraft(state, schedule) : newScheduleDraft(newestProject(state)),
   )
   const change = (patch: Partial<ScheduleDraft>) =>
     setDraft((current) => ({ ...current, ...patch }))
@@ -73,7 +68,7 @@ const ScheduleForm = ({
   return (
     <form className="schedule-form" onSubmit={(event) => void submit(event)}>
       <PromptField value={draft.prompt} change={change} />
-      <ProjectField projects={state.projects} value={draft.projectId} change={change} />
+      <ProjectField projects={ownProjects(state)} value={draft.projectId} change={change} />
       <div className="schedule-executor" role="group" aria-label={t('由谁执行')}>
         <span>{t('由谁执行')}</span>
         <ExecutorFields
@@ -131,12 +126,13 @@ const ProjectField = ({
   const { t } = useI18n()
   return (
     <label>
-      {t('所属项目')}
+      {t('在哪里执行')}
       <select
         value={value}
         onChange={(event) => change({ projectId: event.target.value })}
         required
       >
+        <option value={directWorkspace}>{t('不选项目')}</option>
         {projects.map((project) => (
           <option key={project.id} value={project.id}>
             {project.name}

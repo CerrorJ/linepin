@@ -21,7 +21,11 @@ export const ConversationTopic = ({ task }: { task: Task }) => {
             <strong>
               {task.title} → {group.name}
             </strong>
-            <p>{t('群成员可见标题、执行状态、人工请求和交付摘要。只有授权所有者可以处理请求。')}</p>
+            <p>
+              {t(
+                '群成员可见标题、执行状态、人工请求和回答全文。只有授权所有者可以派活和处理请求。',
+              )}
+            </p>
             {error && <p role="alert">{error}</p>}
             <button
               type="button"

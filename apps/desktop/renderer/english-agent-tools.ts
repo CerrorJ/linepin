@@ -23,7 +23,7 @@ export const englishAgentTools: Record<string, string> = {
   '正在读取历史会话…': 'Loading past sessions…',
   '没有读到历史会话，请确认 N 已安装并登录。':
     'Could not read past sessions. Check that N is installed and signed in.',
-  '这个项目文件夹里还没有可以继续的 N 会话。':
+  '这个文件夹里还没有可以继续的 N 会话。':
     'There are no N sessions to continue in this project folder yet.',
   '会沿用会话里的内容，并在原文件夹中执行。':
     'Keeps the session’s context and runs in the original folder.',
