@@ -2,7 +2,6 @@ import type { SkillSource } from '@linepin/agent-team-kernel/protocol'
 import { latestVersions } from './object-versions'
 import { useI18n } from './preferences'
 import { skillSourceLabel } from './skill-source-label'
-import { marketSources } from './skill-market-sources'
 
 export interface SkillCatalogFilter {
   installed: boolean
@@ -40,7 +39,7 @@ export const SkillCatalogControls = ({
           {t('添加技能')}
         </button>
       </div>
-      {!filter.installed && (
+      {!filter.installed && sources.length > 0 && (
         <SkillSourceFilter
           sources={sources}
           selected={filter.source}
@@ -52,7 +51,7 @@ export const SkillCatalogControls = ({
         <input
           type="search"
           value={filter.query}
-          placeholder={t('搜索技能…')}
+          placeholder={t(filter.installed ? '搜索技能…' : '搜索公开技能，如 pdf、react')}
           onChange={(event) => change({ ...filter, query: event.target.value })}
         />
       </label>
@@ -70,34 +69,17 @@ const SkillSourceFilter = ({
   change: (id: string) => void
 }) => {
   const { t } = useI18n()
-  const saved = latestVersions(sources).filter(
-    (source) =>
-      !marketSources.some(
-        (preset) =>
-          preset.id === source.id && preset.repository === source.repository.toLowerCase(),
-      ),
-  )
+  const saved = latestVersions(sources)
   return (
     <label className="skill-catalog-source">
       <span className="visually-hidden">{t('筛选技能源')}</span>
       <select value={selected} onChange={(event) => change(event.target.value)}>
         <option value="">{t('全部来源')}</option>
-        <optgroup label={t('公开来源')}>
-          {marketSources.map((source) => (
-            <option key={source.id} value={source.repository}>
-              {t(source.label ?? source.name)}
-            </option>
-          ))}
-        </optgroup>
-        {saved.length > 0 && (
-          <optgroup label={t('已添加的来源')}>
-            {saved.map((source) => (
-              <option key={source.id} value={source.id}>
-                {skillSourceLabel(source, saved)}
-              </option>
-            ))}
-          </optgroup>
-        )}
+        {saved.map((source) => (
+          <option key={source.id} value={source.id}>
+            {skillSourceLabel(source, saved)}
+          </option>
+        ))}
       </select>
     </label>
   )

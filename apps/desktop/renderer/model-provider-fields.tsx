@@ -4,13 +4,14 @@ import { useI18n } from './preferences'
 import { CliModelCatalog } from './cli-model-catalog'
 import { TextField } from './form-fields'
 import { useCliCheck } from './use-cli-check'
+import { EffortOptions } from './effort-options'
+import { supportedEfforts } from './model-efforts'
 
 export const ModelProviderFields = ({ profile }: { profile: ModelProfile | undefined }) => {
   const { t } = useI18n()
   const [cli, setCli] = useState<ModelProfile['cli']>(profile?.cli ?? 'codex')
-  const savedWithCustomProvider = !!profile && profile.provider !== 'cli-managed'
-  const [custom, setCustom] = useState(savedWithCustomProvider)
-  const model = profile?.cli === cli && custom === savedWithCustomProvider ? profile.model : ''
+  const [custom, setCustom] = useState(usesCustomProvider(profile))
+  const { model, reasoningEffort: effort } = savedModel(profile, cli, custom)
   return (
     <>
       <label>
@@ -46,21 +47,66 @@ export const ModelProviderFields = ({ profile }: { profile: ModelProfile | undef
             optional
             placeholder={t('留空使用 CLI 默认模型')}
           />
+          <ProfileEffort key={`${cli}:effort`} saved={effort} efforts={supportedEfforts([])} />
         </>
       ) : (
-        <AccountModelCatalog key={cli} cli={cli} model={model} />
+        <AccountModelCatalog key={cli} cli={cli} model={model} effort={effort} />
       )}
     </>
   )
 }
 
-const AccountModelCatalog = ({ cli, model }: { cli: ModelProfile['cli']; model: string }) => {
+const usesCustomProvider = (profile: ModelProfile | undefined) =>
+  !!profile && profile.provider !== 'cli-managed'
+
+/** 换了 CLI 或认证方式后，原来的模型和强度不再适用。 */
+const savedModel = (
+  profile: ModelProfile | undefined,
+  cli: ModelProfile['cli'],
+  custom: boolean,
+): Pick<ModelProfile, 'model' | 'reasoningEffort'> =>
+  profile?.cli === cli && custom === usesCustomProvider(profile)
+    ? profile
+    : { model: '', reasoningEffort: '' }
+
+const AccountModelCatalog = ({
+  cli,
+  model,
+  effort,
+}: {
+  cli: ModelProfile['cli']
+  model: string
+  effort: string
+}) => {
   const checks = useCliCheck(cli)
+  const [selected, select] = useState(model)
   const { check } = checks
   useEffect(() => {
     void check('models')
   }, [check])
-  return <CliModelCatalog model={model} disabled={false} checks={checks} />
+  const efforts = supportedEfforts(checks.results.models?.models ?? [], {
+    custom: false,
+    model: selected,
+  })
+  return (
+    <>
+      <CliModelCatalog model={model} disabled={false} checks={checks} changed={select} />
+      <ProfileEffort saved={effort} efforts={efforts} />
+    </>
+  )
+}
+
+const ProfileEffort = ({ saved, efforts }: { saved: string; efforts: string[] }) => {
+  const { t } = useI18n()
+  const [effort, setEffort] = useState(saved)
+  return (
+    <label>
+      {t('推理强度')}
+      <select name="effort" value={effort} onChange={(event) => setEffort(event.target.value)}>
+        <EffortOptions efforts={efforts} selected={effort} emptyLabel="CLI 默认" />
+      </select>
+    </label>
+  )
 }
 
 const CustomProviderFields = ({ profile }: { profile: ModelProfile | undefined }) => {

@@ -14,6 +14,7 @@
 
 .create-dialog:has(> :is(.delivery-dialog, .run-snapshot-dialog)) > .dialog-heading {
   flex-shrink: 0;
+  margin-inline: 0;
   padding: 16px 24px;
   border-bottom: 1px solid var(--line);
 }

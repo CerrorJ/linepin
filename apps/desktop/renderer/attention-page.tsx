@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { AttentionDetail } from './attention-detail'
 import { attentionItems, resolvedItems, type AttentionItem } from './attention-items'
 import { requestStatus } from './human-request-card'
+import { projectLabel } from './direct-workspace'
 import { EmptyState } from './empty-state'
 import { PageHeading } from './page-heading'
 import { useI18n } from './preferences'
@@ -80,7 +81,7 @@ const AttentionList = ({
             onClick={() => select(item.key)}
           >
             <strong>{item.task.title}</strong>
-            <span>{item.project}</span>
+            <span>{projectLabel(item.project, t)}</span>
             <ItemStatus item={item} />
           </button>
         </li>

@@ -14,7 +14,6 @@ export const englishWorkflow: Record<string, string> = {
   交付结果: 'Result',
   原文件夹: 'Original folder',
   隔离分支: 'Isolated branch',
-  可写入: 'Write access',
   自定义角色: 'Custom roles',
   团队协作: 'Teams',
   '直接修改原文件，退回不会撤销':

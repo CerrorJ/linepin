@@ -1,5 +1,7 @@
 # 技能目录与原型交互接入
 
+> 2026-12-23：“添加技能”改为 skills.sh 的实时热门榜与搜索，应用不再自带目录，见[现行交互](../product/interaction-redesign.md)。以下为当时的实施记录。
+
 更新：2026-10-29，开发中，尚未验收。桌面`feat/skill-catalog`承接角色渠道3af，继续固定Agent-Team `2750d66321d4920745c2f3f2a88428fcc73f78bd / 0.13.0 / protocol1 / schema12`；正规产物142文件，tar SHA-256 `c5efd3cee257afa2e723f64f5a5fd6b4f3fd74dac40f51652c6b3237175e9ecd`。本增量不改协议、内核或锁，不维护第二份技能状态。
 
 ## 实际范围

@@ -4,6 +4,8 @@ import type {
   TaskTimelineInput,
   CliCheckInput,
   CliSessionsInput,
+  SkillLocateInput,
+  SkillSearchInput,
   FeishuRestoreInput,
   FeishuRestoreStatus,
   ProjectFeishuInput,
@@ -27,6 +29,8 @@ interface Submission<T> {
 export interface WorkflowBridge {
   health(): Promise<unknown>
   localSkills(): Promise<unknown>
+  searchSkills(input: SkillSearchInput): Promise<unknown>
+  locateSkill(input: SkillLocateInput): Promise<unknown>
   createBackup(input: { key: string; language: 'zh-CN' | 'en' }): Promise<unknown>
   selectBackup(language: 'zh-CN' | 'en'): Promise<unknown>
   restoreBackup(ticket: string): Promise<unknown>
@@ -54,6 +58,7 @@ export interface WorkflowBridge {
   saveModel(input: Submission<ModelSubmission>): Promise<unknown>
   saveRequirement(input: Submission<Input<'requirement.save'>>): Promise<unknown>
   saveTeam(input: Submission<Input<'team.save'>>): Promise<unknown>
+  ensureDefaultProject(input: Submission<Input<'project.ensureDefault'>>): Promise<unknown>
   ensureBuiltinRole(input: Submission<Input<'role.ensureBuiltin'>>): Promise<unknown>
   archiveRole(input: Submission<Input<'role.archive'>>): Promise<unknown>
   setRoleEnabled(input: Submission<Input<'role.setEnabled'>>): Promise<unknown>

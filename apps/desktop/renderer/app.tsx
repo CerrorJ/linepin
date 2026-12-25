@@ -1,3 +1,4 @@
+import { directWorkspace, projectLabel } from './direct-workspace'
 import { useConversationDrafts, type DraftStore } from './conversation-drafts'
 import { useI18n, PreferencesProvider } from './preferences'
 import './desktop-api'
@@ -35,7 +36,8 @@ const AppShell = () => {
   useNotificationNavigation(routing.openTask)
   const actions = useWorkspace()
   const navigate = roles.navigate
-  const projectName = openProjectName(actions.state, routing.taskContext.taskId)
+  const { t } = useI18n()
+  const projectName = openProjectName(actions.state, routing.taskContext.taskId, t)
   const palette = usePalette(actions.state, routing, navigate)
   return (
     <div className="workspace">
@@ -68,15 +70,23 @@ const AppShell = () => {
   )
 }
 
-const openProjectName = (state: WorkspaceActions['state'], taskId: string) => {
+const openProjectName = (
+  state: WorkspaceActions['state'],
+  taskId: string,
+  t: (text: string) => string,
+) => {
   const task = state?.tasks.find((item) => item.id === taskId)
-  return state?.projects.find((item) => item.id === task?.projectId)?.name
+  return projectLabel(
+    state?.projects.find((item) => item.id === task?.projectId),
+    t,
+  )
 }
 
 interface PageFrameProps extends PageContentProps {
   draftProjectId: string
   closeTaskCreate: () => void
   finishTaskCreate: (id: string) => void
+  openProject: (id: string) => void
   settingsOpen: boolean
   closeSettings: () => void
   projectName: string | undefined
@@ -117,21 +127,27 @@ const CreatePage = ({
   actions,
   finishTaskCreate,
   closeTaskCreate,
+  openProject,
   navigate,
   projectId,
   hidden,
-}: Pick<PageFrameProps, 'actions' | 'finishTaskCreate' | 'closeTaskCreate' | 'navigate'> & {
+}: Pick<
+  PageFrameProps,
+  'actions' | 'finishTaskCreate' | 'closeTaskCreate' | 'openProject' | 'navigate'
+> & {
   drafts: DraftStore
   projectId: string
   hidden: boolean
 }) => {
-  const project = actions.state?.projects.find((item) => item.id === projectId)
+  const available =
+    projectId === directWorkspace || actions.state?.projects.some((item) => item.id === projectId)
   return (
     <div className="page-content conversation-page" hidden={hidden}>
-      {project && (
+      {available && (
         <QuickTaskCreate
           drafts={drafts}
-          project={project}
+          workspace={projectId}
+          selectWorkspace={openProject}
           actions={actions}
           created={finishTaskCreate}
           cancel={closeTaskCreate}

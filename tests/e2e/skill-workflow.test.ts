@@ -24,6 +24,7 @@ import {
   waitRoleCard,
   resumeRoleDraft,
 } from './role-helpers'
+import { stubSkillSearch } from './skill-directory-fixture'
 
 test(
   '真实来源技能：预览、许可确认、升级文件变化、角色草稿、卸载与重启',
@@ -36,6 +37,8 @@ test(
     let application = await launch(fixture.data)
     try {
       let page = await configure(application, fixture.repository)
+      // 公开目录是模糊搜索，任何关键词都可能有近似结果；这里只验证真实下载，搜索用受控回复。
+      await stubSkillSearch(application, {})
       await openRoleEditor(page)
       await page.getByRole('textbox', { name: '角色名称', exact: true }).fill('保留的角色草稿')
       await page

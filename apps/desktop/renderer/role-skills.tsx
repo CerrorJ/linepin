@@ -34,7 +34,7 @@ export const RoleSkills = ({
         </label>
       ))}
       <p className="field-note">
-        {t('修改技能会生成角色新版本并要求重新试运行，已有 Run 保留原快照。')}
+        {t('可修改文件的角色还会用到本机 CLI 已安装的技能，不必在这里重复绑定。')}
       </p>
     </fieldset>
   )

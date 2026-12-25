@@ -1,5 +1,6 @@
 import type {
   HumanRequest,
+  Project,
   Run,
   Task,
   WorkspaceSnapshot,
@@ -11,7 +12,7 @@ interface ItemBase {
   key: string
   task: Task
   run: Run | undefined
-  project: string
+  project: Project | undefined
 }
 export type AttentionItem =
   (ItemBase & { kind: 'request'; request: HumanRequest }) | (ItemBase & { kind: 'task' })
@@ -31,7 +32,7 @@ export const attentionItems = (state: WorkspaceSnapshot): AttentionItem[] => {
       key: task.id,
       task,
       run: latestTaskRun(state.runs, task.id),
-      project: projectName(state, task),
+      project: taskProject(state, task),
     }))
   return [...requests, ...tasks]
 }
@@ -44,9 +45,9 @@ const requestItems = (state: WorkspaceSnapshot, matches: (request: HumanRequest)
     const task = state.tasks.find((item) => item.id === request.taskId)
     if (!task || !matches(request)) return []
     const run = state.runs.find((item) => item.id === request.runId)
-    const project = projectName(state, task)
+    const project = taskProject(state, task)
     return [{ kind: 'request' as const, key: request.id, task, run, project, request }]
   })
 
-const projectName = (state: WorkspaceSnapshot, task: Task) =>
-  state.projects.find((item) => item.id === task.projectId)?.name ?? ''
+const taskProject = (state: WorkspaceSnapshot, task: Task) =>
+  state.projects.find((item) => item.id === task.projectId)

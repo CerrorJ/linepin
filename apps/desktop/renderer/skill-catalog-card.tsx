@@ -1,7 +1,6 @@
 import type { SkillCatalogEntry } from './skill-catalog'
 import { Icon } from './icon'
 import { useI18n } from './preferences'
-import { marketPresetForEntry } from './skill-market-sources'
 
 const skillCatalogStatus = (entry: SkillCatalogEntry): string => {
   if (entry.installed) return entry.installed.available ? '已安装' : '已卸载，历史保留'
@@ -22,8 +21,7 @@ export const SkillCatalogCard = ({
   entry: SkillCatalogEntry
   open: () => void
 }) => {
-  const { t, language } = useI18n()
-  const summary = marketPresetForEntry(entry)?.summary[language === 'en' ? 1 : 0]
+  const { t } = useI18n()
   return (
     <article className="skill-catalog-card" data-catalog-id={entry.id}>
       <div className="skill-card-heading">
@@ -39,7 +37,7 @@ export const SkillCatalogCard = ({
       <p className="skill-card-description">
         {entry.imported?.failureCode
           ? t(entry.imported.failureCode)
-          : (summary ?? entry.package?.description ?? t('下载完成后可核对完整说明和许可证。'))}
+          : (entry.package?.description ?? t('下载完成后可核对完整说明和许可证。'))}
       </p>
       <div className="skill-card-bottom">
         <BindingLabel names={bindings} />

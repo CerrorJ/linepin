@@ -23,10 +23,12 @@ import { englishSettingsRuntime } from './english-settings-runtime'
 import { englishRedesign } from './english-redesign'
 import { englishAgentTeam } from './english-agent-team'
 import { englishSchedules } from './english-schedules'
+import { englishDirect } from './english-direct'
 import { englishAgentTools } from './english-agent-tools'
 import { englishOwnerConfirmation } from './english-owner-confirmation'
 export const english: Record<string, string> = {
   ...interfaceEnglish,
+  ...englishDirect,
   ...englishWorkflow,
   ...englishRedesign,
   ...englishShell,

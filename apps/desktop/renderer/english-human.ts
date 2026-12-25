@@ -22,6 +22,7 @@ export const englishHuman: Record<string, string> = {
   确认方案并继续: 'Confirm plan and continue',
   批准本次操作并继续: 'Approve this operation and continue',
   拒绝原因: 'Rejection reason',
+  拒绝并让它收尾: 'Reject and let it wrap up',
   拒绝并结束本次执行: 'Reject and end this run',
   选择回答: 'Choose an answer',
   '请选择，或填写自己的回答': 'Choose, or enter your own answer',

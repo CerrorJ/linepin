@@ -66,11 +66,13 @@ const LinkGroup = ({ project, state, channel }: Context & { channel: ProjectChan
   }
   return (
     <>
-      <p>{t('关联后，每个新对话自动创建一个话题。历史对话需手动选择，未关联也可正常工作。')}</p>
+      <p>
+        {t(
+          '关联后，每个新对话自动创建一个话题，也可以在群里 @机器人 直接派活。历史对话需手动选择，未关联也可正常工作。',
+        )}
+      </p>
       {bots.length === 0 ? (
-        <p className="field-note">
-          {t('请先在「成员」中为一个角色授权飞书机器人，其他成员无需授权。')}
-        </p>
+        <MissingBot />
       ) : (
         <>
           <BotSelector bots={bots} selected={role?.feishuBinding?.id} select={select} />
@@ -81,9 +83,7 @@ const LinkGroup = ({ project, state, channel }: Context & { channel: ProjectChan
             chatId={chatId}
             setChatId={setChatId}
           />
-          <p className="field-note">
-            {t('群成员可见标题、执行状态、人工请求和交付摘要。只有授权所有者可以处理请求。')}
-          </p>
+          <GroupVisibility />
           <button
             type="button"
             className="primary"
@@ -97,6 +97,24 @@ const LinkGroup = ({ project, state, channel }: Context & { channel: ProjectChan
         </>
       )}
     </>
+  )
+}
+
+const MissingBot = () => {
+  const { t } = useI18n()
+  return (
+    <p className="field-note">
+      {t('请先在「成员」中为一个角色授权飞书机器人，其他成员无需授权。')}
+    </p>
+  )
+}
+
+const GroupVisibility = () => {
+  const { t } = useI18n()
+  return (
+    <p className="field-note">
+      {t('群成员可见标题、执行状态、人工请求和回答全文。只有授权所有者可以派活和处理请求。')}
+    </p>
   )
 }
 
@@ -118,7 +136,7 @@ const LinkedGroup = ({
         <strong>{group.name}</strong> · {t(labels[group.state])}
       </p>
       <small>{group.chatId}</small>
-      <p>{t('新对话自动同步。团队步骤和重试沿用原话题。')}</p>
+      <p>{t('新对话自动同步。在群里 @机器人 发消息即新建对话，在话题里 @机器人 会接着做。')}</p>
       {status && <TopicProgress status={status} />}
       <FeishuUncertainTopics channel={channel} tasks={state.tasks} />
       <FeishuHistory channel={channel} tasks={state.tasks} />

@@ -128,7 +128,7 @@ const RoleRuntime = ({ role, state }: Pick<Context, 'role' | 'state'>) => {
     <div className="role-card-runtime">
       <span>{role.cli ? `${cliNames[role.cli]} · ${model}` : t('对话时选择 CLI')}</span>
       <small>
-        {t(role.permission === 'read-only' ? '只读分析' : '允许修改项目文件')}
+        {t(role.permission === 'read-only' ? '只读分析' : '可修改文件和运行命令')}
         {role.group && ` · ${t('分组')} ${role.group}`}
         {skills.length > 0 && (
           <span title={skills.map((skill) => skill.name).join('、')}>

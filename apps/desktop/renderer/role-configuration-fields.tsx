@@ -13,24 +13,13 @@ export const RoleBasics = ({ draft }: { draft: RoleDraft }) => {
         value={draft.name}
         placeholder={t('例如：全栈开发')}
       />
-      <TextField name="responsibility" label={t('职责')} value={draft.responsibility} multiline />
-      <details className="role-optional">
-        <summary>{t('角色工作要求')}</summary>
-        <TextField
-          name="inputRequirements"
-          label={t('输入要求')}
-          value={draft.inputRequirements}
-          multiline
-          optional
-        />
-        <TextField
-          name="deliveryRequirements"
-          label={t('交付要求')}
-          value={draft.deliveryRequirements}
-          multiline
-          optional
-        />
-      </details>
+      <TextField
+        name="responsibility"
+        label={t('职责')}
+        value={draft.responsibility}
+        placeholder={t('例如：负责前端开发。动手前先确认需求，交付时说明改动和测试结果。')}
+        multiline
+      />
     </>
   )
 }
@@ -43,11 +32,16 @@ export const RolePermission = ({ draft }: { draft: RoleDraft }) => {
         {t('允许角色做什么')}
         <select name="permission" defaultValue={draft.permission}>
           <option value="read-only">{t('只读分析')}</option>
-          <option value="workspace-write">{t('允许修改项目文件')}</option>
+          <option value="workspace-write">{t('可修改文件和运行命令')}</option>
         </select>
       </label>
       <p className="field-note">
-        {t('Git 项目的修改只发生在该对话的隔离分支；普通文件夹会直接修改原文件。')}
+        {t(
+          '可修改的角色能运行命令和联网，沿用本机 CLI 的配置、MCP 和技能。命令以你的账号权限执行，不限于项目文件夹。',
+        )}
+      </p>
+      <p className="field-note">
+        {t('Git 项目在该对话的隔离分支中执行；普通文件夹会直接修改原文件。')}
       </p>
       <details className="role-optional" data-role-options="advanced">
         <summary>{t('高级执行设置')}</summary>

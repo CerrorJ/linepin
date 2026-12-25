@@ -1,10 +1,11 @@
 import { useRef, type FormEvent } from 'react'
-import type { Project, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
+import type { WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 import type { DraftStore } from './conversation-drafts'
+import { directWorkspace, resolveProject, workspaceProject } from './direct-workspace'
 import { cliDisplayName } from './default-executors'
-import { ExecutionScope } from './execution-scope'
+import { ConversationWorkspace } from './conversation-workspace'
 import { resolveExecutor, type ExecutorChoice } from './executor-choice'
 import { ExecutorFields } from './executor-fields'
 import { HistorySessionPicker } from './history-session'
@@ -12,27 +13,40 @@ import { useLaunchRequests } from './launch-requests'
 import { startConversation, suggestedTitle } from './conversation-submission'
 
 interface Context {
-  project: Project
+  /** 项目 ID，或不选项目时的占位；草稿也按它区分。 */
+  workspace: string
+  selectWorkspace: (workspace: string) => void
   state: WorkspaceSnapshot
   actions: WorkspaceActions
   saved: (id: string) => void
   drafts: DraftStore
 }
 
-const useConversation = ({ project, state, actions, saved, drafts }: Context) => {
+const useConversation = (props: Context) => {
+  const { workspace, selectWorkspace, state, actions, saved, drafts } = props
   const launches = useLaunchRequests()
   const pending = useRef(false)
-  const draft = drafts.read(project.id)
+  const draft = drafts.read(workspace)
   const choice = resolveExecutor(state, draft)
   // 换了 CLI 就打不开原来的会话；换回来时仍保留之前的选择。
   const history = draft.history?.cli === choice.cli ? draft.history : undefined
-  const change = (patch: Partial<typeof draft>) => drafts.write(project.id, patch)
+  const change = (patch: Partial<typeof draft>) => drafts.write(workspace, patch)
+  // 写到一半才改执行位置时把内容带过去；目标处已有草稿则保留各自的，不覆盖。
+  const move = (next: string) => {
+    if (draft.goal && !drafts.read(next).goal) {
+      drafts.write(next, { ...draft, history: undefined })
+      change({ goal: '', guidance: '' })
+    }
+    selectWorkspace(next)
+  }
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (actions.busy || pending.current) return
     pending.current = true
     const goal = draft.goal.trim()
     try {
+      const project = await resolveProject(actions, workspace)
+      if (!project) return
       const id = await startConversation(actions, {
         project,
         choice,
@@ -51,13 +65,14 @@ const useConversation = ({ project, state, actions, saved, drafts }: Context) =>
       pending.current = false
     }
   }
-  return { draft, choice, history, change, submit }
+  return { draft, choice, history, change, move, submit }
 }
 
 export const NewConversationForm = (props: Context) => {
-  const { project, state, actions } = props
+  const { workspace, state, actions } = props
   const { t } = useI18n()
-  const { draft, choice, history, change, submit } = useConversation(props)
+  const { draft, choice, history, change, move, submit } = useConversation(props)
+  const project = workspaceProject(state, workspace)
   return (
     <form className="new-conversation-composer" onSubmit={(event) => void submit(event)}>
       <div className="new-conversation-box">
@@ -78,7 +93,13 @@ export const NewConversationForm = (props: Context) => {
         <TeamGuidance value={draft.guidance} change={(guidance) => change({ guidance })} />
       )}
       <div className="new-conversation-context">
-        <ExecutionScope project={project} writable={choice.writable} />
+        <ConversationWorkspace
+          state={state}
+          value={workspace}
+          select={move}
+          writable={choice.writable}
+          disabled={actions.busy}
+        />
         <HistorySessionPicker
           project={project}
           choice={choice}
@@ -87,7 +108,12 @@ export const NewConversationForm = (props: Context) => {
           disabled={actions.busy}
         />
       </div>
-      {!draft.goal && <ExamplePrompts fill={(goal) => change({ goal })} />}
+      {!draft.goal && (
+        <ExamplePrompts
+          examples={workspace === directWorkspace ? directExamples : projectExamples}
+          fill={(goal) => change({ goal })}
+        />
+      )}
     </form>
   )
 }
@@ -111,14 +137,22 @@ const TeamGuidance = ({ value, change }: { value: string; change: (value: string
   )
 }
 
-const examples = [
+const projectExamples = [
   '阅读这个项目，说明它的结构和主要模块',
   '找出并修复一个失败的测试',
   '为最近改动补充单元测试',
-] as const
+]
+
+const directExamples = ['查一个技术问题并给出结论', '写一个小脚本并运行', '起草一份文档']
 
 /** 示例只填入输入框，不自动发送；用户确认后再执行。 */
-const ExamplePrompts = ({ fill }: { fill: (value: string) => void }) => {
+const ExamplePrompts = ({
+  examples,
+  fill,
+}: {
+  examples: string[]
+  fill: (value: string) => void
+}) => {
   const { t } = useI18n()
   return (
     <div className="example-prompts" role="group" aria-label={t('示例')}>

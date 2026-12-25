@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { useI18n } from './preferences'
-import type { Project } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { NewConversationForm } from './new-conversation-form'
 import { ExecutorSetup } from './executor-setup'
 import { selectableRoles } from './active-roles'
+import { projectLabel, directWorkspace, workspaceProject } from './direct-workspace'
 import type { DraftStore } from './conversation-drafts'
 
 interface ConversationContext {
   drafts: DraftStore
-  project: Project
+  workspace: string
+  selectWorkspace: (workspace: string) => void
   actions: WorkspaceActions
   created: (id: string) => void
   cancel: () => void
@@ -18,7 +19,8 @@ interface ConversationContext {
 
 export const QuickTaskCreate = ({
   drafts,
-  project,
+  workspace,
+  selectWorkspace,
   actions,
   created,
   cancel,
@@ -38,7 +40,11 @@ export const QuickTaskCreate = ({
       }}
     >
       <header className="quick-task-intro">
-        <h1>{project.name}</h1>
+        <h1>
+          {workspace === directWorkspace
+            ? t('新对话')
+            : projectLabel(workspaceProject(actions.state, workspace), t)}
+        </h1>
         <p>{t('描述要做的事，选好 CLI 就能开始；需要固定职责时再选角色。')}</p>
       </header>
       <div className="new-conversation-input">
@@ -46,7 +52,8 @@ export const QuickTaskCreate = ({
         <ExecutorNotice actions={actions} openMembers={openMembers} />
         {actions.state && (
           <NewConversationForm
-            project={project}
+            workspace={workspace}
+            selectWorkspace={selectWorkspace}
             state={actions.state}
             actions={actions}
             saved={created}

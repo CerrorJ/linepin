@@ -178,3 +178,19 @@
   gap: 4px 16px;
   min-width: 0;
 }
+
+/* 执行位置与它的说明同一行；窄窗时说明折到下一行。 */
+.conversation-workspace {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.conversation-workspace select {
+  width: auto;
+  max-width: 220px;
+  min-height: var(--control-sm);
+  font-size: var(--text-xs);
+}

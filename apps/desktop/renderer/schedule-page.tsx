@@ -41,11 +41,7 @@ const ScheduleList = ({ state, actions, openTask }: PageContext & { state: Works
       <EmptyState
         icon="clock"
         title="还没有定时任务"
-        description={
-          state.projects.length
-            ? '适合每天的巡检、每周的汇总，或者稍后再做的一件事。'
-            : '先添加一个项目，再创建定时任务。'
-        }
+        description="适合每天的巡检、每周的汇总，或者稍后再做的一件事。"
       />
     )
   return (

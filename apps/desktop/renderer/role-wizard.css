@@ -10,6 +10,7 @@
 }
 
 .create-dialog:has(.role-wizard) > .dialog-heading {
+  margin-inline: 0;
   padding: 16px 24px;
   flex-shrink: 0;
 }
