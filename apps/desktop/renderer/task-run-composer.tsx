@@ -6,6 +6,7 @@ import {
 } from '@linepin/agent-team-kernel/protocol'
 import { compactCommand, isCompacting } from './compaction'
 import { composerCopy, composerInputId, composerMode, hasComposer } from './composer-mode'
+import { AttachButton, AttachmentList } from './attachment-field'
 import { EngineFields } from './engine-fields'
 import { useI18n } from './preferences'
 import { useCompactCommand } from './use-compact-command'
@@ -32,8 +33,12 @@ const useComposer = ({ task, state, actions }: ComposerContext) => {
   const active = revising ? revision : input
   const compact = useCompactCommand({ task, state, actions, cli: input.cli })
   const command = compactCommand(active.text)
-  const submit = (event: FormEvent<HTMLFormElement>) =>
-    command ? compact.submit(event, command, () => active.setText('')) : active.submit(event)
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    if (command) return compact.submit(event, command, () => active.setText(''))
+    if (revising && input.attachments.items.length)
+      return revision.submitWithFiles(event, input.send)
+    return active.submit(event)
+  }
   return {
     mode,
     input,
@@ -61,6 +66,8 @@ const TaskRunInputForm = (props: ComposerContext) => {
       className="task-run-composer"
       aria-label={t('下次执行输入')}
       data-mode={mode}
+      data-dragging={input.attachments.dragging}
+      {...input.attachments.handlers}
       onSubmit={(event) => void composer.submit(event)}
     >
       <textarea
@@ -74,7 +81,9 @@ const TaskRunInputForm = (props: ComposerContext) => {
         onChange={(event) => active.setText(event.target.value)}
         onKeyDown={composer.enterSubmits ? submitOnEnter : undefined}
       />
+      <AttachmentList attachments={input.attachments} />
       <div className="task-composer-fields">
+        <AttachButton attachments={input.attachments} disabled={actions.busy} />
         {input.cli && (
           <EngineFields
             state={state}
@@ -90,13 +99,17 @@ const TaskRunInputForm = (props: ComposerContext) => {
           disabled={actions.busy || !composer.canSubmit}
         />
       </div>
-      {composer.comments > 0 && (
-        <p className="task-composer-note">
-          {t('会一并提交 N 条行评论').replace('N', String(composer.comments))}
-        </p>
-      )}
+      <CommentCount count={composer.comments} />
       <ComposerNote text={composer.note} />
     </form>
+  )
+}
+
+const CommentCount = ({ count }: { count: number }) => {
+  const { t } = useI18n()
+  if (!count) return null
+  return (
+    <p className="task-composer-note">{t('会一并提交 N 条行评论').replace('N', String(count))}</p>
   )
 }
 

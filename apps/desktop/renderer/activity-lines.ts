@@ -1,7 +1,7 @@
 import type { Activity } from '@linepin/agent-team-kernel/protocol'
 
 /**
- * 内核只持久化归一化事件类型与工具名（不含参数），这里翻成用户语言。
+ * 内核持久化归一化事件类型、工具名和一行摘要（命令、文件或查询），这里翻成用户语言。
  * 工具名与内核 CLI 适配器的归一化一致（Codex 也映射为 Bash / Edit / WebSearch / MCP）。
  */
 const toolLabels: Record<string, string> = {
@@ -44,6 +44,8 @@ export interface ActivityLine {
   /** 名称不在映射表里的工具（如 MCP 工具），标签需要拼接，前缀单独翻译。 */
   tool?: string
   count: number
+  /** 每次动作的命令、文件或查询；旧记录没有。 */
+  details: string[]
   occurredAt: string
 }
 
@@ -64,9 +66,16 @@ export const activityLines = (items: Activity[]): ActivityLine[] => {
     const last = lines.at(-1)
     if (last && last.label === described.label && last.tool === described.tool) {
       last.count += 1
+      if (item.detail) last.details.push(item.detail)
       continue
     }
-    lines.push({ key: item.sequence, ...described, count: 1, occurredAt: item.occurredAt })
+    lines.push({
+      key: item.sequence,
+      ...described,
+      count: 1,
+      details: item.detail ? [item.detail] : [],
+      occurredAt: item.occurredAt,
+    })
   }
   return lines
 }

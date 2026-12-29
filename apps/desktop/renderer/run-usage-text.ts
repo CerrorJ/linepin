@@ -5,6 +5,7 @@ type Translate = (text: string) => string
 
 /** 中英文都用 K/M 缩写，与 CLI 自己的显示一致。 */
 const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 })
+export const tokenText = (tokens: number): string => compact.format(tokens)
 const full = new Intl.NumberFormat('en')
 
 /** 只显示 CLI 回报过的数字，不估算；用量超过窗口说明统计异常，不展示比例。 */

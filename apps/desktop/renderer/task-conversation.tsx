@@ -4,6 +4,7 @@ import type {
   TaskSupplement,
   WorkspaceSnapshot,
 } from '@linepin/agent-team-kernel/protocol'
+import { SentAttachments } from './attachment-field'
 import { AgentHeading } from './agent-heading'
 import { compactionText } from './compaction'
 import { ConversationSchedules } from './conversation-schedules'
@@ -156,6 +157,7 @@ const OwnerMessages = ({ notes, label }: { notes: TaskSupplement[]; label?: stri
       id={`task-supplement-${note.id}`}
     >
       <p className="preserve-text">{note.text}</p>
+      <SentAttachments items={note.attachments} />
       {label && <small className="task-message-meta">{t(label)}</small>}
     </section>
   ))

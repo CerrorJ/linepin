@@ -3,7 +3,8 @@ import type { DiffFile } from './diff-summary'
 import { diffRows, type DiffRow } from './diff-rows'
 import { Icon } from './icon'
 import { useI18n } from './preferences'
-import { useReviewNotes, type ReviewNote } from './review-notes'
+import { useReviewNotes } from './review-notes'
+import type { ReviewNote } from './review-notes-text'
 import './diff-table.css'
 
 const marks: Record<DiffRow['kind'], string> = {

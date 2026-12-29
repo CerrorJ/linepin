@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
-import { filterEntries, type PaletteEntry } from '../apps/desktop/renderer/palette-entries'
+import {
+  filterEntries,
+  paletteEntries,
+  type PaletteEntry,
+  type PaletteTargets,
+} from '../apps/desktop/renderer/palette-entries'
 import { matchShortcut } from '../apps/desktop/renderer/shortcuts'
 import { attentionItems, resolvedItems } from '../apps/desktop/renderer/attention-items'
 
@@ -95,4 +100,29 @@ test('待处理先列提问与审批，同一对话不重复出现；已处理�
     resolvedItems(state).map((item) => item.key),
     ['b'],
   )
+})
+
+test('回复和后续消息里的词能搜到对话', (context) => {
+  // 快捷键提示要读取平台标记。
+  Object.assign(globalThis, { document: { documentElement: { dataset: {} } } })
+  context.after(() => Reflect.deleteProperty(globalThis, 'document'))
+  const state = {
+    projects: [],
+    tasks: [
+      {
+        id: 't1',
+        title: '登录',
+        goal: '修复',
+        projectId: 'p',
+        createdAt: '1',
+        supplements: [{ text: '加上重试' }],
+      },
+      { id: 't2', title: '导出', goal: '修复', projectId: 'p', createdAt: '2' },
+    ],
+    deliveries: [{ taskId: 't2', answer: '根因是时区换算' }],
+  } as unknown as WorkspaceSnapshot
+  const entries = paletteEntries(state, {} as PaletteTargets, (text) => text)
+  const labels = (query: string) => filterEntries(entries, query).map((item) => item.label)
+  assert.deepEqual(labels('时区'), ['导出'])
+  assert.deepEqual(labels('重试'), ['登录'])
 })

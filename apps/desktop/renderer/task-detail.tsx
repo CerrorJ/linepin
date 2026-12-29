@@ -1,3 +1,4 @@
+import { SentAttachments } from './attachment-field'
 import { ConversationMenu } from './conversation-menu'
 import { ConversationTopic } from './conversation-topic'
 import type { ReactNode } from 'react'
@@ -183,6 +184,7 @@ const TaskGoals = ({ task }: { task: Task }) => {
   return (
     <section className="task-goals task-owner-message" aria-label={t('任务目标')}>
       <p className="preserve-text">{task.goal}</p>
+      <SentAttachments items={task.attachments} />
       {task.historySession && (
         <small className="task-message-meta">
           {t('接着历史会话')} · {task.historySession.title}

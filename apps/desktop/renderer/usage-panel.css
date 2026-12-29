@@ -1,0 +1,51 @@
+.usage-panel {
+  display: grid;
+  gap: 12px;
+}
+
+.usage-panel :is(h2, h3, p) {
+  margin: 0;
+}
+
+.usage-panel label {
+  max-width: 360px;
+}
+
+.usage-total strong {
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+}
+
+.usage-rows {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.usage-rows li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(80px, 200px) 72px;
+  align-items: center;
+  gap: 12px;
+}
+
+.usage-rows li > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.usage-rows li > span:last-child {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.usage-rows progress {
+  width: 100%;
+}
+
+.workspace-notice button {
+  margin-top: 4px;
+}

@@ -1,5 +1,9 @@
 import { useRef, useState, type FormEvent } from 'react'
-import type { Task, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
+import {
+  taskSupplementLength,
+  type Task,
+  type WorkspaceSnapshot,
+} from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { deliveryReviewView, taskRuns } from './task-run-history'
 import { useLaunchRequests } from './launch-requests'
@@ -42,5 +46,22 @@ export const useRevision = (task: Task, state: WorkspaceSnapshot, actions: Works
       pending.current = false
     }
   }
-  return { text, setText, status, submit, canSave: Boolean(reason), notes: notes.length }
+  /** 退回记录不能带附件；有附件时作为一条新消息发送，内核同样会让对话接着执行。 */
+  const submitWithFiles = async (
+    event: FormEvent<HTMLFormElement>,
+    send: (content: string) => Promise<boolean>,
+  ) => {
+    event.preventDefault()
+    if (!reason || !run) return
+    if (reason.length > taskSupplementLength) return setStatus('意见太长，请精简后再提交。')
+    if (!(await send(reason))) return setStatus('提交未确认，输入已保留')
+    setText('')
+    setStatus('')
+    store.clear(run.id)
+  }
+  return {
+    ...{ text, setText, status, submit, submitWithFiles },
+    canSave: Boolean(reason),
+    notes: notes.length,
+  }
 }

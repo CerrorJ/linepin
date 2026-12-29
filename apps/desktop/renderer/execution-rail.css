@@ -93,6 +93,14 @@
   overflow-wrap: anywhere;
 }
 
+/* 命令与文件摘要单独成行，过长时换行，便于核对原文。 */
+.activity li code {
+  display: block;
+  margin-inline-start: 12px;
+  color: var(--muted);
+  white-space: pre-wrap;
+}
+
 .activity-count {
   color: var(--muted);
   font-variant-numeric: tabular-nums;

@@ -11,7 +11,7 @@ export interface PaletteEntry {
   detail?: string
   hint?: string
   icon: IconName
-  /** 只参与匹配、不显示的正文，例如对话目标。 */
+  /** 只参与匹配、不显示的正文：对话目标、后续消息和回复。 */
   text?: string
   /** 团队子任务归在团队对话里，只在输入搜索词后出现。 */
   nested?: boolean
@@ -93,6 +93,7 @@ const conversationEntries = (
   targets: PaletteTargets,
   t: (text: string) => string,
 ): PaletteEntry[] => {
+  const answers = answersByTask(state)
   const projects = new Map(state?.projects.map((item) => [item.id, projectLabel(item, t)]))
   return (state?.tasks ?? [])
     .filter((task) => !task.archivedAt && task.purpose !== 'role_trial')
@@ -102,14 +103,28 @@ const conversationEntries = (
       group: '对话' as const,
       label: task.title,
       detail: projects.get(task.projectId) ?? '',
-      text: task.goal,
+      text: [task.goal, ...(answers.get(task.id) ?? [])].join('\n'),
       nested: Boolean(task.parentTaskId),
       icon: 'file' as const,
       run: () => targets.openTask(task.id),
     }))
 }
 
-/** 按空格分词，标题、项目名或对话目标包含全部词即匹配；无输入时只列最近的对话。 */
+/** 后续消息和每次回复；用户常记得回复里的词，而不是自己起的标题。 */
+const answersByTask = (state: WorkspaceSnapshot | undefined) => {
+  const texts = new Map<string, string[]>()
+  const add = (id: string, text: string) => {
+    const list = texts.get(id)
+    if (list) list.push(text)
+    else texts.set(id, [text])
+  }
+  for (const task of state?.tasks ?? [])
+    for (const note of task.supplements ?? []) add(task.id, note.text)
+  for (const delivery of state?.deliveries ?? []) add(delivery.taskId, delivery.answer)
+  return texts
+}
+
+/** 按空格分词，标题、项目名、目标或回复包含全部词即匹配；无输入时只列最近的对话。 */
 export const filterEntries = (entries: PaletteEntry[], query: string): PaletteEntry[] => {
   const words = query.toLocaleLowerCase().split(/\s+/).filter(Boolean)
   const matched = entries.filter((entry) => {

@@ -1,15 +1,5 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
-
-export interface ReviewNote {
-  id: string
-  path: string
-  /** 差异中的行序号，用来把意见放回原来的位置。 */
-  row: number
-  line: number | undefined
-  removed: boolean
-  code: string
-  text: string
-}
+import type { ReviewNote } from './review-notes-text'
 
 interface ReviewNotes {
   read: (runId: string) => ReviewNote[]

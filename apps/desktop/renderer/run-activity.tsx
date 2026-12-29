@@ -46,6 +46,9 @@ export const RunActivity = ({ runId, cursor }: { runId: string; cursor: number }
             {t(line.label)}
             {line.tool && ` ${line.tool}`}
             {line.count > 1 && <span className="activity-count"> ×{line.count}</span>}
+            {line.details.map((detail, index) => (
+              <code key={index}>{detail}</code>
+            ))}
           </li>
         ))}
       </ol>

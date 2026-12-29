@@ -1,4 +1,13 @@
-import type { ReviewNote } from './review-notes'
+export interface ReviewNote {
+  id: string
+  path: string
+  /** 差异中的行序号，用来把意见放回原来的位置。 */
+  row: number
+  line: number | undefined
+  removed: boolean
+  code: string
+  text: string
+}
 
 /** 引用原代码行：执行者继续修改后行号会变，内容仍能对上。 */
 export const reviewReason = (text: string, notes: ReviewNote[]): string => {

@@ -5,6 +5,8 @@ import { useI18n } from './preferences'
 import type { DraftStore } from './conversation-drafts'
 import { directWorkspace, resolveProject, workspaceProject } from './direct-workspace'
 import { cliDisplayName } from './default-executors'
+import { AttachButton, AttachmentList } from './attachment-field'
+import { useAttachments } from './use-attachments'
 import { ConversationWorkspace } from './conversation-workspace'
 import { resolveExecutor, type ExecutorChoice } from './executor-choice'
 import { ExecutorFields } from './executor-fields'
@@ -31,17 +33,20 @@ const useConversation = (props: Context) => {
   // 换了 CLI 就打不开原来的会话；换回来时仍保留之前的选择。
   const history = draft.history?.cli === choice.cli ? draft.history : undefined
   const change = (patch: Partial<typeof draft>) => drafts.write(workspace, patch)
+  const attachments = useAttachments(draft.attachments, (update) =>
+    drafts.attach(workspace, update),
+  )
   // 写到一半才改执行位置时把内容带过去；目标处已有草稿则保留各自的，不覆盖。
   const move = (next: string) => {
     if (draft.goal && !drafts.read(next).goal) {
       drafts.write(next, { ...draft, history: undefined })
-      change({ goal: '', guidance: '' })
+      change({ goal: '', guidance: '', attachments: [] })
     }
     selectWorkspace(next)
   }
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (actions.busy || pending.current) return
+    if (actions.busy || attachments.uploading || pending.current) return
     pending.current = true
     const goal = draft.goal.trim()
     try {
@@ -55,34 +60,41 @@ const useConversation = (props: Context) => {
         acceptanceCriteria: goal,
         guidance: draft.guidance,
         history,
+        attachments: draft.attachments,
       })
       if (!id) return
       launches.request(id)
       // 只清掉本次内容；引擎和角色留作下一次对话的起点。
-      change({ goal: '', guidance: '', history: undefined })
+      change({ goal: '', guidance: '', history: undefined, attachments: [] })
       saved(id)
     } finally {
       pending.current = false
     }
   }
-  return { draft, choice, history, change, move, submit }
+  return { draft, choice, history, attachments, change, move, submit }
 }
 
 export const NewConversationForm = (props: Context) => {
   const { workspace, state, actions } = props
   const { t } = useI18n()
-  const { draft, choice, history, change, move, submit } = useConversation(props)
+  const { draft, choice, history, attachments, change, move, submit } = useConversation(props)
   const project = workspaceProject(state, workspace)
   return (
     <form className="new-conversation-composer" onSubmit={(event) => void submit(event)}>
-      <div className="new-conversation-box">
+      <div
+        className="new-conversation-box"
+        data-dragging={attachments.dragging}
+        {...attachments.handlers}
+      >
         <Prompt
           value={draft.goal}
           change={(goal) => change({ goal })}
           choice={choice}
           busy={actions.busy}
         />
+        <AttachmentList attachments={attachments} />
         <div className="new-conversation-actions">
+          <AttachButton attachments={attachments} disabled={actions.busy} />
           <ExecutorFields state={state} choice={choice} change={change} disabled={actions.busy} />
           <button type="submit" className="primary" disabled={actions.busy}>
             {t('发送')}
@@ -108,12 +120,7 @@ export const NewConversationForm = (props: Context) => {
           disabled={actions.busy}
         />
       </div>
-      {!draft.goal && (
-        <ExamplePrompts
-          examples={workspace === directWorkspace ? directExamples : projectExamples}
-          fill={(goal) => change({ goal })}
-        />
-      )}
+      {!draft.goal && <ExamplePrompts workspace={workspace} fill={(goal) => change({ goal })} />}
     </form>
   )
 }
@@ -147,13 +154,14 @@ const directExamples = ['查一个技术问题并给出结论', '写一个小脚
 
 /** 示例只填入输入框，不自动发送；用户确认后再执行。 */
 const ExamplePrompts = ({
-  examples,
+  workspace,
   fill,
 }: {
-  examples: string[]
+  workspace: string
   fill: (value: string) => void
 }) => {
   const { t } = useI18n()
+  const examples = workspace === directWorkspace ? directExamples : projectExamples
   return (
     <div className="example-prompts" role="group" aria-label={t('示例')}>
       {examples.map((text) => (

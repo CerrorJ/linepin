@@ -42,3 +42,13 @@ test('执行日志：隐藏过程信号，工具名翻成动作，连续相同�
   assert.equal(lines[1]?.occurredAt, '2026-12-16T10:00:02.000Z')
   assert.deepEqual(activityLines(items(['tool_end', 'context', 'stats'])), [])
 })
+
+test('命令与文件摘要保留原文；同类动作合并后仍逐条列出', () => {
+  const read = items(['Read', 'tool_end', 'Read', 'Bash']).map((item, index) =>
+    index === 1 ? item : { ...item, detail: `内容 ${index}` },
+  )
+  assert.deepEqual(
+    activityLines(read).map((line) => line.details),
+    [['内容 0', '内容 2'], ['内容 3']],
+  )
+})

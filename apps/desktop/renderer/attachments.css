@@ -1,0 +1,55 @@
+.attachment-list {
+  min-width: 0;
+}
+
+.attachment-list ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.attachment-list li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 260px;
+  min-height: var(--control-sm);
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: var(--text-xs);
+}
+
+.attachment-list li .icon {
+  flex: none;
+}
+
+.attachment-list li > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attachment-list li small {
+  flex: none;
+  color: var(--muted);
+}
+
+.attachment-list > p {
+  margin: 4px 0;
+  font-size: var(--text-xs);
+}
+
+:is(.new-conversation-box, .task-run-composer)[data-dragging='true'] {
+  border-style: dashed;
+  border-color: var(--accent);
+}
+
+/* 发送按钮用自动外边距靠右，附件按钮留在左侧。 */
+.task-composer-fields .attach-button {
+  margin-inline-start: 0;
+}

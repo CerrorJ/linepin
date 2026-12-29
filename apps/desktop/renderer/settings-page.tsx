@@ -6,6 +6,7 @@ import { ModelSetup } from './model-setup'
 import { NotificationSettings } from './notification-settings'
 import { BackupPanel } from './backup-panel'
 import { EditorSettings } from './editor-settings'
+import { UsagePanel } from './usage-panel'
 import { StoragePanel } from './storage-panel'
 import { DiagnosticsPanel } from './diagnostics'
 import { ExecutionEnvironment } from './settings-execution'
@@ -15,6 +16,7 @@ const sections = [
   '通用设置',
   '执行环境',
   '模型配置',
+  '用量',
   '通知与后台',
   '数据与备份',
   '关于与诊断',
@@ -93,6 +95,7 @@ const SettingsContent = ({
       />
     )}
     {section === '模型配置' && <ModelSetup actions={actions} />}
+    {section === '用量' && <UsagePanel state={actions.state} />}
     {section === '通知与后台' && <NotificationSettings />}
     {section === '数据与备份' && (
       <>

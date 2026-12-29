@@ -1,17 +1,23 @@
 import { useEffect, useState } from 'react'
-import { kernelHealthSchema, type KernelHealth } from '@linepin/agent-team-kernel/protocol'
+import {
+  kernelHealthSchema,
+  type KernelHealth,
+  type WorkspaceSnapshot,
+} from '@linepin/agent-team-kernel/protocol'
 import { workflow } from './desktop-api'
 import { useI18n } from './preferences'
+import { UsageNotice } from './usage-notice'
 import { useFeishuRestore } from './use-feishu-restore'
 import './owner-confirmation.css'
 
 /** 跨页面都需要知道的内核状态；没有异常时不占位置。 */
-export const WorkspaceNotices = () => {
+export const WorkspaceNotices = ({ state }: { state: WorkspaceSnapshot | undefined }) => {
   const { t } = useI18n()
   const health = useKernelHealth()
   const restored = useFeishuRestore().status?.pending.length ?? 0
   return (
     <>
+      <UsageNotice state={state} />
       {health?.state === 'degraded' && (
         <div className="workspace-notice" role="alert">
           <p>

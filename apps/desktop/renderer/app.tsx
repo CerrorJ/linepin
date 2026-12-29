@@ -101,7 +101,7 @@ const PageFrame = (props: PageFrameProps) => {
   return (
     <main className="main-shell">
       <TopBar projectName={draftProjectId || settingsOpen ? undefined : projectName} />
-      <WorkspaceNotices />
+      <WorkspaceNotices state={actions.state} />
       <div className="workspace-primary" hidden={Boolean(draftProjectId) || settingsOpen}>
         <div className="page-content">
           <PageContent {...props} />
