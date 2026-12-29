@@ -263,7 +263,7 @@ const controlledTeamAnswer: NonNullable<KernelOptions['execute']> = async (input
 }
 
 /** 自主协作：负责人派活、成员交回、再派人复核后汇总；只有模型输出受控，派活与验收都由内核完成。 */
-export const prepareAutonomousTeamFixture = (options: { asking?: boolean } = {}) => {
+export const prepareAutonomousTeamFixture = (options: { asking?: boolean; file?: string } = {}) => {
   // 正常退出会停止等待中的协作；成员提问要留到下次启动，只能来自意外退出。
   return prepareControlledFixture(
     async (kernel, projectId, roleId) => {
@@ -286,8 +286,12 @@ export const prepareAutonomousTeamFixture = (options: { asking?: boolean } = {})
         acceptanceCriteria: '说明经过复核',
       })
       const runId = await command(kernel, { type: 'run.start', taskId, expectedVersion: 1 })
-      if (!options.asking) await waitForRun(kernel, runId)
-      else await waitForState(kernel, (state) => state.humanRequests.length > 0)
+      // 等待成员期间负责人的进程也已结束，不能用单次执行的进程状态判断整段对话完成。
+      await waitForState(kernel, (state) =>
+        options.asking
+          ? state.humanRequests.length > 0
+          : state.tasks.find((task) => task.id === taskId)?.status === 'done',
+      )
       return { taskId, runId, reviewerId }
     },
     teamLeadSteps(options),

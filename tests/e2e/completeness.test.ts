@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import type { ElectronApplication, Page } from 'playwright'
 import { prepareReviewableChange } from './completeness-fixture'
+import { prepareAutonomousTeamFixture } from './delivery-fixture'
 import { acceptDelivery } from './delivery-helpers'
 import {
   openConversation,
@@ -23,8 +24,9 @@ const inConversation = async (
     application: ElectronApplication
     fixture: Fixture
   }) => Promise<void>,
+  prepare: () => Promise<Fixture> = prepareReviewableChange,
 ) => {
-  const fixture = await prepareReviewableChange()
+  const fixture = await prepare()
   const application = await launch(fixture.data)
   try {
     const page = await application.firstWindow()
@@ -77,6 +79,26 @@ test('验收后合并到项目当前分支，再清理目录并重命名对话',
     await storage.getByText('没有需要清理的目录。', { exact: true }).waitFor()
     assert.ok(!existsSync(workDirectory))
   }),
+)
+
+test('团队对话完成后可以整体合并，不需要人工验收', { timeout: 90000 }, () =>
+  inConversation(
+    async ({ page, fixture }) => {
+      const target = join(fixture.repository, 'team.txt')
+      const card = page.locator('.change-card').filter({
+        has: page.getByRole('button', { name: '合并到项目', exact: true }),
+      })
+      await card.getByRole('button', { name: '合并到项目', exact: true }).click()
+      assert.equal((await snapshot(page)).acceptances.length, 0)
+      assert.ok(!existsSync(target))
+      const dialog = page.getByRole('dialog', { name: '合并到项目', exact: true })
+      await dialog.getByRole('button', { name: '合并', exact: true }).click()
+      await page.locator('.change-card').getByText('已合并到').waitFor()
+      assert.equal(await readFile(target, 'utf8'), 'CONTROLLED_MEMBER_CHANGE\n')
+      await page.screenshot({ path: '.tmp/evidence/team-merged.png' })
+    },
+    () => prepareAutonomousTeamFixture({ file: 'team.txt' }),
+  ),
 )
 
 test('合并冲突如实提示，项目文件不变', { timeout: 90000 }, () =>
