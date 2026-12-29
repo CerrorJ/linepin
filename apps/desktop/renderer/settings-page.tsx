@@ -5,6 +5,8 @@ import { PageHeading } from './page-heading'
 import { ModelSetup } from './model-setup'
 import { NotificationSettings } from './notification-settings'
 import { BackupPanel } from './backup-panel'
+import { EditorSettings } from './editor-settings'
+import { StoragePanel } from './storage-panel'
 import { DiagnosticsPanel } from './diagnostics'
 import { ExecutionEnvironment } from './settings-execution'
 import './settings-runtime.css'
@@ -67,6 +69,7 @@ const GeneralSettings = () => {
     <section>
       <h2>{t('语言与外观')}</h2>
       <AppearanceSettings />
+      <EditorSettings />
     </section>
   )
 }
@@ -91,7 +94,12 @@ const SettingsContent = ({
     )}
     {section === '模型配置' && <ModelSetup actions={actions} />}
     {section === '通知与后台' && <NotificationSettings />}
-    {section === '数据与备份' && <BackupPanel />}
+    {section === '数据与备份' && (
+      <>
+        <BackupPanel />
+        <StoragePanel actions={actions} />
+      </>
+    )}
     {section === '关于与诊断' && <DiagnosticsPanel />}
   </div>
 )

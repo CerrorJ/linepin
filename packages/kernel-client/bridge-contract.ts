@@ -10,8 +10,10 @@ import type {
   FeishuRestoreStatus,
   ProjectFeishuInput,
   ProjectFeishuStatus,
+  AttachmentAddInput,
 } from '@linepin/agent-team-kernel/protocol'
 import type { ProjectGitCopyInput } from './project-clipboard'
+import type { ChangedFileInput } from '../system-bridge/editor-contract'
 
 type Input<T extends BusinessCommand['type']> = Omit<Extract<BusinessCommand, { type: T }>, 'type'>
 export type ModelSubmission = Input<'model.save'> & { secret?: string }
@@ -65,6 +67,13 @@ export interface WorkflowBridge {
   createTeamTask(input: Submission<Input<'team.createTask'>>): Promise<unknown>
   startTeam(input: Submission<Input<'team.start'>>): Promise<unknown>
   createTask(input: Submission<Input<'task.create'>>): Promise<unknown>
+  mergeDelivery(input: Submission<Input<'delivery.merge'>>): Promise<unknown>
+  releaseWorkspace(input: Submission<Input<'task.releaseWorkspace'>>): Promise<unknown>
+  renameTask(input: Submission<Input<'task.rename'>>): Promise<unknown>
+  storage(): Promise<unknown>
+  addAttachment(input: AttachmentAddInput): Promise<unknown>
+  editors(): Promise<unknown>
+  openChangedFile(input: ChangedFileInput): Promise<unknown>
   archiveTask(input: Submission<Input<'task.archive'>>): Promise<unknown>
   compactTask(input: Submission<Input<'task.compact'>>): Promise<unknown>
   updateTaskRunInput(input: Submission<Input<'task.updateRunInput'>>): Promise<unknown>

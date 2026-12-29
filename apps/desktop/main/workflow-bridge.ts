@@ -9,6 +9,7 @@ import {
   skillLocateInputSchema,
   skillSearchInputSchema,
   projectInspectionInputSchema,
+  attachmentAddInputSchema,
 } from '@linepin/agent-team-kernel/protocol'
 import type { KernelClient } from '../../../packages/kernel-client/client'
 import type { ModelVault } from './model-vault'
@@ -22,6 +23,7 @@ import { parseInput } from './input-validation'
 import { registerProjectPickerBridge } from './project-picker-bridge'
 import { registerProjectClipboardBridge } from './project-clipboard-bridge'
 import { registerProjectFolderBridge } from './project-folder-bridge'
+import { registerChangedFileBridge } from './changed-file-bridge'
 
 const submissionSchema = z
   .object({ key: z.string().uuid(), input: z.record(z.string(), z.unknown()) })
@@ -43,6 +45,9 @@ const commandTypes = {
   startTeam: 'team.start',
   createTask: 'task.create',
   archiveTask: 'task.archive',
+  mergeDelivery: 'delivery.merge',
+  releaseWorkspace: 'task.releaseWorkspace',
+  renameTask: 'task.rename',
   updateTaskRunInput: 'task.updateRunInput',
   compactTask: 'task.compact',
   startRun: 'run.start',
@@ -81,6 +86,7 @@ export const registerWorkflowBridge = (options: {
   registerQueries({ ...options, assertSender })
   registerProjectClipboardBridge({ client: options.client, assertSender })
   registerProjectFolderBridge({ client: options.client, assertSender })
+  registerChangedFileBridge({ client: options.client, assertSender })
   for (const [method, type] of Object.entries(commandTypes)) {
     ipcMain.handle(`workflow:${method}`, (event, raw: unknown) => {
       assertSender(event)
@@ -122,8 +128,20 @@ const registerSkillQueries = (options: QueryOptions): void => {
   })
 }
 
+const registerFileQueries = (options: QueryOptions): void => {
+  ipcMain.handle('workflow:storage', (event) => {
+    options.assertSender(event)
+    return options.client().storage()
+  })
+  ipcMain.handle('workflow:addAttachment', (event, raw: unknown) => {
+    options.assertSender(event)
+    return options.client().addAttachment(parseInput(attachmentAddInputSchema, raw))
+  })
+}
+
 const registerQueries = (options: QueryOptions): void => {
   registerSkillQueries(options)
+  registerFileQueries(options)
   ipcMain.handle('workflow:snapshot', (event) => {
     options.assertSender(event)
     return options.client().request('workspace.snapshot')

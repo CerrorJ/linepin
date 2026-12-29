@@ -1,10 +1,20 @@
 import type { DiffFile } from './diff-summary'
-import { diffRows, type DiffRow } from './diff-rows'
+import { DiffTable } from './diff-table'
+import { OpenChangedFile } from './open-changed-file'
 import { Icon } from './icon'
 import { useI18n } from './preferences'
 
 /** 改动文件列表。只有一个文件时直接展开，省去一次点击。 */
-export const ChangedFiles = ({ files }: { files: DiffFile[] }) => {
+export const ChangedFiles = ({
+  files,
+  runId,
+  reviewing,
+}: {
+  files: DiffFile[]
+  runId: string
+  /** 待验收时可以逐行写意见。 */
+  reviewing: boolean
+}) => {
   const { t } = useI18n()
   return (
     <ul className="change-files" aria-label={t('改动的文件')}>
@@ -20,7 +30,8 @@ export const ChangedFiles = ({ files }: { files: DiffFile[] }) => {
                 <DiffStat added={file.added} removed={file.removed} />
               )}
             </summary>
-            <DiffTable file={file} />
+            <OpenChangedFile file={file} runId={runId} />
+            <DiffTable file={file} reviewRunId={reviewing ? runId : undefined} />
           </details>
         </li>
       ))}
@@ -43,38 +54,5 @@ const FilePath = ({ path }: { path: string }) => {
       {split > 0 && <span className="change-file-directory">{path.slice(0, split)}</span>}
       <span>{path.slice(split)}</span>
     </span>
-  )
-}
-
-const marks: Record<DiffRow['kind'], string> = {
-  added: '+',
-  removed: '−',
-  context: '',
-  hunk: '',
-  note: '',
-}
-
-const DiffTable = ({ file }: { file: DiffFile }) => {
-  const { t } = useI18n()
-  return (
-    <div
-      className="change-diff"
-      tabIndex={0}
-      role="region"
-      aria-label={`${t('改动')} ${file.path}`}
-    >
-      <table>
-        <tbody>
-          {diffRows(file).map((row, index) => (
-            <tr key={index} data-kind={row.kind}>
-              <td className="diff-line">{row.before}</td>
-              <td className="diff-line">{row.after}</td>
-              <td className="diff-mark">{marks[row.kind]}</td>
-              <td className="diff-text">{row.text}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
   )
 }

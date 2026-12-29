@@ -44,6 +44,7 @@ const useComposer = ({ task, state, actions }: ComposerContext) => {
     submitLabel: command ? '整理上下文' : composerCopy[mode].submit,
     canSubmit: command ? compact.available : active.canSave && !isCompacting(task),
     note: compact.note(command) || active.status,
+    comments: revising ? revision.notes : 0,
     // 退回会记录验收决定，不能误按回车提交；整理上下文不影响验收。
     enterSubmits: !revising || Boolean(command),
   }
@@ -89,6 +90,11 @@ const TaskRunInputForm = (props: ComposerContext) => {
           disabled={actions.busy || !composer.canSubmit}
         />
       </div>
+      {composer.comments > 0 && (
+        <p className="task-composer-note">
+          {t('会一并提交 N 条行评论').replace('N', String(composer.comments))}
+        </p>
+      )}
       <ComposerNote text={composer.note} />
     </form>
   )

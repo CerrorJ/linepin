@@ -1,0 +1,87 @@
+/* 行评论：按钮平时不占位置，鼠标移到该行或键盘聚焦时出现。 */
+.change-diff .diff-mark {
+  position: relative;
+}
+
+.change-diff .diff-comment {
+  position: absolute;
+  inset: 1px auto auto 0;
+  display: grid;
+  place-content: center;
+  width: 18px;
+  min-height: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--action-text);
+  opacity: 0;
+}
+
+.change-diff tr:hover .diff-comment,
+.change-diff .diff-comment:focus-visible {
+  opacity: 1;
+}
+
+.change-diff .diff-note td {
+  padding: 8px 16px;
+  background: var(--surface);
+  font-family: var(--font-sans);
+  white-space: normal;
+}
+
+.diff-note :is(div, form) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-width: 640px;
+}
+
+.diff-note p {
+  flex: 1;
+  margin: 0;
+}
+
+.diff-note textarea {
+  flex: 1 0 100%;
+}
+
+.change-file-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 4px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.change-file-tools [role='alert'],
+.change-file-tools [role='status'] {
+  margin: 0;
+  font-size: var(--text-xs);
+}
+
+.change-merge {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.merge-target {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 16px;
+  margin: 0 0 12px;
+}
+
+.merge-target dt {
+  color: var(--muted);
+}
+
+.merge-target dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

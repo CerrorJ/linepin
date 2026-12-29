@@ -14,6 +14,7 @@ import {
   type CliSessionsInput,
   type SkillLocateInput,
   type SkillSearchInput,
+  type AttachmentAddInput,
   type ProjectFeishuInput,
   type FeishuRestoreInput,
   type FeishuRestoreStatus,
@@ -102,12 +103,28 @@ export class KernelClient {
   }
 
   command(command: BusinessCommand, key: string): Promise<unknown> {
+    // 合并与清理要检出或删除整个工作目录，大仓库可能超过普通命令的时限。
+    const slow = command.type === 'delivery.merge' || command.type === 'task.releaseWorkspace'
+    return this.sendRequest(
+      { protocolVersion: 1, requestId: randomUUID(), method: 'workspace.command', command, key },
+      slow ? 300_000 : 30_000,
+    )
+  }
+
+  /** 逐个统计隔离目录的文件，依赖较多时需要更久。 */
+  storage(): Promise<unknown> {
+    return this.sendRequest(
+      { protocolVersion: 1, requestId: randomUUID(), method: 'workspace.storage' },
+      120_000,
+    )
+  }
+
+  addAttachment(input: AttachmentAddInput): Promise<unknown> {
     return this.sendRequest({
       protocolVersion: 1,
       requestId: randomUUID(),
-      method: 'workspace.command',
-      command,
-      key,
+      method: 'workspace.attachment.add',
+      input,
     })
   }
 

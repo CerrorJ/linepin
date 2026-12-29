@@ -4,19 +4,26 @@ import type { Task } from '@linepin/agent-team-kernel/protocol'
 import { CreateDialog } from './create-dialog'
 import { useI18n } from './preferences'
 import { Menu } from './menu'
+import { RenameConversation } from './rename-conversation'
 import type { WorkspaceActions } from './use-workspace'
 
+/** 侧栏对话的“⋯”菜单：重命名与从列表移除。 */
 export const SidebarTaskDelete = ({ task, actions }: { task: Task; actions: WorkspaceActions }) => {
   const { t } = useI18n()
   const [basis, setBasis] = useState<Task>()
+  const [renaming, setRenaming] = useState(false)
   return (
     <>
       <Menu
         label={`${t('对话操作')} · ${task.title}`}
         items={[
+          { label: t('重命名'), icon: 'edit', select: () => setRenaming(true) },
           { label: t('从列表移除'), icon: 'trash', danger: true, select: () => setBasis(task) },
         ]}
       />
+      {renaming && (
+        <RenameConversation task={task} actions={actions} closed={() => setRenaming(false)} />
+      )}
       {basis &&
         createPortal(
           <CreateDialog

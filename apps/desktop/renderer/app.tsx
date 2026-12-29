@@ -20,11 +20,14 @@ import { SidebarWorkflow } from './sidebar-workflow'
 import { usePalette } from './use-palette'
 import { useInlineValidation } from './inline-validation'
 import { LaunchRequestsProvider } from './launch-requests'
+import { ReviewNotesProvider } from './review-notes'
 
 export const App = () => (
   <PreferencesProvider>
     <LaunchRequestsProvider>
-      <AppShell />
+      <ReviewNotesProvider>
+        <AppShell />
+      </ReviewNotesProvider>
     </LaunchRequestsProvider>
   </PreferencesProvider>
 )

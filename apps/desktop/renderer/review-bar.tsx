@@ -33,7 +33,7 @@ export const ReviewBar = ({ task, run, state, actions, openTask, revise }: Revie
           {t(
             runWorkspaceMode(run) === 'shared'
               ? '文件已直接写入，要求修改不会撤销。'
-              : '验收只记录决定，不会合并代码。',
+              : '验收后可以再决定是否合并到项目。',
           )}
         </span>
       </p>

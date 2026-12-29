@@ -1,5 +1,5 @@
 import { FollowUp } from './follow-up'
-import type { Run, Task, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
+import type { Delivery, Run, Task, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 import { deliveryReviewView } from './task-run-history'
@@ -7,6 +7,7 @@ import { parseUnifiedDiff, type DiffFile } from './diff-summary'
 import { diffTotals } from './diff-rows'
 import { ChangedFiles, DiffStat } from './changed-files'
 import { Icon } from './icon'
+import { MergeDelivery } from './merge-delivery'
 import { runWorkspaceMode } from './run-workspace-mode'
 import './change-card.css'
 
@@ -37,18 +38,57 @@ export const ChangeCard = ({ task, run, state, actions, openTask }: ChangeContex
           </>
         )}
       </header>
-      <ChangeSummary files={files} shared={mode === 'shared'} />
+      <ChangeSummary
+        files={files}
+        shared={mode === 'shared'}
+        runId={run.id}
+        reviewing={view.offerDecision}
+      />
       {mode === 'isolated' && files.length > 0 && (
         <BranchNote branch={run.executionBranch} team={view.summaryKind === 'team'} />
       )}
       <ReviewOutcome view={view} />
       {task.status === 'done' && !task.dispatch && (
         <footer>
+          <MergeState
+            task={task}
+            delivery={view.delivery}
+            isolated={mode === 'isolated'}
+            state={state}
+            actions={actions}
+          />
           <FollowUp task={task} run={run} actions={actions} openTask={openTask} />
         </footer>
       )}
     </section>
   )
+}
+
+/** 只有整段对话能合并；之后又有新交付时，原来的合并记录不再代表最新内容。 */
+const MergeState = ({
+  task,
+  delivery,
+  isolated,
+  state,
+  actions,
+}: {
+  task: Task
+  delivery: Delivery
+  isolated: boolean
+  state: WorkspaceSnapshot
+  actions: WorkspaceActions
+}) => {
+  const { t } = useI18n()
+  const project = state.projects.find((item) => item.id === task.projectId)
+  if (task.integration?.deliveryId === delivery.id)
+    return (
+      <span className="change-merge" role="status">
+        <Icon name="check" />
+        {t('已合并到')} <code>{task.integration.branch}</code>
+      </span>
+    )
+  if (!isolated || task.parentTaskId || !delivery.diff.trim() || !project) return null
+  return <MergeDelivery task={task} delivery={delivery} project={project} actions={actions} />
 }
 
 const BranchNote = ({ branch, team }: { branch: string; team: boolean }) => {
@@ -64,7 +104,17 @@ const BranchNote = ({ branch, team }: { branch: string; team: boolean }) => {
 }
 
 /** 普通文件夹直接在项目目录执行，内核不生成 diff；如实说明，不显示成“未修改文件”。 */
-const ChangeSummary = ({ files, shared }: { files: DiffFile[]; shared: boolean }) => {
+const ChangeSummary = ({
+  files,
+  shared,
+  runId,
+  reviewing,
+}: {
+  files: DiffFile[]
+  shared: boolean
+  runId: string
+  reviewing: boolean
+}) => {
   const { t } = useI18n()
   if (shared)
     return (
@@ -73,7 +123,7 @@ const ChangeSummary = ({ files, shared }: { files: DiffFile[]; shared: boolean }
       </p>
     )
   return files.length ? (
-    <ChangedFiles files={files} />
+    <ChangedFiles files={files} runId={runId} reviewing={reviewing} />
   ) : (
     <p className="muted">{t('没有文件差异，请核对上方回复。')}</p>
   )

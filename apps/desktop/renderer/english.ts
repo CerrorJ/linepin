@@ -26,8 +26,10 @@ import { englishSchedules } from './english-schedules'
 import { englishDirect } from './english-direct'
 import { englishAgentTools } from './english-agent-tools'
 import { englishOwnerConfirmation } from './english-owner-confirmation'
+import { englishCompleteness } from './english-completeness'
 export const english: Record<string, string> = {
   ...interfaceEnglish,
+  ...englishCompleteness,
   ...englishDirect,
   ...englishWorkflow,
   ...englishRedesign,

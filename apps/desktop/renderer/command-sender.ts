@@ -1,6 +1,7 @@
 import type { BusinessCommand } from '@linepin/agent-team-kernel/protocol'
 import { workflow } from './desktop-api'
 import { isScheduleCommand, sendScheduleCommand } from './schedule-command-sender'
+import { isRecordCommand, sendRecordCommand } from './record-command-sender'
 import { isSkillCommand, sendSkillCommand } from './skill-command-sender'
 
 type ConfigurationOrDecisionCommand = Extract<
@@ -27,11 +28,15 @@ type ConfigurationOrDecisionCommand = Extract<
       | 'schedule.setStatus'
       | 'schedule.run'
       | 'schedule.delete'
+      | 'delivery.merge'
+      | 'task.releaseWorkspace'
+      | 'task.rename'
   }
 >
 export const sendCommand = (command: BusinessCommand, key: string): Promise<unknown> => {
   if (isSkillCommand(command)) return sendSkillCommand(command, key)
   if (isScheduleCommand(command)) return sendScheduleCommand(command, key)
+  if (isRecordCommand(command)) return sendRecordCommand(command, key)
   if (isProductConfiguration(command)) return sendProductConfiguration(command, key)
   const api = workflow()
   switch (command.type) {
