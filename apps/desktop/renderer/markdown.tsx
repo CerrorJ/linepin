@@ -7,7 +7,7 @@ import './markdown.css'
 
 /**
  * 把执行者的 Markdown 原文转成 React 元素。只使用解析出的 token：
- * 原文里的 HTML 按文字显示，不经过 innerHTML；链接与图片不发起导航或网络请求。
+ * 原文里的 HTML 按文字显示，不经过 innerHTML；图片不发起网络请求，网址点击后由宿主确认再打开。
  */
 export const Markdown = memo(({ text }: { text: string }) => {
   const tokens = useMemo(() => readTokens(text), [text])

@@ -45,7 +45,12 @@ export const ChangeCard = ({ task, run, state, actions, openTask }: ChangeContex
         reviewing={view.offerDecision}
       />
       {mode === 'isolated' && files.length > 0 && (
-        <BranchNote branch={run.executionBranch} team={view.summaryKind === 'team'} />
+        <BranchNote
+          branch={run.executionBranch}
+          team={view.summaryKind === 'team'}
+          task={task}
+          deliveryId={view.delivery.id}
+        />
       )}
       <ReviewOutcome view={view} />
       {task.status === 'done' && !task.dispatch && (
@@ -91,8 +96,20 @@ const MergeState = ({
   return <MergeDelivery task={task} delivery={delivery} project={project} actions={actions} />
 }
 
-const BranchNote = ({ branch, team }: { branch: string; team: boolean }) => {
+/** 合并后由卡片底部说明结果，不再提示尚未合并。 */
+const BranchNote = ({
+  branch,
+  team,
+  task,
+  deliveryId,
+}: {
+  branch: string
+  team: boolean
+  task: ChangeContext['task']
+  deliveryId: string
+}) => {
   const { t } = useI18n()
+  if (task.integration?.deliveryId === deliveryId) return null
   return (
     <p className="muted">
       {t(

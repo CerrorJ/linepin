@@ -38,3 +38,29 @@
   gap: 12px;
   overflow-wrap: anywhere;
 }
+
+.settings-actions {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.page-error {
+  display: grid;
+  gap: 12px;
+  max-width: 560px;
+  margin: 15vh auto 0;
+  padding: 0 24px;
+}
+
+.page-error :is(h1, p) {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.page-error-actions {
+  display: flex;
+  gap: 8px;
+}

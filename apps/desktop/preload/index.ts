@@ -1,5 +1,10 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type { WorkflowBridge } from '../../../packages/kernel-client/bridge-contract'
+import {
+  menuActionSchema,
+  type DesktopBridge,
+  type MenuAction,
+} from '../../../packages/system-bridge/desktop-contract'
 import { createNotificationTaskInbox } from '../../../packages/system-bridge/notification-task-inbox'
 
 const notificationInbox = createNotificationTaskInbox()
@@ -82,6 +87,27 @@ const workflow: WorkflowBridge = {
   activity: (id) => ipcRenderer.invoke('workflow:activity', id),
 }
 
+const desktop: DesktopBridge = {
+  status: () => ipcRenderer.invoke('weftpilot:desktop:status'),
+  save: (input) => ipcRenderer.invoke('weftpilot:desktop:save', input),
+  kernel: () => ipcRenderer.invoke('weftpilot:desktop:kernel'),
+  restartKernel: () => ipcRenderer.invoke('weftpilot:desktop:restartKernel'),
+  update: () => ipcRenderer.invoke('weftpilot:desktop:update'),
+  checkUpdate: () => ipcRenderer.invoke('weftpilot:desktop:checkUpdate'),
+  openRelease: () => ipcRenderer.invoke('weftpilot:desktop:openRelease'),
+  openFeedback: () => ipcRenderer.invoke('weftpilot:desktop:openFeedback'),
+  openLink: (input) => ipcRenderer.invoke('weftpilot:desktop:openLink', input),
+}
+
+const onMenu = (listener: (action: MenuAction) => void): (() => void) => {
+  const receive = (_event: unknown, raw: unknown) => {
+    const action = menuActionSchema.safeParse(raw)
+    if (action.success) listener(action.data)
+  }
+  ipcRenderer.on('weftpilot:menu', receive)
+  return () => ipcRenderer.removeListener('weftpilot:menu', receive)
+}
+
 // 只暴露命名查询，不向页面透传 ipcRenderer、通道名称或文件/命令参数。
 contextBridge.exposeInMainWorld(
   'weftpilot',
@@ -100,6 +126,8 @@ contextBridge.exposeInMainWorld(
       test: (): Promise<unknown> => ipcRenderer.invoke('weftpilot:notifications:test'),
     }),
     onOpenTask: notificationInbox.subscribe,
+    onMenu,
+    desktop: Object.freeze(desktop),
     workflow: Object.freeze(workflow),
   }),
 )

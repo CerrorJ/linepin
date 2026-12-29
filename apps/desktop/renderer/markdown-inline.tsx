@@ -1,7 +1,9 @@
 import { Fragment, type ReactNode } from 'react'
 import type { Token, Tokens } from 'marked'
+import { desktop } from './desktop-api'
+import { useI18n } from './preferences'
 
-/** 行内 token。链接只显示文字和地址提示：本窗口禁止导航，也不替用户打开外部地址。 */
+/** 行内 token。本窗口禁止导航；网址交给宿主确认后在系统浏览器中打开。 */
 export const inlineTokens = (tokens: Token[] | undefined): ReactNode =>
   tokens?.map((token, index) => <Fragment key={index}>{inlineToken(token)}</Fragment>)
 
@@ -35,11 +37,31 @@ const inlines: Record<string, (token: Token) => ReactNode> = {
   },
 }
 
-const LinkText = ({ token }: { token: Tokens.Link }) => (
-  <span className="markdown-link" title={token.href}>
-    {inlineTokens(token.tokens)}
-  </span>
-)
+/** 只有网址可以打开，且由宿主显示完整地址后确认；文件路径等其他链接仍只显示文字。 */
+const LinkText = ({ token }: { token: Tokens.Link }) => {
+  const { language } = useI18n()
+  if (!/^https?:\/\//i.test(token.href))
+    return (
+      <span className="markdown-reference" title={token.href}>
+        {inlineTokens(token.tokens)}
+      </span>
+    )
+  return (
+    <a
+      className="markdown-link"
+      href={token.href}
+      title={token.href}
+      onClick={(event) => {
+        event.preventDefault()
+        void desktop()
+          .openLink({ url: token.href, language })
+          .catch(() => undefined)
+      }}
+    >
+      {inlineTokens(token.tokens)}
+    </a>
+  )
+}
 
 const entities: Record<string, string> = {
   amp: '&',

@@ -1,4 +1,7 @@
-import { workspaceSnapshotSchema } from '@linepin/agent-team-kernel/protocol'
+import {
+  workspaceSnapshotSchema,
+  type WorkspaceSnapshot,
+} from '@linepin/agent-team-kernel/protocol'
 import type { KernelClient } from '../../../packages/kernel-client/client'
 import type {
   NotificationPreferences,
@@ -10,6 +13,8 @@ interface WatchOptions {
   client: () => Pick<KernelClient, 'request'>
   preferences: () => NotificationPreferences
   deliver: (candidate: NotificationCandidate) => void
+  /** 其他只读观察者共用同一次查询，例如执行期间防止休眠。 */
+  observed?: (state: WorkspaceSnapshot) => void
 }
 
 /** 主进程独立观察，窗口隐藏/渲染计时器节流不影响提醒。只存内存去重，不写业务库。 */
@@ -44,6 +49,7 @@ export class NotificationWatch {
       const client = this.options.client()
       const state = workspaceSnapshotSchema.parse(await client.request('workspace.snapshot'))
       if (this.stopped || this.options.client() !== client) return
+      this.options.observed?.(state)
       this.observe(client, notificationCandidates(state))
       this.observation = 'watching'
     } catch {

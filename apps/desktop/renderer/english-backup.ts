@@ -2,8 +2,8 @@ export const englishBackup: Record<string, string> = {
   工作台数据备份: 'Workspace data backup',
   '备份业务历史、交付记录与技能版本。项目代码请单独备份。':
     'Back up business history, delivery records, and skill versions. Back up project code separately.',
-  '不包含项目仓库、执行目录、系统凭据或 CLI 登录。新设备需重新配置项目位置与凭据。':
-    'Excludes repositories, execution directories, system credentials, and CLI logins. Configure project locations and credentials on a new device.',
+  '不包含项目仓库、执行目录、对话附件、系统凭据或 CLI 登录。新设备需重新配置项目位置与凭据。':
+    'Excludes repositories, execution directories, conversation attachments, system credentials, and CLI logins. Configure project locations and credentials on a new device.',
   '请先结束所有任务、人工等待和技能安装；状态待确认的执行必须先核对。':
     'End running tasks, human waits, and skill installations first. Reconcile uncertain processes before proceeding.',
   '正在核对和处理数据，请保持应用运行…': 'Verifying and processing data. Keep the app running…',

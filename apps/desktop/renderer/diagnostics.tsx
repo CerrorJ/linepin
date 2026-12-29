@@ -1,6 +1,8 @@
 import { useI18n } from './preferences'
 import { useEffect, useState } from 'react'
 import { diagnosticPreviewSchema } from '../../../packages/kernel-client/diagnostics-contract'
+import { UpdateSettings } from './desktop-settings'
+import { FeedbackPanel } from './feedback-panel'
 import { EnvironmentPanel } from './environment-panel'
 type Diagnostics = ReturnType<typeof diagnosticPreviewSchema.parse>
 const useDiagnostics = () => {
@@ -50,8 +52,10 @@ export const DiagnosticsPanel = () => {
             <EnvironmentPanel diagnostics={diagnostics} />
             <KernelDetails diagnostics={diagnostics} />
           </details>
+          <FeedbackPanel ticket={diagnostics.ticket} />
         </>
       )}
+      <UpdateSettings />
     </>
   )
 }

@@ -20,13 +20,16 @@ import { SidebarWorkflow } from './sidebar-workflow'
 import { usePalette } from './use-palette'
 import { useInlineValidation } from './inline-validation'
 import { LaunchRequestsProvider } from './launch-requests'
+import { ErrorBoundary } from './error-boundary'
 import { ReviewNotesProvider } from './review-notes'
 
 export const App = () => (
   <PreferencesProvider>
     <LaunchRequestsProvider>
       <ReviewNotesProvider>
-        <AppShell />
+        <ErrorBoundary>
+          <AppShell />
+        </ErrorBoundary>
       </ReviewNotesProvider>
     </LaunchRequestsProvider>
   </PreferencesProvider>
@@ -104,7 +107,9 @@ const PageFrame = (props: PageFrameProps) => {
       <WorkspaceNotices state={actions.state} />
       <div className="workspace-primary" hidden={Boolean(draftProjectId) || settingsOpen}>
         <div className="page-content">
-          <PageContent {...props} />
+          <ErrorBoundary resetKey={`${props.page}:${props.entry.taskId}`}>
+            <PageContent {...props} />
+          </ErrorBoundary>
         </div>
       </div>
       {draftProjectId && (
@@ -118,7 +123,9 @@ const PageFrame = (props: PageFrameProps) => {
       )}
       {settingsOpen && (
         <div className="page-content">
-          <SettingsPage actions={actions} openTask={props.openTask} close={closeSettings} />
+          <ErrorBoundary>
+            <SettingsPage actions={actions} openTask={props.openTask} close={closeSettings} />
+          </ErrorBoundary>
         </div>
       )}
     </main>

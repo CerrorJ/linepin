@@ -50,7 +50,7 @@ export const quit = async (application: ElectronApplication) => {
       : new Promise<void>((resolve) => child.once('exit', () => resolve()))
   try {
     await application.evaluate(({ Menu }) => {
-      const item = Menu.getApplicationMenu()?.items[0]?.submenu?.items[0]
+      const item = Menu.getApplicationMenu()?.getMenuItemById('quit')
       if (!item) throw new Error('TEST_QUIT_MENU_UNAVAILABLE')
       // 先返回控制RPC，再触发原生菜单，避免will-quit释放调试器抢走本次响应。
       setImmediate(() => item.click())

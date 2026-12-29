@@ -1,5 +1,6 @@
 import { ipcMain, type BrowserWindow, type IpcMainInvokeEvent } from 'electron'
 import { z } from 'zod'
+import type { WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { KernelClient } from '../../../packages/kernel-client/client'
 import {
   notificationStatusSchema,
@@ -16,6 +17,7 @@ interface NotificationContext {
   rendererUrl: string
   window: () => BrowserWindow | undefined
   client: () => KernelClient
+  observed: (state: WorkspaceSnapshot) => void
 }
 
 /** 命名系统桥接：页面只能改偏好或发送固定测试文案，不能提交任意通知/业务快照。 */
@@ -32,6 +34,7 @@ export class DesktopNotifications {
       client: context.client,
       preferences: () => this.store.read(),
       deliver: (candidate) => this.native.deliver(candidate),
+      observed: context.observed,
     })
   }
 

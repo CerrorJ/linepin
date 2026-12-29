@@ -107,6 +107,13 @@
   text-underline-offset: 3px;
 }
 
+/* 不能打开的链接不使用链接样式，地址仍可悬停查看。 */
+.markdown-reference {
+  text-decoration: underline dotted;
+  text-decoration-color: var(--muted);
+  text-underline-offset: 3px;
+}
+
 .markdown blockquote {
   margin-inline: 0;
   padding: 2px 0 2px 16px;

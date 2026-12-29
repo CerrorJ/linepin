@@ -51,7 +51,7 @@ test(
         'rgb(236, 238, 242)',
       )
       assert.equal(
-        await application.evaluate(({ Menu }) => Menu.getApplicationMenu()?.items[1]?.label),
+        await application.evaluate(({ Menu }) => Menu.getApplicationMenu()?.items[2]?.label),
         'Edit',
       )
       await mkdir('.tmp/evidence', { recursive: true })

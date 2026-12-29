@@ -3,6 +3,9 @@ import { FeishuRestoreConfirm, RestoreFeishuImpact } from './feishu-restore'
 import { useBackup } from './use-backup'
 import './backup.css'
 
+const excluded =
+  '不包含项目仓库、执行目录、对话附件、系统凭据或 CLI 登录。新设备需重新配置项目位置与凭据。'
+
 export const BackupPanel = () => {
   const { t } = useI18n()
   const backup = useBackup()
@@ -12,9 +15,7 @@ export const BackupPanel = () => {
       <p>{t('备份业务历史、交付记录与技能版本。项目代码请单独备份。')}</p>
       <details>
         <summary>{t('备份范围')}</summary>
-        <p>
-          {t('不包含项目仓库、执行目录、系统凭据或 CLI 登录。新设备需重新配置项目位置与凭据。')}
-        </p>
+        <p>{t(excluded)}</p>
       </details>
       {backup.busy && <p role="status">{t('正在核对和处理数据，请保持应用运行…')}</p>}
       {backup.error && (

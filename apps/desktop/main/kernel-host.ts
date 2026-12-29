@@ -28,6 +28,7 @@ export class KernelHost {
   private readonly child: UtilityProcess
   private readonly exited: Promise<void>
   private exitCode: number | undefined
+  private stopping = false
 
   constructor(options: KernelHostOptions) {
     const { root, dataDirectory, vault, feishuVault } = options
@@ -64,11 +65,19 @@ export class KernelHost {
     })
   }
 
+  /** 只通知没有经过停止请求的退出；停止失败时由退出流程自行提示。 */
+  onCrash(listener: () => void): void {
+    void this.exited.then(() => {
+      if (!this.stopping) listener()
+    })
+  }
+
   async stop(): Promise<void> {
     if (this.exitCode !== undefined) {
       if (this.exitCode !== 0) throw new Error('内核异常退出，需要确认运行状态')
       return
     }
+    this.stopping = true
     await this.client.shutdown()
     let timer: ReturnType<typeof setTimeout> | undefined
     try {

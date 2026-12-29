@@ -1,4 +1,14 @@
-import { app, BrowserWindow, Tray, nativeImage, ipcMain, dialog, safeStorage } from 'electron'
+import {
+  app,
+  BrowserWindow,
+  Tray,
+  nativeImage,
+  ipcMain,
+  dialog,
+  net,
+  powerSaveBlocker,
+  safeStorage,
+} from 'electron'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { readFileSync } from 'node:fs'
@@ -8,7 +18,14 @@ import { systemEncryption } from './credentials'
 import { ModelVault } from './model-vault'
 import { FeishuVault } from './feishu-vault'
 import { registerWorkflowBridge } from './workflow-bridge'
-import { registerAppearance, setNativeMenus } from './appearance'
+import { registerAppearance } from './appearance'
+import { setNativeMenus } from './native-menus'
+import { registerDesktopBridge } from './desktop-bridge'
+import { DesktopPreferenceStore } from './desktop-preferences'
+import { KeepAwake } from './keep-awake'
+import { UpdateCheck } from './update-check'
+import { recoverWindow } from './window-recovery'
+import { confirmQuitAfterCrash, reportQuitFailure } from './quit-dialogs'
 import { titleBarOptions } from './title-bar'
 import { DiagnosticReports } from './diagnostic-reports'
 import { DesktopNotifications } from './desktop-notifications'
@@ -67,46 +84,27 @@ const createWindow = (): void => {
       window?.hide()
     }
   })
+  recoverWindow(window, () => language === 'en')
   void window.loadURL(rendererUrl)
-}
-
-const quitFailures: Record<string, [string, string]> = {
-  CLI_CHECK_STOP_UNCERTAIN: [
-    'CLI 检查可能仍在运行，请稍后再次退出。',
-    'A CLI check may still be running. Try quitting again in a moment.',
-  ],
-  STATE_UNCERTAIN: [
-    '有一次执行无法确认是否已经结束。请打开对应对话，确认进程已结束后再退出。',
-    'A run could not be confirmed as ended. Open its conversation, confirm the process has ended, then quit again.',
-  ],
-}
-
-const quitFailureText = (message: string, english: boolean): string =>
-  quitFailures[message.split(':')[0] ?? '']?.[english ? 1 : 0] ??
-  (message || (english ? 'Linepin could not stop.' : '停止失败'))
-
-const reportQuitFailure = (error: unknown) => {
-  const message = error instanceof Error ? error.message : ''
-  const english = language === 'en'
-  return dialog.showMessageBox({
-    type: 'error',
-    title: english ? 'Linepin is still open' : '尚未完全退出',
-    message: quitFailureText(message, english),
-  })
 }
 
 const quit = async (): Promise<void> => {
   if (quitPending) return
   quitPending = true
   try {
-    await host?.stop()
+    // 内核已经崩溃且没有恢复时无法确认停止，由用户决定是否仍要退出。
+    const crashed = host?.recovery.status().state === 'failed'
+    if (crashed && !(await confirmQuitAfterCrash(language === 'en'))) return
+    if (!crashed) await host?.stop()
     notifications.stop()
+    updates.stop()
+    keepAwake.release()
     quitting = true
     tray?.destroy()
     app.quit()
   } catch (error) {
     window?.show()
-    await reportQuitFailure(error)
+    await reportQuitFailure(error, language === 'en')
   } finally {
     quitPending = false
   }
@@ -148,6 +146,20 @@ ipcMain.handle('weftpilot:exportDiagnostics', async (event, input: unknown) => {
   return diagnosticReports.export(input)
 })
 
+const preferences = new DesktopPreferenceStore(app.getPath('userData'))
+const keepAwake = new KeepAwake(
+  {
+    start: () => powerSaveBlocker.start('prevent-app-suspension'),
+    stop: (id) => powerSaveBlocker.stop(id),
+  },
+  () => preferences.read().keepAwake,
+)
+const updates = new UpdateCheck({
+  version: app.getVersion(),
+  enabled: () => preferences.read().checkUpdates,
+  fetch: (url, init) => net.fetch(url, init),
+})
+
 const notifications = new DesktopNotifications({
   userData: app.getPath('userData'),
   rendererUrl,
@@ -156,6 +168,7 @@ const notifications = new DesktopNotifications({
     if (!host) throw new Error('KERNEL_STOPPED')
     return host.client
   },
+  observed: (state) => keepAwake.observe(state.runs),
 })
 notifications.register()
 const nativeUi = {
@@ -169,6 +182,17 @@ const nativeUi = {
   },
 }
 registerAppearance(nativeUi)
+
+registerDesktopBridge({
+  window: () => window,
+  rendererUrl,
+  preferences,
+  updates,
+  controller: () => {
+    if (!host) throw new Error('内核未启动')
+    return host
+  },
+})
 
 registerWorkflowBridge({
   controller: () => {
@@ -213,6 +237,8 @@ if (ownsInstance)
       tray.on('double-click', () => window?.show())
       setNativeMenus(nativeUi, 'zh-CN')
       notifications.start()
+      // 开发版没有可比较的发布版本，也不在测试中访问外网。
+      if (app.isPackaged) updates.start()
     })
     .catch(async (error: unknown) => {
       await dialog.showMessageBox({

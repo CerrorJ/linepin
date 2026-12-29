@@ -1,16 +1,5 @@
-import {
-  closeSync,
-  fsyncSync,
-  lstatSync,
-  mkdirSync,
-  openSync,
-  readFileSync,
-  renameSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs'
-import { dirname, join } from 'node:path'
-import { randomUUID } from 'node:crypto'
+import { join } from 'node:path'
+import { readSmallJson, replaceJson } from './atomic-json'
 import {
   defaultNotificationPreferences,
   notificationPreferencesSchema,
@@ -28,12 +17,11 @@ export class NotificationStore {
 
   read(): NotificationPreferences {
     try {
-      const file = lstatSync(this.path)
-      if (!file.isFile() || file.isSymbolicLink() || file.size > 4096) throw new Error('invalid')
-      return notificationPreferencesSchema.parse(JSON.parse(readFileSync(this.path, 'utf8')))
-    } catch (error) {
-      if (error instanceof Error && 'code' in error && error.code === 'ENOENT')
-        return { ...defaultNotificationPreferences }
+      const saved = readSmallJson(this.path)
+      return saved === undefined
+        ? { ...defaultNotificationPreferences }
+        : notificationPreferencesSchema.parse(saved)
+    } catch {
       throw new Error('NOTIFICATION_PREFERENCES_UNAVAILABLE')
     }
   }
@@ -49,30 +37,10 @@ export class NotificationStore {
   }
 
   private replace(value: NotificationPreferences): void {
-    const temporary = `${this.path}.${randomUUID()}.tmp`
-    let created = false
     try {
-      mkdirSync(dirname(this.path), { recursive: true })
-      const descriptor = openSync(temporary, 'wx', 0o600)
-      created = true
-      try {
-        writeFileSync(descriptor, JSON.stringify(value), 'utf8')
-        fsyncSync(descriptor)
-      } finally {
-        closeSync(descriptor)
-      }
-      renameSync(temporary, this.path)
+      replaceJson(this.path, value)
     } catch {
       throw new Error('NOTIFICATION_PREFERENCES_UNAVAILABLE')
-    } finally {
-      // 清理仅限本次确实创建的临时文件；失败不碰上一个有效配置。
-      if (created) {
-        try {
-          rmSync(temporary, { force: true })
-        } catch {
-          /* 下次人工诊断可见，不能掩盖主写入结果。 */
-        }
-      }
     }
   }
 }

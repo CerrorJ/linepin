@@ -1,10 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import type { KernelClient } from '../../../packages/kernel-client/client'
+import { KernelRecovery } from './kernel-recovery'
 import { DataLocation, type RestoreOperation } from './data-location'
 
 export interface HostedKernel {
   client: KernelClient
   stop(): Promise<void>
+  onCrash?(listener: () => void): void
 }
 interface ControllerOptions {
   userData: string
@@ -18,10 +20,32 @@ export class KernelController {
   private readonly location: NonNullable<ControllerOptions['location']>
   private current: HostedKernel
   private switching: Promise<{ restored: true }> | undefined
+  /** 只有当前正在使用的内核意外退出才需要恢复。 */
+  readonly recovery = new KernelRecovery(() => this.reopen())
 
   constructor(private readonly options: ControllerOptions) {
     this.location = options.location ?? new DataLocation(options.userData)
-    this.current = options.createHost(this.location.directory(), false)
+    this.current = this.openCurrent()
+  }
+
+  private openCurrent(): HostedKernel {
+    const host = this.options.createHost(this.location.directory(), false)
+    this.watch(host)
+    return host
+  }
+
+  /** 切换数据期间的退出由恢复流程处理，不在这里另起一个内核。 */
+  private watch(host: HostedKernel): void {
+    host.onCrash?.(() => {
+      if (host === this.current && !this.switching) void this.recovery.crashed()
+    })
+  }
+
+  /** 重新打开同一份数据；遗留的执行由内核启动时核对，不会自动重跑。 */
+  private async reopen(): Promise<void> {
+    const host = this.openCurrent()
+    this.current = host
+    await this.verify(host, 'active')
   }
 
   get client(): KernelClient {
@@ -155,6 +179,7 @@ export class KernelController {
       await this.verify(candidate, 'silent')
       this.location.activate(operation.candidateSlot)
       this.current = candidate
+      this.watch(candidate)
       return candidate
     } catch {
       await this.stopCandidate(operation, candidate)
@@ -182,6 +207,7 @@ export class KernelController {
         false,
       )
       this.current = previous
+      this.watch(previous)
       await this.verify(previous, 'active')
       this.recordBestEffort(operation, 'rolled_back')
     } catch {
@@ -199,6 +225,7 @@ export class KernelController {
         await candidate.stop()
         const reopened = this.options.createHost(this.location.directory(), false)
         this.current = reopened
+        this.watch(reopened)
         await this.verify(reopened, 'active')
       } catch {
         throw new Error('BACKUP_ACTIVATION_UNCERTAIN')

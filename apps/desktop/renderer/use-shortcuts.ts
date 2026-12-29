@@ -26,7 +26,14 @@ export const useShortcuts = (handlers: Handlers) => {
       if (!event.repeat || id === 'previous' || id === 'next') run(id, latest.current)
     }
     window.addEventListener('keydown', pressed)
-    return () => window.removeEventListener('keydown', pressed)
+    // 系统菜单占用同一组快捷键，页面收不到按键，由菜单转交。
+    const unsubscribe = window.weftpilot?.onMenu((action) => {
+      if (!document.querySelector('dialog[open]')) latest.current[action]()
+    })
+    return () => {
+      window.removeEventListener('keydown', pressed)
+      unsubscribe?.()
+    }
   }, [])
 }
 
