@@ -2,13 +2,16 @@
 
 状态：v0.2 协议设计草案，按已确认的 Agent-Team 打包内核方向修订；细节由 M0 技术验证。所有业务对象、状态机、数据库和权威事件在 Agent-Team 内核实现并统一维护，拾线只消费协议和投影，不创建第二份业务持久化。本文不表示接口已经实现。
 
-## 0. 内核 0.23.0 至 0.27.0 的变化
+## 0. 内核 0.23.0 至 0.29.0 的变化
 
 2026-12-23 起以下行为已实现，与后文设计草案不同处以此为准：
 
-- 角色的 `cli` 可省略。任务用 `engine` 固定 CLI，并可单独选择模型和推理强度。模型可用 `task.updateRunInput` 更换，CLI 不能更换。
+- 角色的 `cli` 可省略。任务的 `engine` 表示下一轮使用的 CLI、模型和推理强度。历史 Run 以各自快照为准。
+- 0.29.0（数据版本 20，协议 1）扩展 `task.updateRunInput`。改换 `cli` 必须随新补充一起提交，检查任务版本、进程结束、整理状态与目录。新 CLI 使用独立原生会话，除任务提示外带入最近 32,000 字符的历史，过长记录另存到本轮临时只读文件，执行结束后清理。旧附件和审批不复用。
+- `workspace.mergePreview` 接收交付 ID，按存档差异与目标 HEAD 计算合并树。桌面在 `delivery.merge` 回传预览的 HEAD、树和目标分支。内核复核完整交付及目标，发现变化拒绝合并。
+- `workspace.projectFiles` 只接收项目 ID，返回最多 30,000 条 Git 跟踪路径。`workspace.pullStatus` 只接收 Run ID，按登记项目的 GitHub origin 和执行分支调用可选的 GitHub CLI。客户端不能指定命令或磁盘路径。
 - `role.trial` 已移除。角色没有就绪记录时视为可用，`role.setEnabled` 只负责停用和恢复。
-- 同一任务的新 Run 续接上一次的 CLI 会话和工作目录，已完成的任务收到补充消息后可再次执行。
+- 同一任务的新 Run 保留工作目录，后端兼容时可续接原生 CLI 会话，已完成的任务收到补充消息后可再次执行。
 - `team.createTask` 不带 `steps` 时创建自主协作任务，经 `run.start` 启动负责人。负责人派活后进入 `waiting_team`，成员结束后自动继续，超过 `collaboration.maxRounds` 时以 `TEAM_ROUND_LIMIT` 结束。
 - 成员子任务带 `dispatch` 标记，由内核完成验收，用户只能停止。带 `steps` 的旧团队任务仍按原规则运行。
 - 0.24.0（数据版本 16）新增 `schedule.save`、`schedule.setStatus`、`schedule.run` 和 `schedule.delete`。快照新增 `schedules` 与 `scheduleRuns`，后者每个计划最多 10 条。由定时任务发起的 Run 带 `scheduledFor`。触发、跳过和错过都由内核判断，桌面只提交规则并显示结果。
