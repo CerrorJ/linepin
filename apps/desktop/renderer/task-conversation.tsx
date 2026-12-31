@@ -4,6 +4,7 @@ import type {
   TaskSupplement,
   WorkspaceSnapshot,
 } from '@linepin/agent-team-kernel/protocol'
+import { cliDisplayName } from './default-executors'
 import { SentAttachments } from './attachment-field'
 import { AgentHeading } from './agent-heading'
 import { compactionText } from './compaction'
@@ -37,11 +38,13 @@ export const TaskConversation = ({ task, state, openSchedules }: ConversationCon
           task={task}
           state={state}
           openSchedules={openSchedules}
+          previous={turns[index - 1]?.run}
           latest={index === turns.length - 1}
         />
       ))}
       {/* 升级前的固定分工没有负责人自己的执行，进展来自各子任务。 */}
       {isFixedPlanTeam(task) && <TeamRunPreviews taskId={task.id} state={state} />}
+      <QueueStatus count={pending.length} task={task} />
       <OwnerMessages notes={pending} label={task.status === 'done' ? '已保存' : '供后续执行'} />
     </>
   )
@@ -53,11 +56,17 @@ const Turn = ({
   state,
   openSchedules,
   latest,
-}: ConversationContext & { turn: ConversationTurn; latest: boolean }) => {
+  previous,
+}: ConversationContext & {
+  previous: Run | undefined
+  turn: ConversationTurn
+  latest: boolean
+}) => {
   const { t, language } = useI18n()
   const { run, delivery } = turn
   return (
     <>
+      <HandoffDivider previous={previous} run={run} />
       {run.scheduledFor && (
         <p className="task-turn-schedule">
           {t('定时执行')} · {dateTimeText(run.scheduledFor, language)}
@@ -177,5 +186,29 @@ export const SupplementSnapshot = ({ notes }: { notes: TaskSupplement[] | undefi
         ))}
       </ol>
     </section>
+  )
+}
+
+const HandoffDivider = ({ previous, run }: { previous: Run | undefined; run: Run }) => {
+  const { t } = useI18n()
+  if (!previous || previous.roleSnapshot.cli === run.roleSnapshot.cli) return null
+  return (
+    <p className="handoff-divider">
+      {cliDisplayName[previous.roleSnapshot.cli]} → {cliDisplayName[run.roleSnapshot.cli]} ·{' '}
+      {t('原对话交接')}
+    </p>
+  )
+}
+
+const QueueStatus = ({ count, task }: { count: number; task: Task }) => {
+  const { t } = useI18n()
+  if (!count) return null
+  return (
+    <p className="muted">
+      {t('待处理补充 · N').replace('N', String(count))}{' '}
+      {!task.collaboration &&
+        task.status === 'in_progress' &&
+        t('等待本轮结束后，点击「带上补充继续」。')}
+    </p>
   )
 }

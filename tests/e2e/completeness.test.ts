@@ -113,8 +113,8 @@ test('合并冲突如实提示，项目文件不变', { timeout: 90000 }, () =>
     await acceptDelivery(page)
     await page.getByRole('button', { name: '合并到项目', exact: true }).click()
     const dialog = page.getByRole('dialog', { name: '合并到项目', exact: true })
-    await dialog.getByRole('button', { name: '合并', exact: true }).click()
     await dialog.getByRole('alert').filter({ hasText: '有冲突' }).waitFor()
+    assert.ok(await dialog.getByRole('button', { name: '合并', exact: true }).isDisabled())
     assert.equal(await readFile(target, 'utf8'), '所有者的内容\n')
     await page.screenshot({ path: '.tmp/evidence/merge-conflict.png' })
     await page.keyboard.press('Escape')
@@ -136,6 +136,10 @@ test('行评论随要求修改一并提交；执行日志显示命令原文并�
     await page.screenshot({ path: '.tmp/evidence/line-comment.png' })
     await card.getByRole('button', { name: '添加意见', exact: true }).click()
     const composer = page.getByRole('form', { name: '下次执行输入' })
+    await composer.getByText('会一并提交 1 条行评论', { exact: true }).waitFor()
+    await page.getByRole('button', { name: '验收通过', exact: true }).click()
+    const guard = page.getByRole('dialog', { name: '还有未提交的行评论' })
+    await guard.getByText('返回审查').click()
     await composer.getByText('会一并提交 1 条行评论', { exact: true }).waitFor()
     await composer.getByRole('button', { name: '要求修改并继续', exact: true }).click()
     const state = await waitForSnapshot({
@@ -298,5 +302,25 @@ test('第一次有执行时询问是否开启通知；英文与暗色下完整�
     await page.getByRole('button', { name: 'Export diagnostic report', exact: true }).waitFor()
     await page.waitForTimeout(400)
     await page.screenshot({ path: '.tmp/evidence/about-en-dark.png' })
+  }),
+)
+
+test('验收后新增文件不能进入合并，即使预览已经打开', { timeout: 45000 }, () =>
+  inConversation(async ({ page, fixture }) => {
+    await acceptDelivery(page)
+    const dir = (await snapshot(page)).runs[0]!.workDirectory
+    assert.ok(dir)
+    await page.getByRole('button', { name: '合并到项目', exact: true }).click()
+    const dialog = page.getByRole('dialog', { name: '合并到项目' })
+    await dialog.getByText(/将合入的全部改动/).waitFor()
+    await writeFile(join(dir, 'late.txt'), 'after review')
+    await dialog.getByRole('button', { name: '合并', exact: true }).click()
+    await dialog.getByText(/交付后执行目录或分支已改变/).waitFor()
+    for (const file of ['hello.txt', 'late.txt'])
+      assert.ok(!existsSync(join(fixture.repository, file)))
+    assert.equal(
+      (await snapshot(page)).tasks.find((t) => t.id === fixture.taskId)?.integration,
+      undefined,
+    )
   }),
 )

@@ -99,7 +99,7 @@ export const profileOptions = (
   }))
 }
 
-/** 对话的 CLI 建立后不再改变；升级前的对话以实际执行过的 CLI 为准。 */
+/** 以对话下一轮选择为准；升级前的对话以实际执行过的 CLI 为准。 */
 export const conversationCli = (
   state: Pick<WorkspaceSnapshot, 'runs'>,
   task: Task,

@@ -1,3 +1,4 @@
+import { ContextPicker } from './context-picker'
 import { useRef, type FormEvent } from 'react'
 import type { WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
@@ -95,6 +96,14 @@ export const NewConversationForm = (props: Context) => {
         <AttachmentList attachments={attachments} />
         <div className="new-conversation-actions">
           <AttachButton attachments={attachments} disabled={actions.busy} />
+          {project && (
+            <ContextPicker
+              state={state}
+              projectId={project.id}
+              value={draft.goal}
+              change={(goal) => change({ goal })}
+            />
+          )}
           <ExecutorFields state={state} choice={choice} change={change} disabled={actions.busy} />
           <button type="submit" className="primary" disabled={actions.busy}>
             {t('发送')}
@@ -104,23 +113,14 @@ export const NewConversationForm = (props: Context) => {
       {choice.team && (
         <TeamGuidance value={draft.guidance} change={(guidance) => change({ guidance })} />
       )}
-      <div className="new-conversation-context">
-        <ConversationWorkspace
-          state={state}
-          value={workspace}
-          select={move}
-          writable={choice.writable}
-          disabled={actions.busy}
+      <NewContext {...{ state, workspace, move, project, choice, history, change, actions }} />
+      {!draft.goal && (
+        <ExamplePrompts
+          team={Boolean(choice.team)}
+          workspace={workspace}
+          fill={(goal) => change({ goal })}
         />
-        <HistorySessionPicker
-          project={project}
-          choice={choice}
-          value={history}
-          change={(value) => change({ history: value })}
-          disabled={actions.busy}
-        />
-      </div>
-      {!draft.goal && <ExamplePrompts workspace={workspace} fill={(goal) => change({ goal })} />}
+      )}
     </form>
   )
 }
@@ -154,14 +154,20 @@ const directExamples = ['查一个技术问题并给出结论', '写一个小脚
 
 /** 示例只填入输入框，不自动发送；用户确认后再执行。 */
 const ExamplePrompts = ({
+  team,
   workspace,
   fill,
 }: {
   workspace: string
+  team: boolean
   fill: (value: string) => void
 }) => {
   const { t } = useI18n()
-  const examples = workspace === directWorkspace ? directExamples : projectExamples
+  const examples = team
+    ? ['实现后交给另一位成员复核，修复问题并总结验证结果']
+    : workspace === directWorkspace
+      ? directExamples
+      : projectExamples
   return (
     <div className="example-prompts" role="group" aria-label={t('示例')}>
       {examples.map((text) => (
@@ -219,3 +225,35 @@ const Prompt = ({
     />
   )
 }
+
+type ConversationContext = Pick<Context, 'state' | 'workspace' | 'actions'> &
+  Pick<ReturnType<typeof useConversation>, 'choice' | 'history' | 'change' | 'move'> & {
+    project: ReturnType<typeof workspaceProject>
+  }
+const NewContext = ({
+  state,
+  workspace,
+  move,
+  project,
+  choice,
+  history,
+  change,
+  actions,
+}: ConversationContext) => (
+  <div className="new-conversation-context">
+    <ConversationWorkspace
+      state={state}
+      value={workspace}
+      select={move}
+      writable={choice.writable}
+      disabled={actions.busy}
+    />
+    <HistorySessionPicker
+      project={project}
+      choice={choice}
+      value={history}
+      change={(value) => change({ history: value })}
+      disabled={actions.busy}
+    />
+  </div>
+)

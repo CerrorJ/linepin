@@ -91,3 +91,14 @@
     gap: 16px;
   }
 }
+
+.attention-page > .page-heading {
+  flex-wrap: wrap;
+}
+.attention-page > .page-heading select {
+  width: auto;
+  max-width: 100%;
+}
+.attention-item > small {
+  grid-column: 1 / -1;
+}

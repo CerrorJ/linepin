@@ -1,8 +1,6 @@
 /** 角色与 CLI 分离、对话续接和团队自主协作的界面文案；用户输入和交付原文不翻译。 */
 export const englishAgentTeam: Record<string, string> = {
   '执行 CLI': 'CLI',
-  '对话开始后 CLI 固定，模型可以更换':
-    'The CLI is fixed once a conversation starts. You can still change the model.',
   'CLI 模型': 'CLI models',
   '读取失败，点此重试': 'Could not read models. Retry',
   默认模型: 'Default model',

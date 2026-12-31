@@ -1,5 +1,7 @@
+import { useReviewNotes } from './review-notes'
 import type { FormEvent } from 'react'
 import type { Delivery, Project, Task } from '@linepin/agent-team-kernel/protocol'
+import { MergeChanges, useMergePreview } from './merge-preview'
 import { CreateDialog } from './create-dialog'
 import { useI18n } from './preferences'
 import { useProjectInspection } from './use-project-inspection'
@@ -13,12 +15,17 @@ interface MergeContext {
 }
 
 /** 验收与合并分开决定：验收后才出现，合并到哪个分支由用户当面确认。 */
-export const MergeDelivery = (props: MergeContext) => (
-  <CreateDialog title="合并到项目" error={props.actions.error} primary={false}>
-    {(close) => <MergeForm {...props} close={close} />}
-  </CreateDialog>
-)
-
+export const MergeDelivery = (props: MergeContext) => {
+  const { t } = useI18n()
+  const notes = useReviewNotes()
+  if (notes.read(props.delivery.runId).length)
+    return <p role="status">{t('合并前，请先在对话中发送或移除行评论。')}</p>
+  return (
+    <CreateDialog title="合并到项目" error={props.actions.error} primary={false}>
+      {(close) => <MergeForm {...props} close={close} />}
+    </CreateDialog>
+  )
+}
 const MergeForm = ({
   task,
   delivery,
@@ -27,17 +34,20 @@ const MergeForm = ({
   close,
 }: MergeContext & { close: () => void }) => {
   const { t } = useI18n()
+  const result = useMergePreview(delivery.id)
+  const { preview } = result
   const { state, refresh } = useProjectInspection(project)
   const git = state.status === 'ready' ? state.report.git : undefined
   const branch = git?.state === 'verified' ? git.currentBranch : undefined
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (!branch || actions.busy) return
+    if (!preview || branch !== preview.branch || actions.busy) return
     const receipt = await actions.execute({
       type: 'delivery.merge',
       deliveryId: delivery.id,
       expectedTaskVersion: task.version,
       branch,
+      preview: { head: preview.head, tree: preview.tree },
     })
     if (receipt) close()
     // 失败多半是分支或文件状态变了，重新读取后再让用户判断。
@@ -46,8 +56,9 @@ const MergeForm = ({
   return (
     <form onSubmit={(event) => void submit(event)}>
       <MergeTarget state={state} branch={branch} project={project} />
+      <MergeChanges {...result} />
       <p className="field-note">{t('有冲突时不会合并，项目文件保持不变。')}</p>
-      <button className="primary" disabled={!branch || actions.busy}>
+      <button className="primary" disabled={!preview || branch !== preview.branch || actions.busy}>
         {t('合并')}
       </button>
     </form>

@@ -18,15 +18,16 @@ interface EngineContext {
   disabled: boolean
 }
 
-/** 用什么做：CLI、模型和推理强度。对话建立后 CLI 固定，只显示不可改。 */
+/** 用什么做：CLI、模型和推理强度。运行中只允许准备下一轮模型。 */
 export const EngineFields = ({
   changeCli,
+  lockModel = false,
   ...context
-}: EngineContext & { changeCli?: (cli: ExecutorCli) => void }) => (
+}: EngineContext & { changeCli?: (cli: ExecutorCli) => void; lockModel?: boolean }) => (
   <div className="engine-fields">
     <CliField cli={context.cli} change={changeCli} disabled={context.disabled} />
-    <ModelField key={context.cli} {...context} />
-    <EffortField {...context} />
+    <ModelField key={context.cli} {...context} disabled={context.disabled || lockModel} />
+    <EffortField {...context} disabled={context.disabled || lockModel} />
   </div>
 )
 
@@ -42,7 +43,7 @@ const CliField = ({
   const { t } = useI18n()
   if (!change)
     return (
-      <span className="engine-cli" title={t('对话开始后 CLI 固定，模型可以更换')}>
+      <span className="engine-cli" title={t('执行结束后可以切换 CLI')}>
         <CliGlyph cli={cli} size={14} />
         {cliDisplayName[cli]}
       </span>

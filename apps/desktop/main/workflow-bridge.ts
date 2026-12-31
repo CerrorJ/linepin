@@ -171,7 +171,15 @@ const registerQueries = (options: QueryOptions): void => {
     options.assertSender(event)
     return options.client().cliSessions(parseInput(cliSessionsInputSchema, raw))
   })
-  for (const method of ['delivery', 'run', 'activity', 'runPreview'] as const)
+  for (const method of [
+    'mergePreview',
+    'projectFiles',
+    'pullStatus',
+    'delivery',
+    'run',
+    'activity',
+    'runPreview',
+  ] as const)
     ipcMain.handle(`workflow:${method}`, (event, raw: unknown) => {
       options.assertSender(event)
       return options.client().detail(`workspace.${method}`, parseInput(z.string().uuid(), raw))

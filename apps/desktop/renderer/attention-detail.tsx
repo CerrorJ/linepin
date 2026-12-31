@@ -45,6 +45,8 @@ const TaskAttention = ({ item, actions, openTask }: DetailContext) => {
           <AgentHeading run={run} />
           {delivery?.answer ? (
             <Markdown text={delivery.answer} />
+          ) : task.status === 'in_progress' ? (
+            <p>{t('打开对话查看进展。')}</p>
           ) : (
             <p>
               {t(run.status === 'failed' ? runFailureText(run.failureCode) : '打开对话查看进展。')}

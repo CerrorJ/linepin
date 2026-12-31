@@ -58,7 +58,7 @@ export const TaskDetail = (context: TaskContext & { back: ReactNode }) => {
             railOpen={rail.open}
             openRail={rail.toggle}
           />
-          <TaskRunComposer task={task} state={state} actions={actions} />
+          <TaskRunComposer key={task.id} task={task} state={state} actions={actions} />
         </footer>
       </div>
       <TaskExecutionRail

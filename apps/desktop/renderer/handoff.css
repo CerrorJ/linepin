@@ -1,0 +1,98 @@
+.handoff-notice,
+.handoff-divider {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: var(--text-xs);
+  margin: 0 0 8px;
+}
+.handoff-notice strong {
+  margin-right: 12px;
+}
+.handoff-notice button {
+  float: right;
+  min-height: 20px;
+}
+.handoff-notice p {
+  color: var(--muted);
+  margin: 4px 0;
+  white-space: pre-wrap;
+}
+.handoff-notice details,
+.merge-preview,
+.review-evidence {
+  max-height: 22vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.merge-preview details {
+  padding: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.handoff-divider {
+  text-align: center;
+  align-self: center;
+}
+.scope-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.scope-info,
+.review-evidence {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.scope-info summary,
+.review-evidence summary,
+.handoff-notice summary,
+.merge-preview summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+.scope-info p {
+  max-width: 480px;
+}
+.review-evidence {
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+}
+.review-evidence pre {
+  color: var(--text);
+  white-space: pre-wrap;
+}
+.context-picker {
+  display: grid;
+  gap: 8px;
+  max-height: 55vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.context-picker button {
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.context-picker p {
+  white-space: pre-wrap;
+}
+.context-picker summary {
+  cursor: pointer;
+}
+.context-picker h3 {
+  margin: 8px 0;
+}
+.task-composer-fields button.quiet {
+  margin-inline-start: 0;
+}
+.handoff-notice {
+  overflow: auto;
+  max-height: 30vh;
+}
+
+/* 交接时只保留一个主动作，取消切换即恢复验收栏。 */
+.task-compose-dock:has(.handoff-notice) > .review-bar {
+  display: none;
+}

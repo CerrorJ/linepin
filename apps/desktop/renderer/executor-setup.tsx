@@ -35,7 +35,7 @@ export const ExecutorSetup = ({
   return (
     <section className="executor-setup" aria-label={t('准备 CLI')}>
       <header>
-        <strong>{t('还没有找到可用的 CLI')}</strong>
+        <strong>{t(setupTitle(Object.values(detection.status)))}</strong>
         <p>{t('检测本机的 Claude Code 与 Codex，找到后就能直接对话。')}</p>
       </header>
       <ul>
@@ -56,4 +56,11 @@ export const ExecutorSetup = ({
       </div>
     </section>
   )
+}
+
+const setupTitle = (states: CliAvailability[]) => {
+  if (states.includes('checking')) return '正在检测…'
+  if (states.includes('unknown')) return '检测本机执行环境'
+  if (states.includes('ready')) return '已安装并登录'
+  return '还没有找到可用的 CLI'
 }

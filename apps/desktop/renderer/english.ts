@@ -1,3 +1,4 @@
+import { englishHandoff } from './english-handoff'
 import { interfaceEnglish } from './english-interface'
 import { englishWorkflow } from './english-workflow'
 import { englishProduct } from './english-product'
@@ -30,6 +31,7 @@ import { englishSystem } from './english-system'
 import { englishCompleteness } from './english-completeness'
 export const english: Record<string, string> = {
   ...interfaceEnglish,
+  ...englishHandoff,
   ...englishCompleteness,
   ...englishSystem,
   ...englishDirect,

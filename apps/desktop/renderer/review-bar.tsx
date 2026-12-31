@@ -1,3 +1,5 @@
+import { useReviewNotes } from './review-notes'
+import { CreateDialog } from './create-dialog'
 import { useRef } from 'react'
 import type { Run, Task, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
@@ -23,6 +25,7 @@ interface ReviewContext {
  */
 export const ReviewBar = ({ task, run, state, actions, openTask, revise }: ReviewContext) => {
   const { t } = useI18n()
+  const notes = useReviewNotes()
   const view = run && deliveryReviewView(state, run)
   if (!run || !view?.offerDecision || !view.delivery) return null
   return (
@@ -32,7 +35,7 @@ export const ReviewBar = ({ task, run, state, actions, openTask, revise }: Revie
         <span>
           {t(
             runWorkspaceMode(run) === 'shared'
-              ? '文件已直接写入，要求修改不会撤销。'
+              ? '未记录文件差异，要求修改不会撤销已有操作。'
               : '验收后可以再决定是否合并到项目。',
           )}
         </span>
@@ -46,38 +49,54 @@ export const ReviewBar = ({ task, run, state, actions, openTask, revise }: Revie
         >
           {t('要求修改')}
         </button>
-        <AcceptButton task={task} deliveryId={view.delivery.id} actions={actions} />
+        <AcceptButton
+          task={task}
+          deliveryId={view.delivery.id}
+          actions={actions}
+          runId={run.id}
+          count={notes.read(run.id).length}
+        />
       </div>
     </section>
   )
 }
 
 const AcceptButton = ({
+  count,
+  runId,
   task,
   deliveryId,
   actions,
 }: {
   task: Task
+  count: number
+  runId: string
   deliveryId: string
   actions: WorkspaceActions
 }) => {
   const { t } = useI18n()
-  const pending = useRef(false)
-  const accept = async () => {
-    if (pending.current || actions.busy) return
-    pending.current = true
-    try {
-      await actions.execute({
-        type: 'delivery.accept',
-        deliveryId,
-        expectedTaskVersion: task.version,
-        decision: 'accepted',
-        reason: '',
-      })
-    } finally {
-      pending.current = false
-    }
-  }
+  const accept = useAccept({ runId, task, deliveryId, actions })
+  if (count)
+    return (
+      <CreateDialog
+        title="还有未提交的行评论"
+        trigger="验收通过"
+        disabled={actions.busy}
+        error={actions.error}
+      >
+        {(close) => (
+          <>
+            <p>{t('仍有 N 条意见未发送，继续验收将放弃这些意见。').replace('N', String(count))}</p>
+            <button type="button" onClick={close}>
+              {t('返回审查')}
+            </button>
+            <button type="button" disabled={actions.busy} onClick={() => void accept()}>
+              {t('放弃意见并通过')}
+            </button>
+          </>
+        )}
+      </CreateDialog>
+    )
   return (
     <button
       type="button"
@@ -92,3 +111,30 @@ const AcceptButton = ({
 }
 
 const focusComposer = (taskId: string) => document.getElementById(composerInputId(taskId))?.focus()
+
+const useAccept = ({
+  runId,
+  task,
+  deliveryId,
+  actions,
+}: Pick<ReviewContext, 'task' | 'actions'> & { runId: string; deliveryId: string }) => {
+  const notes = useReviewNotes()
+  const pending = useRef(false)
+  const accept = async () => {
+    if (pending.current || actions.busy) return
+    pending.current = true
+    try {
+      const result = await actions.execute({
+        type: 'delivery.accept',
+        deliveryId,
+        expectedTaskVersion: task.version,
+        decision: 'accepted',
+        reason: '',
+      })
+      if (result) notes.clear(runId)
+    } finally {
+      pending.current = false
+    }
+  }
+  return accept
+}

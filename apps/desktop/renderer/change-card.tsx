@@ -1,3 +1,4 @@
+import { ReviewEvidence } from './review-evidence'
 import { FollowUp } from './follow-up'
 import type { Delivery, Run, Task, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
@@ -20,7 +21,8 @@ interface ChangeContext {
 }
 
 /** 改动卡片：只展示本次执行自身贡献的文件改动与已有决定；待验收的决定在底部操作栏。 */
-export const ChangeCard = ({ task, run, state, actions, openTask }: ChangeContext) => {
+export const ChangeCard = (props: ChangeContext) => {
+  const { task, run, state } = props
   const { t } = useI18n()
   const view = deliveryReviewView(state, run)
   if (!view.delivery) return null
@@ -42,7 +44,7 @@ export const ChangeCard = ({ task, run, state, actions, openTask }: ChangeContex
         files={files}
         shared={mode === 'shared'}
         runId={run.id}
-        reviewing={view.offerDecision}
+        reviewing={view.offerDecision || teamCanComment(task)}
       />
       {mode === 'isolated' && files.length > 0 && (
         <BranchNote
@@ -52,19 +54,9 @@ export const ChangeCard = ({ task, run, state, actions, openTask }: ChangeContex
           deliveryId={view.delivery.id}
         />
       )}
+      {hasEvidence(task, files) && <ReviewEvidence task={task} state={state} run={run} />}
       <ReviewOutcome view={view} />
-      {task.status === 'done' && !task.dispatch && (
-        <footer>
-          <MergeState
-            task={task}
-            delivery={view.delivery}
-            isolated={mode === 'isolated'}
-            state={state}
-            actions={actions}
-          />
-          <FollowUp task={task} run={run} actions={actions} openTask={openTask} />
-        </footer>
-      )}
+      <ChangeFooter {...props} delivery={view.delivery} />
     </section>
   )
 }
@@ -158,3 +150,30 @@ const ReviewOutcome = ({ view }: { view: ReturnType<typeof deliveryReviewView> }
     </p>
   )
 }
+
+const teamCanComment = (task: Task) => Boolean(task.collaboration && task.status === 'done')
+const ChangeFooter = ({
+  task,
+  run,
+  delivery,
+  actions,
+  state,
+  openTask,
+}: ChangeContext & { delivery: Delivery }) => (
+  <>
+    {task.status === 'done' && !task.dispatch && (
+      <footer>
+        <MergeState
+          task={task}
+          delivery={delivery}
+          isolated={runWorkspaceMode(run) === 'isolated'}
+          state={state}
+          actions={actions}
+        />
+        <FollowUp task={task} run={run} actions={actions} openTask={openTask} />
+      </footer>
+    )}
+  </>
+)
+
+const hasEvidence = (task: Task, files: DiffFile[]) => Boolean(task.collaboration || files.length)

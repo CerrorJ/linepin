@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   taskSupplementLimit,
+  taskSupplementLength,
   type Attachment,
   type Task,
   type WorkspaceSnapshot,
@@ -8,12 +9,17 @@ import {
 import type { ComposerMode } from './composer-mode'
 import {
   conversationCli,
+  defaultModelChoice,
   engineModel,
   roleDefaultModel,
   savedModelChoice,
   type EngineModel,
   type ModelChoice,
 } from './conversation-engine'
+import type { ExecutorCli } from './default-executors'
+import { useReviewNotes } from './review-notes'
+import { reviewReason } from './review-notes-text'
+import { latestTaskRun } from './task-display'
 import { useAttachments } from './use-attachments'
 import { useLaunchRequests } from './launch-requests'
 import { latestVersions } from './object-versions'
@@ -26,7 +32,7 @@ interface InputContext {
   mode: ComposerMode
 }
 
-/** 发送消息与改选模型共用一次提交；CLI 随对话固定，不在这里改变。 */
+/** 发送消息与改选模型共用一次提交；切换 CLI 必须与新消息一并保存。 */
 export const useTaskRunInput = (context: InputContext) => {
   const { task, actions, mode } = context
   const launches = useLaunchRequests()
@@ -36,24 +42,30 @@ export const useTaskRunInput = (context: InputContext) => {
   const supplement = useSupplement(task)
   const [files, setFiles] = useState<Attachment[]>([])
   const attachments = useAttachments(files, setFiles, !supplement.full)
-  const message = supplement.full ? '' : text.trim()
+  const review = useTeamFeedback(context)
+  const message = supplement.full ? '' : reviewReason(text, review.notes)
   // 已完成的对话只能由新消息重新开始，单独改模型没有可执行的内容。
-  const canSave = Boolean(message) || (model.changed && task.status !== 'done')
+  const canSave = Boolean(message) || model.canUpdate
   /** content 缺省为输入框里的文字；带附件的修改意见由调用方拼好后传入。 */
   const send = async (content = message): Promise<boolean> => {
     if (actions.busy || attachments.uploading) return false
+    if (content.length > taskSupplementLength) {
+      setStatus('请先精简消息和行评论，再发送。')
+      return false
+    }
     const entry = content ? supplement.entry(content) : undefined
     const receipt = await actions.execute({
       type: 'task.updateRunInput',
       taskId: task.id,
       expectedVersion: task.version,
       ...withFiles(entry, files),
-      ...(model.changed ? { model: model.selection } : {}),
+      ...model.update,
     })
     if (!receipt) {
       setStatus('保存未确认，输入已保留')
       return false
     }
+    review.clear()
     supplement.settle(entry?.id)
     setText('')
     setFiles([])
@@ -69,6 +81,7 @@ export const useTaskRunInput = (context: InputContext) => {
   }
   return {
     ...model,
+    notes: review.notes.length,
     ...{ text, setText, attachments, full: supplement.full, status, submit, send, canSave },
   }
 }
@@ -95,20 +108,32 @@ const savedStatus: Record<ComposerMode, string> = {
 const useConversationModel = ({ task, state }: InputContext) => {
   const [draft, setDraft] = useState<ModelChoice>()
   const role = latestVersions(state.roles).find((item) => item.id === task.roleId)
-  const cli = conversationCli(state, task, role)
+  const [target, setTarget] = useState<ExecutorCli>()
+  const current = conversationCli(state, task, role)
+  const cli = target ?? current
+  const switching = cli !== current
   const fallback = cli && roleDefaultModel(role, cli)
-  const saved = savedModelChoice(task, fallback)
+  const saved = switching ? defaultModelChoice : savedModelChoice(task, fallback)
   const choice = draft ?? saved
-  const changed = choice.model !== saved.model || choice.effort !== saved.effort
   const selection: EngineModel | null = engineModel(choice, fallback) ?? null
+  const changeCli = (next?: ExecutorCli) => {
+    setTarget(next)
+    setDraft(undefined)
+  }
+  const changed = switching || modelChanged(choice, saved)
   return {
+    canUpdate: canUpdateModel(changed, switching, task),
+    update: { ...(switching ? { cli } : {}), ...(changed ? { model: selection } : {}) },
+    current,
     cli,
+    switching,
+    changeCli,
     fallback,
     choice,
-    changed,
     selection,
+    changed,
     setChoice: setDraft,
-    reset: () => setDraft(undefined),
+    reset: () => changeCli(),
   }
 }
 
@@ -133,3 +158,22 @@ const useSupplement = (task: Task) => {
     },
   }
 }
+
+const useTeamFeedback = ({ task, state }: InputContext) => {
+  const store = useReviewNotes()
+  const id =
+    task.collaboration && task.status === 'done'
+      ? latestTaskRun(state.runs, task.id)?.id
+      : undefined
+  return {
+    notes: id ? store.read(id) : [],
+    clear: () => {
+      if (id) store.clear(id)
+    },
+  }
+}
+
+const modelChanged = (choice: ModelChoice, saved: ModelChoice) =>
+  choice.model !== saved.model || choice.effort !== saved.effort
+const canUpdateModel = (changed: boolean, switching: boolean, task: Task) =>
+  changed && !switching && task.status !== 'done'

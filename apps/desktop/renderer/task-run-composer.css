@@ -17,7 +17,7 @@
 }
 
 /* 窄窗口或长文案放不下时按钮换到下一行，模型名称和箭头始终完整。 */
-.task-composer-fields button {
+.task-composer-fields > button[type='submit'] {
   margin-inline-start: auto;
 }
 

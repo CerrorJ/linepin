@@ -181,7 +181,14 @@ export class KernelClient {
   }
 
   detail(
-    method: 'workspace.delivery' | 'workspace.run' | 'workspace.activity' | 'workspace.runPreview',
+    method:
+      | 'workspace.mergePreview'
+      | 'workspace.projectFiles'
+      | 'workspace.pullStatus'
+      | 'workspace.delivery'
+      | 'workspace.run'
+      | 'workspace.activity'
+      | 'workspace.runPreview',
     id: string,
   ): Promise<unknown> {
     return this.sendRequest({ protocolVersion: 1, requestId: randomUUID(), method, id })

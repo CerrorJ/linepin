@@ -102,6 +102,9 @@ export interface WorkflowBridge {
   roleFeishuPairStatus(id: string): Promise<unknown>
   cancelRoleFeishuPair(id: string): Promise<unknown>
   openFeishuConsole(): Promise<void>
+  mergePreview(id: string): Promise<unknown>
+  projectFiles(id: string): Promise<unknown>
+  pullStatus(id: string): Promise<unknown>
   delivery(id: string): Promise<unknown>
   run(id: string): Promise<unknown>
   activity(id: string): Promise<unknown>

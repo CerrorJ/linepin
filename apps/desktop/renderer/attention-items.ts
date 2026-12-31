@@ -6,6 +6,7 @@ import type {
   WorkspaceSnapshot,
 } from '@linepin/agent-team-kernel/protocol'
 import { latestTaskRun } from './task-display'
+import { runDelivery } from './task-run-history'
 import { taskGroups } from './task-views'
 
 interface ItemBase {
@@ -51,3 +52,23 @@ const requestItems = (state: WorkspaceSnapshot, matches: (request: HumanRequest)
 
 const taskProject = (state: WorkspaceSnapshot, task: Task) =>
   state.projects.find((item) => item.id === task.projectId)
+
+/** 工作总览不改变待处理角标。已完成但未合并是可选动作，不强迫用户合并。 */
+export const overviewItems = (
+  state: WorkspaceSnapshot,
+  view: 'running' | 'merge',
+): AttentionItem[] => {
+  const groups = taskGroups(state)
+  const list = view === 'running' ? groups.running : groups.done
+  return list
+    .filter((task) => !task.parentTaskId)
+    .flatMap((task) => {
+      const run = latestTaskRun(state.runs, task.id)
+      if (view === 'merge') {
+        const delivery = run && runDelivery(state, run.id)
+        if (!delivery?.diff.trim() || task.integration?.deliveryId === delivery.id) return []
+      }
+      return [{ kind: 'task' as const, key: task.id, task, run, project: taskProject(state, task) }]
+    })
+    .reverse()
+}

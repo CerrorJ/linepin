@@ -7,6 +7,8 @@ import {
 import { compactCommand, isCompacting } from './compaction'
 import { composerCopy, composerInputId, composerMode, hasComposer } from './composer-mode'
 import { AttachButton, AttachmentList } from './attachment-field'
+import { HandoffNotice, canSwitchCli } from './handoff-notice'
+import { ContextPicker } from './context-picker'
 import { EngineFields } from './engine-fields'
 import { useI18n } from './preferences'
 import { useCompactCommand } from './use-compact-command'
@@ -34,9 +36,9 @@ const useComposer = ({ task, state, actions }: ComposerContext) => {
   const compact = useCompactCommand({ task, state, actions, cli: input.cli })
   const command = compactCommand(active.text)
   const submit = (event: FormEvent<HTMLFormElement>) => {
+    if (command && input.switching) return event.preventDefault()
     if (command) return compact.submit(event, command, () => active.setText(''))
-    if (revising && input.attachments.items.length)
-      return revision.submitWithFiles(event, input.send)
+    if (revising && needsSupplement(input)) return revision.submitWithFiles(event, input.send)
     return active.submit(event)
   }
   return {
@@ -46,21 +48,30 @@ const useComposer = ({ task, state, actions }: ComposerContext) => {
     active,
     blocked: !revising && input.full,
     submit,
-    submitLabel: command ? '整理上下文' : composerCopy[mode].submit,
-    canSubmit: command ? compact.available : active.canSave && !isCompacting(task),
-    note: compact.note(command) || active.status,
-    comments: revising ? revision.notes : 0,
+    submitLabel: submitText(input.switching, Boolean(command), mode),
+    canSubmit: command
+      ? compact.available && !input.switching
+      : active.canSave && !isCompacting(task),
+    note: composerNote(input.switching, command, compact.note(command) || active.status),
+    comments: revising ? revision.notes : input.notes,
     // 退回会记录验收决定，不能误按回车提交；整理上下文不影响验收。
     enterSubmits: !revising || Boolean(command),
   }
 }
 
+const composerNote = (
+  switching: boolean,
+  command: ReturnType<typeof compactCommand>,
+  note: string,
+) => (switching && command ? '正在切换 CLI，请先取消切换再整理上下文。' : note)
+const submitText = (switching: boolean, compact: boolean, mode: keyof typeof composerCopy) =>
+  switching ? '交接并继续' : compact ? '整理上下文' : composerCopy[mode].submit
 const TaskRunInputForm = (props: ComposerContext) => {
   const { t } = useI18n()
   const { task, state, actions } = props
   const composer = useComposer(props)
   const { mode, input, revising, active, blocked } = composer
-  const { placeholder } = composerCopy[mode]
+  const placeholder = input.switching ? '写下交接后要继续做的事' : composerCopy[mode].placeholder
   return (
     <form
       className="task-run-composer"
@@ -70,35 +81,20 @@ const TaskRunInputForm = (props: ComposerContext) => {
       {...input.attachments.handlers}
       onSubmit={(event) => void composer.submit(event)}
     >
+      <HandoffNotice task={task} state={state} input={input} />
       <textarea
         id={composerInputId(task.id)}
         aria-label={t(placeholder)}
         placeholder={t(blocked ? '已达补充上限' : placeholder)}
         rows={1}
-        maxLength={revising ? 20000 : taskSupplementLength}
+        maxLength={revising && !input.switching ? 20000 : taskSupplementLength}
         value={active.text}
         disabled={blocked || actions.busy}
         onChange={(event) => active.setText(event.target.value)}
         onKeyDown={composer.enterSubmits ? submitOnEnter : undefined}
       />
       <AttachmentList attachments={input.attachments} />
-      <div className="task-composer-fields">
-        <AttachButton attachments={input.attachments} disabled={actions.busy} />
-        {input.cli && (
-          <EngineFields
-            state={state}
-            cli={input.cli}
-            choice={input.choice}
-            fallback={input.fallback}
-            change={input.setChoice}
-            disabled={actions.busy || revising}
-          />
-        )}
-        <SubmitButton
-          label={t(composer.submitLabel)}
-          disabled={actions.busy || !composer.canSubmit}
-        />
-      </div>
+      <ComposerControls {...props} composer={composer} />
       <CommentCount count={composer.comments} />
       <ComposerNote text={composer.note} />
     </form>
@@ -122,8 +118,22 @@ const ComposerNote = ({ text }: { text: string }) => {
   )
 }
 
-const SubmitButton = ({ label, disabled }: { label: string; disabled: boolean }) => (
-  <button type="submit" aria-label={label} title={label} disabled={disabled}>
+const SubmitButton = ({
+  label,
+  disabled,
+  switching,
+}: {
+  label: string
+  disabled: boolean
+  switching: boolean
+}) => (
+  <button
+    className={switching ? 'primary' : undefined}
+    type="submit"
+    aria-label={label}
+    title={label}
+    disabled={disabled}
+  >
     {label}
   </button>
 )
@@ -133,3 +143,45 @@ const submitOnEnter = (event: KeyboardEvent<HTMLTextAreaElement>) => {
   event.preventDefault()
   event.currentTarget.form?.requestSubmit()
 }
+
+const ComposerControls = ({
+  task,
+  state,
+  actions,
+  composer,
+}: ComposerContext & { composer: ReturnType<typeof useComposer> }) => {
+  const { input, active } = composer
+  const { t } = useI18n()
+  return (
+    <div className="task-composer-fields">
+      <AttachButton attachments={input.attachments} disabled={actions.busy} />
+      <ContextPicker
+        state={state}
+        task={task}
+        projectId={task.projectId}
+        value={active.text}
+        change={active.setText}
+      />
+      {input.cli && (
+        <EngineFields
+          state={state}
+          cli={input.cli}
+          choice={input.choice}
+          fallback={input.fallback}
+          change={input.setChoice}
+          lockModel={composer.revising && !input.switching}
+          {...(canSwitchCli(task, state) ? { changeCli: input.changeCli } : {})}
+          disabled={actions.busy || isCompacting(task)}
+        />
+      )}
+      <SubmitButton
+        label={t(composer.submitLabel)}
+        switching={input.switching}
+        disabled={actions.busy || !composer.canSubmit}
+      />
+    </div>
+  )
+}
+
+const needsSupplement = (input: ReturnType<typeof useTaskRunInput>) =>
+  input.attachments.items.length > 0 || input.changed

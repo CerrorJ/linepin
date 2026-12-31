@@ -1,5 +1,17 @@
 /** 合并、清理、附件与打开文件的错误；用户按提示处理后可以重试。 */
 export const completenessErrors: Record<string, [string, string]> = {
+  MERGE_SOURCE_CHANGED: [
+    '交付后执行目录或分支已改变。请在原对话重新核对并交付。',
+    'The source changed after delivery. Recheck and deliver again in this thread.',
+  ],
+  MERGE_TARGET_CHANGED: [
+    '目标版本或合并结果已变化，请重新打开预览。',
+    'The target or merge result changed. Reopen the preview.',
+  ],
+  HANDOFF_WORKSPACE_MISSING: [
+    '原工作目录不可用，请先恢复目录再交接。',
+    'Restore the original workspace before handing off.',
+  ],
   MERGE_CONFLICT: [
     '改动与项目当前分支有冲突，没有合并，项目文件没有变化。可以在对话里让执行者先解决冲突。',
     'The changes conflict with the current branch. Nothing was merged and your files are unchanged. You can ask the agent to resolve the conflicts first.',

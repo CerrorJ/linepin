@@ -34,3 +34,16 @@ test('改动合计按文件累加，没有文件时为零', () => {
   assert.deepEqual(diffTotals(files), { files: 2, added: 2, removed: 2 })
   assert.deepEqual(diffTotals([]), { files: 0, added: 0, removed: 0 })
 })
+
+test('中文文件和 Git 二进制补丁在合并预览中独立列出', () => {
+  const files = parseUnifiedDiff(String.raw`diff --git a/a b/a
+diff --git "a/\344\270\255.png" "b/\344\270\255.png"
+GIT binary patch`)
+  assert.deepEqual(
+    files.map((f) => [f.path, f.binary]),
+    [
+      ['a', false],
+      ['中.png', true],
+    ],
+  )
+})
