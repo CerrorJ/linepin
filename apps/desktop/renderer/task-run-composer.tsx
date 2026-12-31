@@ -13,6 +13,7 @@ import { EngineFields } from './engine-fields'
 import { useI18n } from './preferences'
 import { useCompactCommand } from './use-compact-command'
 import { useRevision } from './use-revision'
+import { NativeApprovals } from './native-approvals'
 import { SteerButton } from './steer-button'
 import { useTaskRunInput } from './use-task-run-input'
 import type { WorkspaceActions } from './use-workspace'
@@ -82,6 +83,7 @@ const TaskRunInputForm = (props: ComposerContext) => {
       {...input.attachments.handlers}
       onSubmit={(event) => void composer.submit(event)}
     >
+      <NativeApprovals task={task} state={state} actions={actions} />
       <HandoffNotice task={task} state={state} input={input} />
       <textarea
         id={composerInputId(task.id)}

@@ -175,7 +175,7 @@ const OwnerMessages = ({ notes, label }: { notes: TaskSupplement[]; label?: stri
     >
       <p className="preserve-text">{note.text}</p>
       <SentAttachments items={note.attachments} />
-      {note.delivery ? (
+      {note.delivery && (label || note.delivery.state === 'delivered') ? (
         <small className="task-message-meta">{t(deliveryLabels[note.delivery.state])}</small>
       ) : (
         label && <small className="task-message-meta">{t(label)}</small>

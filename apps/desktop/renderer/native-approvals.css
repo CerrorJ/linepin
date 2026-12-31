@@ -1,0 +1,43 @@
+.native-opt {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: var(--text-sm);
+  margin: 8px 0;
+}
+.native-opt input {
+  width: auto;
+  margin: 3px 0;
+}
+.native-opt small {
+  display: block;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.native-requests {
+  max-height: 40vh;
+  overflow: auto;
+}
+.native-requests section {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-block-end: 8px;
+}
+.native-requests pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 22vh;
+  overflow: auto;
+  font-size: var(--text-xs);
+}
+.native-requests section > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.native-requests small {
+  margin-inline-end: auto;
+  color: var(--muted);
+}

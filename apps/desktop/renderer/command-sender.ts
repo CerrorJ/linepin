@@ -108,6 +108,8 @@ const sendExecution = (
   if (isRunCommand(command)) return sendRunCommand(command, key)
   const api = workflow()
   switch (command.type) {
+    case 'run.native.resolve':
+      return api.resolveNative({ key, input: command })
     case 'task.create':
       return api.createTask({ key, input: command })
     case 'task.archive':

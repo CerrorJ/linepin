@@ -49,6 +49,7 @@ const useConversation = (props: Context) => {
     event.preventDefault()
     if (actions.busy || attachments.uploading || pending.current) return
     pending.current = true
+    const nativeApproval = new FormData(event.currentTarget).has('nativeApproval')
     const goal = draft.goal.trim()
     try {
       const project = await resolveProject(actions, workspace)
@@ -61,6 +62,7 @@ const useConversation = (props: Context) => {
         acceptanceCriteria: goal,
         guidance: draft.guidance,
         history,
+        nativeApproval,
         attachments: draft.attachments,
       })
       if (!id) return
@@ -110,17 +112,14 @@ export const NewConversationForm = (props: Context) => {
           </button>
         </div>
       </div>
+      {choice.role?.permission !== 'read-only' && (
+        <NativeOptIn key={workspace} disabled={actions.busy} />
+      )}
       {choice.team && (
         <TeamGuidance value={draft.guidance} change={(guidance) => change({ guidance })} />
       )}
       <NewContext {...{ state, workspace, move, project, choice, history, change, actions }} />
-      {!draft.goal && (
-        <ExamplePrompts
-          team={Boolean(choice.team)}
-          workspace={workspace}
-          fill={(goal) => change({ goal })}
-        />
-      )}
+      <Suggestions {...{ draft, choice, workspace, change }} />
     </form>
   )
 }
@@ -256,4 +255,38 @@ const NewContext = ({
       disabled={actions.busy}
     />
   </div>
+)
+
+const NativeOptIn = ({ disabled }: { disabled: boolean }) => {
+  const { t } = useI18n()
+  return (
+    <label className="native-opt">
+      <input type="checkbox" name="nativeApproval" disabled={disabled} />
+      <span>
+        {t('接收 CLI 原生权限请求（试用）')}
+        <small>
+          {t('仅本对话执行者或团队负责人。需在桌面答复，未询问的操作仍遵循 CLI 自身规则。')}
+        </small>
+      </span>
+    </label>
+  )
+}
+
+const Suggestions = ({
+  draft,
+  choice,
+  workspace,
+  change,
+}: Pick<ReturnType<typeof useConversation>, 'draft' | 'choice' | 'change'> & {
+  workspace: string
+}) => (
+  <>
+    {!draft.goal && (
+      <ExamplePrompts
+        team={Boolean(choice.team)}
+        workspace={workspace}
+        fill={(goal) => change({ goal })}
+      />
+    )}
+  </>
 )

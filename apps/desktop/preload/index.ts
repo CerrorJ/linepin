@@ -64,6 +64,7 @@ const workflow: WorkflowBridge = {
   startRun: (input) => ipcRenderer.invoke('workflow:startRun', input),
   stopRun: (input) => ipcRenderer.invoke('workflow:stopRun', input),
   steerRun: (input) => ipcRenderer.invoke('workflow:steerRun', input),
+  resolveNative: (input) => ipcRenderer.invoke('workflow:resolveNative', input),
   retryRun: (input) => ipcRenderer.invoke('workflow:retryRun', input),
   reconcileRun: (input) => ipcRenderer.invoke('workflow:reconcileRun', input),
   confirmProjectDirectory: (input) => ipcRenderer.invoke('workflow:confirmProjectDirectory', input),

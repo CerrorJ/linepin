@@ -11,6 +11,7 @@ interface ConversationInput {
   acceptanceCriteria: string
   guidance?: string
   history?: Pick<HistoryChoice, 'id' | 'title'> | undefined
+  nativeApproval?: boolean
   attachments?: Attachment[]
 }
 
@@ -38,7 +39,7 @@ const conversationCommand = async (
     title,
     goal,
     acceptanceCriteria,
-    engine: taskEngine(choice),
+    engine: conversationEngine(input),
     requirementRef: null,
     ...(history ? { historySession: { id: history.id, title: history.title } } : {}),
     ...(attachments.length ? { attachmentIds: attachments.map((item) => item.id) } : {}),
@@ -70,3 +71,8 @@ export const suggestedTitle = (goal: string) =>
   Array.from(goal.split(/\r?\n/, 1)[0] ?? '')
     .slice(0, 60)
     .join('')
+
+const conversationEngine = ({ nativeApproval, choice }: ConversationInput) => ({
+  ...taskEngine(choice),
+  ...(nativeApproval ? { nativeApproval: true as const } : {}),
+})

@@ -53,6 +53,7 @@ const commandTypes = {
   startRun: 'run.start',
   stopRun: 'run.stop',
   steerRun: 'run.steer',
+  resolveNative: 'run.native.resolve',
   retryRun: 'run.retry',
   reconcileRun: 'run.reconcile',
   confirmProjectDirectory: 'project.confirmDirectory',

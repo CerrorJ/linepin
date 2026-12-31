@@ -24,8 +24,15 @@ export const conversationTurns = (
   const shown = new Set<string>()
   let previousFeedback = ''
   const turns = taskRuns(state, task.id).map((run) => {
-    const notes = (run.supplementSnapshot ?? []).filter((note) => !shown.has(note.id))
-    for (const note of notes) shown.add(note.id)
+    // 运行中送达的补充不在启动快照里，续接快照里可能再次出现。
+    const live = (task.supplements ?? []).filter(
+      ({ delivery }) => delivery?.state === 'delivered' && delivery.runId === run.id,
+    )
+    const notes = [...(run.supplementSnapshot ?? []), ...live].filter(({ id }) => {
+      if (shown.has(id)) return false
+      shown.add(id)
+      return true
+    })
     const feedback = run.feedbackSnapshot ?? ''
     const turn = {
       run,
