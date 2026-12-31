@@ -156,6 +156,14 @@ const RunFailure = ({ run, latest }: { run: Run; latest: boolean }) => {
   )
 }
 
+const deliveryLabels = {
+  pending: '等待送入',
+  sending: '正在送入',
+  delivered: '已写入 CLI 会话',
+  deferred: '未送达，留给下次执行',
+  uncertain: '送达状态待确认',
+}
+
 const OwnerMessages = ({ notes, label }: { notes: TaskSupplement[]; label?: string }) => {
   const { t } = useI18n()
   return notes.map((note) => (
@@ -167,7 +175,11 @@ const OwnerMessages = ({ notes, label }: { notes: TaskSupplement[]; label?: stri
     >
       <p className="preserve-text">{note.text}</p>
       <SentAttachments items={note.attachments} />
-      {label && <small className="task-message-meta">{t(label)}</small>}
+      {note.delivery ? (
+        <small className="task-message-meta">{t(deliveryLabels[note.delivery.state])}</small>
+      ) : (
+        label && <small className="task-message-meta">{t(label)}</small>
+      )}
     </section>
   ))
 }

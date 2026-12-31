@@ -6,7 +6,7 @@ export const modelDraft = (form: FormData, profile: ModelProfile | undefined): M
   ...(profile ? { id: profile.id } : {}),
   expectedVersion: profile?.version ?? 0,
   name: formText(form, 'name'),
-  cli: formText(form, 'cli') === 'claude' ? 'claude' : 'codex',
+  cli: formText(form, 'cli') as ModelProfile['cli'],
   model: formText(form, 'model'),
   reasoningEffort: formText(form, 'effort'),
   ...providerDraft(form, profile),

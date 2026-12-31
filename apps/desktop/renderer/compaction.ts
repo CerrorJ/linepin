@@ -21,6 +21,7 @@ export const isCompacting = (task: Pick<Task, 'compaction'>): boolean =>
 export const canCompact = (task: Task, state: Pick<WorkspaceSnapshot, 'runs'>): boolean =>
   hasComposer(task) &&
   !isCompacting(task) &&
+  taskRuns(state, task.id).at(-1)?.roleSnapshot?.cli !== 'agy' &&
   task.status !== 'in_progress' &&
   taskRuns(state, task.id).at(-1)?.processState === 'confirmed_ended'
 

@@ -14,7 +14,7 @@ export const roleDraftSchema = z
     name: z.string().max(200),
     responsibility: z.string().max(20_000),
     /** 空字符串表示角色不预设引擎，开始对话时再选。 */
-    cli: z.enum(['', 'codex', 'claude']),
+    cli: z.enum(['', 'codex', 'claude', 'agy']),
     profile: z.string().max(100),
     model: z.string().max(200),
     permission: z.enum(['read-only', 'workspace-write']),

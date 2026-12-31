@@ -1,4 +1,5 @@
 import type { CliCheckInput, CliCheckResult } from '@linepin/agent-team-kernel/protocol'
+import { ExecutionProfile } from './execution-profile'
 import { useI18n } from './preferences'
 import type { useCliCheck } from './use-cli-check'
 import './cli-checks.css'
@@ -30,16 +31,22 @@ export const CliCheckFields = ({ checks }: { checks: ReturnType<typeof useCliChe
     <>
       {busy && <p role="status">{t('检查中，正在等待CLI返回。')}</p>}
       <div className="cli-check-list">
-        {(['version', 'sign-in'] as const).map((kind) => (
-          <CliCheckRow
-            key={kind}
-            kind={kind}
-            result={results[kind]}
-            busy={busy || uncertain}
-            check={() => void check(kind)}
-          />
-        ))}
+        {(['version', 'sign-in'] as const)
+          .filter((kind) => kind === 'version' || checks.cli !== 'agy')
+          .map((kind) => (
+            <CliCheckRow
+              key={kind}
+              kind={kind}
+              result={results[kind]}
+              busy={busy || uncertain}
+              check={() => void check(kind)}
+            />
+          ))}
       </div>
+      {checks.cli === 'agy' && (
+        <p className="field-note">{t('Antigravity 仅支持可写角色，登录状态未验证。')}</p>
+      )}
+      {results.version?.execution && <ExecutionProfile profile={results.version.execution} />}
       {error && <p role="alert">{t(error)}</p>}
     </>
   )

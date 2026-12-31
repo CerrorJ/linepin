@@ -30,6 +30,7 @@ export const RoleRuntime = (props: RuntimeProps) => {
         >
           <option value="">{t('不预设，开始对话时选择')}</option>
           <option value="codex">Codex</option>
+          <option value="agy">Antigravity</option>
           <option value="claude">Claude Code</option>
         </select>
       </label>

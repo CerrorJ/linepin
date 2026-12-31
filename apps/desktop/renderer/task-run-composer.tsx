@@ -13,6 +13,7 @@ import { EngineFields } from './engine-fields'
 import { useI18n } from './preferences'
 import { useCompactCommand } from './use-compact-command'
 import { useRevision } from './use-revision'
+import { SteerButton } from './steer-button'
 import { useTaskRunInput } from './use-task-run-input'
 import type { WorkspaceActions } from './use-workspace'
 import './task-run-composer.css'
@@ -174,6 +175,7 @@ const ComposerControls = ({
           disabled={actions.busy || isCompacting(task)}
         />
       )}
+      <SteerButton task={task} state={state} actions={actions} input={input} />
       <SubmitButton
         label={t(composer.submitLabel)}
         switching={input.switching}

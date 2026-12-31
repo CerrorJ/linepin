@@ -52,6 +52,7 @@ const commandTypes = {
   compactTask: 'task.compact',
   startRun: 'run.start',
   stopRun: 'run.stop',
+  steerRun: 'run.steer',
   retryRun: 'run.retry',
   reconcileRun: 'run.reconcile',
   confirmProjectDirectory: 'project.confirmDirectory',

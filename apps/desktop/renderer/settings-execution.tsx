@@ -4,7 +4,7 @@ import { CliRuntimeDetail } from './cli-runtime-detail'
 import { useCliCheck } from './use-cli-check'
 import './cli-runtime-detail.css'
 
-const engines = ['claude', 'codex'] as const
+const engines = ['claude', 'codex', 'agy'] as const
 
 /** 按 CLI 展示未结束的任务、版本和登录检查。 */
 export const ExecutionEnvironment = ({

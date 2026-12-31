@@ -46,6 +46,7 @@ export const useCliCheck = (cli: CliCheckInput['cli']) => {
     [cli],
   )
   return {
+    cli,
     results,
     busy: checking !== undefined,
     checking,

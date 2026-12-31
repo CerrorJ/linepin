@@ -42,8 +42,8 @@ const clearSubmittedSecret = (field: Element | RadioNodeList | null, submitted: 
 }
 
 /** 不预设 CLI 时省略字段，由每次对话选择。 */
-const defaultCli = (value: string): { cli?: 'codex' | 'claude' } =>
-  value === 'codex' || value === 'claude' ? { cli: value } : {}
+const defaultCli = (value: string): { cli?: 'codex' | 'claude' | 'agy' } =>
+  value === 'codex' || value === 'claude' || value === 'agy' ? { cli: value } : {}
 
 const selectedModel = (value: string) => {
   if (!value) return null

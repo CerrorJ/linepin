@@ -10,6 +10,7 @@ const availabilityLabels: Record<CliAvailability, string> = {
   checking: '正在检测…',
   ready: '已安装并登录',
   missing: '未安装',
+  installed: '已安装，登录状态未验证',
   'signed-out': '未登录，请在终端完成登录',
   error: '检测失败',
 }
@@ -62,5 +63,6 @@ const setupTitle = (states: CliAvailability[]) => {
   if (states.includes('checking')) return '正在检测…'
   if (states.includes('unknown')) return '检测本机执行环境'
   if (states.includes('ready')) return '已安装并登录'
+  if (states.includes('installed')) return '已安装，登录状态未验证'
   return '还没有找到可用的 CLI'
 }

@@ -82,7 +82,7 @@ test(
       assert.equal(report.environment.checks.find((check) => check.id === 'projects')?.count, 0)
       assert.deepEqual(
         report.environment.tools.map((tool) => tool.id),
-        ['git', 'codex', 'claude'],
+        ['git', 'codex', 'claude', 'agy'],
       )
       for (const excluded of [
         secret,

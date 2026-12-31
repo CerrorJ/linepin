@@ -44,7 +44,7 @@ const toolsFor = async (directory: string) => {
   for (const cli of ['codex', 'claude'] as const) {
     const lines = events[cli].map((e) => "printf '%s\\n' '" + JSON.stringify(e) + "'").join('\n')
     const script = `#!/bin/sh
-case "$*" in *${cli === 'codex' ? 'exec' : '--output-format'}*) ;; *) exit 1 ;; esac
+case "$*" in *--input-format*) exit 1 ;; *${cli === 'codex' ? 'exec' : '--output-format'}*) ;; *) exit 1 ;; esac
 capture="$(dirname "$0")/${cli}"
 pwd > "$capture.cwd"
 echo "$*" > "$capture.prompt"
@@ -229,7 +229,7 @@ test('接手进程在运行中不可换手，模拟限额失败后能切回，�
   await writeFile(
     join(tools, 'claude'),
     `#!/bin/sh
-case "$*" in *--output-format*) ;; *) exit 1 ;; esac
+case "$*" in *--input-format*) exit 1 ;; *--output-format*) ;; *) exit 1 ;; esac
 cat > /dev/null
 for i in 1 2 3 4 5 6 7 8 9 10; do
   test -e "$(dirname "$0")/release" && break
