@@ -2,6 +2,7 @@
 import { activitySchema, type Activity } from '@linepin/agent-team-kernel/protocol'
 import { useI18n } from './preferences'
 import { workflow } from './desktop-api'
+import { ExecutionInfo } from './execution-info'
 import { activityLines } from './activity-lines'
 
 const useRunActivity = (runId: string, cursor: number) => {
@@ -35,6 +36,9 @@ export const RunActivity = ({ runId, cursor }: { runId: string; cursor: number }
   return (
     <section className="activity">
       <h3>{t('执行日志')}</h3>
+      {items.map(
+        (item) => item.execution && <ExecutionInfo key={item.sequence} value={item.execution} />,
+      )}
       {error && <p role="alert">{t(error)}</p>}
       {!lines.length && !error && <p className="muted">{t('执行日志尚未产生')}</p>}
       <ol>

@@ -3,6 +3,7 @@ import type { WorkspaceActions } from './use-workspace'
 import { CreateDialog } from './create-dialog'
 import { useI18n } from './preferences'
 import { runLabel } from './task-status'
+import { PermissionScope } from './execution-info'
 import { RunActivity } from './run-activity'
 import { RunInputs } from './task-relations'
 import { DeliveryReview } from './delivery-review'
@@ -144,7 +145,8 @@ export const RunFacts = ({ run }: { run: Run }) => {
     ],
     ['模型配置快照', profileLabel],
     ['推理强度', run.reasoningEffort || profile?.reasoningEffort || t('CLI 默认')],
-    ['权限快照', t(run.roleSnapshot.permission === 'read-only' ? '只读' : '工作区写入')],
+    ['权限快照', <PermissionScope run={run} />],
+    ['业务请求方式', t(businessMode(run))],
     [
       'Skills',
       run.roleSnapshot.skills
@@ -175,4 +177,11 @@ const processLabels: Record<Run['processState'], string> = {
   active: '进程运行中',
   confirmed_ended: '已确认结束',
   uncertain: '状态待确认',
+}
+
+const businessMode = (run: Run) => {
+  if (run.roleSnapshot.cli !== 'claude') return '宿主工具'
+  return run.claudeTools && run.roleSnapshot.permission === 'workspace-write'
+    ? '宿主工具'
+    : '结构化回复'
 }

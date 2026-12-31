@@ -49,7 +49,7 @@ const useConversation = (props: Context) => {
     event.preventDefault()
     if (actions.busy || attachments.uploading || pending.current) return
     pending.current = true
-    const nativeApproval = new FormData(event.currentTarget).has('nativeApproval')
+    const form = new FormData(event.currentTarget)
     const goal = draft.goal.trim()
     try {
       const project = await resolveProject(actions, workspace)
@@ -62,7 +62,8 @@ const useConversation = (props: Context) => {
         acceptanceCriteria: goal,
         guidance: draft.guidance,
         history,
-        nativeApproval,
+        nativeApproval: form.has('nativeApproval'),
+        claudeTools: form.has('claudeTools'),
         attachments: draft.attachments,
       })
       if (!id) return
@@ -113,7 +114,7 @@ export const NewConversationForm = (props: Context) => {
         </div>
       </div>
       {choice.role?.permission !== 'read-only' && (
-        <NativeOptIn key={workspace} disabled={actions.busy} />
+        <NativeOptIn key={workspace} disabled={actions.busy} claude={choice.cli === 'claude'} />
       )}
       {choice.team && (
         <TeamGuidance value={draft.guidance} change={(guidance) => change({ guidance })} />
@@ -257,18 +258,33 @@ const NewContext = ({
   </div>
 )
 
-const NativeOptIn = ({ disabled }: { disabled: boolean }) => {
+const NativeOptIn = ({ disabled, claude }: { disabled: boolean; claude: boolean }) => {
   const { t } = useI18n()
   return (
-    <label className="native-opt">
-      <input type="checkbox" name="nativeApproval" disabled={disabled} />
-      <span>
-        {t('接收 CLI 原生权限请求（试用）')}
-        <small>
-          {t('仅本对话执行者或团队负责人。需在桌面答复，未询问的操作仍遵循 CLI 自身规则。')}
-        </small>
-      </span>
-    </label>
+    <>
+      <label className="native-opt">
+        <input type="checkbox" name="nativeApproval" disabled={disabled} />
+        <span>
+          {t('接收 CLI 原生权限请求（试用）')}
+          <small>
+            {t('仅本对话执行者或团队负责人。需在桌面答复，未询问的操作仍遵循 CLI 自身规则。')}
+          </small>
+        </span>
+      </label>
+      {claude && (
+        <label className="native-opt">
+          <input type="checkbox" name="claudeTools" disabled={disabled} />
+          <span>
+            {t('Claude 自由回复与宿主工具（试用）')}
+            <small>
+              {t(
+                '本对话使用 Claude 时，通过工具提交业务请求。工具不可用时不会从回复文字生成审批。',
+              )}
+            </small>
+          </span>
+        </label>
+      )}
+    </>
   )
 }
 

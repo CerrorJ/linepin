@@ -12,6 +12,7 @@ interface ConversationInput {
   guidance?: string
   history?: Pick<HistoryChoice, 'id' | 'title'> | undefined
   nativeApproval?: boolean
+  claudeTools?: boolean
   attachments?: Attachment[]
 }
 
@@ -72,7 +73,8 @@ export const suggestedTitle = (goal: string) =>
     .slice(0, 60)
     .join('')
 
-const conversationEngine = ({ nativeApproval, choice }: ConversationInput) => ({
+const conversationEngine = ({ nativeApproval, claudeTools, choice }: ConversationInput) => ({
   ...taskEngine(choice),
+  ...(claudeTools && choice.cli === 'claude' ? { claudeTools: true as const } : {}),
   ...(nativeApproval ? { nativeApproval: true as const } : {}),
 })

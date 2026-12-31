@@ -30,6 +30,7 @@ const eventLabels: Record<string, string> = {
 
 /** 工具结束、上下文用量、统计和模型确认只是过程信号，对所有者没有信息量。 */
 const hidden = new Set([
+  'execution_summary',
   'tool_end',
   'context',
   'stats',

@@ -1,4 +1,4 @@
-import { setDisplayPreferences } from './navigation-helpers'
+import { setDisplayPreferences, openTaskSite } from './navigation-helpers'
 import { claude, agy } from './permission-fixtures'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
@@ -19,11 +19,14 @@ require('readline').createInterface({input:process.stdin}).on('line',line=>{
  if(method==='initialize')reply({userAgent:'codex/0.172.0'})
  if(method==='thread/start'){
   if(params.approvalPolicy!=='on-request'||params.sandbox!=='workspace-write')process.exit(2)
-  reply({thread:{id:threadId},approvalPolicy:'on-request',sandbox:{type:'workspaceWrite'}})
+  reply({thread:{id:threadId},model:'fixture-model',reasoningEffort:'medium',approvalPolicy:'on-request',sandbox:{type:'workspaceWrite'}})
  }
  if(method==='turn/start'){
   reply({turn:{id:turnId}})
   notify('turn/started',{turn:{id:turnId}})
+  notify('turn/plan/updated',{plan:[{status:'pending',step:'check-status'}]})
+  notify('turn/diff/updated',{diff:'diff --git a/sample b/sample'})
+  notify('item/started',{item:{id:'sub1',type:'collabAgentToolCall'}})
   send({method:'item/commandExecution/requestApproval',id:44,params:{threadId,turnId,itemId:'x',command:'git status',cwd:process.cwd()}})
  }
  if(method==='turn/interrupt'){
@@ -71,6 +74,14 @@ for (const [cli, binary, button, decision] of [
         assert.match(await request.innerText(), /git status/)
         assert.equal((await snapshot(page)).humanRequests.length, 0)
         if (cli === 'codex' && decision === 'accept') {
+          const live = page.locator('.task-run-preview')
+          await live.getByText(/执行详情.*app-server.*fixture-model/).click({ timeout: 6000 })
+          await live.getByText('medium', { exact: true }).waitFor()
+          await live.getByText(/CLI 计划/).click()
+          await live.getByText('pending check-status').waitFor()
+          await live.getByText('CLI 差异片段').click()
+          await live.getByText(/diff --git/).waitFor()
+          await live.getByText(/CLI 子任务与协作调用/).waitFor()
           await page.locator('.task-run-composer textarea').fill('请补上分支名称')
           await page.getByRole('button', { name: '运行中补充', exact: true }).click()
           await page.getByText('已写入 CLI 会话', { exact: true }).waitFor({ timeout: 8000 })
@@ -85,6 +96,14 @@ for (const [cli, binary, button, decision] of [
         })
         assert.equal(state.deliveries[0]?.answer, 'RECEIVED_' + decision)
         assert.ok(!state.nativeRequests?.length)
+        if (cli === 'codex' && decision === 'accept') {
+          const site = await openTaskSite(page)
+          await site.locator('[data-run-id="' + state.runs[0]!.id + '"] > button').click()
+          const dialog = page.getByRole('dialog', { name: '执行记录快照' })
+          await dialog.getByText(/执行详情.*fixture-model/).click({ timeout: 6000 })
+          await dialog.getByText('执行段结束', { exact: true }).waitFor()
+          assert.doesNotMatch(await dialog.innerText(), /check-status|diff --git/)
+        }
         await quit(app)
       } finally {
         await app.close().catch(() => undefined)
@@ -118,6 +137,8 @@ for (const stop of [true, false])
         const request = page.getByRole('region', { name: 'Native permission request' })
         await request.waitFor({ timeout: 12000 })
         assert.match(await request.innerText(), /Denied automatically at/)
+        await page.getByText(/Execution details.*fixture-model/).waitFor({ timeout: 6000 })
+        await page.getByText('CLI diff excerpt').waitFor()
         assert.equal(await request.getByRole('button', { name: 'Allow once' }).count(), 1)
         if (stop) await page.getByRole('button', { name: 'Stop', exact: true }).click()
         const state = await waitForSnapshot({
