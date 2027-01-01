@@ -268,6 +268,7 @@ const NativeOptIn = ({ disabled, claude }: { disabled: boolean; claude: boolean 
           {t('接收 CLI 原生权限请求（试用）')}
           <small>
             {t('仅本对话执行者或团队负责人。需在桌面答复，未询问的操作仍遵循 CLI 自身规则。')}
+            {t('可接收 Claude Code 和 Codex 发来的提问。Codex 普通模式可能未开启提问。')}
           </small>
         </span>
       </label>

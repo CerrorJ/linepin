@@ -1,4 +1,23 @@
 export const englishCliChecks: Record<string, string> = {
+  原生提问: 'Native questions',
+  '回答只补充信息，不能代替审批。请勿填写密码或密钥。':
+    'Answers provide context only and cannot grant approval. Do not enter passwords or keys.',
+  到期自动跳过: 'Skipped at',
+  跳过问题: 'Skip questions',
+  提交回答: 'Submit answers',
+  填写回答: 'Enter an answer',
+  '可接收 Claude Code 和 Codex 发来的提问。Codex 普通模式可能未开启提问。':
+    'Questions from Claude Code and Codex appear here. Codex may disable questions in default mode.',
+  宿主工具加载耗时: 'Host tool load time',
+  '源目录存在、隔离工作树缺少的文件':
+    'Files missing from the isolated worktree compared with the source',
+  声明版本: 'Declared version',
+  未声明: 'Undeclared',
+  角色固定技能: 'Pinned role skills',
+  '同名时，执行指令指定使用固定版本。本机列表反映当前安装情况。':
+    'Run instructions prioritize pinned versions for matching names. Local entries reflect current installations.',
+  本机同名技能: 'Local skills with this name',
+  来源记录不可用: 'Source record unavailable',
   执行详情: 'Execution details',
   进程启动: 'Process started',
   协议握手: 'Handshake',

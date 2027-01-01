@@ -3,6 +3,7 @@ import type { WorkspaceActions } from './use-workspace'
 import { CreateDialog } from './create-dialog'
 import { useI18n } from './preferences'
 import { runLabel } from './task-status'
+import { PinnedSkills } from './pinned-skills'
 import { PermissionScope } from './execution-info'
 import { RunActivity } from './run-activity'
 import { RunInputs } from './task-relations'
@@ -77,6 +78,7 @@ const RunSnapshot = ({
           </p>
         )}
         <RunFacts run={run} />
+        {run.roleSnapshot.skills.length > 0 && <PinnedSkills run={run} state={state} />}
         <p className="snapshot-note">
           {t('此记录是该次执行时的快照，之后修改角色配置不会改写历史。')}
         </p>

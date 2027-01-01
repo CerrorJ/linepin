@@ -8,7 +8,7 @@ import {
 import { workflow } from './desktop-api'
 import { useI18n } from './preferences'
 
-const sourceLabels: Record<LocalSkillSource, string> = {
+export const sourceLabels: Record<LocalSkillSource, string> = {
   agents: '共享技能目录',
   codex: 'Codex',
   claude: 'Claude Code',
@@ -19,7 +19,12 @@ export const LocalSkillInventory = ({ query }: { query: string }) => {
   const { items, failed, loading, refresh } = useLocalSkills()
   const search = query.trim().toLocaleLowerCase()
   const visible = items?.filter((item) =>
-    [item.name, item.description, ...item.sources.map((source) => t(sourceLabels[source]))]
+    [
+      item.name,
+      item.declaredVersion,
+      item.description,
+      ...item.sources.map((source) => t(sourceLabels[source])),
+    ]
       .join(' ')
       .toLocaleLowerCase()
       .includes(search),
@@ -61,7 +66,7 @@ const LocalSkillRefresh = ({ loading, refresh }: { loading: boolean; refresh: ()
   )
 }
 
-const useLocalSkills = () => {
+export const useLocalSkills = () => {
   const [items, setItems] = useState<LocalSkill[]>()
   const [failed, setFailed] = useState(false)
   const [loading, setLoading] = useState(true)
@@ -94,9 +99,12 @@ const LocalSkillList = ({ items }: { items: LocalSkill[] }) => {
   const { t } = useI18n()
   return (
     <ul className="local-skill-list">
-      {items.map((item) => (
-        <li key={`${item.sources[0]}:${item.name}`}>
+      {items.map((item, index) => (
+        <li key={`${index}:${item.sources[0]}:${item.name}`}>
           <strong>{item.name}</strong>
+          <small>
+            {t('声明版本')} · {item.declaredVersion || t('未声明')}
+          </small>
           <small>{item.sources.map((source) => t(sourceLabels[source])).join(' · ')}</small>
           {item.description && <p>{item.description}</p>}
         </li>

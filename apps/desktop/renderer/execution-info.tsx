@@ -41,19 +41,14 @@ export const ExecutionInfo = ({ value }: { value: ExecutionObservation }) => {
             <dd>{value.fallback}</dd>
           </div>
         )}
-      </dl>
-      <small>{t('从本段启动准备起累计')}</small>
-      <dl>
-        {stages.map(
-          ([key, label]) =>
-            value[key] !== undefined && (
-              <div key={key}>
-                <dt>{t(label)}</dt>
-                <dd>{value[key]} ms</dd>
-              </div>
-            ),
+        {value.toolLoadMs !== undefined && (
+          <div>
+            <dt>{t('宿主工具加载耗时')}</dt>
+            <dd>{value.toolLoadMs} ms</dd>
+          </div>
         )}
       </dl>
+      <StageTimes value={value} />
     </details>
   )
 }
@@ -104,6 +99,32 @@ export const PermissionScope = ({ run }: { run: Run }) => {
           ? '工作区沙箱，按需询问命令权限'
           : '可写，接收 CLI 权限询问',
       )}
+    </>
+  )
+}
+
+const StageTimes = ({ value }: { value: ExecutionObservation }) => {
+  const { t } = useI18n()
+  return (
+    <>
+      {' '}
+      {!!value.missingFiles?.length && (
+        <p className="field-note">
+          {t('源目录存在、隔离工作树缺少的文件')} · {value.missingFiles.join(', ')}
+        </p>
+      )}
+      <small>{t('从本段启动准备起累计')}</small>
+      <dl>
+        {stages.map(
+          ([key, label]) =>
+            value[key] !== undefined && (
+              <div key={key}>
+                <dt>{t(label)}</dt>
+                <dd>{value[key]} ms</dd>
+              </div>
+            ),
+        )}
+      </dl>
     </>
   )
 }

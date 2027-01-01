@@ -41,3 +41,21 @@
   margin-inline-end: auto;
   color: var(--muted);
 }
+.native-questions fieldset {
+  margin: 12px 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.native-questions legend {
+  font-weight: 600;
+  max-width: 100%;
+  white-space: pre-wrap;
+}
+.native-questions textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  resize: vertical;
+}

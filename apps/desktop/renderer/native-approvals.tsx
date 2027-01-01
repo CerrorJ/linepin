@@ -1,8 +1,9 @@
-import type { Task, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
+import type { NativeRequest, Task, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 import { latestTaskRun } from './task-display'
 import { cliDisplayName } from './default-executors'
+import { NativeQuestions } from './native-questions'
 import './native-approvals.css'
 
 /** 只显示当前任务、当前 Run 的即时请求。由内核复核身份、连接与过期时间。 */
@@ -20,38 +21,71 @@ export const NativeApprovals = ({ task, state, actions }: NativeProps) => {
   return (
     <div className="native-requests">
       {requests.map((item) => {
-        const decide = (decision: 'deny' | 'allow-once') =>
-          void actions.execute({
-            type: 'run.native.resolve',
-            runId: run.id,
-            requestId: item.id,
-            decision,
-          })
         const disabled =
           actions.busy ||
           !actions.snapshotAvailable ||
           run.status !== 'running' ||
           Date.parse(item.expiresAt) <= Date.now()
+        if (item.questions)
+          return (
+            <NativeQuestions
+              key={item.id}
+              request={item}
+              engine={cliDisplayName[run.roleSnapshot.cli]}
+              actions={actions}
+              disabled={disabled}
+            />
+          )
         return (
-          <section key={item.id} aria-label={t('原生权限请求')}>
-            <strong>
-              {cliDisplayName[run.roleSnapshot.cli]} · {item.tool}
-            </strong>
-            <pre dir="ltr">{item.detail}</pre>
-            <div>
-              <small>
-                {t('到期自动拒绝')} {new Date(item.expiresAt).toLocaleTimeString()}
-              </small>
-              <button type="button" disabled={disabled} onClick={() => decide('deny')}>
-                {t('拒绝本次')}
-              </button>
-              <button type="button" disabled={disabled} onClick={() => decide('allow-once')}>
-                {t('仅允许本次')}
-              </button>
-            </div>
-          </section>
+          <PermissionDecision
+            key={item.id}
+            item={item}
+            engine={cliDisplayName[run.roleSnapshot.cli]}
+            actions={actions}
+            disabled={disabled}
+          />
         )
       })}
     </div>
+  )
+}
+
+const PermissionDecision = ({
+  item,
+  engine,
+  actions,
+  disabled,
+}: {
+  item: NativeRequest
+  engine: string
+  actions: WorkspaceActions
+  disabled: boolean
+}) => {
+  const { t } = useI18n()
+  const decide = (decision: 'deny' | 'allow-once') =>
+    void actions.execute({
+      type: 'run.native.resolve',
+      runId: item.runId,
+      requestId: item.id,
+      decision,
+    })
+  return (
+    <section key={item.id} aria-label={t('原生权限请求')}>
+      <strong>
+        {engine} · {item.tool}
+      </strong>
+      <pre dir="ltr">{item.detail}</pre>
+      <div>
+        <small>
+          {t('到期自动拒绝')} {new Date(item.expiresAt).toLocaleTimeString()}
+        </small>
+        <button type="button" disabled={disabled} onClick={() => decide('deny')}>
+          {t('拒绝本次')}
+        </button>
+        <button type="button" disabled={disabled} onClick={() => decide('allow-once')}>
+          {t('仅允许本次')}
+        </button>
+      </div>
+    </section>
   )
 }

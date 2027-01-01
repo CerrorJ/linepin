@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { appendFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join, delimiter } from 'node:path'
 import { test } from 'node:test'
 import { execFileSync } from 'node:child_process'
@@ -186,6 +186,8 @@ printf '%s\\n' '${JSON.stringify([pr])}'
 
 test('Git 目录交接后仍能预览和合并上一轮产生的文件', options, async () => {
   const fixture = await prepareReviewableChange()
+  await appendFile(join(fixture.repository, '.git', 'info', 'exclude'), '\nCLAUDE.md\n')
+  await writeFile(join(fixture.repository, 'CLAUDE.md'), 'PRIVATE_PROJECT_NOTE')
   const app = await launchWithCli(fixture.data, await toolsFor(fixture.directory))
   try {
     const page = await app.firstWindow()
@@ -199,6 +201,10 @@ test('Git 目录交接后仍能预览和合并上一轮产生的文件', options
     assert.ok(first?.executionBranch)
     assert.equal(last?.workDirectory, first.workDirectory)
     assert.equal(last?.executionBranch, first.executionBranch)
+    const entries = await page.evaluate((id) => window.weftpilot!.workflow.activity(id), last!.id)
+    assert.match(JSON.stringify(entries), /missingFiles.*CLAUDE\.md/)
+    assert.doesNotMatch(JSON.stringify(entries), /PRIVATE_PROJECT_NOTE/)
+    await assert.rejects(readFile(join(first.workDirectory, 'CLAUDE.md')), { code: 'ENOENT' })
     assert.equal(await readFile(join(first.workDirectory, 'hello.txt'), 'utf8'), 'first\nsecond\n')
     await acceptDelivery(page)
     await page.locator('.sidebar-attention').click()

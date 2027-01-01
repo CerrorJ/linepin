@@ -1,3 +1,4 @@
+import { openTaskSite } from './navigation-helpers'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { writeFile } from 'node:fs/promises'
@@ -77,6 +78,15 @@ test(
       assert.equal(state.humanRequests.length, 1)
       assert.equal(state.humanRequests[0]?.payload.kind, 'plan')
       assert.equal(state.schedules.length, 0)
+      const site = await openTaskSite(page)
+      await site.locator('[data-run-id="' + state.runs[0]!.id + '"] > button').click()
+      const dialog = page.getByRole('dialog', { name: '执行记录快照' })
+      await dialog.getByText(/执行详情/).click({ timeout: 6000 })
+      const timing = dialog
+        .locator('dl > div')
+        .filter({ hasText: '宿主工具加载耗时' })
+        .locator('dd')
+      assert.match(await timing.innerText({ timeout: 6000 }), /^[1-9]\d* ms$/)
       await quit(app)
     } finally {
       await app.close().catch(() => undefined)

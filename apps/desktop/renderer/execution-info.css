@@ -30,3 +30,6 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.pinned-skills {
+  overflow-wrap: anywhere;
+}
