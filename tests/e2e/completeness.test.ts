@@ -244,7 +244,24 @@ test('内核意外退出后自动恢复，数据与对话仍可用', { timeout: 
 )
 
 test('设置里可以查看用量、后台选项、更新与反馈入口', { timeout: 90000 }, () =>
-  inConversation(async ({ page }) => {
+  inConversation(async ({ page, application }) => {
+    // 放慢保存，核对勾选不等写盘就有反应；随后一次按失败处理，核对恢复为实际值。
+    await application.evaluate(({ ipcMain }) => {
+      const channel = 'weftpilot:desktop:save'
+      const handlers = (
+        ipcMain as unknown as {
+          _invokeHandlers: Map<string, (event: unknown, raw: unknown) => Promise<unknown>>
+        }
+      )._invokeHandlers
+      const original = handlers.get(channel)
+      if (!original) throw new Error('DESKTOP_SAVE_HANDLER_REQUIRED')
+      ipcMain.removeHandler(channel)
+      ipcMain.handle(channel, async (event, raw: unknown) => {
+        await new Promise((resolve) => setTimeout(resolve, 400))
+        if ((raw as { keepAwake?: boolean }).keepAwake) throw new Error('CONTROLLED_SAVE_FAILURE')
+        return original(event, raw)
+      })
+    })
     await openSettingsPage(page, 'kernel')
     await page.getByRole('button', { name: '导出诊断报告', exact: true }).waitFor()
     await page.getByRole('button', { name: '检查更新', exact: true }).waitFor()
@@ -257,6 +274,9 @@ test('设置里可以查看用量、后台选项、更新与反馈入口', { tim
     const awake = page.getByRole('checkbox', { name: '执行期间防止电脑自动睡眠', exact: true })
     assert.equal(await awake.isChecked(), true)
     await awake.uncheck()
+    await awake.check()
+    await page.getByText('设置没有保存，请重试。', { exact: true }).waitFor()
+    assert.equal(await awake.isChecked(), false, '保存失败后显示实际值')
     await sections.getByRole('button', { name: '用量', exact: true }).click()
     await sections.getByRole('button', { name: '通知与后台', exact: true }).click()
     await awake.waitFor()

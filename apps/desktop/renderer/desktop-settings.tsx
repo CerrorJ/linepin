@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   desktopStatusSchema,
   updateStatusSchema,
@@ -10,20 +10,33 @@ import { useI18n } from './preferences'
 
 type DesktopStatus = ReturnType<typeof desktopStatusSchema.parse>
 
+const readStatus = async () => desktopStatusSchema.parse(await desktop().status())
+
 const useDesktopStatus = () => {
   const [status, setStatus] = useState<DesktopStatus>()
   const [failed, setFailed] = useState(false)
-  const load = async (read: () => Promise<unknown>) => {
+  const latest = useRef(0)
+  useEffect(() => {
+    readStatus().then(setStatus, () => setFailed(true))
+  }, [])
+  /** 先显示用户的选择，不等写盘；保存失败时恢复为实际值。连续操作只采用最后一次的结果。 */
+  const save = async (input: DesktopPreferencesUpdate) => {
+    const request = ++latest.current
+    const isLatest = () => request === latest.current
+    setStatus((current) => current && desktopStatusSchema.parse({ ...current, ...input }))
     try {
-      setStatus(desktopStatusSchema.parse(await read()))
+      const saved = desktopStatusSchema.parse(await desktop().save(input))
+      if (!isLatest()) return
+      setStatus(saved)
       setFailed(false)
     } catch {
+      const actual = await readStatus().catch(() => undefined)
+      if (!isLatest()) return
+      if (actual) setStatus(actual)
       setFailed(true)
     }
   }
-  useEffect(() => void load(() => desktop().status()), [])
-  const save = (input: DesktopPreferencesUpdate) => void load(() => desktop().save(input))
-  return { status, failed, save }
+  return { status, failed, save: (input: DesktopPreferencesUpdate) => void save(input) }
 }
 
 /** 后台运行相关的系统选项；勾选即保存。 */
