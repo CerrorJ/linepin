@@ -57,6 +57,8 @@ TEST_NATIVE_TIMEOUT=1 pnpm exec tsx --tsconfig tsconfig.runtime.json --test --te
 
 ## 0.35.0 macOS 真实回归
 
+同版本的固定 Skill、MCP、原生子任务、续接和跨 CLI 工作流另见 [macOS 原生能力补测](native-model-coverage-macos.md)。
+
 本轮修复来自 [0.34.1 真实模型对照](native-model-comparison-macos.md)。Codex 允许客户端名称包含空格，继续验证最低版本、当前会话沙箱和审批策略。Claude 的可选原生交互使用 `--permission-prompts host --permission-prompt-tool stdio`，权限与提问分别处理。已有默认权限、调度和团队规则沿用原策略。
 
 结构化 Claude 可提交 `kind=incomplete`。受控 Claude 退出时如果有操作型工具被拒且没有有效业务请求，本轮状态为未完成并要求核对工作区。用户跳过信息提问仍可继续。未完成记录保留执行现场和限长说明，不生成可验收交付。输出软件无法可靠判断所有自然语言和目标是否一致，因此普通结果在界面显示为「已返回结果」，项目验收继续独立判断。
