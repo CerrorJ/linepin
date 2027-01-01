@@ -8,6 +8,8 @@
 
 ## 当前状态
 
+2027-01-01 桌面锁定 Agent-Team `c372a9b`（0.29.1）。修复跨 CLI 接手后等待澄清导致历史文件路径失效。macOS 双向真实测试核对约 38,000 字符历史、重启、澄清续接和文本与 PNG 重选。内核测试 369 项、桌面单测 142 项、Electron 专项 14 项通过。详见[长历史与附件实测](pending-external-validation.md#长历史与附件重选)。
+
 2027-01-01 桌面 `59b51e5` 在 macOS 实际窗口完成[真实双向交接](pending-external-validation.md#2027-01-01-原对话跨-cli-实测)。分别由 Codex 和 Claude Code 开始，两组各三轮全部成功。第二轮后完全退出再重启，历史标记、工作树、分支、HEAD 及未提交文件均核对通过。
 
 2026-12-31 两仓开发分支 `feat/conversation-handoff`，桌面 `95fada5` 锁定 [Agent-Team cb4ddb4](https://github.com/CerrorJ/Agent-Team/commit/cb4ddb41247e0e623e990a2fca5c8f9555db781f)，内核 0.29.0，协议 1，数据版本 20。详见[原对话交接与合并核对](../product/interaction-redesign.md#2026-12-31-原对话交接与合并核对)。
