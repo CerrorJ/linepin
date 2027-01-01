@@ -77,6 +77,12 @@ export const englishCliChecks: Record<string, string> = {
   '接收 CLI 原生权限请求（试用）': 'Receive native CLI permission requests (preview)',
   '仅本对话执行者或团队负责人。需在桌面答复，未询问的操作仍遵循 CLI 自身规则。':
     'Applies to this conversation’s executor or lead. Respond on desktop. Other actions follow CLI rules.',
+  技能包摘要: 'Skill package digest',
+  无参数: 'No arguments',
+  '仅允许读取当前项目的计划或运行记录。':
+    'Allows reading schedules or run history for the current project.',
+  '仅允许向纬舟提交本次请求。需要业务审批时，仍须在对应业务卡片中决定。':
+    'Allows submitting this request to WeftPilot. Any business approval still requires a decision on its own card.',
   原生权限请求: 'Native permission request',
   仅允许本次: 'Allow once',
   拒绝本次: 'Deny once',

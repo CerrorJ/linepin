@@ -34,7 +34,7 @@ export const PinnedSkills = ({ run, state }: { run: Run; state: WorkspaceSnapsho
               Git · <code>{skill.source.commit}</code>
             </p>
             <p>
-              SHA-256 · <code>{ref.digest}</code>
+              {t('技能包摘要')} · SHA-256 · <code>{ref.digest}</code>
             </p>
             {items
               ?.filter((i) => i.name === skill.name)
