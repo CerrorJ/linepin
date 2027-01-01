@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, mkdir, rm, realpath } from 'node:fs/promises'
+import { mkdtemp, mkdir, rm, realpath, writeFile } from 'node:fs/promises'
 import { execFileSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { join, dirname, basename } from 'node:path'
@@ -113,21 +113,14 @@ export const createFixture = async () => {
   const parentDirectory = dirname(directory)
   const repository = join(directory, '测试 repository #')
   await mkdir(repository)
-  execFileSync('git', ['init', '-b', 'main'], { cwd: repository, stdio: 'ignore' })
-  execFileSync(
-    'git',
-    [
-      '-c',
-      'user.name=Linepin Test',
-      '-c',
-      'user.email=test@linepin.invalid',
-      'commit',
-      '--allow-empty',
-      '-m',
-      'baseline',
-    ],
-    { cwd: repository, stdio: 'ignore' },
-  )
+  const git = (...args: string[]) => execFileSync('git', args, { cwd: repository, stdio: 'ignore' })
+  git('init', '-b', 'main')
+  // Git for Windows 默认检出时改写换行，CI 机器也没有提交身份；合并用例依赖这两项，由夹具固定。
+  await mkdir(join(repository, '.git', 'info'), { recursive: true })
+  await writeFile(join(repository, '.git', 'info', 'attributes'), '* -text\n')
+  git('config', 'user.name', 'Linepin Test')
+  git('config', 'user.email', 'test@linepin.invalid')
+  git('commit', '--allow-empty', '-m', 'baseline')
   return {
     directory,
     repository,

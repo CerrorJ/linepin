@@ -63,7 +63,8 @@ jobs:
           /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister \
             "${WEFTPILOT_PACKAGED_EXE%/Contents/MacOS/Linepin}"
           pnpm exec tsx --tsconfig tsconfig.runtime.json tests/native/notification-platform-probe.ts
-      - run: pnpm test:e2e
+      # 失败的用例以公开注解列出名称和断言摘要；脚本随锁定的内核源码装配，不另存一份。
+      - run: pnpm test:e2e:ci
         timeout-minutes: 20
       - name: Packaged application (Windows)
         timeout-minutes: 20
@@ -75,7 +76,7 @@ jobs:
           $env:WEFTPILOT_PACKAGED_EXE = (Resolve-Path release/Linepin-win32-x64/Linepin.exe).Path
           $env:WEFTPILOT_E2E_LIFECYCLE = '1'
           $env:WEFTPILOT_E2E_RELEASE_INSPECTOR = '1'
-          pnpm test:e2e
+          pnpm test:e2e:ci
       - name: Windows application failure metadata
         if: failure() && runner.os == 'Windows' && steps.windows-packaged.outcome == 'failure'
         shell: pwsh

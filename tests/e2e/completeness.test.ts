@@ -52,10 +52,6 @@ test('验收后合并到项目当前分支，再清理目录并重命名对话',
     await dialog.getByText('main', { exact: true }).waitFor()
     await page.screenshot({ path: '.tmp/evidence/merge-dialog.png' })
     assert.ok(!existsSync(target), '打开对话框不能改动项目')
-    execFileSync('git', ['config', 'user.name', 'Linepin Test'], { cwd: fixture.repository })
-    execFileSync('git', ['config', 'user.email', 'test@linepin.invalid'], {
-      cwd: fixture.repository,
-    })
     await dialog.getByRole('button', { name: '合并', exact: true }).click()
     await card.getByText('已合并到').waitFor()
     assert.equal(await card.getByText('不会自动合并').count(), 0, '合并后不再提示尚未合并')
@@ -105,8 +101,6 @@ test('合并冲突如实提示，项目文件不变', { timeout: 90000 }, () =>
   inConversation(async ({ page, fixture }) => {
     const target = join(fixture.repository, 'hello.txt')
     const git = (...args: string[]) => execFileSync('git', args, { cwd: fixture.repository })
-    git('config', 'user.name', 'Linepin Test')
-    git('config', 'user.email', 'test@linepin.invalid')
     await writeFile(target, '所有者的内容\n')
     git('add', '.')
     git('commit', '-m', '同名文件')

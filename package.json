@@ -23,7 +23,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "tsx --tsconfig tsconfig.runtime.json --test tests/*.test.ts",
-    "test:e2e": "tsx --tsconfig tsconfig.runtime.json --test --test-concurrency=1 tests/e2e/*.test.ts"
+    "test:e2e": "tsx --tsconfig tsconfig.runtime.json --test --test-concurrency=1 tests/e2e/*.test.ts",
+    "test:e2e:ci": "tsx --tsconfig tsconfig.runtime.json --test --test-concurrency=1 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./.kernel/source/scripts/ci-test-annotations.mjs --test-reporter-destination=stdout tests/e2e/*.test.ts"
   },
   "main": "dist/main.cjs",
   "dependencies": {
