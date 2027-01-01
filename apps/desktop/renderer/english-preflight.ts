@@ -20,7 +20,7 @@ export const englishPreflight: Record<string, string> = {
     'The actual branch and working directory appear after the run is created.',
   '当前需要排队，启动条件满足后由内核调度。':
     'This run needs to queue. The kernel will schedule it when the conditions are met.',
-  '确认后固定本次配置和 Git 基线；执行成功后仍需人工验收。':
+  '确认后固定本次配置和 Git 基线。交付仍需人工验收。':
     'Confirmation fixes this configuration and Git baseline. Successful execution still requires human acceptance.',
   'CLI 登录、版本与模型调用尚未在本次检查中验证；技能目录完整性在执行准备时复核。':
     'This check does not verify CLI sign-in, version compatibility or model calls. Skill directory integrity is checked during execution preparation.',

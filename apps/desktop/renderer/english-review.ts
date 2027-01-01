@@ -47,7 +47,7 @@ export const englishReview: Record<string, string> = {
     'This delivery was accepted. The record is retained as read only.',
   '此交付已退回，原因与原产物保留。':
     'This delivery was returned. The reason and original output are retained.',
-  '本次执行成功，历史交付只读保留。':
-    'This execution succeeded. The historical delivery is retained as read only.',
+  '本轮已返回结果，历史交付只读保留。':
+    'This run returned a result. The historical delivery is read-only.',
   次执行: ' execution',
 }

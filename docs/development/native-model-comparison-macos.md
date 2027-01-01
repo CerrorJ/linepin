@@ -2,6 +2,8 @@
 
 基线为 Agent-Team `88dd133` 和纬舟 `41d209a`，内核 0.34.1。测试用本机三个已登录 CLI，只发送专为测试生成的代码、随机文字和截图。Claude Code 初次返回未登录，由用户登录后重新计样。Windows 留待后续验证。
 
+落实握手、宿主提问和未完成结果的后续记录见 [0.35.0 macOS 真实回归](native-capabilities.md#0350-macos-真实回归)。
+
 ## 测试方法
 
 - **直接 CLI**使用 Codex `exec --json`、Claude `-p`、Antigravity `--print`。

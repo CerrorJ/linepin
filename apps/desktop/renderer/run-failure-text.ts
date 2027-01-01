@@ -18,6 +18,8 @@ const runFailureTexts: Record<string, string> = {
   PROJECT_DIRECTORY_CHANGED: '项目文件夹已指向其他位置，请重新执行并确认文件夹。',
   PROJECT_DIRECTORY_UNAVAILABLE: '项目文件夹已移动或不可访问，请恢复后重试。',
   CREDENTIAL_CHANNEL_BUSY: '读取安全凭据的请求较多，请稍后重试。',
+  RUN_TASK_INCOMPLETE: 'CLI 报告任务尚未完成。工作区改动已保留。',
+  RUN_TOOL_DENIED: '有工具请求被拒绝，执行结果需要核对。工作区改动已保留。',
   HUMAN_REQUEST_INCOMPLETE: 'CLI 没有完整提交需要你处理的请求。',
   HUMAN_REQUEST_INVALID: 'CLI 提交的请求格式不正确。',
   ROLE_ARCHIVED: '该角色已删除。',

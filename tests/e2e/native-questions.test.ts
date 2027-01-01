@@ -25,7 +25,7 @@ const notify=(method,data)=>send({method,params:{threadId,turnId,...data}})
 require('readline').createInterface({input:process.stdin}).on('line',line=>{
  const {id,method,params,result}=JSON.parse(line)
  const reply=result=>send({id,result})
- if(method==='initialize')reply({userAgent:'codex/0.172.0'})
+ if(method==='initialize')reply({userAgent:'Codex Desktop/0.172.0 (Mac OS; arm64)'})
  if(method==='thread/start'){
   if(params.approvalPolicy!=='on-request'||params.sandbox!=='workspace-write')process.exit(2)
   reply({thread:{id:threadId},model:'fixture-model',approvalPolicy:'on-request',sandbox:{type:'workspaceWrite'}})
@@ -43,6 +43,10 @@ require('readline').createInterface({input:process.stdin}).on('line',line=>{
 })
 `
 const askClaude = claude
+  .replace(
+    "if(!process.argv.includes('--input-format')",
+    "if(process.argv[process.argv.indexOf('--permission-prompt-tool')+1]!=='stdio')process.exit(2)\nif(!process.argv.includes('--input-format')",
+  )
   .replace(
     "tool_name:'Bash',input",
     "tool_name:'AskUserQuestion',input:{questions:[{question:'Color?',multiSelect:true,options:[{label:'Blue'},{label:'Green'}]}]}",

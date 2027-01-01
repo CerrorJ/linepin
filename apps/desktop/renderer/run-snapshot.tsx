@@ -5,6 +5,7 @@ import { useI18n } from './preferences'
 import { runLabel } from './task-status'
 import { PinnedSkills } from './pinned-skills'
 import { PermissionScope } from './execution-info'
+import { runFailureText } from './run-failure-text'
 import { RunActivity } from './run-activity'
 import { RunInputs } from './task-relations'
 import { DeliveryReview } from './delivery-review'
@@ -74,7 +75,7 @@ const RunSnapshot = ({
         {run.failureCode && (
           <p role="alert">
             {t('失败原因：')}
-            {run.failureCode}
+            {t(runFailureText(run.failureCode))} <code>{run.failureCode}</code>
           </p>
         )}
         <RunFacts run={run} />

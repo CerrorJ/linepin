@@ -158,7 +158,7 @@ export const english: Record<string, string> = {
   准备目录: 'Preparing worktree',
   停止中: 'Stopping',
   已停止: 'Stopped',
-  执行成功: 'Execution succeeded',
+  已返回结果: 'Result returned',
   执行失败: 'Execution failed',
   已取消: 'Cancelled',
   已中断: 'Interrupted',
@@ -190,8 +190,8 @@ export const english: Record<string, string> = {
   '仅保留工具与事件类型；等待模型时不显示虚构进度。':
     'Logs retain tool and event types. No estimated progress is shown while waiting for the model.',
   '交付 v': 'Delivery v',
-  'CLI 已成功结束，交付仍需人工验收。':
-    'CLI execution succeeded. The delivery still needs your review.',
+  'CLI 已返回结果，交付仍需人工验收。':
+    'The CLI returned a result. The delivery still needs your review.',
   '保留本次执行已有的结果，未视为成功交付。':
     'Partial results are retained. This run is not marked successful.',
   执行结果: 'Result',
