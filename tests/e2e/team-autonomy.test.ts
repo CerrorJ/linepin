@@ -68,6 +68,37 @@ for (const [language, theme, words] of [
         await page.getByRole('heading', { name: '起草说明', exact: true }).waitFor()
         assert.equal(await page.locator('.task-run-composer').count(), 0)
         assert.equal(await page.locator('.run-controls').count(), 0)
+        // 打开成员子任务时，侧栏在所属对话下展开交接流程并标出当前一步。
+        const flow = page.locator('.sidebar-flow')
+        const steps = flow.locator('[data-sidebar-task-id]')
+        assert.equal(await flow.locator('[data-flow-run-id]').count(), 1)
+        assert.equal(await steps.count(), 2)
+        assert.equal(await steps.first().getAttribute('aria-current'), 'page')
+        assert.equal(await page.locator('.sidebar-project-task').count(), 1)
+        await steps.nth(1).click()
+        await page.waitForFunction(
+          () =>
+            document
+              .querySelectorAll('.sidebar-flow [data-sidebar-task-id]')[1]
+              ?.getAttribute('aria-current') === 'page',
+        )
+        // 成员名和标题再长也只在行内截断，不能把侧栏撑出横向滚动。
+        assert.equal(
+          await page
+            .locator('.sidebar-workflow')
+            .evaluate((node) => node.scrollWidth <= node.clientWidth),
+          true,
+        )
+        await page.screenshot({
+          path: `.tmp/evidence/sidebar-flow-team-${language}.png`,
+          animations: 'disabled',
+        })
+        await page.locator('.sidebar-flow-toggle').click()
+        assert.equal(await flow.count(), 0)
+        assert.equal(
+          await page.locator('.sidebar-project-task').getAttribute('aria-current'),
+          'page',
+        )
         assert.deepEqual(await snapshot(page), before)
         await quit(application)
       } finally {

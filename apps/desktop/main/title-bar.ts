@@ -2,6 +2,8 @@ import { nativeTheme, type BrowserWindow, type BrowserWindowConstructorOptions }
 
 /** 与 shell.css 的 --titlebar-height、theme.css 的 --background 保持一致。 */
 const height = 44
+/** 按钮高 14px，在标题栏内垂直居中；左侧与侧栏图标对齐。 */
+const trafficLights = { x: 20, y: (height - 14) / 2 }
 const colors = () =>
   nativeTheme.shouldUseDarkColors
     ? { color: '#141619', symbolColor: '#eceef2' }
@@ -13,7 +15,8 @@ const colors = () =>
  */
 export const titleBarOptions = (): BrowserWindowConstructorOptions => {
   const backgroundColor = colors().color
-  if (process.platform === 'darwin') return { titleBarStyle: 'hiddenInset', backgroundColor }
+  if (process.platform === 'darwin')
+    return { titleBarStyle: 'hidden', trafficLightPosition: trafficLights, backgroundColor }
   if (process.platform !== 'win32') return { backgroundColor }
   return { titleBarStyle: 'hidden', titleBarOverlay: { ...colors(), height }, backgroundColor }
 }

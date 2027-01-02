@@ -62,6 +62,40 @@ const finished = async (page: Page, count: number) =>
     timeout: 16000,
     predicate: (s) => s.runs.length === count && s.runs.at(-1)?.status === 'succeeded',
   })
+/** 侧栏展开交接流程：每段一行，点击定位到那一段，未发送的草稿不受影响。 */
+const checkSidebarFlow = async (page: Page, runIds: string[]) => {
+  const toggle = page.locator('.sidebar-flow-toggle')
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
+  await toggle.click()
+  const items = page.locator('.sidebar-flow [data-flow-run-id]')
+  assert.deepEqual(await items.allInnerTexts(), ['Codex Run 1', 'Claude Code Run 2', 'Codex Run 3'])
+  const draft = page.locator('.task-run-composer textarea')
+  await draft.fill('UNSENT_DRAFT')
+  await page.setViewportSize({ width: 900, height: 540 })
+  const thread = page.locator('.task-detail-content')
+  for (const index of [1, 0, 1]) {
+    await items.nth(index).click()
+    assert.equal(await items.nth(index).getAttribute('aria-current'), 'location')
+    const top = await thread.evaluate((node) => node.scrollTop)
+    if (index === 0) assert.equal(top, 0)
+    else {
+      const divider = page.locator(`[data-run-start="${runIds[index]}"]`)
+      const reached = await divider.evaluate((node) => {
+        const area = node.closest('.task-detail-content')!
+        const offset = node.getBoundingClientRect().top - area.getBoundingClientRect().top
+        const atEnd = area.scrollHeight - area.scrollTop - area.clientHeight < 2
+        return atEnd || Math.abs(offset - 16) < 2
+      })
+      assert.equal(reached, true)
+    }
+  }
+  assert.equal(await draft.inputValue(), 'UNSENT_DRAFT')
+  await page.screenshot({ path: '.tmp/evidence/sidebar-flow-handoff.png', scale: 'css' })
+  await draft.fill('')
+  await toggle.click()
+  assert.equal(await items.count(), 0)
+}
+
 test('原对话 Codex → Claude Code，重启切回 Codex 仍保留消息、回复和目录', options, async () => {
   const fixture = await createFixture()
   const env = await toolsFor(fixture.directory)
@@ -111,7 +145,22 @@ test('原对话 Codex → Claude Code，重启切回 Codex 仍保留消息、回
     await next.locator('textarea').fill('最后检查')
     await next.getByRole('button', { name: 'Switch and continue' }).waitFor()
     await next.getByRole('button', { name: 'Switch and continue' }).hover()
-    await reopened.screenshot({ path: '.tmp/evidence/handoff-dark.png', scale: 'css' })
+    // 悬停只改变底色，箭头必须保持与主按钮底色的对比。
+    const [arrow, expected] = await next.locator('.composer-send').evaluate(async (node) => {
+      await Promise.allSettled(node.getAnimations().map((animation) => animation.finished))
+      const sample = document.createElement('i')
+      sample.style.color = 'var(--action-text)'
+      node.after(sample)
+      const colors = [node, sample].map((item) => getComputedStyle(item).color)
+      sample.remove()
+      return colors
+    })
+    assert.equal(arrow, expected)
+    await reopened.screenshot({
+      path: '.tmp/evidence/handoff-dark.png',
+      scale: 'css',
+      animations: 'disabled',
+    })
     await next.locator('button[type=submit]').click()
     const state = await finished(reopened, 3)
     assert.deepEqual(
@@ -125,6 +174,10 @@ test('原对话 Codex → Claude Code，重启切回 Codex 仍保留消息、回
     assert.equal(await capture('codex.cwd'), cwd)
     assert.match(await capture('codex.prompt'), /CLAUDE_DONE/)
     assert.equal(await reopened.locator('.handoff-divider').count(), 2)
+    await checkSidebarFlow(
+      reopened,
+      state.runs.map((run) => run.id),
+    )
     await quit(app)
   } finally {
     await app.close().catch(() => undefined)

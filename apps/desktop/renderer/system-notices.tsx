@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import type { WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import {
   kernelStatusSchema,
@@ -44,46 +44,84 @@ export const KernelNotice = () => {
 }
 
 const promptKey = 'weftpilot.notification-prompt'
-const promptAnswered = () => {
+const alreadyPrompted = () => {
   try {
-    return localStorage.getItem(promptKey) === 'answered'
+    return localStorage.getItem(promptKey) !== null
   } catch {
     return true
   }
 }
-
-/** 通知默认关闭，等审批时容易错过；第一次有执行时问一次，不自行开启。 */
-export const NotificationPrompt = ({ state }: { state: WorkspaceSnapshot | undefined }) => {
-  const [answered, setAnswered] = useState(promptAnswered)
-  const running = state?.runs.some((run) => run.processState === 'active')
-  if (answered || !running) return null
-  const answer = () => {
-    try {
-      localStorage.setItem(promptKey, 'answered')
-    } catch {
-      /* 本次窗口内不再询问。 */
-    }
-    setAnswered(true)
+const rememberPrompt = () => {
+  try {
+    localStorage.setItem(promptKey, 'answered')
+  } catch {
+    /* 本次窗口内不再询问。 */
   }
-  return <NotificationQuestion answer={answer} />
 }
 
-const NotificationQuestion = ({ answer }: { answer: () => void }) => {
-  const { t } = useI18n()
-  const [failed, setFailed] = useState(false)
+/**
+ * 通知默认关闭，等审批时容易错过；第一次有执行时问一次，不自行开启。
+ * 显示过就算问过：离开当前页面即收起，以后的对话和重启都不再出现，想开启可到设置。
+ */
+export const NotificationPrompt = ({
+  state,
+  place,
+}: {
+  state: WorkspaceSnapshot | undefined
+  /** 当前页面或对话的标识，变化即表示用户已离开。 */
+  place: string
+}) => {
+  const [closed, setClosed] = useState(alreadyPrompted)
+  const [shown, setShown] = useState(false)
+  const running = state?.runs.some((run) => run.processState === 'active')
+  // 已经显示后不随执行结束而消失，避免短任务让唯一一次提示一闪而过。
+  if (closed || !(running || shown)) return null
+  return (
+    <NotificationQuestion
+      place={place}
+      shown={() => {
+        rememberPrompt()
+        setShown(true)
+      }}
+      close={() => setClosed(true)}
+    />
+  )
+}
+
+interface QuestionContext {
+  place: string
+  shown: () => void
+  close: () => void
+}
+
+const NotificationQuestion = (context: QuestionContext) => {
   const bridge = window.weftpilot?.notifications
   const status = usePolled(async () => notificationStatusSchema.parse(await bridge?.status()), 5000)
   if (!bridge || !status?.supported || status.preferences.enabled || status.preferences.version)
     return null
   const enable = async () => {
     const { version, ...options } = status.preferences
-    try {
-      await bridge.save({ ...options, enabled: true, expectedVersion: version })
-      answer()
-    } catch {
-      setFailed(true)
-    }
+    await bridge.save({ ...options, enabled: true, expectedVersion: version })
   }
+  return <NotificationAsk {...context} enable={enable} />
+}
+
+const NotificationAsk = ({
+  place,
+  shown,
+  close,
+  enable,
+}: QuestionContext & { enable: () => Promise<void> }) => {
+  const { t } = useI18n()
+  const [failed, setFailed] = useState(false)
+  const [askedAt] = useState(place)
+  const left = place !== askedAt
+  useEffect(() => {
+    if (left) close()
+    else shown()
+    // 只在离开页面时重新判断；回调每次渲染都会新建，不作为依据。
+  }, [left])
+  if (left) return null
   return (
     <Notice
       text={t(
@@ -92,10 +130,10 @@ const NotificationQuestion = ({ answer }: { answer: () => void }) => {
           : '需要你确认、等待验收或执行失败时，用系统通知提醒你？',
       )}
     >
-      <button type="button" onClick={() => void enable()}>
+      <button type="button" onClick={() => void enable().then(close, () => setFailed(true))}>
         {t('开启通知')}
       </button>
-      <button type="button" className="quiet" onClick={answer}>
+      <button type="button" className="quiet" onClick={close}>
         {t('不用')}
       </button>
     </Notice>

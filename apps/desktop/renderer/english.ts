@@ -86,7 +86,6 @@ export const english: Record<string, string> = {
   补充给下次执行: 'Add a note for the next run',
   原模型配置不可用: 'Previous model profile unavailable',
   跟随角色: 'Role default',
-  保存给下次: 'Save for next run',
   已保存给下次执行: 'Saved for the next run',
   '保存未确认，输入已保留': 'Save unconfirmed. Your input is still here.',
   已达补充上限: 'Task note limit reached',

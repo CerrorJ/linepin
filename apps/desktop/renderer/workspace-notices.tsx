@@ -8,14 +8,20 @@ import { useFeishuRestore } from './use-feishu-restore'
 import './owner-confirmation.css'
 
 /** 跨页面都需要知道的内核状态；没有异常时不占位置。 */
-export const WorkspaceNotices = ({ state }: { state: WorkspaceSnapshot | undefined }) => {
+export const WorkspaceNotices = ({
+  state,
+  place,
+}: {
+  state: WorkspaceSnapshot | undefined
+  place: string
+}) => {
   const { t } = useI18n()
   const health = usePolled(async () => kernelHealthSchema.parse(await workflow().health()), 5000)
   const restored = useFeishuRestore().status?.pending.length ?? 0
   return (
     <>
       <KernelNotice />
-      <NotificationPrompt state={state} />
+      <NotificationPrompt state={state} place={place} />
       <UpdateNotice />
       <UsageNotice state={state} />
       {health?.state === 'degraded' && (

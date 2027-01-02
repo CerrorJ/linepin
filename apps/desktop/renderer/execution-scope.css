@@ -1,0 +1,24 @@
+.scope-trigger {
+  justify-self: start;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: 400;
+}
+
+/* 说明贴在按钮下方左对齐，空间不足时翻到上方。 */
+.scope-popover {
+  position-area: block-end span-inline-end;
+  position-try-fallbacks: flip-block;
+  max-width: min(360px, 90vw);
+  margin: 4px 12px 4px 0;
+  padding: 12px;
+  font-size: var(--text-xs);
+}
+
+.scope-popover:popover-open {
+  gap: 8px;
+}
+
+.scope-popover code {
+  overflow-wrap: anywhere;
+}

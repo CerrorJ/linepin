@@ -71,9 +71,10 @@
   font-weight: 600;
 }
 
-/* macOS 的红绿灯占据侧栏左上角，品牌行向右让位。 */
+/* macOS 的红绿灯独占标题栏，品牌另起一行并与导航图标左对齐，不和窗口按钮挤在一起。 */
 :root[data-platform='darwin'] .brand {
-  padding-left: 72px;
+  height: calc(var(--titlebar-height) + 32px);
+  padding-top: var(--titlebar-height);
 }
 
 @media (max-width: 1150px) {

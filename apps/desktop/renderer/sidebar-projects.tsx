@@ -6,9 +6,9 @@ import { NavigationIcon } from './navigation-icon'
 import type { WorkspaceActions } from './use-workspace'
 import { directWorkspace, projectChoice, projectLabel } from './direct-workspace'
 import type { useWorkspaceNavigation } from './use-workspace-navigation'
-import { sidebarStateLabels, sidebarTaskStates, type SidebarTaskState } from './sidebar-task-state'
+import { sidebarTaskStates, type SidebarTaskState } from './sidebar-task-state'
 import { SidebarProjectMenu } from './sidebar-project-menu'
-import { SidebarTaskDelete } from './sidebar-task-delete'
+import { SidebarConversation } from './sidebar-conversation'
 
 type Routing = ReturnType<typeof useWorkspaceNavigation>
 
@@ -32,6 +32,9 @@ export const SidebarProjects = ({
   const { t } = useI18n()
   if (!state.projects.length) return null
   const groups = taskGroups(state)
+  // 打开的是团队子步骤时，以所属对话作为列表里的当前项。
+  const opened = groups.all.find((task) => task.id === activeTask)
+  const activeRoot = groups.all.find((task) => task.id === opened?.parentTaskId)?.id ?? activeTask
   const recent = recentProjectTasks(groups.all, state, activeTask)
   const pending = pendingByProject(groups.pending)
   const states = sidebarTaskStates(state)
@@ -40,12 +43,14 @@ export const SidebarProjects = ({
       {listedProjects(state, recent).map((project) => (
         <SidebarProject
           key={project.id}
+          snapshot={state}
           project={project}
           tasks={recent.get(project.id) ?? []}
           states={states}
           actions={actions}
           routing={routing}
           activeTask={activeTask}
+          activeRoot={activeRoot}
           current={projectChoice(state, project.id) === activeProjectId}
           pending={pending.get(project.id) ?? 0}
         />
@@ -64,7 +69,7 @@ const listedProjects = (state: WorkspaceSnapshot, recent: Map<string, Task[]>) =
         b.createdAt.localeCompare(a.createdAt),
     )
 
-// 按执行和验收的最近活动排序。子步骤归到团队对话，正在查看的那一步仍保留；其余从搜索（Ctrl K）定位。
+// 按执行和验收的最近活动排序。子步骤收在所属对话的交接流程里；所属对话已不在列表时，正在查看的那一步单独保留。
 const recentProjectTasks = (tasks: Task[], state: WorkspaceSnapshot, active: string) => {
   const groups = new Map<string, Task[]>()
   const touched = new Map(tasks.map((item) => [item.id, item.createdAt]))
@@ -76,7 +81,7 @@ const recentProjectTasks = (tasks: Task[], state: WorkspaceSnapshot, active: str
     }
   }
   const ordered = tasks
-    .filter((item) => !item.parentTaskId || item.id === active)
+    .filter((item) => !item.parentTaskId || (item.id === active && !touched.has(item.parentTaskId)))
     .sort((a, b) => (touched.get(b.id) ?? '').localeCompare(touched.get(a.id) ?? ''))
   for (const task of ordered) {
     const group = groups.get(task.projectId) ?? []
@@ -103,33 +108,28 @@ const pendingByProject = (tasks: Task[]) => {
 }
 
 interface ProjectContext {
+  snapshot: WorkspaceSnapshot
   project: Project
   tasks: Task[]
   states: Map<string, SidebarTaskState>
   actions: WorkspaceActions
   routing: Routing
   activeTask: string
+  activeRoot: string
   current: boolean
   pending: number
 }
 
 const SidebarProject = (context: ProjectContext) => {
   const { t } = useI18n()
-  const { project, tasks, states, routing, activeTask, actions } = context
+  const { project, tasks, activeRoot } = context
   const [expanded, setExpanded] = useState(false)
-  const activeConversation = tasks.some((task) => task.id === activeTask)
+  const activeConversation = tasks.some((task) => task.id === activeRoot)
   return (
     <div className="sidebar-project" data-sidebar-project-id={project.id}>
       <SidebarProjectRow {...context} current={context.current && !activeConversation} />
-      {visibleTasks(tasks, activeTask, expanded).map((task) => (
-        <SidebarProjectTask
-          key={task.id}
-          task={task}
-          state={states.get(task.id) ?? 'idle'}
-          active={activeTask === task.id}
-          open={routing.openTask}
-          actions={actions}
-        />
+      {visibleTasks(tasks, activeRoot, expanded).map((task) => (
+        <SidebarConversation key={task.id} {...context} task={task} />
       ))}
       {tasks.length > sidebarTaskLimit && (
         <button
@@ -162,37 +162,6 @@ const SidebarProjectRow = ({ project, actions, routing, current, pending }: Proj
         <span>{projectLabel(project, t)}</span>
       </button>
       <SidebarProjectMenu project={project} actions={actions} />
-    </div>
-  )
-}
-
-interface SidebarTaskContext {
-  task: Task
-  state: SidebarTaskState
-  active: boolean
-  open: (id: string) => void
-  actions: WorkspaceActions
-}
-
-const SidebarProjectTask = ({ task, state, active, open, actions }: SidebarTaskContext) => {
-  const { t } = useI18n()
-  const label = t(sidebarStateLabels[state])
-  return (
-    <div className="sidebar-task-row">
-      <button
-        type="button"
-        className="nav-item sidebar-project-task"
-        data-sidebar-task-id={task.id}
-        data-state={state}
-        aria-current={active ? 'page' : undefined}
-        aria-description={label}
-        onClick={() => open(task.id)}
-        title={`${task.title} · ${label}`}
-      >
-        <i data-state={state} aria-hidden="true" />
-        <span>{task.title}</span>
-      </button>
-      {!task.parentTaskId && <SidebarTaskDelete task={task} actions={actions} />}
     </div>
   )
 }

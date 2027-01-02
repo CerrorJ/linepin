@@ -20,6 +20,14 @@ export const useWorkspaceNavigation = () => {
     else enter(next)
   }
   const openTask = (id: string) => enter('projects', '', id)
+  /** 定位到对话中的某次执行；对话已打开时不重新进入，避免丢掉输入框里未发送的内容。 */
+  const openTaskRun = (id: string, runId: string) => {
+    if (page === 'projects' && taskContext.taskId === id) {
+      setSettingsOpen(false)
+      setDraftProjectId('')
+    } else openTask(id)
+    setEntry((current) => ({ ...current, focus: { runId } }))
+  }
   const openTaskCreate = (projectId: string) => {
     setSettingsOpen(false)
     setDraftProjectId((current) => current || projectId)
@@ -35,6 +43,7 @@ export const useWorkspaceNavigation = () => {
     settingsOpen,
     closeSettings: () => setSettingsOpen(false),
     openTask,
+    openTaskRun,
     openTaskCreate,
     closeTaskCreate: () => setDraftProjectId(''),
     finishTaskCreate,

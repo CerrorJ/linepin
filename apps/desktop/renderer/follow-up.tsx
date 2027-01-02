@@ -17,15 +17,25 @@ interface Context {
   openTask: (id: string) => void
 }
 
+/** 已有交付且没有执行在进行时才能另开；成员的子任务由负责人安排。 */
+export const canFollowUp = (task: Task, run: Run | undefined, state: WorkspaceSnapshot) =>
+  Boolean(run && runDelivery(state, run.id)) &&
+  !task.dispatch &&
+  (task.status === 'done' || task.status === 'in_review')
+
 /** 接着做直接在原对话发消息；这里用于换 CLI 或角色另开对话，原对话及其验收保持不变。 */
-export const FollowUp = (props: Context) => (
-  <div className="follow-up">
-    <CreateDialog title="换 CLI 或角色另开对话" error={props.actions.error} primary={false} quiet>
-      {(close) =>
-        props.actions.state && <FollowUpForm {...props} state={props.actions.state} close={close} />
-      }
-    </CreateDialog>
-  </div>
+export const FollowUp = ({ closed, ...props }: Context & { closed: () => void }) => (
+  <CreateDialog
+    title="换 CLI 或角色另开对话"
+    error={props.actions.error}
+    autoOpen
+    hideTrigger
+    onClosed={closed}
+  >
+    {(close) =>
+      props.actions.state && <FollowUpForm {...props} state={props.actions.state} close={close} />
+    }
+  </CreateDialog>
 )
 
 interface FollowUpContext extends Context {

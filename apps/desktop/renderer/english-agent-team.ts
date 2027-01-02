@@ -20,8 +20,6 @@ export const englishAgentTeam: Record<string, string> = {
   '这次想让 N 做什么？': 'What should N do?',
   '描述要交给「N」做的事': 'Describe the work for “N”',
   '描述目标，由「N」的负责人安排协作': 'Describe the goal. The lead of “N” will arrange the work.',
-  '描述要做的事，选好 CLI 就能开始；需要固定职责时再选角色。':
-    'Describe the work and pick a CLI to start. Choose a role when you need set responsibilities.',
   '分工说明（可选）': 'Guidance for the lead (optional)',
   '例如：先让设计出方案，再开发，最后由测试复核':
     'For example: design first, then development, then a test review',

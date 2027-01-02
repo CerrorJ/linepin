@@ -46,6 +46,7 @@ export const ProjectSetup = ({
           openTask={openTask}
           openSchedules={openSchedules}
           setTaskContext={setTaskContext}
+          focus={entry.focus}
         />
       ) : (
         <ProjectCatalog state={state} actions={actions} open={openTaskCreate} />

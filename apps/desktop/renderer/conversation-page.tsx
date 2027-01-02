@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import type { Task, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
+import type { RunFocus } from './navigation'
 import { TaskDetail } from './task-detail'
 
 /**
@@ -15,6 +16,7 @@ export const ConversationPage = ({
   openTask,
   openSchedules,
   setTaskContext,
+  focus,
 }: {
   task: Task
   state: WorkspaceSnapshot
@@ -22,6 +24,7 @@ export const ConversationPage = ({
   openTask: (id: string) => void
   openSchedules: () => void
   setTaskContext: (context: { projectId: string; taskId: string }) => void
+  focus: RunFocus | undefined
 }) => {
   useEffect(
     () => setTaskContext({ projectId: task.projectId, taskId: task.id }),
@@ -40,6 +43,7 @@ export const ConversationPage = ({
           actions={actions}
           selectTask={openTask}
           openSchedules={openSchedules}
+          focus={focus}
           back={null}
         />
       </aside>

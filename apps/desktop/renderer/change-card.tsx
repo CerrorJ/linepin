@@ -1,5 +1,4 @@
 import { ReviewEvidence } from './review-evidence'
-import { FollowUp } from './follow-up'
 import type { Delivery, Run, Task, WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
@@ -13,7 +12,6 @@ import { runWorkspaceMode } from './run-workspace-mode'
 import './change-card.css'
 
 interface ChangeContext {
-  openTask: (id: string) => void
   task: Task
   run: Run
   state: WorkspaceSnapshot
@@ -158,7 +156,6 @@ const ChangeFooter = ({
   delivery,
   actions,
   state,
-  openTask,
 }: ChangeContext & { delivery: Delivery }) => (
   <>
     {task.status === 'done' && !task.dispatch && (
@@ -170,7 +167,6 @@ const ChangeFooter = ({
           state={state}
           actions={actions}
         />
-        <FollowUp task={task} run={run} actions={actions} openTask={openTask} />
       </footer>
     )}
   </>

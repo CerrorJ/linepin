@@ -129,10 +129,18 @@
 
 .sidebar-project-row,
 .sidebar-task-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--control-sm);
+  display: flex;
   align-items: center;
   border-radius: var(--radius-sm);
+}
+
+:is(.sidebar-project-row, .sidebar-task-row) .nav-item {
+  flex: 1;
+}
+
+:is(.sidebar-project-row, .sidebar-task-row) .icon-button {
+  width: var(--control-sm);
+  min-height: var(--control-sm);
 }
 
 .sidebar-project-row .nav-item,
@@ -158,7 +166,7 @@
   background: none;
 }
 
-.sidebar-project-task i {
+.sidebar-state-dot {
   flex: none;
   width: 8px;
   height: 8px;
@@ -168,20 +176,20 @@
 }
 
 /* 圆点：运行中蓝色闪动，需要你处理橙色，失败红色，已完成空心且标题变淡。 */
-.sidebar-project-task i[data-state='running'] {
+.sidebar-state-dot[data-state='running'] {
   background: var(--status-active);
   animation: pulse 1.6s ease-in-out infinite;
 }
 
-.sidebar-project-task i[data-state='attention'] {
+.sidebar-state-dot[data-state='attention'] {
   background: var(--status-review);
 }
 
-.sidebar-project-task i[data-state='failed'] {
+.sidebar-state-dot[data-state='failed'] {
   background: var(--error);
 }
 
-.sidebar-project-task i[data-state='done'] {
+.sidebar-state-dot[data-state='done'] {
   background: transparent;
   box-shadow: inset 0 0 0 1.5px var(--line-strong);
 }

@@ -18,10 +18,9 @@ export const acceptDelivery = async (page: Page) => {
     .waitFor({ state: 'detached' })
 }
 
-/** 要求修改：退回理由写入输入框并发送，随后原位检查并新建 Run。 */
+/** 要求修改：待验收时直接在输入框写退回理由并发送，随后原位检查并新建 Run。 */
 export const requestChanges = async (page: Page, reason: string) => {
-  const card = await openDeliveryReview(page)
-  await card.getByRole('button', { name: /^(要求修改|Request changes)$/ }).click()
+  await openDeliveryReview(page)
   const composer = page.getByRole('form', { name: /^(下次执行输入|Next run input)$/ })
   await composer.getByRole('textbox').fill(reason)
   await composer

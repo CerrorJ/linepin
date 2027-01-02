@@ -1,3 +1,4 @@
+import { SendButton } from './composer-actions'
 import { ContextPicker } from './context-picker'
 import { useRef, type FormEvent } from 'react'
 import type { WorkspaceSnapshot } from '@linepin/agent-team-kernel/protocol'
@@ -77,7 +78,6 @@ const useConversation = (props: Context) => {
 
 export const NewConversationForm = (props: Context) => {
   const { workspace, state, actions } = props
-  const { t } = useI18n()
   const { draft, choice, history, attachments, change, move, submit } = useConversation(props)
   const project = workspaceProject(state, workspace)
   return (
@@ -105,16 +105,16 @@ export const NewConversationForm = (props: Context) => {
             />
           )}
           <ExecutorFields state={state} choice={choice} change={change} disabled={actions.busy} />
-          <button type="submit" className="primary" disabled={actions.busy}>
-            {t('发送')}
-          </button>
+          <div className="composer-actions">
+            <SendButton label="发送" disabled={actions.busy} />
+          </div>
         </div>
       </div>
       {choice.team && (
         <TeamGuidance value={draft.guidance} change={(guidance) => change({ guidance })} />
       )}
       <NewContext {...{ state, workspace, move, project, choice, history, change, actions }} />
-      {!draft.goal && (
+      {!draft.goal && !state.tasks.length && (
         <ExamplePrompts
           team={Boolean(choice.team)}
           workspace={workspace}
@@ -152,7 +152,7 @@ const projectExamples = [
 
 const directExamples = ['查一个技术问题并给出结论', '写一个小脚本并运行', '起草一份文档']
 
-/** 示例只填入输入框，不自动发送；用户确认后再执行。 */
+/** 只给还没有任何对话的新用户参考；填入输入框，不自动发送。 */
 const ExamplePrompts = ({
   team,
   workspace,

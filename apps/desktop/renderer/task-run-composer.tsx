@@ -1,11 +1,22 @@
 import type { FormEvent, KeyboardEvent } from 'react'
 import {
   taskSupplementLength,
+  type Run,
   type Task,
   type WorkspaceSnapshot,
 } from '@linepin/agent-team-kernel/protocol'
 import { compactCommand, isCompacting } from './compaction'
-import { composerCopy, composerInputId, composerMode, hasComposer } from './composer-mode'
+import {
+  canStop,
+  composerCopy,
+  composerInputId,
+  composerMode,
+  hasComposer,
+  startLabel,
+  startPlaceholder,
+  type ComposerMode,
+} from './composer-mode'
+import { SendButton, StopButton } from './composer-actions'
 import { AttachButton, AttachmentList } from './attachment-field'
 import { HandoffNotice, canSwitchCli } from './handoff-notice'
 import { ContextPicker } from './context-picker'
@@ -13,6 +24,8 @@ import { EngineFields } from './engine-fields'
 import { useI18n } from './preferences'
 import { useCompactCommand } from './use-compact-command'
 import { useRevision } from './use-revision'
+import { latestTaskRun } from './task-display'
+import { useRunLaunch } from './use-run-launch'
 import { useTaskRunInput } from './use-task-run-input'
 import type { WorkspaceActions } from './use-workspace'
 import './task-run-composer.css'
@@ -29,7 +42,10 @@ export const TaskRunComposer = (props: ComposerContext) =>
 /** 同一个输入框的三种用途：发消息、要求修改和整理上下文；由任务阶段与输入内容决定。 */
 const useComposer = ({ task, state, actions }: ComposerContext) => {
   const mode = composerMode(task, state)
-  const input = useTaskRunInput({ task, state, actions, mode })
+  const run = latestTaskRun(state.runs, task.id)
+  const launch = useRunLaunch(task, run)
+  const startable = launch.startable && !launch.requested
+  const input = useTaskRunInput({ task, state, actions, mode, startable })
   const revision = useRevision(task, state, actions)
   const revising = mode === 'revise'
   const active = revising ? revision : input
@@ -43,20 +59,56 @@ const useComposer = ({ task, state, actions }: ComposerContext) => {
   }
   return {
     mode,
+    run,
+    ...submission({ mode, run, command: Boolean(command), input }),
+    canSend: command
+      ? compact.available && !input.switching
+      : active.canSave && !isCompacting(task),
+    placeholder: inputPlaceholder({ mode, switching: input.switching, startable, run }),
     input,
     revising,
     active,
     blocked: !revising && input.full,
     submit,
-    submitLabel: submitText(input.switching, Boolean(command), mode),
-    canSubmit: command
-      ? compact.available && !input.switching
-      : active.canSave && !isCompacting(task),
     note: composerNote(input.switching, command, compact.note(command) || active.status),
     comments: revising ? revision.notes : input.notes,
     // 退回会记录验收决定，不能误按回车提交；整理上下文不影响验收。
     enterSubmits: !revising || Boolean(command),
   }
+}
+
+/** 不写内容也能直接发送时，按钮名称说明实际会开始、重试还是继续。 */
+const submission = ({
+  mode,
+  run,
+  command,
+  input,
+}: {
+  mode: ComposerMode
+  run: Run | undefined
+  command: boolean
+  input: ReturnType<typeof useTaskRunInput>
+}) => {
+  const canStart = mode !== 'revise' && !command && input.canStart
+  return {
+    canStart,
+    submitLabel: canStart ? startLabel(run) : submitText(input.switching, command, mode),
+  }
+}
+
+const inputPlaceholder = ({
+  mode,
+  switching,
+  startable,
+  run,
+}: {
+  mode: ComposerMode
+  switching: boolean
+  startable: boolean
+  run: Run | undefined
+}) => {
+  if (switching) return '写下交接后要继续做的事'
+  return startable ? startPlaceholder(run) : composerCopy[mode].placeholder
 }
 
 const composerNote = (
@@ -70,8 +122,7 @@ const TaskRunInputForm = (props: ComposerContext) => {
   const { t } = useI18n()
   const { task, state, actions } = props
   const composer = useComposer(props)
-  const { mode, input, revising, active, blocked } = composer
-  const placeholder = input.switching ? '写下交接后要继续做的事' : composerCopy[mode].placeholder
+  const { mode, input, revising, active, blocked, placeholder } = composer
   return (
     <form
       className="task-run-composer"
@@ -91,7 +142,7 @@ const TaskRunInputForm = (props: ComposerContext) => {
         value={active.text}
         disabled={blocked || actions.busy}
         onChange={(event) => active.setText(event.target.value)}
-        onKeyDown={composer.enterSubmits ? submitOnEnter : undefined}
+        onKeyDown={composer.enterSubmits ? submitOnEnter(composer.canSend) : undefined}
       />
       <AttachmentList attachments={input.attachments} />
       <ComposerControls {...props} composer={composer} />
@@ -118,30 +169,11 @@ const ComposerNote = ({ text }: { text: string }) => {
   )
 }
 
-const SubmitButton = ({
-  label,
-  disabled,
-  switching,
-}: {
-  label: string
-  disabled: boolean
-  switching: boolean
-}) => (
-  <button
-    className={switching ? 'primary' : undefined}
-    type="submit"
-    aria-label={label}
-    title={label}
-    disabled={disabled}
-  >
-    {label}
-  </button>
-)
-
-const submitOnEnter = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+/** 空输入框里误按回车不启动执行，没有内容时只能点按钮。 */
+const submitOnEnter = (allowed: boolean) => (event: KeyboardEvent<HTMLTextAreaElement>) => {
   if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
   event.preventDefault()
-  event.currentTarget.form?.requestSubmit()
+  if (allowed) event.currentTarget.form?.requestSubmit()
 }
 
 const ComposerControls = ({
@@ -151,7 +183,6 @@ const ComposerControls = ({
   composer,
 }: ComposerContext & { composer: ReturnType<typeof useComposer> }) => {
   const { input, active } = composer
-  const { t } = useI18n()
   return (
     <div className="task-composer-fields">
       <AttachButton attachments={input.attachments} disabled={actions.busy} />
@@ -174,11 +205,27 @@ const ComposerControls = ({
           disabled={actions.busy || isCompacting(task)}
         />
       )}
-      <SubmitButton
-        label={t(composer.submitLabel)}
-        switching={input.switching}
-        disabled={actions.busy || !composer.canSubmit}
-      />
+      <ComposerActions actions={actions} composer={composer} />
+    </div>
+  )
+}
+
+/** 平时只有发送；执行中换成停止，写了补充时两个都在，停止不必先清空输入。 */
+const ComposerActions = ({
+  actions,
+  composer,
+}: Pick<ComposerContext, 'actions'> & { composer: ReturnType<typeof useComposer> }) => {
+  const { run, canSend, canStart } = composer
+  const stoppable = canStop(run)
+  return (
+    <div className="composer-actions">
+      {stoppable && <StopButton run={run} actions={actions} />}
+      {(!stoppable || canSend) && (
+        <SendButton
+          label={composer.submitLabel}
+          disabled={actions.busy || !(canSend || canStart)}
+        />
+      )}
     </div>
   )
 }

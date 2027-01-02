@@ -110,7 +110,7 @@ for (const words of [
         assert.equal(await roles.locator(`option[value="${role.id}"]`).count(), 0)
 
         await page.locator('.sidebar-project-task').getByText('停用后继续').click()
-        await page.locator('.run-controls button').click()
+        await page.locator('.composer-send').click()
         await blocked.getByRole('heading', { name: words.blocked, exact: true }).waitFor()
         await mkdir('.tmp/evidence', { recursive: true })
         await page.screenshot({ path: `.tmp/evidence/role-disabled-${words.language}.png` })

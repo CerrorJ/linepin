@@ -61,7 +61,7 @@ for (const language of ['zh-CN', 'en'] as const)
           .click()
         await blocked.waitFor({ state: 'detached' })
         const start = page
-          .locator('.run-controls')
+          .locator('.composer-actions')
           .getByRole('button', { name: language === 'en' ? 'Start' : '开始执行', exact: true })
         await start.click()
         await held.waitFor()

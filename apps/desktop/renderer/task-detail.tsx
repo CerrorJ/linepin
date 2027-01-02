@@ -6,6 +6,7 @@ import type { Run, Task, WorkspaceSnapshot } from '@linepin/agent-team-kernel/pr
 import type { WorkspaceActions } from './use-workspace'
 import { useI18n } from './preferences'
 import { Icon } from './icon'
+import type { RunFocus } from './navigation'
 import { TaskStatusBadge } from './task-status-badge'
 import { useTaskRail } from './use-task-rail'
 import { ChangeCard } from './change-card'
@@ -31,17 +32,25 @@ interface TaskContext {
   openSchedules: () => void
 }
 
-export const TaskDetail = (context: TaskContext & { back: ReactNode }) => {
+export const TaskDetail = (
+  context: TaskContext & { back: ReactNode; focus: RunFocus | undefined },
+) => {
   const { task, state, actions, selectTask, back } = context
   const { t } = useI18n()
   const rail = useTaskRail()
   const run = taskRuns(state, task.id).at(-1)
-  const scroll = useConversationScroll(task.id, conversationAnchor(task, run, state))
+  const scroll = useConversationScroll(task.id, conversationAnchor(task, run, state), context.focus)
   return (
     <article className="task-detail" data-rail-open={rail.open} onKeyDown={rail.escape}>
       <div className="task-detail-main">
         <TaskDetailHead task={task} run={run} back={back} rail={rail}>
-          <ConversationMenu task={task} state={state} actions={actions} />
+          <ConversationMenu
+            task={task}
+            run={run}
+            state={state}
+            actions={actions}
+            openTask={selectTask}
+          />
         </TaskDetailHead>
         {/* 对话即任务现场：执行记录与交付详情收进右侧面板，不再分页签。 */}
         <section className="task-detail-content" aria-label={t('对话')} ref={scroll}>
@@ -50,7 +59,7 @@ export const TaskDetail = (context: TaskContext & { back: ReactNode }) => {
           </div>
         </section>
         <footer className="task-compose-dock">
-          <ReviewBar task={task} run={run} state={state} actions={actions} openTask={selectTask} />
+          <ReviewBar task={task} run={run} state={state} actions={actions} />
           <TeamCollaboration
             task={task}
             state={state}
@@ -143,16 +152,7 @@ const TaskConversationBody = ({
       <MemberRequests task={task} state={state} actions={actions} selectTask={selectTask} />
       <div className="task-run-actions">
         <RunControls task={task} run={run} actions={actions} project={project} />
-        {run && (
-          <ChangeCard
-            openTask={selectTask}
-            key={run.id}
-            task={task}
-            run={run}
-            state={state}
-            actions={actions}
-          />
-        )}
+        {run && <ChangeCard key={run.id} task={task} run={run} state={state} actions={actions} />}
       </div>
     </>
   )

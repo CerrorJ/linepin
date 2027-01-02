@@ -7,7 +7,7 @@
 .task-composer-fields {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px;
   align-items: center;
   padding-top: 4px;
 }
@@ -16,9 +16,16 @@
   max-height: 160px;
 }
 
-/* 窄窗口或长文案放不下时按钮换到下一行，模型名称和箭头始终完整。 */
-.task-composer-fields > button[type='submit'] {
+/* 发送与停止固定在右侧，新对话和对话内的输入框相同。 */
+.composer-actions {
+  display: flex;
+  gap: 4px;
   margin-inline-start: auto;
+}
+
+.composer-stop {
+  background: var(--surface);
+  color: var(--text);
 }
 
 .task-composer-note {

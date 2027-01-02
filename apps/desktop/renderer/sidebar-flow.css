@@ -1,0 +1,45 @@
+/* 对话下的交接流程：左侧细线表示从属，每深一层再缩进一格。 */
+.sidebar-flow,
+.sidebar-flow ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sidebar-flow {
+  margin: 2px 0 4px 15px;
+  padding-left: 8px;
+  border-left: 1px solid var(--line-strong);
+}
+
+.sidebar-flow ul {
+  padding-left: 16px;
+}
+
+.sidebar-flow-item.nav-item {
+  min-height: var(--control-sm);
+  font-size: var(--text-xs);
+  font-weight: 400;
+}
+
+.sidebar-flow-item > svg {
+  flex: none;
+}
+
+.sidebar-flow-item small {
+  color: var(--subtle);
+  font-size: inherit;
+}
+
+.sidebar-flow-item[aria-current='location'] {
+  color: var(--nav-active-text);
+}
+
+/* 展开状态由箭头方向表示，不需要常驻底色。 */
+.sidebar-flow-toggle[aria-expanded='true']:not(:hover) {
+  background: transparent;
+  color: var(--muted);
+}

@@ -193,7 +193,7 @@ const HandoffDivider = ({ previous, run }: { previous: Run | undefined; run: Run
   const { t } = useI18n()
   if (!previous || previous.roleSnapshot.cli === run.roleSnapshot.cli) return null
   return (
-    <p className="handoff-divider">
+    <p className="handoff-divider" data-run-start={run.id}>
       {cliDisplayName[previous.roleSnapshot.cli]} → {cliDisplayName[run.roleSnapshot.cli]} ·{' '}
       {t('原对话交接')}
     </p>
@@ -206,9 +206,7 @@ const QueueStatus = ({ count, task }: { count: number; task: Task }) => {
   return (
     <p className="muted">
       {t('待处理补充 · N').replace('N', String(count))}{' '}
-      {!task.collaboration &&
-        task.status === 'in_progress' &&
-        t('等待本轮结束后，点击「带上补充继续」。')}
+      {!task.collaboration && task.status === 'in_progress' && t('本轮结束后点发送继续。')}
     </p>
   )
 }

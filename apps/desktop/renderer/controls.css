@@ -110,6 +110,7 @@
 
 .icon-button.primary:hover:not(:disabled) {
   background: var(--action-hover);
+  color: var(--action-text);
 }
 
 .icon-button.primary:disabled {

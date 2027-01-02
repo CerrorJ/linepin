@@ -256,25 +256,56 @@ input[type='search']::-webkit-search-cancel-button {
   cursor: pointer;
 }
 
-/* 桌面端细滚动条，替代 Windows 厚重原生轨道 */
-::-webkit-scrollbar {
+/* 数字框不显示原生增减箭头：直接输入即可，上下方向键仍可增减。 */
+input[type='number']::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+/* 时间直接键入，不显示原生时钟按钮；日期仍需要日历，只把按钮换成同一套图标。 */
+input[type='time']::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+input[type='datetime-local']::-webkit-calendar-picker-indicator {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  background: var(--muted);
+  mask: var(--icon-calendar) center / contain no-repeat;
+  cursor: pointer;
+}
+
+/* 正在编辑的时、分、日期段，与文字选区同色。 */
+::-webkit-datetime-edit-fields-wrapper > :focus {
+  background: var(--text-selection);
+  color: var(--text);
+}
+
+/* 桌面端细滚动条，替代厚重的原生轨道。下拉菜单弹层是伪元素，全局规则匹配不到，必须单独列出。 */
+::-webkit-scrollbar,
+::picker(select)::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track,
-::-webkit-scrollbar-corner {
+::-webkit-scrollbar-corner,
+::picker(select)::-webkit-scrollbar-track,
+::picker(select)::-webkit-scrollbar-corner {
   background: transparent;
 }
 
-::-webkit-scrollbar-thumb {
+::-webkit-scrollbar-thumb,
+::picker(select)::-webkit-scrollbar-thumb {
   border: 2px solid transparent;
   border-radius: 999px;
   background: var(--line-strong);
   background-clip: content-box;
 }
 
-::-webkit-scrollbar-thumb:hover {
+::-webkit-scrollbar-thumb:hover,
+::picker(select)::-webkit-scrollbar-thumb:hover {
   background: var(--subtle);
   background-clip: content-box;
 }

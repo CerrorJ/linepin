@@ -17,8 +17,14 @@ export const footerNavigation = [
   { id: 'settings', label: '设置', pages: ['settings'] },
 ] as const satisfies readonly { id: NavigationId; label: string; pages: readonly NavigationId[] }[]
 
+/** 打开对话后要定位到的那次执行；每次点击都是新对象，重复点击同一段也会重新定位。 */
+export interface RunFocus {
+  runId: string
+}
+
 export interface TaskEntry {
   taskId: string
   projectId: string
   visit: number
+  focus?: RunFocus
 }

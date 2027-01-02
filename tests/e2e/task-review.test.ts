@@ -1,6 +1,7 @@
 import { openTaskSite, setDisplayPreferences, openConversation } from './navigation-helpers'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import type { Page } from 'playwright'
 import { execFileSync } from 'node:child_process'
 import { mkdir, writeFile } from 'node:fs/promises'
 import {
@@ -16,6 +17,14 @@ import {
 import { prepareChangedDeliveryFixture, prepareDeliveryFixture } from './delivery-fixture'
 import { openDeliveryReview, acceptDelivery, requestChanges } from './delivery-helpers'
 import { confirmPreflight } from './preflight-helpers'
+
+/** 另开对话是低频操作，收在对话标题栏的“⋯”菜单里。 */
+const openFollowUp = async (page: Page) => {
+  await page.getByRole('button', { name: /^(当前对话操作|Actions for this conversation)$/ }).click()
+  await page
+    .getByRole('menuitem', { name: /^(换 CLI 或角色另开对话|New chat with another CLI or role)$/ })
+    .click()
+}
 
 test(
   '受控历史SQLite夹具+实际窗口：旧Run快照及旧交付只读，当前验收无自动通过',
@@ -58,13 +67,12 @@ test(
       await history.waitFor({ state: 'hidden' })
       assert.deepEqual(await snapshot(page), before)
       const card = await openDeliveryReview(page)
-      await card.getByRole('button', { name: '要求修改', exact: true }).waitFor()
       await card.getByRole('button', { name: '验收通过', exact: true }).waitFor()
       const revision = page.getByRole('textbox', { name: '说明要修改什么' })
       await revision.fill('为什么这样做？')
       await revision.press('Enter')
       assert.equal(await revision.inputValue(), '为什么这样做？\n')
-      await card.getByRole('button', { name: '换 CLI 或角色另开对话' }).click()
+      await openFollowUp(page)
       const question = page.getByRole('dialog', { name: '换 CLI 或角色另开对话' })
       assert.match(
         await question.getByLabel('参考上次交付').inputValue(),
@@ -115,7 +123,7 @@ test(
       assert.equal(state.runs.filter((run) => run.taskId === fixture.taskId).length, 2)
       const restored = page.locator('.task-run-actions').getByRole('region', { name: 'Changes' })
       await restored.getByText('Accepted', { exact: true }).waitFor()
-      await restored.getByRole('button', { name: 'New chat with another CLI or role' }).click()
+      await openFollowUp(page)
       await page.getByLabel('Previous delivery for reference').waitFor()
       await page.keyboard.press('Escape')
       assert.equal(
@@ -274,7 +282,7 @@ test('另开对话只新建同项目任务，不改写已有验收或运行记�
       await openConversation(page, fixture.taskId)
       if (index === 1) await acceptDelivery(page)
       const baseline = await snapshot(page)
-      await page.getByRole('button', { name: action, exact: true }).click()
+      await openFollowUp(page)
       const dialog = page.getByRole('dialog', { name: action, exact: true })
       await dialog.getByRole('combobox', { name: '角色或团队', exact: true }).selectOption(role.id)
       const title = '交付后续 ' + index

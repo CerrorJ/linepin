@@ -29,29 +29,26 @@ export const HistorySessionPicker = (props: PickerContext) => {
   if (value) return <SelectedSession value={value} clear={() => change(undefined)} />
   if (!project || usesModelProfile(choice)) return null
   return (
-    <div className="history-session">
-      <CreateDialog
-        title="从历史会话继续"
-        error=""
-        primary={false}
-        quiet
-        closeIcon
-        disabled={disabled}
-        triggerIcon={<Icon name="clock" />}
-      >
-        {(close) => (
-          <SessionList
-            project={project}
-            choice={choice}
-            select={(session) => {
-              change({ id: session.id, title: session.title, cli: choice.cli })
-              close()
-              focusGoal()
-            }}
-          />
-        )}
-      </CreateDialog>
-    </div>
+    <CreateDialog
+      title="从历史会话继续"
+      error=""
+      iconOnly
+      closeIcon
+      disabled={disabled}
+      triggerIcon={<Icon name="clock" />}
+    >
+      {(close) => (
+        <SessionList
+          project={project}
+          choice={choice}
+          select={(session) => {
+            change({ id: session.id, title: session.title, cli: choice.cli })
+            close()
+            focusGoal()
+          }}
+        />
+      )}
+    </CreateDialog>
   )
 }
 

@@ -30,24 +30,45 @@ interface InputContext {
   state: WorkspaceSnapshot
   actions: WorkspaceActions
   mode: ComposerMode
+  /** 对话空闲且可以启动；此时发送即执行，不写内容也可以。 */
+  startable: boolean
 }
 
-/** 发送消息与改选模型共用一次提交；切换 CLI 必须与新消息一并保存。 */
-export const useTaskRunInput = (context: InputContext) => {
-  const { task, actions, mode } = context
-  const launches = useLaunchRequests()
+/** 输入框里尚未提交的内容：文字、附件、行评论与改选的模型。 */
+const useRunInputDraft = (context: InputContext) => {
   const [text, setText] = useState('')
-  const [status, setStatus] = useState('')
   const model = useConversationModel(context)
-  const supplement = useSupplement(task)
+  const supplement = useSupplement(context.task)
   const [files, setFiles] = useState<Attachment[]>([])
   const attachments = useAttachments(files, setFiles, !supplement.full)
   const review = useTeamFeedback(context)
   const message = supplement.full ? '' : reviewReason(text, review.notes)
   // 已完成的对话只能由新消息重新开始，单独改模型没有可执行的内容。
   const canSave = Boolean(message) || model.canUpdate
+  // 切换 CLI 和附件都要随消息保存，缺少文字时不能直接启动，否则会被悄悄忽略。
+  const incomplete = model.switching || attachments.uploading || files.length > 0
+  return {
+    ...{ text, setText, model, supplement, files, attachments, review, message, canSave },
+    canStart: context.startable && !canSave && !incomplete,
+    saved: (entryId: string | undefined) => {
+      review.clear()
+      supplement.settle(entryId)
+      setText('')
+      setFiles([])
+      model.reset()
+    },
+  }
+}
+
+/** 发送消息与改选模型共用一次提交；切换 CLI 必须与新消息一并保存。 */
+export const useTaskRunInput = (context: InputContext) => {
+  const { task, actions, mode } = context
+  const launches = useLaunchRequests()
+  const [status, setStatus] = useState('')
+  const draft = useRunInputDraft(context)
+  const { model, supplement, attachments, canSave, canStart } = draft
   /** content 缺省为输入框里的文字；带附件的修改意见由调用方拼好后传入。 */
-  const send = async (content = message): Promise<boolean> => {
+  const send = async (content = draft.message): Promise<boolean> => {
     if (actions.busy || attachments.uploading) return false
     if (content.length > taskSupplementLength) {
       setStatus('请先精简消息和行评论，再发送。')
@@ -58,38 +79,39 @@ export const useTaskRunInput = (context: InputContext) => {
       type: 'task.updateRunInput',
       taskId: task.id,
       expectedVersion: task.version,
-      ...withFiles(entry, files),
+      ...withFiles(entry, draft.files),
       ...model.update,
     })
     if (!receipt) {
       setStatus('保存未确认，输入已保留')
       return false
     }
-    review.clear()
-    supplement.settle(entry?.id)
-    setText('')
-    setFiles([])
-    model.reset()
-    setStatus(savedStatus[mode])
-    // 上次执行已结束时发送即继续；只改模型不替用户启动执行。
-    if (startsRun[mode] && entry) launches.request(task.id)
+    draft.saved(entry?.id)
+    const starts = startsAfterSend(context, Boolean(entry))
+    setStatus(starts ? '' : savedStatus[mode])
+    if (starts) launches.request(task.id)
     return true
   }
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (canSave) await send()
+    else if (canStart && !actions.busy) launches.request(task.id)
   }
   return {
     ...model,
-    notes: review.notes.length,
-    ...{ text, setText, attachments, full: supplement.full, status, submit, send, canSave },
+    notes: draft.review.notes.length,
+    ...{ text: draft.text, setText: draft.setText, attachments, full: supplement.full },
+    ...{ status, submit, send, canSave, canStart },
   }
 }
+
+const startsAfterSend = ({ startable, mode }: InputContext, hasMessage: boolean) =>
+  startable || (startsRun[mode] && hasMessage)
 
 const withFiles = (entry: { id: string; text: string } | undefined, files: Attachment[]) =>
   entry ? { supplement: { ...entry, attachmentIds: files.map((file) => file.id) } } : {}
 
-/** 上次执行已结束的两种情况，新消息会立即开始下一次执行。 */
+/** 待验收或已完成的对话，新消息会让它重新变为可执行并立即开始。 */
 const startsRun: Record<ComposerMode, boolean> = {
   revise: true,
   continue: true,

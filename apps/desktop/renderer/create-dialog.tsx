@@ -14,6 +14,8 @@ interface CreateDialogProps {
   disabled?: boolean
   closeIcon?: boolean
   triggerIcon?: ReactNode
+  /** 触发按钮只显示图标，名称放在读屏和悬停提示里。 */
+  iconOnly?: boolean
   hideTrigger?: boolean
   /** 触发按钮的次级外观；默认是带边框的普通按钮。 */
   quiet?: boolean
@@ -33,8 +35,8 @@ export const CreateDialog = ({
   hideTrigger = false,
   triggerIcon,
   quiet = false,
+  iconOnly,
 }: CreateDialogProps) => {
-  const { t } = useI18n()
   const dialog = useCreateDialog()
   const dismiss = () => {
     if (dialog.close()) onClosed?.()
@@ -45,15 +47,14 @@ export const CreateDialog = ({
   return (
     <>
       {!hideTrigger && (
-        <button
-          type="button"
+        <DialogTrigger
+          label={trigger ?? title}
+          icon={triggerIcon}
           className={triggerClass(primary, quiet)}
-          onClick={dialog.show}
+          iconOnly={iconOnly}
           disabled={disabled}
-        >
-          {triggerIcon}
-          <span>{t(trigger ?? title)}</span>
-        </button>
+          show={dialog.show}
+        />
       )}
       {dialog.open && (
         <CreateDialogSurface
@@ -67,6 +68,44 @@ export const CreateDialog = ({
         </CreateDialogSurface>
       )}
     </>
+  )
+}
+
+const DialogTrigger = ({
+  label,
+  icon,
+  className,
+  iconOnly,
+  disabled,
+  show,
+}: {
+  label: string
+  icon: ReactNode
+  className: string | undefined
+  iconOnly: boolean | undefined
+  disabled: boolean
+  show: () => void
+}) => {
+  const { t } = useI18n()
+  if (iconOnly)
+    return (
+      <button
+        type="button"
+        className="icon-button"
+        data-size="sm"
+        aria-label={t(label)}
+        title={t(label)}
+        onClick={show}
+        disabled={disabled}
+      >
+        {icon}
+      </button>
+    )
+  return (
+    <button type="button" className={className} onClick={show} disabled={disabled}>
+      {icon}
+      <span>{t(label)}</span>
+    </button>
   )
 }
 

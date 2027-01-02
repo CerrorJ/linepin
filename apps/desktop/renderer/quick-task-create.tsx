@@ -36,7 +36,8 @@ export const QuickTaskCreate = ({
       aria-label={t('新建对话')}
       onSubmitCapture={() => setAttempted(true)}
       onKeyDown={(event) => {
-        if (event.key === 'Escape') dismiss()
+        // 先收起打开着的说明浮层，再按一次才离开页面。
+        if (event.key === 'Escape' && !event.currentTarget.querySelector(':popover-open')) dismiss()
       }}
     >
       <header className="quick-task-intro">
@@ -45,7 +46,6 @@ export const QuickTaskCreate = ({
             ? t('新对话')
             : projectLabel(workspaceProject(actions.state, workspace), t)}
         </h1>
-        <p>{t('描述要做的事，选好 CLI 就能开始；需要固定职责时再选角色。')}</p>
       </header>
       <div className="new-conversation-input">
         {attempted && actions.error && <QuickTaskError message={t(actions.error)} />}

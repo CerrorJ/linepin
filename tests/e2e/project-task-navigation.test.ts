@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { access, mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { test } from 'node:test'
+import type { Locator, Page } from 'playwright'
 import {
   configure,
   createFixture,
@@ -57,8 +58,9 @@ test('项目内新建对话以项目ID归属，同名项目不会串会话', { t
     assert.equal(await goal.inputValue(), '')
     assert.equal(await goal.evaluate((element) => element === document.activeElement), true)
     assert.equal(await draft.getByLabel('所属项目', { exact: true }).count(), 0)
-    await goal.fill('项目乙的会话')
+    // 已有对话后不再给示例。
     assert.equal(await draft.locator('.example-prompts').count(), 0)
+    await goal.fill('项目乙的会话')
     const other = await openProjectComposer(page, projectA.id)
     assert.equal(await other.getByLabel('任务目标').inputValue(), '')
     await other.getByLabel('任务目标').fill('项目甲未发送')
@@ -91,6 +93,26 @@ test('项目内新建对话以项目ID归属，同名项目不会串会话', { t
   }
 })
 
+/** 直接改原文件的提示不点开也能看到，完整说明点开才显示；窄窗英文暗色下不溢出。 */
+const checkScope = async (form: Locator, page: Page) => {
+  await form.getByText('直接修改原文件', { exact: true }).waitFor()
+  assert.equal(await form.getByText('退回不会撤销').isVisible(), false)
+  await page.screenshot({ path: '.tmp/evidence/composer-plain-zh-light.png', scale: 'css' })
+  await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
+  await page.setViewportSize({ width: 700, height: 760 })
+  await page.getByRole('button', { name: /Edits original files/ }).click()
+  const details = page.locator('.scope-popover')
+  await details.getByText(/does not undo edits/).waitFor()
+  const box = (await details.boundingBox())!
+  assert.ok(box.x >= 0 && box.x + box.width <= 700 && box.y + box.height <= 760)
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+  await page.screenshot({
+    path: '.tmp/evidence/composer-plain-en-dark-700.png',
+    scale: 'css',
+    animations: 'disabled',
+  })
+}
+
 test('普通本机文件夹可在真实项目弹窗中创建，且不初始化 Git', { timeout: 60000 }, async () => {
   const fixture = await createFixture()
   const folder = join(fixture.repository, 'plain-folder')
@@ -113,6 +135,7 @@ test('普通本机文件夹可在真实项目弹窗中创建，且不初始化 G
     assert.equal(project?.gitAtRegistration, false)
     assert.equal(project?.repositoryPath, folder)
     await assert.rejects(access(join(folder, '.git')), { code: 'ENOENT' })
+    await checkScope(await openProjectComposer(page, project!.id), page)
     await quit(application)
   } finally {
     await application.close().catch(() => undefined)

@@ -80,12 +80,18 @@
   box-shadow: none;
 }
 
+/* 窄窗口放不下时逐项换行，发送始终在最后一行右侧。 */
 .new-conversation-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 4px;
   padding-top: 8px;
+}
+
+.new-conversation-actions > .composer-choices,
+.new-conversation-actions > .composer-choices > .engine-fields {
+  display: contents;
 }
 
 .task-role-select {
@@ -179,7 +185,7 @@
   min-width: 0;
 }
 
-/* 执行位置与它的说明同一行；窄窗时说明折到下一行。 */
+/* 执行位置与它的说明同一行，外观与输入框里的选项一致。 */
 .conversation-workspace {
   display: flex;
   flex-wrap: wrap;
@@ -192,5 +198,13 @@
   width: auto;
   max-width: 220px;
   min-height: var(--control-sm);
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--muted);
   font-size: var(--text-xs);
+}
+
+.conversation-workspace select:hover:not(:disabled) {
+  background-color: var(--surface-hover);
+  color: var(--text);
 }

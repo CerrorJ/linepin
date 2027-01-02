@@ -63,7 +63,7 @@ test(
         .getByRole('region', { name: '暂时无法开始', exact: true })
         .getByRole('button', { name: '取消', exact: true })
         .click()
-      await detail.locator('.run-controls').getByRole('button', { name: '开始执行' }).waitFor()
+      await detail.locator('.composer-actions').getByRole('button', { name: '开始执行' }).waitFor()
       const capture = await assertNeutralAppearance(page)
       assert.ok(capture.darkContrast >= 4.5)
       assert.ok(capture.lightContrast >= 4.5)
@@ -182,7 +182,7 @@ test(
 const assertNeutralAppearance = async (page: Page) => {
   const measure = async () => {
     const [backgroundColor, color] = await page.evaluate(() => {
-      const button = document.querySelector('.task-run-actions .primary')
+      const button = document.querySelector('.composer-send')
       if (!button) throw new Error('TASK_PRIMARY_ACTION_MISSING')
       const css = getComputedStyle(button)
       return [css.backgroundColor, css.color] as const

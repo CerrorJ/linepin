@@ -269,6 +269,10 @@ test('设置里可以查看用量、后台选项、更新与反馈入口', { tim
     const sections = page.getByRole('navigation', { name: '设置分类' })
     await sections.getByRole('button', { name: '用量', exact: true }).click()
     await page.getByRole('region', { name: '用量', exact: true }).waitFor()
+    const limit = page.getByRole('spinbutton', { name: /每月用量提醒/ })
+    await limit.fill('3')
+    await page.screenshot({ path: '.tmp/evidence/usage-limit.png', scale: 'css' })
+    await limit.fill('')
     await page.screenshot({ path: '.tmp/evidence/usage.png' })
     await sections.getByRole('button', { name: '通知与后台', exact: true }).click()
     const awake = page.getByRole('checkbox', { name: '执行期间防止电脑自动睡眠', exact: true })
@@ -285,23 +289,51 @@ test('设置里可以查看用量、后台选项、更新与反馈入口', { tim
   }),
 )
 
+/** 只改写页面读到的执行状态，用来显示提示；不代表真实 CLI 正在运行。 */
+const showAsRunning = (application: ElectronApplication) =>
+  application.evaluate(({ ipcMain }) => {
+    const handlers = (
+      ipcMain as unknown as {
+        _invokeHandlers: Map<string, (event: unknown, raw: unknown) => Promise<unknown>>
+      }
+    )._invokeHandlers
+    const original = handlers.get('workflow:snapshot')
+    if (!original) throw new Error('SNAPSHOT_HANDLER_REQUIRED')
+    ipcMain.removeHandler('workflow:snapshot')
+    ipcMain.handle('workflow:snapshot', async (event, raw: unknown) => {
+      const state = (await original(event, raw)) as { runs: object[] }
+      return { ...state, runs: state.runs.map((run) => ({ ...run, processState: 'active' })) }
+    })
+  })
+
+test(
+  '通知提示不点也只出现一次：切换页面即收起，返回和重新载入后都不再显示',
+  { timeout: 90000 },
+  () =>
+    inConversation(async ({ page, application, fixture }) => {
+      await showAsRunning(application)
+      const prompt = page.getByRole('button', { name: '开启通知', exact: true })
+      await prompt.waitFor()
+      await page.getByRole('button', { name: '定时任务', exact: true }).click()
+      await prompt.waitFor({ state: 'detached' })
+      await openConversation(page, fixture.taskId)
+      // 通知状态每 5 秒读取一次，等过一轮再确认没有重新出现。
+      await page.waitForTimeout(5500)
+      assert.equal(await prompt.count(), 0)
+      await page.reload()
+      await openConversation(page, fixture.taskId)
+      await page.waitForTimeout(5500)
+      assert.equal(await prompt.count(), 0)
+      const status = (await page.evaluate(() => window.weftpilot?.notifications.status())) as {
+        preferences: { enabled: boolean }
+      }
+      assert.equal(status.preferences.enabled, false, '没有选择时不替用户开启')
+    }),
+)
+
 test('第一次有执行时询问是否开启通知；英文与暗色下完整显示', { timeout: 90000 }, () =>
   inConversation(async ({ page, application }) => {
-    // 只改写页面读到的执行状态，用来显示提示；不代表真实 CLI 正在运行。
-    await application.evaluate(({ ipcMain }) => {
-      const handlers = (
-        ipcMain as unknown as {
-          _invokeHandlers: Map<string, (event: unknown, raw: unknown) => Promise<unknown>>
-        }
-      )._invokeHandlers
-      const original = handlers.get('workflow:snapshot')
-      if (!original) throw new Error('SNAPSHOT_HANDLER_REQUIRED')
-      ipcMain.removeHandler('workflow:snapshot')
-      ipcMain.handle('workflow:snapshot', async (event, raw: unknown) => {
-        const state = (await original(event, raw)) as { runs: object[] }
-        return { ...state, runs: state.runs.map((run) => ({ ...run, processState: 'active' })) }
-      })
-    })
+    await showAsRunning(application)
     await setDisplayPreferences(page, { language: 'en', theme: 'dark' })
     const enable = page.getByRole('button', { name: 'Turn on notifications', exact: true })
     await enable.waitFor()

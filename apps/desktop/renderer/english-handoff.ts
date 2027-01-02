@@ -7,7 +7,11 @@ export const englishHandoff: Record<string, string> = {
     'Send or remove line comments in the conversation before merging.',
   '待处理补充 · N': 'Queued messages · N',
   '第 N 次执行': 'Run N',
-  '等待本轮结束后，点击「带上补充继续」。': 'After this run ends, select Continue with your notes.',
+  '本轮结束后点发送继续。': 'Send after this run ends to continue.',
+  '点发送开始执行，也可以先补充要求': 'Send to start, or add a note first',
+  '点发送带上补充继续，也可以接着说': 'Send to continue with your notes, or add more',
+  '点发送重新执行，也可以补充要求': 'Send to run again, or add a note',
+  '要修改就在下方说明。': 'Describe any changes below.',
   '项目与角色说明、验收条件也会随任务发送。':
     'Project and role instructions and acceptance criteria are also shared.',
   '正在切换 CLI，请先取消切换再整理上下文。':
@@ -30,6 +34,7 @@ export const englishHandoff: Record<string, string> = {
   '执行结束后可以切换 CLI': 'Switch CLI when the run ends',
   '直接修改原文件，退回不会撤销': 'Edits original files. Requesting changes does not undo edits.',
   权限说明: 'Permissions',
+  直接修改原文件: 'Edits original files',
   '命令以你的账号执行，可联网及访问项目外文件。隔离分支只隔离代码改动。危险操作依赖模型主动申请审批。':
     'Commands run as you and can access the network and files outside this project. Separate branches isolate code changes only. Approval depends on the model asking before risky actions.',
   交接预览: 'Handoff preview',
@@ -71,5 +76,8 @@ export const englishHandoff: Record<string, string> = {
     'These are agent reports and command logs. Test results have not been independently verified.',
   暂无交付说明: 'No delivery notes',
   原对话交接: 'Handoff in this conversation',
+  交接流程: 'Handoffs',
+  展开交接流程: 'Show handoffs',
+  收起交接流程: 'Hide handoffs',
   交接并继续: 'Switch and continue',
 }

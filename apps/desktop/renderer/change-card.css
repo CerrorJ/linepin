@@ -55,6 +55,10 @@
   border-top: 1px solid var(--line);
 }
 
+.change-card > footer:empty {
+  display: none;
+}
+
 .change-files {
   margin: 0;
   padding: 0;
@@ -185,6 +189,7 @@
 }
 
 .change-outcome {
+  max-width: none;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -198,15 +203,4 @@
 
 .change-outcome[data-decision='accepted'] :is(strong, .icon) {
   color: var(--status-complete);
-}
-
-.execution-scope {
-  display: block;
-  color: var(--muted);
-  font-size: var(--text-xs);
-  overflow-wrap: anywhere;
-}
-
-.execution-scope strong {
-  color: var(--error);
 }

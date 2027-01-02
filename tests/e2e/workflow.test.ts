@@ -221,7 +221,7 @@ test(
         else await startExecution(page)
         await page.getByRole('button', { name: '停止', exact: true }).click()
         await page
-          .locator('.run-controls')
+          .locator('.composer-actions')
           .getByRole('button', { name: '重新执行', exact: true })
           .waitFor({ timeout: 15000 })
         const state = await snapshot(page)

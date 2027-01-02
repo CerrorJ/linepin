@@ -104,7 +104,10 @@ const PageFrame = (props: PageFrameProps) => {
   return (
     <main className="main-shell">
       <TopBar projectName={draftProjectId || settingsOpen ? undefined : projectName} />
-      <WorkspaceNotices state={actions.state} />
+      <WorkspaceNotices
+        state={actions.state}
+        place={[props.page, props.entry.taskId, draftProjectId, settingsOpen].join(':')}
+      />
       <div className="workspace-primary" hidden={Boolean(draftProjectId) || settingsOpen}>
         <div className="page-content">
           <ErrorBoundary resetKey={`${props.page}:${props.entry.taskId}`}>

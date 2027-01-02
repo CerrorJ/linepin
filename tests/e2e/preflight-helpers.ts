@@ -18,7 +18,7 @@ export const confirmPreflight = async (page: Page) => {
 
 /** 对未自动启动的任务（取消过或从其他入口创建）显式开始或重新执行，再等待原位检查。 */
 export const startExecution = async (page: Page) => {
-  const button = page.locator('.run-controls').getByRole('button', {
+  const button = page.locator('.composer-actions').getByRole('button', {
     name: /^(开始执行|重新执行|带上补充继续|Start|Run again|Continue with your notes)$/,
   })
   if (await button.count()) await button.click()

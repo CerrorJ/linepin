@@ -56,15 +56,8 @@ const TaskAttention = ({ item, actions, openTask }: DetailContext) => {
       )}
       {run && (
         <>
-          <ChangeCard task={task} run={run} state={state} actions={actions} openTask={openTask} />
-          <ReviewBar
-            task={task}
-            run={run}
-            state={state}
-            actions={actions}
-            openTask={openTask}
-            revise={open}
-          />
+          <ChangeCard task={task} run={run} state={state} actions={actions} />
+          <ReviewBar task={task} run={run} state={state} actions={actions} revise={open} />
         </>
       )}
     </section>
