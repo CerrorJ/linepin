@@ -3,7 +3,6 @@ import { workflow } from './desktop-api'
 import { useI18n } from './preferences'
 import { KernelNotice, NotificationPrompt, UpdateNotice } from './system-notices'
 import { usePolled } from './use-polled'
-import { UsageNotice } from './usage-notice'
 import { useFeishuRestore } from './use-feishu-restore'
 import './owner-confirmation.css'
 
@@ -23,7 +22,6 @@ export const WorkspaceNotices = ({
       <KernelNotice />
       <NotificationPrompt state={state} place={place} />
       <UpdateNotice />
-      <UsageNotice state={state} />
       {health?.state === 'degraded' && (
         <div className="workspace-notice" role="alert">
           <p>

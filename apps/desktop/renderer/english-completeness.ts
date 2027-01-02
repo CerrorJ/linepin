@@ -44,23 +44,4 @@ export const englishCompleteness: Record<string, string> = {
   '一次最多带 10 个附件': 'You can attach up to 10 files at a time.',
   添加图片或文件: 'Add images or files',
   '添加图片或文件，也可以粘贴或拖入': 'Add images or files. You can also paste or drop them.',
-  用量: 'Usage',
-  '按 CLI 回报的数字统计，包含缓存读取。实际费用以服务商账单为准。':
-    'Based on what each CLI reports, including cache reads. Your provider’s bill is the actual cost.',
-  时间范围: 'Period',
-  今天: 'Today',
-  '近 7 天': 'Last 7 days',
-  本月: 'This month',
-  全部时间: 'All time',
-  'N 次执行': 'N runs',
-  '另有 N 次执行没有可用的数字，未计入。': 'Runs without usable numbers, not counted: N',
-  '按 CLI': 'By CLI',
-  按项目: 'By project',
-  '每月用量提醒（百万 tokens，留空不提醒）':
-    'Monthly usage reminder (million tokens, leave empty for none)',
-  '只在界面里提醒，不会停止执行，也不影响服务商的额度。':
-    'This only shows a reminder. It does not stop runs or change your provider’s limits.',
-  '本月已用 N tokens，超过了你设的提醒线。':
-    'You have used N tokens this month, which is over your reminder level.',
-  本月不再提醒: 'Dismiss for this month',
 }

@@ -243,7 +243,7 @@ test('内核意外退出后自动恢复，数据与对话仍可用', { timeout: 
   }),
 )
 
-test('设置里可以查看用量、后台选项、更新与反馈入口', { timeout: 90000 }, () =>
+test('设置里可以查看后台选项、更新与反馈入口', { timeout: 90000 }, () =>
   inConversation(async ({ page, application }) => {
     // 放慢保存，核对勾选不等写盘就有反应；随后一次按失败处理，核对恢复为实际值。
     await application.evaluate(({ ipcMain }) => {
@@ -267,13 +267,8 @@ test('设置里可以查看用量、后台选项、更新与反馈入口', { tim
     await page.getByRole('button', { name: '检查更新', exact: true }).waitFor()
     await page.screenshot({ path: '.tmp/evidence/about.png', fullPage: true })
     const sections = page.getByRole('navigation', { name: '设置分类' })
-    await sections.getByRole('button', { name: '用量', exact: true }).click()
-    await page.getByRole('region', { name: '用量', exact: true }).waitFor()
-    const limit = page.getByRole('spinbutton', { name: /每月用量提醒/ })
-    await limit.fill('3')
-    await page.screenshot({ path: '.tmp/evidence/usage-limit.png', scale: 'css' })
-    await limit.fill('')
-    await page.screenshot({ path: '.tmp/evidence/usage.png' })
+    // 用量只在每次回复下方显示，设置里不再汇总。
+    assert.equal(await sections.getByRole('button', { name: '用量', exact: true }).count(), 0)
     await sections.getByRole('button', { name: '通知与后台', exact: true }).click()
     const awake = page.getByRole('checkbox', { name: '执行期间防止电脑自动睡眠', exact: true })
     assert.equal(await awake.isChecked(), true)
@@ -281,7 +276,7 @@ test('设置里可以查看用量、后台选项、更新与反馈入口', { tim
     await awake.check()
     await page.getByText('设置没有保存，请重试。', { exact: true }).waitFor()
     assert.equal(await awake.isChecked(), false, '保存失败后显示实际值')
-    await sections.getByRole('button', { name: '用量', exact: true }).click()
+    await sections.getByRole('button', { name: '模型配置', exact: true }).click()
     await sections.getByRole('button', { name: '通知与后台', exact: true }).click()
     await awake.waitFor()
     assert.equal(await awake.isChecked(), false)
