@@ -5,7 +5,7 @@ export { latestTaskRun } from '../../../packages/kernel-client/task-projection'
 
 export const taskStatusText = (
   task: Task,
-  run: Pick<Run, 'status' | 'processState'> | undefined,
+  run: (Pick<Run, 'status' | 'processState'> & Partial<Pick<Run, 'failureCode'>>) | undefined,
 ): string => {
   if (task.status === 'done' || task.status === 'in_review') return taskLabels[task.status]
   if (run) return runLabel(run)

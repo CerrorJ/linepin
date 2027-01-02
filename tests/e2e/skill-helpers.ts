@@ -6,7 +6,6 @@ export const skillFixtureCommits = [
   'd9b64543d28459c98f6245a2c483a3f640e10e3d',
   '55fe61b4254e8c7e1bdc2b362ee572b85043ca6c',
 ] as const
-export const skillProofV1 = 'weftpilot-skill-integration-f936a5d1-80b9-4c0c-95da-ec75fe2d15f4\n'
 export const fixtureSkillDirectory = 'tests/fixtures/skills/weftpilot-verification'
 
 /** 界面只从公开目录登记来源；测试需要固定的旧提交，经同一命名接口登记，再走真实下载与界面确认。 */

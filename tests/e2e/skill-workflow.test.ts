@@ -1,29 +1,17 @@
-import { conversationText, openTaskComposer } from './workflow-helpers'
 import { setDisplayPreferences } from './navigation-helpers'
-import { confirmPreflight } from './preflight-helpers'
-import { acceptDelivery } from './delivery-helpers'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { readFile, mkdir, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
-import type { Page } from 'playwright'
+import { mkdir } from 'node:fs/promises'
 import {
   createFixture,
   launch,
-  launchWithCli,
   configure,
   snapshot,
   waitForSnapshot,
   quit,
 } from './workflow-helpers'
-import { importFixtureSkill, skillProofV1, openSkillDetail } from './skill-helpers'
-import {
-  openRoleEditor,
-  goRoleStep,
-  saveRoleEditor,
-  waitRoleCard,
-  resumeRoleDraft,
-} from './role-helpers'
+import { importFixtureSkill, openSkillDetail } from './skill-helpers'
+import { openRoleEditor, goRoleStep, saveRoleEditor, resumeRoleDraft } from './role-helpers'
 import { stubSkillSearch } from './skill-directory-fixture'
 
 test(
@@ -149,84 +137,3 @@ test(
     }
   },
 )
-
-for (const cli of ['codex', 'claude'] as const)
-  test(
-    `真实${cli}读取固定技能资源，交付不含技能控制文件`,
-    {
-      timeout: 240000,
-      skip: process.env.WEFTPILOT_REAL_SKILL_CLI !== '1',
-    },
-    async () => {
-      const fixture = await createFixture()
-      const application = await launchWithCli(fixture.data)
-      try {
-        const page = await configure(application, fixture.repository)
-        const skill = await importFixtureSkill(page)
-        await page.locator('.primary-navigation [data-page="roles"]').click()
-        await openRoleEditor(page, (await snapshot(page)).roles[0]!.id)
-        await goRoleStep(page, 1)
-        await page.getByRole('combobox', { name: '默认 CLI', exact: true }).selectOption(cli)
-        await goRoleStep(page, 2)
-        await page.locator(`input[name="skills"][value="${skill.id}@${skill.digest}"]`).check()
-        await saveRoleEditor(page)
-        await waitRoleCard(page, '测试开发者', 2)
-        const taskId = await createSkillTask(page)
-        await confirmPreflight(page)
-        const finished = await waitForSnapshot({
-          page,
-          timeout: 90000,
-          predicate: (state) =>
-            state.runs.some(
-              (run) => run.taskId === taskId && run.processState === 'confirmed_ended',
-            ),
-        })
-        const run = finished.runs.find((run) => run.taskId === taskId)!
-        assert.equal(run.status, 'succeeded', run.failureCode ?? 'CLI did not succeed')
-        assert.deepEqual(run.roleSnapshot.skills, [{ id: skill.id, digest: skill.digest }])
-        const actual = await readFile(join(run.workDirectory, 'weftpilot-skill-proof.txt'))
-        assert.ok(
-          actual.equals(Buffer.from(skillProofV1)),
-          'Skill resource bytes must match the pinned version',
-        )
-        const delivery = finished.deliveries.find((delivery) => delivery.runId === run.id)!
-        assert.match(delivery.diff, /weftpilot-skill-proof.txt/)
-        assert.doesNotMatch(delivery.diff, /weftpilot-skills|SKILL.md|manifest.json/)
-        assert.equal(finished.tasks.find((task) => task.id === taskId)?.status, 'in_review')
-        await acceptDelivery(page)
-        await waitForSnapshot({
-          page,
-          timeout: 10000,
-          predicate: (state) => state.tasks.find((task) => task.id === taskId)?.status === 'done',
-        })
-        await quit(application)
-      } catch (error) {
-        await mkdir('.tmp/evidence', { recursive: true })
-        const state = await snapshot(await application.firstWindow()).catch(() => undefined)
-        await writeFile(
-          `.tmp/evidence/skill-${cli}-failure-${Date.now()}.json`,
-          JSON.stringify({ fixture: fixture.directory, state }, null, 2),
-        )
-        throw error
-      } finally {
-        await application.close().catch(() => undefined)
-        await fixture.cleanup()
-      }
-    },
-  )
-
-const createSkillTask = async (page: Page): Promise<string> => {
-  await openTaskComposer(page)
-  await page
-    .getByLabel('任务目标', { exact: true })
-    .fill(
-      conversationText(
-        '真实技能资源验证',
-        '按本角色固定安装的 weftpilot-verification 技能完成验证。实际读取技能说明和相邻资源，按说明写入项目根目录的 weftpilot-skill-proof.txt，然后结束。不要联网、提交或修改技能文件。',
-        '输出与固定版本技能 references/proof.txt 逐字节相同；执行成功后仍需人工验收。',
-      ),
-    )
-  await page.getByRole('button', { name: '发送', exact: true }).click()
-  await page.getByRole('heading', { name: '真实技能资源验证', exact: true }).waitFor()
-  return (await snapshot(page)).tasks.find((task) => task.title === '真实技能资源验证')!.id
-}

@@ -14,17 +14,7 @@ export const ModelProviderFields = ({ profile }: { profile: ModelProfile | undef
   const { model, reasoningEffort: effort } = savedModel(profile, cli, custom)
   return (
     <>
-      <label>
-        {t('兼容 CLI')}
-        <select
-          name="cli"
-          value={cli}
-          onChange={(event) => setCli(event.target.value === 'claude' ? 'claude' : 'codex')}
-        >
-          <option value="codex">Codex</option>
-          <option value="claude">Claude Code</option>
-        </select>
-      </label>
+      <EnginePicker cli={cli} setCli={setCli} setCustom={setCustom} />
       <label>
         {t('认证方式')}
         <select
@@ -33,7 +23,7 @@ export const ModelProviderFields = ({ profile }: { profile: ModelProfile | undef
           onChange={(event) => setCustom(event.target.value === 'custom')}
         >
           <option value="cli-managed">{t('使用 CLI 账户')}</option>
-          <option value="custom">{t('自定义接口与密钥')}</option>
+          {cli !== 'agy' && <option value="custom">{t('自定义接口与密钥')}</option>}
         </select>
       </label>
       {custom ? (
@@ -82,8 +72,8 @@ const AccountModelCatalog = ({
   const [selected, select] = useState(model)
   const { check } = checks
   useEffect(() => {
-    void check('models')
-  }, [check])
+    if (cli !== 'agy') void check('models')
+  }, [check, cli])
   const efforts = supportedEfforts(checks.results.models?.models ?? [], {
     custom: false,
     model: selected,
@@ -136,5 +126,35 @@ const CustomProviderFields = ({ profile }: { profile: ModelProfile | undefined }
       </label>
       <p className="field-note">{t('修改接口地址需重新填写密钥；旧版本继续使用原密钥。')}</p>
     </>
+  )
+}
+
+const EnginePicker = ({
+  cli,
+  setCli,
+  setCustom,
+}: {
+  cli: ModelProfile['cli']
+  setCli: (cli: ModelProfile['cli']) => void
+  setCustom: (custom: boolean) => void
+}) => {
+  const { t } = useI18n()
+  return (
+    <label>
+      {t('兼容 CLI')}
+      <select
+        name="cli"
+        value={cli}
+        onChange={(event) => {
+          const value = event.target.value as ModelProfile['cli']
+          setCli(value)
+          if (value === 'agy') setCustom(false)
+        }}
+      >
+        <option value="codex">Codex</option>
+        <option value="agy">Antigravity</option>
+        <option value="claude">Claude Code</option>
+      </select>
+    </label>
   )
 }

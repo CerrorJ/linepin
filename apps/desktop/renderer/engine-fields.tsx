@@ -110,7 +110,7 @@ const ModelField = ({ state, cli, choice, fallback, change, disabled }: EngineCo
             {option.label}
           </option>
         ))}
-        {catalog.state !== 'ready' && (
+        {cli !== 'agy' && catalog.state !== 'ready' && (
           <option value={readOption} disabled={catalog.state === 'reading'}>
             {t(catalogLabels[catalog.state])}
           </option>
@@ -156,7 +156,7 @@ const EffortField = ({ state, cli, choice, fallback, change, disabled }: EngineC
       }}
     >
       <EffortOptions efforts={efforts} selected={choice.effort} emptyLabel="默认强度" />
-      {unread && (
+      {cli !== 'agy' && unread && (
         <option value={readOption} disabled={unread === 'reading'}>
           {t(effortCatalogLabels[unread])}
         </option>

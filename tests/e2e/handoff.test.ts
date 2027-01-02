@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { appendFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join, delimiter } from 'node:path'
 import { test } from 'node:test'
 import { execFileSync } from 'node:child_process'
@@ -44,7 +44,7 @@ const toolsFor = async (directory: string) => {
   for (const cli of ['codex', 'claude'] as const) {
     const lines = events[cli].map((e) => "printf '%s\\n' '" + JSON.stringify(e) + "'").join('\n')
     const script = `#!/bin/sh
-case "$*" in *${cli === 'codex' ? 'exec' : '--output-format'}*) ;; *) exit 1 ;; esac
+case "$*" in *--input-format*) exit 1 ;; *${cli === 'codex' ? 'exec' : '--output-format'}*) ;; *) exit 1 ;; esac
 capture="$(dirname "$0")/${cli}"
 pwd > "$capture.cwd"
 echo "$*" > "$capture.prompt"
@@ -239,6 +239,8 @@ printf '%s\\n' '${JSON.stringify([pr])}'
 
 test('Git 目录交接后仍能预览和合并上一轮产生的文件', options, async () => {
   const fixture = await prepareReviewableChange()
+  await appendFile(join(fixture.repository, '.git', 'info', 'exclude'), '\nCLAUDE.md\n')
+  await writeFile(join(fixture.repository, 'CLAUDE.md'), 'PRIVATE_PROJECT_NOTE')
   const app = await launchWithCli(fixture.data, await toolsFor(fixture.directory))
   try {
     const page = await app.firstWindow()
@@ -252,6 +254,10 @@ test('Git 目录交接后仍能预览和合并上一轮产生的文件', options
     assert.ok(first?.executionBranch)
     assert.equal(last?.workDirectory, first.workDirectory)
     assert.equal(last?.executionBranch, first.executionBranch)
+    const entries = await page.evaluate((id) => window.weftpilot!.workflow.activity(id), last!.id)
+    assert.match(JSON.stringify(entries), /missingFiles.*CLAUDE\.md/)
+    assert.doesNotMatch(JSON.stringify(entries), /PRIVATE_PROJECT_NOTE/)
+    await assert.rejects(readFile(join(first.workDirectory, 'CLAUDE.md')), { code: 'ENOENT' })
     assert.equal(await readFile(join(first.workDirectory, 'hello.txt'), 'utf8'), 'first\nsecond\n')
     await acceptDelivery(page)
     await page.locator('.sidebar-attention').click()
@@ -282,7 +288,7 @@ test('接手进程在运行中不可换手，模拟限额失败后能切回，�
   await writeFile(
     join(tools, 'claude'),
     `#!/bin/sh
-case "$*" in *--output-format*) ;; *) exit 1 ;; esac
+case "$*" in *--input-format*) exit 1 ;; *--output-format*) ;; *) exit 1 ;; esac
 cat > /dev/null
 for i in 1 2 3 4 5 6 7 8 9 10; do
   test -e "$(dirname "$0")/release" && break

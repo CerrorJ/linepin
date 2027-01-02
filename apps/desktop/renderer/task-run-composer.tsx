@@ -7,6 +7,7 @@ import {
 } from '@linepin/agent-team-kernel/protocol'
 import { compactCommand, isCompacting } from './compaction'
 import {
+  acceptsSteer,
   canStop,
   composerCopy,
   composerInputId,
@@ -14,6 +15,7 @@ import {
   hasComposer,
   startLabel,
   startPlaceholder,
+  steerPlaceholder,
   type ComposerMode,
 } from './composer-mode'
 import { SendButton, StopButton } from './composer-actions'
@@ -24,6 +26,7 @@ import { EngineFields } from './engine-fields'
 import { useI18n } from './preferences'
 import { useCompactCommand } from './use-compact-command'
 import { useRevision } from './use-revision'
+import { NativeApprovals } from './native-approvals'
 import { latestTaskRun } from './task-display'
 import { useRunLaunch } from './use-run-launch'
 import { useTaskRunInput } from './use-task-run-input'
@@ -108,6 +111,7 @@ const inputPlaceholder = ({
   run: Run | undefined
 }) => {
   if (switching) return '写下交接后要继续做的事'
+  if (acceptsSteer(run)) return steerPlaceholder
   return startable ? startPlaceholder(run) : composerCopy[mode].placeholder
 }
 
@@ -132,6 +136,7 @@ const TaskRunInputForm = (props: ComposerContext) => {
       {...input.attachments.handlers}
       onSubmit={(event) => void composer.submit(event)}
     >
+      <NativeApprovals task={task} state={state} actions={actions} />
       <HandoffNotice task={task} state={state} input={input} />
       <textarea
         id={composerInputId(task.id)}

@@ -79,6 +79,8 @@ export interface WorkflowBridge {
   updateTaskRunInput(input: Submission<Input<'task.updateRunInput'>>): Promise<unknown>
   startRun(input: Submission<Input<'run.start'>>): Promise<unknown>
   stopRun(input: Submission<Input<'run.stop'>>): Promise<unknown>
+  steerRun(input: Submission<Input<'run.steer'>>): Promise<unknown>
+  resolveNative(input: Submission<Input<'run.native.resolve'>>): Promise<unknown>
   retryRun(input: Submission<Input<'run.retry'>>): Promise<unknown>
   reconcileRun(input: Submission<Input<'run.reconcile'>>): Promise<unknown>
   confirmProjectDirectory(input: Submission<Input<'project.confirmDirectory'>>): Promise<unknown>

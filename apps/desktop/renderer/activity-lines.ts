@@ -22,6 +22,7 @@ const toolLabels: Record<string, string> = {
 const eventLabels: Record<string, string> = {
   session: 'CLI 已启动',
   result: 'CLI 返回结果',
+  execution_incomplete: '本轮未完成',
   error: 'CLI 报告错误',
   retry: 'CLI 正在重试',
   tool_call: '调用应用工具',
@@ -30,6 +31,7 @@ const eventLabels: Record<string, string> = {
 
 /** 工具结束、上下文用量、统计和模型确认只是过程信号，对所有者没有信息量。 */
 const hidden = new Set([
+  'execution_summary',
   'tool_end',
   'context',
   'stats',

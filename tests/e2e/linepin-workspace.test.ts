@@ -86,7 +86,12 @@ test(
       assert.equal(await page.locator('.cli-status-bar').count(), 0)
       await openSettingsPage(page, 'runtime')
       const environment = page.getByRole('region', { name: '执行环境', exact: true })
-      assert.equal(await environment.locator('.execution-engine .cli-identity svg').count(), 2)
+      const engines = environment.locator('.execution-engine .cli-identity')
+      assert.equal(await engines.locator('svg').count(), 3)
+      assert.deepEqual(
+        (await engines.evaluateAll((items) => items.map((i) => i.getAttribute('data-cli')))).sort(),
+        ['agy', 'claude', 'codex'],
+      )
       // Claude CLI 不主动提供额度，执行环境里不再展示空的额度区块。
       const claudeDetail = environment.locator('.cli-runtime-detail', {
         has: page.locator('h3 .cli-identity[data-cli="claude"]'),

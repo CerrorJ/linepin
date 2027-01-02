@@ -6,7 +6,7 @@ import {
   type Task,
   type WorkspaceSnapshot,
 } from '@linepin/agent-team-kernel/protocol'
-import type { ComposerMode } from './composer-mode'
+import { acceptsSteer, type ComposerMode } from './composer-mode'
 import {
   conversationCli,
   defaultModelChoice,
@@ -75,20 +75,16 @@ export const useTaskRunInput = (context: InputContext) => {
       return false
     }
     const entry = content ? supplement.entry(content) : undefined
-    const receipt = await actions.execute({
-      type: 'task.updateRunInput',
-      taskId: task.id,
-      expectedVersion: task.version,
-      ...withFiles(entry, draft.files),
-      ...model.update,
-    })
+    const command = inputCommand(context, draft, entry)
+    const receipt = await actions.execute(command)
     if (!receipt) {
       setStatus('保存未确认，输入已保留')
       return false
     }
     draft.saved(entry?.id)
     const starts = startsAfterSend(context, Boolean(entry))
-    setStatus(starts ? '' : savedStatus[mode])
+    // 插话的送达结果由内核记录，显示在消息下方。
+    setStatus(starts ? '' : sentStatus(command.type, mode))
     if (starts) launches.request(task.id)
     return true
   }
@@ -105,6 +101,31 @@ export const useTaskRunInput = (context: InputContext) => {
   }
 }
 
+type InputDraft = Pick<ReturnType<typeof useRunInputDraft>, 'files' | 'model'>
+type InputEntry = { id: string; text: string } | undefined
+
+const inputCommand = (context: InputContext, draft: InputDraft, entry: InputEntry) =>
+  steerCommand(context, draft, entry) ?? {
+    type: 'task.updateRunInput' as const,
+    taskId: context.task.id,
+    expectedVersion: context.task.version,
+    ...withFiles(entry, draft.files),
+    ...draft.model.update,
+  }
+
+/**
+ * 执行中只有文字能送入当前会话；附件、改选的模型和 CLI 命令仍保存给下次执行。
+ * 回执丢失后重发沿用同一消息 ID，内核不会重复送入。
+ */
+const steerCommand = ({ task, state }: InputContext, draft: InputDraft, entry: InputEntry) => {
+  const run = latestTaskRun(state.runs, task.id)
+  if (!entry || draft.files.length || draft.model.changed || entry.text.startsWith('/'))
+    return undefined
+  return acceptsSteer(run)
+    ? { type: 'run.steer' as const, runId: run.id, message: entry }
+    : undefined
+}
+
 const startsAfterSend = ({ startable, mode }: InputContext, hasMessage: boolean) =>
   startable || (startsRun[mode] && hasMessage)
 
@@ -118,6 +139,9 @@ const startsRun: Record<ComposerMode, boolean> = {
   team: false,
   queue: false,
 }
+
+const sentStatus = (type: 'run.steer' | 'task.updateRunInput', mode: ComposerMode) =>
+  type === 'run.steer' ? '' : savedStatus[mode]
 
 const savedStatus: Record<ComposerMode, string> = {
   revise: '',

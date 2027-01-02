@@ -38,6 +38,16 @@ for (const english of [false, true])
           await panel.getByText(english ? 'Not checked' : '尚未检查', { exact: true }).count(),
           2,
         )
+        await roleDialog(page).locator('select[name="cli"]').selectOption('agy')
+        await panel.getByRole('heading', { name: /agy/ }).waitFor()
+        assert.equal(await panel.getByRole('button').count(), 1)
+        await panel
+          .getByText(
+            english
+              ? 'Antigravity requires a writable role. Sign-in is unverified.'
+              : 'Antigravity 仅支持可写角色，登录状态未验证。',
+          )
+          .waitFor()
         const rejected = await page.evaluate(async () => {
           try {
             await Reflect.apply(window.weftpilot!.workflow.checkCli, null, [

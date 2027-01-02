@@ -16,7 +16,7 @@ export const useCompactCommand = ({
   actions: WorkspaceActions
   cli: ExecutorCli | undefined
 }) => {
-  const available = canCompact(task, state)
+  const available = cli !== 'agy' && canCompact(task, state)
   const submit = async (
     event: FormEvent<HTMLFormElement>,
     command: CompactCommand,
@@ -35,6 +35,7 @@ export const useCompactCommand = ({
   const note = (command: CompactCommand | undefined): string => {
     if (isCompacting(task)) return '正在整理上下文，完成后就能继续发送。'
     if (!command) return ''
+    if (cli === 'agy') return 'Antigravity 暂不支持整理上下文。'
     if (!available) return '执行结束后才能整理上下文。'
     return command.instructions && cli === 'codex'
       ? 'Codex 按自己的方式整理，不参考这里的要求。'

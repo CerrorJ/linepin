@@ -9,7 +9,7 @@ import {
 } from '@linepin/agent-team-kernel/protocol'
 import { parseUnifiedDiff, visibleDiffLines } from '../apps/desktop/renderer/diff-summary'
 import { launchIntent } from '../apps/desktop/renderer/preflight-command'
-import { composerMode, hasComposer } from '../apps/desktop/renderer/composer-mode'
+import { acceptsSteer, composerMode, hasComposer } from '../apps/desktop/renderer/composer-mode'
 import { selectableRoles } from '../apps/desktop/renderer/active-roles'
 import { missingBuiltins } from '../apps/desktop/renderer/builtin-executors'
 import { runWorkspaceMode } from '../apps/desktop/renderer/run-workspace-mode'
@@ -159,6 +159,21 @@ test('输入框按任务阶段切换含义：待决定交付为要求修改，�
   assert.equal(composerMode(team, snapshotOf(team, waiting, false)), 'team')
   assert.equal(hasComposer(team), true)
   assert.equal(hasComposer(task('ready', 'team_parent')), false)
+})
+
+test('只有正在进行且支持双向会话的执行能接收插话', () => {
+  const owner = task('in_progress')
+  const running = runOf(owner, 'running')
+  const withRole = (patch: object) => ({
+    ...running,
+    roleSnapshot: { ...running.roleSnapshot, ...patch },
+  })
+  assert.equal(acceptsSteer(undefined), false)
+  assert.equal(acceptsSteer(withRole({ cli: 'codex', permission: 'workspace-write' })), true)
+  assert.equal(acceptsSteer(withRole({ cli: 'claude', permission: 'read-only' })), true)
+  assert.equal(acceptsSteer(withRole({ cli: 'codex', permission: 'read-only' })), false)
+  assert.equal(acceptsSteer({ ...running, processState: 'uncertain' }), false)
+  assert.equal(acceptsSteer(runOf(owner, 'succeeded')), false)
 })
 
 test('内置角色只按内置标记去重；角色保存即可选，停用和内置的不列出', () => {

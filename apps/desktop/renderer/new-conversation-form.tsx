@@ -12,6 +12,7 @@ import { useAttachments } from './use-attachments'
 import { ConversationWorkspace } from './conversation-workspace'
 import { resolveExecutor, type ExecutorChoice } from './executor-choice'
 import { ExecutorFields } from './executor-fields'
+import { NativeOptIn } from './native-opt-in'
 import { HistorySessionPicker } from './history-session'
 import { useLaunchRequests } from './launch-requests'
 import { startConversation, suggestedTitle } from './conversation-submission'
@@ -50,6 +51,7 @@ const useConversation = (props: Context) => {
     event.preventDefault()
     if (actions.busy || attachments.uploading || pending.current) return
     pending.current = true
+    const form = new FormData(event.currentTarget)
     const goal = draft.goal.trim()
     try {
       const project = await resolveProject(actions, workspace)
@@ -62,6 +64,8 @@ const useConversation = (props: Context) => {
         acceptanceCriteria: goal,
         guidance: draft.guidance,
         history,
+        nativeApproval: form.has('nativeApproval'),
+        claudeTools: form.has('claudeTools'),
         attachments: draft.attachments,
       })
       if (!id) return
@@ -248,12 +252,17 @@ const NewContext = ({
       writable={choice.writable}
       disabled={actions.busy}
     />
-    <HistorySessionPicker
-      project={project}
-      choice={choice}
-      value={history}
-      change={(value) => change({ history: value })}
-      disabled={actions.busy}
-    />
+    <div className="new-conversation-options">
+      {choice.role?.permission !== 'read-only' && (
+        <NativeOptIn key={workspace} disabled={actions.busy} claude={choice.cli === 'claude'} />
+      )}
+      <HistorySessionPicker
+        project={project}
+        choice={choice}
+        value={history}
+        change={(value) => change({ history: value })}
+        disabled={actions.busy}
+      />
+    </div>
   </div>
 )

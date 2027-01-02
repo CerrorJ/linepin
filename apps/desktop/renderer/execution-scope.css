@@ -6,7 +6,8 @@
 }
 
 /* 说明贴在按钮下方左对齐，空间不足时翻到上方。 */
-.scope-popover {
+.scope-popover,
+.native-opt-popover {
   position-area: block-end span-inline-end;
   position-try-fallbacks: flip-block;
   max-width: min(360px, 90vw);
@@ -15,7 +16,7 @@
   font-size: var(--text-xs);
 }
 
-.scope-popover:popover-open {
+:is(.scope-popover, .native-opt-popover):popover-open {
   gap: 8px;
 }
 

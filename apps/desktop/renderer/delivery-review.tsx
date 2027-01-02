@@ -80,8 +80,8 @@ const reviewSummaries = {
   returned: '此交付已退回，原因与原产物保留。',
   partial: '保留本次执行已有的结果，未视为成功交付。',
   team: '由团队自行验收，没有人工验收记录。',
-  pending: 'CLI 已成功结束，交付仍需人工验收。',
-  historical: '本次执行成功，历史交付只读保留。',
+  pending: 'CLI 已返回结果，交付仍需人工验收。',
+  historical: '本轮已返回结果，历史交付只读保留。',
 } as const
 
 const unreviewedText = (view: ReturnType<typeof deliveryReviewView>) => {

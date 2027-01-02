@@ -185,6 +185,14 @@
   min-width: 0;
 }
 
+/* 不常用的选项都是图标，靠右排在一起。 */
+.new-conversation-options {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
 /* 执行位置与它的说明同一行，外观与输入框里的选项一致。 */
 .conversation-workspace {
   display: flex;

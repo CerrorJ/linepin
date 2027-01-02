@@ -1,4 +1,4 @@
-import type { Page } from 'playwright'
+import type { Locator, Page } from 'playwright'
 
 /** 旧页面名映射到新侧栏：项目目录、成员（角色/团队页签）、技能与设置。 */
 const pageAliases: Record<string, string> = {
@@ -125,3 +125,11 @@ export const waitModelProfile = (page: Page, name: string, version: number) =>
     .locator(`.model-profile-list [data-model-version="${version}"]`)
     .filter({ has: page.getByText(name, { exact: true }) })
     .waitFor()
+
+/** 新对话的试用选项收在图标里；先展开才能勾选，勾完收起，避免挡住发送。 */
+export const enableTrialOptions = async (form: Locator, names: string[]) => {
+  const trigger = form.getByRole('button', { name: /^(试用选项|Preview options)/ })
+  await trigger.click()
+  for (const name of names) await form.locator(`[name=${name}]`).check()
+  await trigger.click()
+}

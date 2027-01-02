@@ -30,9 +30,13 @@ export const RoleRuntime = (props: RuntimeProps) => {
         >
           <option value="">{t('不预设，开始对话时选择')}</option>
           <option value="codex">Codex</option>
+          <option value="agy">Antigravity</option>
           <option value="claude">Claude Code</option>
         </select>
       </label>
+      {cli === 'agy' && (
+        <p className="field-note">{t('Antigravity 仅支持可写角色，登录状态未验证。')}</p>
+      )}
       {cli && (
         <RoleModelFields
           key={cli}

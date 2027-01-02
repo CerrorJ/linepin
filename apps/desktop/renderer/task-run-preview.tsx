@@ -5,6 +5,7 @@ import {
   type RunPreview,
   type WorkspaceSnapshot,
 } from '@linepin/agent-team-kernel/protocol'
+import { ExecutionPreview } from './execution-info'
 import { AgentHeading } from './agent-heading'
 import { workflow } from './desktop-api'
 import { Markdown } from './markdown'
@@ -24,6 +25,7 @@ export const TaskRunPreview = ({ run, taskTitle }: { run: Run; taskTitle?: strin
         <small role="status">{t(previewStatus(preview, cli))}</small>
         {context && <small className="task-run-usage">{context}</small>}
       </AgentHeading>
+      {preview && <ExecutionPreview preview={preview} />}
       {preview && <RunSteps steps={preview.steps} omitted={preview.omittedSteps} />}
       {preview?.text.trim() && <Markdown text={preview.text} />}
       {preview?.truncated && <small>{t('预览已达长度上限')}</small>}
@@ -35,7 +37,8 @@ export const TaskRunPreview = ({ run, taskTitle }: { run: Run; taskTitle?: strin
 const previewStatus = (preview: RunPreview | null, cli: Run['roleSnapshot']['cli']) => {
   if (!preview) return '等待 CLI 回复'
   if (!preview.text.trim()) return '正在执行'
-  return cli === 'claude' ? '实时回复' : '随消息更新'
+  const streaming = preview.execution ? preview.execution.mode !== 'once' : cli === 'claude'
+  return streaming ? '实时回复' : '随消息更新'
 }
 
 export const TeamRunPreviews = ({

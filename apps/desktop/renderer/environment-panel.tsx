@@ -27,7 +27,13 @@ export const EnvironmentPanel = ({ diagnostics }: { diagnostics: Preview }) => {
         {environment.tools.map((tool) => (
           <li key={tool.id} data-tool={tool.id}>
             <span>
-              {tool.id === 'git' ? 'Git' : tool.id === 'codex' ? 'Codex CLI' : 'Claude Code'}
+              {tool.id === 'git'
+                ? 'Git'
+                : tool.id === 'agy'
+                  ? 'Antigravity CLI'
+                  : tool.id === 'codex'
+                    ? 'Codex CLI'
+                    : 'Claude Code'}
             </span>
             <strong className={tool.found ? 'check-passed' : 'check-attention'}>
               {tool.found ? t('程序可定位') : t('未找到受支持入口')}

@@ -37,7 +37,7 @@ test(
     const codexHome = join(fixture.directory, 'synthetic codex home')
     const claudeHome = join(fixture.directory, 'synthetic claude home')
     const manifest =
-      '---\nname: synthetic-local-skill\ndescription: Synthetic local skill description.\n---\nPrivate instruction body.'
+      '---\nname: synthetic-local-skill\ndescription: Synthetic local skill description.\nversion: "2.4.0"\n---\nPrivate instruction body.'
     for (const home of [codexHome, claudeHome]) {
       const skill = join(home, 'skills', 'synthetic-local-skill')
       await mkdir(skill, { recursive: true })
@@ -73,6 +73,7 @@ test(
       await page.getByRole('button', { name: '本机技能', exact: true }).click()
       await page.getByText('synthetic-local-skill', { exact: true }).waitFor()
       await page.getByText('Codex · Claude Code', { exact: true }).waitFor()
+      await page.getByText('声明版本 · 2.4.0', { exact: true }).waitFor()
       const refresh = page.getByRole('button', { name: '重新扫描', exact: true })
       assert.equal(await refresh.locator('svg').count(), 1)
       assert.equal(await refresh.innerText(), '')

@@ -11,6 +11,8 @@ interface ConversationInput {
   acceptanceCriteria: string
   guidance?: string
   history?: Pick<HistoryChoice, 'id' | 'title'> | undefined
+  nativeApproval?: boolean
+  claudeTools?: boolean
   attachments?: Attachment[]
 }
 
@@ -38,7 +40,7 @@ const conversationCommand = async (
     title,
     goal,
     acceptanceCriteria,
-    engine: taskEngine(choice),
+    engine: conversationEngine(input),
     requirementRef: null,
     ...(history ? { historySession: { id: history.id, title: history.title } } : {}),
     ...(attachments.length ? { attachmentIds: attachments.map((item) => item.id) } : {}),
@@ -70,3 +72,9 @@ export const suggestedTitle = (goal: string) =>
   Array.from(goal.split(/\r?\n/, 1)[0] ?? '')
     .slice(0, 60)
     .join('')
+
+const conversationEngine = ({ nativeApproval, claudeTools, choice }: ConversationInput) => ({
+  ...taskEngine(choice),
+  ...(claudeTools && choice.cli === 'claude' ? { claudeTools: true as const } : {}),
+  ...(nativeApproval ? { nativeApproval: true as const } : {}),
+})

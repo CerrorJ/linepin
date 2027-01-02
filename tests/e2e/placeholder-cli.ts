@@ -8,7 +8,7 @@ import { delimiter, join } from 'node:path'
 export const placeholderCli = async (directory: string): Promise<NodeJS.ProcessEnv> => {
   const tools = join(directory, 'placeholder-cli')
   await mkdir(tools, { recursive: true })
-  for (const cli of ['codex', 'claude']) {
+  for (const cli of ['codex', 'claude', 'agy']) {
     if (process.platform === 'win32') await writeFile(join(tools, `${cli}.exe`), '')
     else await writeFile(join(tools, cli), '#!/bin/sh\nexit 1\n', { mode: 0o755 })
   }

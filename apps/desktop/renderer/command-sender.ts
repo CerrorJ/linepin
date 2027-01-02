@@ -108,6 +108,8 @@ const sendExecution = (
   if (isRunCommand(command)) return sendRunCommand(command, key)
   const api = workflow()
   switch (command.type) {
+    case 'run.native.resolve':
+      return api.resolveNative({ key, input: command })
     case 'task.create':
       return api.createTask({ key, input: command })
     case 'task.archive':
@@ -125,17 +127,19 @@ const sendExecution = (
 
 type RunCommand = Extract<
   BusinessCommand,
-  { type: 'run.start' | 'run.stop' | 'run.retry' | 'run.reconcile' }
+  { type: 'run.start' | 'run.stop' | 'run.steer' | 'run.retry' | 'run.reconcile' }
 >
 
 const isRunCommand = (command: BusinessCommand): command is RunCommand =>
-  ['run.start', 'run.stop', 'run.retry', 'run.reconcile'].includes(command.type)
+  ['run.start', 'run.stop', 'run.steer', 'run.retry', 'run.reconcile'].includes(command.type)
 
 const sendRunCommand = (command: RunCommand, key: string): Promise<unknown> => {
   const api = workflow()
   switch (command.type) {
     case 'run.start':
       return api.startRun({ key, input: command })
+    case 'run.steer':
+      return api.steerRun({ key, input: command })
     case 'run.stop':
       return api.stopRun({ key, input: command })
     case 'run.retry':

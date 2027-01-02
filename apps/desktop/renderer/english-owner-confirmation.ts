@@ -49,6 +49,11 @@ export const englishOwnerConfirmation: Record<string, string> = {
   '项目文件夹已移动或不可访问，请恢复后重试。':
     'The project folder was moved or is not accessible. Restore it and try again.',
   '读取安全凭据的请求较多，请稍后重试。': 'Too many credential requests. Try again shortly.',
+  'CLI 报告任务尚未完成。工作区改动已保留。':
+    'The CLI reported incomplete work. Workspace changes are preserved.',
+  '有工具请求被拒绝，执行结果需要核对。工作区改动已保留。':
+    'A tool request was denied. Review the result. Workspace changes are preserved.',
+  本轮未完成: 'Run incomplete',
   'CLI 没有完整提交需要你处理的请求。': 'The CLI did not finish submitting its request.',
   'CLI 提交的请求格式不正确。': 'The CLI submitted an invalid request.',
   正在重试: 'Retrying',

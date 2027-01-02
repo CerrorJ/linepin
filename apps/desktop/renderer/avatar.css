@@ -52,3 +52,7 @@
 .avatar[data-cli='codex'] {
   --tone: light-dark(#1f6f5c, #8ad0bb);
 }
+
+.avatar[data-cli='agy'] {
+  --tone: light-dark(#3958aa, #aacaff);
+}

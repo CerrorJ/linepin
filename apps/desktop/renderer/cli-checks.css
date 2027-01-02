@@ -37,3 +37,16 @@
   padding-bottom: 0;
   border: 0;
 }
+.execution-profile dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 16px;
+  font-size: var(--text-sm);
+}
+.execution-profile dt {
+  color: var(--muted);
+}
+.execution-profile dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

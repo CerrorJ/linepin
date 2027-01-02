@@ -61,3 +61,22 @@ test('已复核只认真正完成的复核派活；复核后又有可写成员�
   assert.equal(review(work, checked, step(false, 'done', 'read-only')), 'reviewed')
   assert.equal(review(work, checked, step(false, 'done')), 'outdated')
 })
+
+test('已确认的插话归入原执行，续接不重复，未确认的补充仍留在队列', () => {
+  const id = randomUUID()
+  const first = runOf(id, 1)
+  const delivery = { runId: first.id, updatedAt: new Date().toISOString() }
+  const sent = { ...note('本轮已送达'), delivery: { ...delivery, state: 'delivered' as const } }
+  const uncertain = { ...note('待核实'), delivery: { ...delivery, state: 'uncertain' as const } }
+  const task = { id, supplements: [sent, uncertain] }
+  const before = conversationTurns({ runs: [first], deliveries: [] }, task)
+  assert.deepEqual(before.turns[0]?.notes, [sent])
+  assert.deepEqual(before.pending, [uncertain])
+  const next = runOf(id, 2, { supplementSnapshot: task.supplements })
+  const after = conversationTurns({ runs: [first, next], deliveries: [] }, task)
+  assert.deepEqual(
+    after.turns.map((t) => t.notes),
+    [[sent], [uncertain]],
+  )
+  assert.deepEqual(after.pending, [])
+})

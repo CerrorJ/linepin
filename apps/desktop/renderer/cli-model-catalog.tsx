@@ -18,7 +18,7 @@ export const CliModelCatalog = ({
   const list = useId()
   const models = results.models?.models ?? []
   const failed = errorCheck === 'models' || Boolean(results.models && !models.length)
-  const showRead = !disabled && !models.length
+  const showRead = checks.cli !== 'agy' && !disabled && !models.length
   return (
     <fieldset className="field-group cli-model-catalog" disabled={disabled}>
       <ModelPicker

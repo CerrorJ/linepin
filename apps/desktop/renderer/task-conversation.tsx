@@ -44,7 +44,7 @@ export const TaskConversation = ({ task, state, openSchedules }: ConversationCon
       ))}
       {/* 升级前的固定分工没有负责人自己的执行，进展来自各子任务。 */}
       {isFixedPlanTeam(task) && <TeamRunPreviews taskId={task.id} state={state} />}
-      <QueueStatus count={pending.length} task={task} />
+      <QueueStatus count={pending.filter(waitsForNextRun).length} task={task} />
       <OwnerMessages notes={pending} label={task.status === 'done' ? '已保存' : '供后续执行'} />
     </>
   )
@@ -156,6 +156,14 @@ const RunFailure = ({ run, latest }: { run: Run; latest: boolean }) => {
   )
 }
 
+const deliveryLabels = {
+  pending: '等待送入',
+  sending: '正在送入',
+  delivered: '已写入 CLI 会话',
+  deferred: '未送达，留给下次执行',
+  uncertain: '送达状态待确认',
+}
+
 const OwnerMessages = ({ notes, label }: { notes: TaskSupplement[]; label?: string }) => {
   const { t } = useI18n()
   return notes.map((note) => (
@@ -167,7 +175,11 @@ const OwnerMessages = ({ notes, label }: { notes: TaskSupplement[]; label?: stri
     >
       <p className="preserve-text">{note.text}</p>
       <SentAttachments items={note.attachments} />
-      {label && <small className="task-message-meta">{t(label)}</small>}
+      {note.delivery && (label || note.delivery.state === 'delivered') ? (
+        <small className="task-message-meta">{t(deliveryLabels[note.delivery.state])}</small>
+      ) : (
+        label && <small className="task-message-meta">{t(label)}</small>
+      )}
     </section>
   ))
 }
@@ -199,6 +211,10 @@ const HandoffDivider = ({ previous, run }: { previous: Run | undefined; run: Run
     </p>
   )
 }
+
+/** 正在送入当前会话的插话还没有结论，不算排到下一轮。 */
+const waitsForNextRun = ({ delivery }: TaskSupplement) =>
+  delivery?.state !== 'pending' && delivery?.state !== 'sending'
 
 const QueueStatus = ({ count, task }: { count: number; task: Task }) => {
   const { t } = useI18n()
