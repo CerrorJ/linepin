@@ -62,7 +62,12 @@ export const quit = async (application: ElectronApplication) => {
   }
   await closed
   await exited
-  assert.equal(child.exitCode, 0, '原生退出必须等待实际进程exit 0；传输断开不能当作成功')
+  // 崩溃时 exitCode 为 null，只有信号名能说明原因。
+  assert.equal(
+    child.exitCode,
+    0,
+    `原生退出必须等待实际进程exit 0；传输断开不能当作成功（信号 ${child.signalCode ?? '无'}）`,
+  )
 }
 
 export const snapshot = async (page: Page): Promise<WorkspaceSnapshot> => {
