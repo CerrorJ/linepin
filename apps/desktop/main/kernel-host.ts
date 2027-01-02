@@ -6,6 +6,7 @@ import { KernelClient } from '../../../packages/kernel-client/client'
 import type { ModelVault } from './model-vault'
 import type { FeishuVault } from './feishu-vault'
 import { hostCredentials } from './host-credentials'
+import { KernelPort } from './kernel-port'
 
 interface KernelLock {
   sourceCommit: string
@@ -26,6 +27,7 @@ export interface KernelHostOptions {
 export class KernelHost {
   readonly client: KernelClient
   private readonly child: UtilityProcess
+  private readonly port: KernelPort
   private readonly exited: Promise<void>
   private exitCode: number | undefined
   private stopping = false
@@ -44,18 +46,11 @@ export class KernelHost {
       [dataDirectory, ...(options.silent ? ['--silent'] : [])],
       { serviceName: 'Linepin Agent-Team', stdio: 'pipe' },
     )
-    this.child.on(
-      'message',
-      hostCredentials({ vault, feishuVault, send: (value) => this.child.postMessage(value) }),
+    this.port = new KernelPort(this.child)
+    this.port.onMessage(
+      hostCredentials({ vault, feishuVault, send: (value) => this.port.send(value) }),
     )
-    this.client = new KernelClient({
-      send: (message) => this.child.postMessage(message),
-      acknowledgeShutdown: (requestId) =>
-        this.child.postMessage({ kind: 'shutdown-ack', protocolVersion: 1, requestId }),
-      onMessage: (listener) => {
-        this.child.on('message', listener)
-      },
-    })
+    this.client = new KernelClient(this.port)
     this.exited = new Promise((resolve) => {
       this.child.once('exit', (code) => {
         this.exitCode = code
@@ -78,7 +73,7 @@ export class KernelHost {
       return
     }
     this.stopping = true
-    await this.client.shutdown()
+    if (!this.port.closed) await this.client.shutdown()
     let timer: ReturnType<typeof setTimeout> | undefined
     try {
       await Promise.race([
