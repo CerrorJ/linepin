@@ -1,4 +1,4 @@
-import type { FormEvent, KeyboardEvent } from 'react'
+import { useState, type FormEvent, type KeyboardEvent } from 'react'
 import {
   taskSupplementLength,
   type Run,
@@ -48,15 +48,17 @@ const useComposer = ({ task, state, actions }: ComposerContext) => {
   const run = latestTaskRun(state.runs, task.id)
   const launch = useRunLaunch(task, run)
   const startable = launch.startable && !launch.requested
-  const input = useTaskRunInput({ task, state, actions, mode, startable })
-  const revision = useRevision(task, state, actions)
+  const [text, setText] = useState('')
+  const content = { text, setText }
+  const input = useTaskRunInput({ task, state, actions, mode, content, startable })
+  const revision = useRevision(task, state, actions, content)
   const revising = mode === 'revise'
   const active = revising ? revision : input
   const compact = useCompactCommand({ task, state, actions, cli: input.cli })
-  const command = compactCommand(active.text)
+  const command = compactCommand(text)
   const submit = (event: FormEvent<HTMLFormElement>) => {
     if (command && input.switching) return event.preventDefault()
-    if (command) return compact.submit(event, command, () => active.setText(''))
+    if (command) return compact.submit(event, command, () => setText(''))
     if (revising && needsSupplement(input)) return revision.submitWithFiles(event, input.send)
     return active.submit(event)
   }
@@ -70,7 +72,7 @@ const useComposer = ({ task, state, actions }: ComposerContext) => {
     placeholder: inputPlaceholder({ mode, switching: input.switching, startable, run }),
     input,
     revising,
-    active,
+    content,
     blocked: !revising && input.full,
     submit,
     note: composerNote(input.switching, command, compact.note(command) || active.status),
@@ -126,7 +128,7 @@ const TaskRunInputForm = (props: ComposerContext) => {
   const { t } = useI18n()
   const { task, state, actions } = props
   const composer = useComposer(props)
-  const { mode, input, revising, active, blocked, placeholder } = composer
+  const { mode, input, revising, content, blocked, placeholder } = composer
   return (
     <form
       className="task-run-composer"
@@ -144,9 +146,9 @@ const TaskRunInputForm = (props: ComposerContext) => {
         placeholder={t(blocked ? '已达补充上限' : placeholder)}
         rows={1}
         maxLength={revising && !input.switching ? 20000 : taskSupplementLength}
-        value={active.text}
+        value={content.text}
         disabled={blocked || actions.busy}
-        onChange={(event) => active.setText(event.target.value)}
+        onChange={(event) => content.setText(event.target.value)}
         onKeyDown={composer.enterSubmits ? submitOnEnter(composer.canSend) : undefined}
       />
       <AttachmentList attachments={input.attachments} />
@@ -187,7 +189,7 @@ const ComposerControls = ({
   actions,
   composer,
 }: ComposerContext & { composer: ReturnType<typeof useComposer> }) => {
-  const { input, active } = composer
+  const { input, content } = composer
   return (
     <div className="task-composer-fields">
       <AttachButton attachments={input.attachments} disabled={actions.busy} />
@@ -195,8 +197,8 @@ const ComposerControls = ({
         state={state}
         task={task}
         projectId={task.projectId}
-        value={active.text}
-        change={active.setText}
+        value={content.text}
+        change={content.setText}
       />
       {input.cli && (
         <EngineFields
