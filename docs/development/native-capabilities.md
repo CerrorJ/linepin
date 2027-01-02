@@ -13,9 +13,10 @@
 | `3c7f8be5991ccc3b81c334144958e9c465f70ba0` | 0.35.0 | 1    | 24   | `e26b83c`，Codex 握手、Claude 宿主提问、未完成状态                                                                                   |
 | `e9592576c1933426ce9d031fb26122dfbfeeb106` | 0.36.1 | 1    | 24   | `d1d4901`，无参数 MCP、ACP 子任务计数、权限范围和固定技能摘要                                                                        |
 | `ddf1f37f6ba141011204ce9538878a3c63323115` | 0.36.2 | 1    | 24   | Agent-Team 主分支，合入长交接历史与 Windows CI 修复                                                                                  |
-| `34824f19d190f0cb96da1ae83b6c74569af1d10f` | 0.36.3 | 1    | 24   | [当前内核锁](../../config/kernel-lock.json)，Agent-Team `fix/zombie-process-stop` 分支，修复 macOS 上 CLI 启动即退出被误判为状态不明 |
+| `34824f19d190f0cb96da1ae83b6c74569af1d10f` | 0.36.3 | 1    | 24   | 修复 macOS 上 CLI 启动即退出被误判为状态不明                                                                                         |
+| `810bf7283a84cec2af36c89707e7c78c0177380b` | 0.36.3 | 1    | 24   | [当前内核锁](../../config/kernel-lock.json)，Agent-Team `fix/ci-flaky-kernel-tests` 分支，只修测试夹具，产物除清单的源码提交号外不变 |
 
-装配包为 `linepin-agent-team-kernel-0.36.3.tgz`，SHA-256 为 `064fa202317f527717a3bb5ce91e3e25a2bdc54c55cbfd1585f1eb25a1610a3e`。构建先核对固定提交、包摘要和逐文件摘要。发布前须确保另一台设备能取得锁定的提交。升级后回退需使用兼容内核或恢复升级前的备份到独立工作台。
+装配包为 `linepin-agent-team-kernel-0.36.3.tgz`，SHA-256 为 `dcd0df1f65a35c09c0e4885434e82617fed9c413b5242427244691414ba7f105`。构建先核对固定提交、包摘要和逐文件摘要。发布前须确保另一台设备能取得锁定的提交。升级后回退需使用兼容内核或恢复升级前的备份到独立工作台。
 
 ## 使用范围
 
