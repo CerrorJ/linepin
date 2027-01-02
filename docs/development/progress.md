@@ -8,6 +8,8 @@
 
 ## 当前状态
 
+2027-01-02 桌面改锁 Agent-Team `34824f1`（0.36.3，协议与数据版本不变）。macOS CI 的跨 CLI 交接用例失败后，查出内核缺陷：CLI 启动即退出、系统尚未回收进程时，内核误判为停止未确认，不再退回一次性执行。让子进程先退出来复现，修复前 Codex 与 Claude 各 30 次中有 29 次报 `STATE_UNCERTAIN`，修复后各 30 次全部正常退回。该提交在 Agent-Team 的 `fix/zombie-process-stop` 分支，尚未合入其主分支。
+
 2027-01-02 按用户要求去掉设置里的“用量”汇总和每月提醒，回复下方的单次用量不变。
 
 2027-01-02 合入归档标签 `archive/native-capabilities-20270101` 的 9 个提交，桌面锁定 Agent-Team 主分支 `ddf1f37`（0.36.2，协议 1，数据版本 24）。入口按精简后的界面重排，见[现行交互](../product/interaction-redesign.md#2027-01-02-原生能力并入后的入口)，能力范围见[原生能力接入](native-capabilities.md)。
