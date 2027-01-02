@@ -2,6 +2,15 @@ import type { Run, Task, WorkspaceSnapshot } from '@linepin/agent-team-kernel/pr
 import { deliveryReviewView, taskRuns } from './task-run-history'
 import { isAutonomousTeam, isFixedPlanTeam } from './team-progress'
 
+/**
+ * 输入框里的文字。执行结束会把用途从发消息换成要求修改，
+ * 两种用途必须读写同一份，否则用户已经写下的内容会从界面上消失。
+ */
+export interface ComposerText {
+  text: string
+  setText: (text: string) => void
+}
+
 /** 输入框的稳定 ID。 */
 export const composerInputId = (taskId: string) => `task-composer-${taskId}`
 

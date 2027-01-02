@@ -6,7 +6,7 @@ import {
   type Task,
   type WorkspaceSnapshot,
 } from '@linepin/agent-team-kernel/protocol'
-import { acceptsSteer, type ComposerMode } from './composer-mode'
+import { acceptsSteer, type ComposerMode, type ComposerText } from './composer-mode'
 import {
   conversationCli,
   defaultModelChoice,
@@ -30,13 +30,14 @@ interface InputContext {
   state: WorkspaceSnapshot
   actions: WorkspaceActions
   mode: ComposerMode
+  content: ComposerText
   /** 对话空闲且可以启动；此时发送即执行，不写内容也可以。 */
   startable: boolean
 }
 
 /** 输入框里尚未提交的内容：文字、附件、行评论与改选的模型。 */
 const useRunInputDraft = (context: InputContext) => {
-  const [text, setText] = useState('')
+  const { text, setText } = context.content
   const model = useConversationModel(context)
   const supplement = useSupplement(context.task)
   const [files, setFiles] = useState<Attachment[]>([])
@@ -48,7 +49,7 @@ const useRunInputDraft = (context: InputContext) => {
   // 切换 CLI 和附件都要随消息保存，缺少文字时不能直接启动，否则会被悄悄忽略。
   const incomplete = model.switching || attachments.uploading || files.length > 0
   return {
-    ...{ text, setText, model, supplement, files, attachments, review, message, canSave },
+    ...{ model, supplement, files, attachments, review, message, canSave },
     canStart: context.startable && !canSave && !incomplete,
     saved: (entryId: string | undefined) => {
       review.clear()
@@ -96,7 +97,7 @@ export const useTaskRunInput = (context: InputContext) => {
   return {
     ...model,
     notes: draft.review.notes.length,
-    ...{ text: draft.text, setText: draft.setText, attachments, full: supplement.full },
+    ...{ attachments, full: supplement.full },
     ...{ status, submit, send, canSave, canStart },
   }
 }

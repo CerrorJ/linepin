@@ -4,6 +4,7 @@ import {
   type Task,
   type WorkspaceSnapshot,
 } from '@linepin/agent-team-kernel/protocol'
+import type { ComposerText } from './composer-mode'
 import type { WorkspaceActions } from './use-workspace'
 import { deliveryReviewView, taskRuns } from './task-run-history'
 import { useLaunchRequests } from './launch-requests'
@@ -13,17 +14,26 @@ import { reviewReason } from './review-notes-text'
 /** 与内核的退回理由上限一致。 */
 const reasonLimit = 20_000
 
-/** 退回理由由内核写入新 Run 的反馈快照；回执确认后才登记重新执行意图。 */
-export const useRevision = (task: Task, state: WorkspaceSnapshot, actions: WorkspaceActions) => {
-  const launches = useLaunchRequests()
-  const [text, setText] = useState('')
-  const [status, setStatus] = useState('')
-  const pending = useRef(false)
+/** 待提交的意见：输入框文字加上这次交付的行评论。 */
+const useReviewContent = (task: Task, state: WorkspaceSnapshot, text: string) => {
+  const store = useReviewNotes()
   const run = taskRuns(state, task.id).at(-1)
   const delivery = run ? deliveryReviewView(state, run).delivery : undefined
-  const store = useReviewNotes()
   const notes = run ? store.read(run.id) : []
-  const reason = reviewReason(text, notes)
+  return { run, delivery, store, notes, reason: reviewReason(text, notes) }
+}
+
+/** 退回理由由内核写入新 Run 的反馈快照；回执确认后才登记重新执行意图。 */
+export const useRevision = (
+  task: Task,
+  state: WorkspaceSnapshot,
+  actions: WorkspaceActions,
+  { text, setText }: ComposerText,
+) => {
+  const launches = useLaunchRequests()
+  const [status, setStatus] = useState('')
+  const pending = useRef(false)
+  const { run, delivery, store, notes, reason } = useReviewContent(task, state, text)
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!reason || !run || !delivery || pending.current || actions.busy) return
@@ -60,7 +70,7 @@ export const useRevision = (task: Task, state: WorkspaceSnapshot, actions: Works
     store.clear(run.id)
   }
   return {
-    ...{ text, setText, status, submit, submitWithFiles },
+    ...{ status, submit, submitWithFiles },
     canSave: Boolean(reason),
     notes: notes.length,
   }
